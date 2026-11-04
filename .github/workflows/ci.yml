@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Fetches the pinned dependencies from GitHub, gets the Mathlib build cache, and builds
+      # the default targets: every problem and the checks.
+      - name: Build all problems and checks
+        uses: leanprover/lean-action@v1
+      # The checks are also run directly on every run, so a cached build cannot stand in for them.
+      - name: Audit axioms and check endpoint statements
+        run: |
+          for check in QuantumQueryProblems/Test/*.lean; do
+            echo "::group::$check"
+            lake env lean --trust=0 "$check"
+            echo "::endgroup::"
+          done

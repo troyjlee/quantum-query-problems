@@ -1,7 +1,7 @@
 name = "QuantumQueryProblems"
 version = "0.1.0"
 description = "Quantum query bounds for specific problems, built on the QuantumQueryComplexity library"
-defaultTargets = ["Triangle"]
+defaultTargets = ["Triangle", "QuantumQueryProblemsChecks"]
 
 [[require]]
 name = "QuantumQueryComplexity"
@@ -14,6 +14,18 @@ rev = "23891d9335b42ec35e506a15ce82c6de27e97bfa"
 name = "Triangle"
 roots = ["QuantumQueryProblems.Triangle"]
 globs = ["QuantumQueryProblems.Triangle.*"]
+
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+# Regression checks (axiom audits, endpoint statements), compiled by the default build.
+
+[[lean_lib]]
+name = "QuantumQueryProblemsChecks"
+globs = ["QuantumQueryProblemsChecks", "QuantumQueryProblems.Test.+"]
 
 [lean_lib.leanOptions]
 pp.unicode.fun = true
