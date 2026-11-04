@@ -126,9 +126,9 @@ Both endpoints are restated in full, and proved from the theorems, in
 | `h_T`, `L_w`, `H_T`, `F_w`, `F_T` | `hT`, `starOp` (the library's `CondBern.blockOp`), `triOp`, `starAvg`, `triAvg` (the library's `resolvent`) ([StarAverages](../../QuantumQueryProblems/Triangle/Lower/StarAverages.lean)); `hT_le_two`, `sum_hT_le` | As in the paper. |
 | (5.14) | `triOp_eq_sum_starOp` | As in the paper. |
 | (5.15) | `triAvg_le_starAvg`, `triAvg_sq_le_triAvg` (for `R > 0`, `w ∈ V(T)`) | As in the paper. |
-| (5.20) | `jNormSq_triAvg_condDiff_le` | As in the paper. |
-| Lemma 5.4, (5.18) | `lemma_5_4_star` | As in the paper, with the standing assumptions as hypotheses and any bound `b ≥ μ₋(d* > d₀)` in place of the specific `b` of (5.17). The good event is the outside-star degree event, as the paper requires (page 29). |
-| Lemma 5.4, (5.19), `τ² = 144p²Δ²b` | `lemma_5_4_move` | As in the paper (same constants `4`, `p/R`, `4τ²/R²`), with the same hypotheses as `lemma_5_4_star`. The good event is `d* ≤ d₀` on the full input. |
+| (5.20) | `jNormSq_triAvg_condDiff_le` (for `R > 0`) | Generalized, same argument: the paper states it for an edge `i ∈ T` and an endpoint `w` of `i`; Lean allows any coordinate `i` and any vertex `w ∈ V(T)`. |
+| Lemma 5.4, (5.18) | `lemma_5_4_star` (for `R > 0`, as in the paper) | As in the paper, with the standing assumptions `Δp ≥ 1` and `100Δp² ≤ 1` as hypotheses and any bound `b ≥ μ₋(d* > d₀)` in place of the specific `b` of (5.17). The good event is the outside-star degree event, as the paper requires (page 29). |
+| Lemma 5.4, (5.19), `τ² = 144p²Δ²b` | `lemma_5_4_move` (for `R ≥ 1`, as in the paper) | As in the paper (same constants `4`, `p/R`, `4τ²/R²`), with the same density and `b` hypotheses as `lemma_5_4_star`. The good event is `d* ≤ d₀` on the full input. |
 | `A_e`, `B_{u,v}` and their sizes | `triThrough`, `triAt`, `card_triThrough_le`, `card_tri_vertex_le` ([TriangleSums](../../QuantumQueryProblems/Triangle/Lower/TriangleSums.lean)) | As in the paper. |
 | (5.23), (5.24) | Inside the proofs of `lemma_5_5_through`, `lemma_5_5_at` | Not stated separately. The charging to stars follows the paper. |
 | Lemma 5.5, (5.21) | `lemma_5_5_through` | Explicit constants: `(24R + 2Δp/R)‖f‖² + (8Δb + 8Δτ²/R²)‖f‖∞²`. |
@@ -265,8 +265,9 @@ The constants are far from optimal; they are explicit and proved.
 
 ## Positivity and nonemptiness
 
-Every conditional distribution, inverse, minimum and choice in the construction is listed here,
-with what makes it well defined. None of the endpoints depends on a default value.
+Every conditional distribution, inverse, maximum, supremum, default value and choice in the
+definitions and proofs is listed here, with what makes it well defined. None of the endpoints
+depends on a default value.
 
 | Construction | What it needs | Where it is guaranteed |
 | --- | --- | --- |
@@ -275,19 +276,26 @@ with what makes it well defined. None of the endpoints depends on a default valu
 | `posMix`, the uniform distribution on candidates | `M ≥ 1` | The instance `[Nonempty (Tri G)]` is a hypothesis of `posMix`, `upsilon`, `lemma_5_6` and `theorem_5_1`. For `K_{n,n,n}` it is `nonempty_tri_tripartite` (`n > 0`). |
 | Conditional averages `Eᵢ`, `Dᵢ` of `μ₋` | Conditioning on fibres of positive mass | Defined in the library on the support of `μ₋` (`FinDist.condExp`). |
 | `rT = Z / ((1 − p)³ Z_T)` | `Z_T > 0`, `1 − p > 0` | `ZT_pos`, and `p ≤ 1/2` from `Density`. `rT_pos`. |
+| The denominator `μ₋(G_T)` in `rT_eq` | `μ₋(G_T) > 0` | `probOf_plantOK_eq` gives `μ₋(G_T) = (1 − p³) Z_T / Z`, positive by `ZT_pos`, `Z_pos` and `p ≤ 1/2`. |
 | `fourMap` entries `√μ_T(y)/√μ₋(x)` | `μ₋(x) > 0` | The matrix is indexed by the supports `(posDist G q T).Supp` and `(negDist G q).Supp`, whose elements carry a proof of positive mass. |
+| `fZero`, `fOne`: the library's `FinDist.wvecAt`, the workspace vector at an arbitrary input, `0` off the support | `y^∅`, `y^{i}` in `supp μ₋` | For `y ∈ supp μ_T`, every proper `U ⊊ T` gives `y^U ∈ supp μ₋` (`mass_pos_negDist_setT`), so the default `0` is never used. |
 | `upsilon`, factor `M^{-1/2}` | `M ≥ 1` | `[Nonempty (Tri G)]`. |
 | `starAvg`, `triAvg` = `resolvent R H = (I + H/R)⁻¹` (a matrix inverse, `0` if singular) | `R > 0` and `H ⪰ 0` | `H ⪰ 0` by the library's `CondBern.blockOp_nonneg` (for `L_w`) and `FinDist.varOp_posSemidef` with `hT_nonneg` (for `H_T`). Then `I + H/R` is positive definite, hence invertible, and `F` is positive definite (`resolvent_posDef`). Every estimate that uses these properties assumes `R > 0` or `R ≥ 1`; algebraic identities such as (5.25)–(5.26) hold for every `R`. In Theorem 5.1, `R = paramR ≥ 1` by `one_le_paramR`. |
 | `paramR = (Δp)^{2/3}` (`Real.rpow`) | `Δp > 0` | `Δp ≥ 1`, which the proof of `theorem_5_1` derives from `log(2m) ≤ Δp` and `m ≥ 3`. |
 | `alphaQ`, `betaQ`: division by `M`, `p`, `R` | `M ≥ 1`, `p > 0`, `R ≥ 1` | `[Nonempty (Tri G)]`, `Density.pos`, `one_le_paramR`. |
 | `bExc = min 1 (2m e^{−c_tail Δp})` | none (any value in `[0, 1]`) | Used only as an upper bound on `μ₋(d* > d₀)` (`negDist_probOf_maxDegIn_gt`) and through `0 ≤ b`. |
 | `d0 = ⌈8Δp⌉₊` | none | Natural-number ceiling. |
+| `maxDegIn` = `d*`, a maximum over vertices (`Finset.sup`, `0` for an empty vertex set) | none | A finite maximum of natural numbers. |
+| `infNormSq` = `‖f‖∞²`, a real supremum over `supp μ₋` (library) | a finite nonempty index | `supp μ₋` is finite and contains the empty subgraph, so the supremum is a maximum. |
+| `⨆ₑ αₑ` in Theorem 4.1 (a real supremum, `0` for an empty family) | nonempty coordinates | `αₑ = alphaQ` does not depend on `e`, and `Coord G` is nonempty (`nonempty_coord`), so the supremum is `alphaQ` (`ciSup_const`). |
 | `Δ^{1/3}`, `p^{1/6}`, `√M` in (5.2) | `p > 0`, `M ≥ 1` | `Density.pos`, `[Nonempty (Tri G)]`. |
 | `pairCoord`: a default coordinate for a non-edge | a host edge exists | Chosen from `[Nonempty (Tri G)]`. An output whose pairs are not all host edges is rejected by the query-free candidate check, so the default is never relevant (`triVerifier_accepts_iff`). |
 | `tripDensity n hn` | `n > 0` | The argument `hn`. In Theorem 1.1, `n = ⌊N/3⌋ ≥ 10⁸`. |
-| `coordOf`: `Classical.choose` of the host edge with a given image | uniqueness | `embedV` is injective, so the chosen edge is the only one with that image. `adjRead_liftGraph` proves the coherent restriction. |
+| `coordOf`: `Classical.choose` of the host edge with a given image | existence, and uniqueness | The choice is made only in the branch where the existence proof `he : ∃ c, Sym2.map (embedV h) c = e` is available; otherwise `coordOf` returns `none`. `embedV` is injective, so the chosen edge is the only one with that image. `adjRead_liftGraph` proves the coherent restriction. |
 | `outMap`: `Function.invFun (embedV h)` | `Nonempty (Fin 3 × Fin n)` | `[NeZero n]`. Off the image of `embedV` the value is arbitrary, but every vertex of a valid output on a lifted graph lies in the image (`triOut_of_isTriangleOut`). |
-| `adjRead G e = decide (e ∈ G.edgeSet)` | decidability | Classical. |
+| `adjRead G e = decide (e ∈ G.edgeSet)`, the instance `DecidablePred (IsTriangleOut G)` | decidability | Classical. |
+| In the proof of `lemma_5_5_at` (private `charge_at`): an endpoint of each edge, `(i : Sym2 V).out.1` | none | Any endpoint works; `Sym2.out_fst_mem` proves it is an endpoint. Proofs only; no statement depends on the choice. |
+| In the proof of `card_tri_tripartite` (`triOfFun_bijective`): one vertex per part, by `choose` | existence | Chosen from the proof that each part meets the triangle. Proofs only. |
 
 ## Checks and reproducibility
 
@@ -310,8 +318,10 @@ with what makes it well defined. None of the endpoints depends on a default valu
 - **Reproducible build.** All dependencies are pinned in `lakefile.toml` and
   `lake-manifest.json` to GitHub revisions: the library at `23891d9`, and Lean and Mathlib at
   `v4.35.0-rc2`. There are no local path dependencies. On 5 November 2026 a fresh clone of this
-  repository, with `lake exe cache get` and `lake build`, fetched every dependency from GitHub
-  and built all 2856 jobs. The CI workflow repeats the build and both checks on every push.
+  repository, with `lake exe cache get` and `lake build`, fetched every dependency from GitHub,
+  built all 2861 jobs (the problem target and the checks) and passed both checks when run
+  directly. The CI workflow repeats the build and both checks on every push to `main` and on
+  every pull request.
 
 This correspondence was prepared with AI assistance and checked against the [CGZ] manuscript
 and the Lean statements; that review was AI-assisted, not independent.

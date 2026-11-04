@@ -14,9 +14,9 @@ changes what it says, breaks this file. The axioms of the endpoints are checked 
 `TriangleAxioms.lean`.
 
 Every bound holds for every finite workspace `W`, every algorithm `A` on it and every query count
-`t`. The last two checks state Theorem 1.1 in its usual form: no algorithm, on any finite
-workspace, finds a triangle with probability at least `2/3` on every graph that has one, using
-fewer queries than the bound.
+`t`. Two checks state Theorem 1.1 in its usual form: no algorithm, on any finite workspace, finds
+a triangle with probability at least `2/3` on every graph that has one, using fewer queries than
+the bound. The last checks instantiate the endpoints at concrete workspaces.
 -/
 
 open QuantumQueryComplexity QuantumQueryProblems.Triangle.Lower
@@ -88,3 +88,24 @@ example {N : ℕ} (hN : 300000000 ≤ N) :
         2 / 3 ≤ successProbOn A t adjRead (fun G o => IsTriangleOut G o) G := by
   rintro ⟨W, _, _, A, t, ht, hA⟩
   exact (theorem_1_1_std hN A t hA).not_gt ht
+
+/-! ## Concrete workspaces -/
+
+/-- **Theorem 1.1** for algorithms whose workspace has a single basis state. -/
+example {N : ℕ} (hN : 300000000 ≤ N)
+    (A : QAlg (Sym2 (Fin N)) Bool (Fin N × Fin N × Fin N) (Fin 1)) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N), ¬ G.CliqueFree 3 →
+      2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G o => IsTriangleOut G o) G) :
+    (N : ℝ) ^ ((13 : ℝ) / 12) / 50000 ≤ t :=
+  theorem_1_1 hN A t hA
+
+/-- **Theorem 5.1** for algorithms whose workspace has seven basis states. -/
+example {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    [Nonempty (Tri G)] (q : Density)
+    (hp : q.p ≤ 1 / (10 * Real.sqrt (G.maxDegree : ℝ)))
+    (hlog : Real.log (2 * (G.edgeFinset.card : ℝ)) ≤ G.maxDegree * q.p)
+    (A : QAlg (Coord G) Bool (V × V × V) (Fin 7)) (t : ℕ) :
+    Real.sqrt ((posMix G q).avgXorSuccessProb A t (fun ty => ty.2) (fun ty o => TriOut G ty.2 o))
+      ≤ 2200 * ((t : ℝ) + 3) * (G.maxDegree : ℝ) ^ ((1 : ℝ) / 3)
+          / (Real.sqrt (Fintype.card (Tri G) : ℝ) * q.p ^ ((1 : ℝ) / 6)) :=
+  theorem_5_1 G q hp hlog A t
