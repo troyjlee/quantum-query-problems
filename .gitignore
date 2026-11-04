@@ -1,0 +1,6 @@
+/.lake
+
+# lean-loop audit records (kept on disk, out of the history)
+/.lean-loop/
+/AUDIT_LOG.md
+/audits/
