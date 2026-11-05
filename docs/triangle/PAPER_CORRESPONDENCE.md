@@ -21,10 +21,8 @@ Unqualified Lean names are in `QuantumQueryProblems.Triangle.Lower`, in the modu
 from the `QuantumQueryComplexity` library are written without the `QuantumQueryComplexity.`
 prefix. The library is
 [github.com/troyjlee/quantum-query-complexity](https://github.com/troyjlee/quantum-query-complexity).
-Milestone 10 pinned its public `main` at `23891d9`. During the detection work this branch pins
-`6e5c8fd` of the library's `detection` branch, which adds `Realizes.bind` and
-`xorQQueryOn_le_of_padRead` and is not yet on GitHub (see
-[checks and reproducibility](#checks-and-reproducibility)). The library's
+It is pinned in `lakefile.toml` to its public `main` at `4bdefd4` (pull request #3, which added
+`Realizes.bind` and `xorQQueryOn_le_of_padRead` for the detection proof). The library's
 [paper correspondence][lib-corr] covers the results of [CGZ] Section 4 and Lemma 5.2.
 
 Contents: [endpoints](#endpoints), [the correspondence](#the-correspondence),
@@ -369,16 +367,13 @@ depends on a default value.
   ```
 
 - **Reproducible build.** All dependencies are pinned in `lakefile.toml` and
-  `lake-manifest.json` to revisions of their GitHub repositories, with Lean and Mathlib at
-  `v4.35.0-rc2` and no local path dependencies. On 5 November 2026, with the library at `23891d9`,
-  a fresh clone of this repository, with `lake exe cache get` and `lake build`, fetched every
-  dependency from GitHub, built all 2861 jobs (the problem target and the checks) and passed both
-  checks when run directly. The CI workflow repeats the build and both checks on every push to
-  `main` and on every pull request.
-- **During the detection work** the library is pinned at `6e5c8fd`, a commit of its `detection`
-  branch that is not yet on GitHub, so a fresh clone of this branch does not build yet. After the
-  library change is merged, the pin moves to the library's public `main` and the fresh-clone
-  check is repeated.
+  `lake-manifest.json` to revisions of their GitHub repositories: the library at `4bdefd4`, and
+  Lean and Mathlib at `v4.35.0-rc2`. There are no local path dependencies. A fresh clone of this
+  repository, with `lake exe cache get` and `lake build`, fetches every dependency from GitHub,
+  builds the problem target and the checks, and passes both checks when they are run directly
+  (checked on 5 November 2026, first with the library at `23891d9` and again at `4bdefd4` after
+  the detection work). The CI workflow repeats the build and both checks on every push to `main`
+  and on every pull request.
 
 This correspondence was prepared with AI assistance and checked against the [CGZ] manuscript
 and the Lean statements; that review was AI-assisted, not independent.
@@ -394,4 +389,4 @@ and the Lean statements; that review was AI-assisted, not independent.
   (composition of quantum query complexity, cited by [CGP26]).
 - **[GZ26]** cited by [CGZ] for Corollary 1.2; not used here.
 
-[lib-corr]: https://github.com/troyjlee/quantum-query-complexity/blob/23891d9335b42ec35e506a15ce82c6de27e97bfa/docs/quantum-query/PAPER_CORRESPONDENCE.md
+[lib-corr]: https://github.com/troyjlee/quantum-query-complexity/blob/4bdefd430ac8a45c36a464c01cf8e6ef40568ca8/docs/quantum-query/PAPER_CORRESPONDENCE.md

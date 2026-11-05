@@ -6,7 +6,7 @@ defaultTargets = ["Triangle", "QuantumQueryProblemsChecks"]
 [[require]]
 name = "QuantumQueryComplexity"
 git = "https://github.com/troyjlee/quantum-query-complexity"
-rev = "6e5c8fd20c33803f33a27bf02cce03e4cfd40554"
+rev = "4bdefd430ac8a45c36a464c01cf8e6ef40568ca8"
 
 # One library target per problem. Build a single problem with `lake build <Name>`.
 
