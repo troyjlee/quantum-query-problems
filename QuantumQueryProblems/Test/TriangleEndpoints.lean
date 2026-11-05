@@ -1,14 +1,14 @@
 import QuantumQueryProblems.Triangle
 
 /-!
-# Endpoint statements of the triangle finding lower bound
+# Endpoint statements of the triangle finding and detection lower bounds
 
 Compiled by the default build (target `QuantumQueryProblemsChecks`), and run directly on
 every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/TriangleEndpoints.lean
 
-The four endpoints are restated here in full, with every hypothesis and constant written out, and
+The six endpoints are restated here in full, with every hypothesis and constant written out, and
 each restatement is proved by the theorem it restates. A change that weakens an endpoint, or
 changes what it says, breaks this file. The axioms of the endpoints are checked by
 `TriangleAxioms.lean`.
@@ -88,6 +88,41 @@ example {N : ℕ} (hN : 300000000 ≤ N) :
         2 / 3 ≤ successProbOn A t adjRead (fun G o => IsTriangleOut G o) G := by
   rintro ⟨W, _, _, A, t, ht, hA⟩
   exact (theorem_1_1_std hN A t hA).not_gt ht
+
+/-! ## Triangle detection -/
+
+/-- A correct detection output is `true` exactly when the graph contains a triangle. -/
+example {N : ℕ} (G : SimpleGraph (Fin N)) (b : Bool) :
+    IsDetectOut G b ↔ (b = true ↔ ¬ G.CliqueFree 3) :=
+  Iff.rfl
+
+/-- **Triangle detection**, XOR oracle on `Sym2 (Fin N)`. For `N ≥ 3·10⁸`, an algorithm making `t`
+queries that says whether the graph contains a triangle, correctly with probability at least
+`2/3` on every `N`-vertex graph (with or without a triangle), has `N^{13/12}/(2·10¹⁶) ≤ t`. -/
+example {N : ℕ} (hN : 300000000 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G b => IsDetectOut G b) G) :
+    (N : ℝ) ^ ((13 : ℝ) / 12) / 20000000000000000 ≤ t :=
+  detection_lower hN A t hA
+
+/-- **Triangle detection**, value oracle: `N^{13/12}/(4·10¹⁶) ≤ t`. -/
+example {N : ℕ} (hN : 300000000 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ successProbOn A t adjRead (fun G b => IsDetectOut G b) G) :
+    (N : ℝ) ^ ((13 : ℝ) / 12) / 40000000000000000 ≤ t :=
+  detection_lower_std hN A t hA
+
+/-- **Triangle detection**, XOR oracle, as a nonexistence statement. -/
+example {N : ℕ} (hN : 300000000 ≤ N) :
+    ¬ ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+        (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ),
+      (t : ℝ) < (N : ℝ) ^ ((13 : ℝ) / 12) / 20000000000000000 ∧
+      ∀ G : SimpleGraph (Fin N),
+        2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G b => IsDetectOut G b) G := by
+  rintro ⟨W, _, _, A, t, ht, hA⟩
+  exact (detection_lower hN A t hA).not_gt ht
 
 /-! ## Concrete workspaces -/
 

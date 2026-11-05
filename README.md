@@ -11,7 +11,7 @@ upper and lower bounds side by side.
 
 | Problem | Library target | Results |
 | --- | --- | --- |
-| Triangle finding | `Triangle` | **Lower bound** `Ω(N^{13/12})`, from Cornelissen, Gilani and Zhou, *A Quantum Lower Bound for Triangle Finding*: `QuantumQueryProblems.Triangle.Lower.theorem_5_1` (planted triangles in a host graph, with `C₀ = 1`, `C₁ = 2200`) and `QuantumQueryProblems.Triangle.Lower.theorem_1_1` (`N^{13/12}/50000 ≤ t` for `N ≥ 3·10⁸`, unordered adjacency model; `theorem_1_1_std` for the value oracle). Correspondence with the paper: [`docs/triangle/PAPER_CORRESPONDENCE.md`](docs/triangle/PAPER_CORRESPONDENCE.md). |
+| Triangle finding | `Triangle` | **Lower bound** `Ω(N^{13/12})`, from Cornelissen, Gilani and Zhou, *A Quantum Lower Bound for Triangle Finding*: `QuantumQueryProblems.Triangle.Lower.theorem_5_1` (planted triangles in a host graph, with `C₀ = 1`, `C₁ = 2200`) and `QuantumQueryProblems.Triangle.Lower.theorem_1_1` (`N^{13/12}/50000 ≤ t` for `N ≥ 3·10⁸`, unordered adjacency model; `theorem_1_1_std` for the value oracle). **Detection** (the decision version, stated in that paper without proof), via the search-to-decision reduction of Cornelissen, Gilani and Patro: `QuantumQueryProblems.Triangle.Lower.detection_lower` (`N^{13/12}/(2·10¹⁶) ≤ t` for `N ≥ 3·10⁸`, two-sided bounded error; `detection_lower_std` for the value oracle). Correspondence with the paper: [`docs/triangle/PAPER_CORRESPONDENCE.md`](docs/triangle/PAPER_CORRESPONDENCE.md). |
 
 ## Conventions
 

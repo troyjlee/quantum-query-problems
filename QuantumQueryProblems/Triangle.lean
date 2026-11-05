@@ -12,6 +12,9 @@ import QuantumQueryProblems.Triangle.Lower.Theorem51
 import QuantumQueryProblems.Triangle.Lower.Tripartite
 import QuantumQueryProblems.Triangle.Lower.Main
 import QuantumQueryProblems.Triangle.Lower.DetectCost
+import QuantumQueryProblems.Triangle.Lower.Split
+import QuantumQueryProblems.Triangle.Lower.Tests
+import QuantumQueryProblems.Triangle.Lower.FinderCost
 import QuantumQueryProblems.Triangle.Lower.Finder
 import QuantumQueryProblems.Triangle.Lower.Detection
 

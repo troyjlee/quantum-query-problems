@@ -6,10 +6,10 @@
       "type": "git",
       "subDir": null,
       "scope": "",
-      "rev": "3385f43c7612c03f34fd51f228ced6ff63b00d7e",
+      "rev": "6e5c8fd20c33803f33a27bf02cce03e4cfd40554",
       "name": "QuantumQueryComplexity",
       "manifestFile": "lake-manifest.json",
-      "inputRev": "3385f43c7612c03f34fd51f228ced6ff63b00d7e",
+      "inputRev": "6e5c8fd20c33803f33a27bf02cce03e4cfd40554",
       "inherited": false,
       "configFile": "lakefile.toml",
       "url": "https://github.com/troyjlee/quantum-query-complexity"

@@ -9,7 +9,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/TriangleAxioms.lean
 
-Every declaration of the thirteen modules under `QuantumQueryProblems/Triangle/Lower/` may depend
+Every declaration of the nineteen modules under `QuantumQueryProblems/Triangle/Lower/` may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
 contributes no declaration also fails, as does a missing pin.
@@ -17,7 +17,8 @@ contributes no declaration also fails, as does a missing pin.
 The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pins are the
 graph facts, the distributions and their positivity, Lemmas 5.3–5.6 of Cornelissen–Gilani–Zhou
 with the displayed estimates used to prove them, Theorem 5.1 and Theorem 1.1, each in both oracle
-models.
+models, and the triangle detection bound with the facts it rests on: the detection cost, its
+monotonicity and regularity, the finder and its parts, and the detection endpoints.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -35,7 +36,13 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Triangle.Lower.Parameters,
     QuantumQueryProblems.Triangle.Lower.Theorem51,
     QuantumQueryProblems.Triangle.Lower.Tripartite,
-    QuantumQueryProblems.Triangle.Lower.Main]
+    QuantumQueryProblems.Triangle.Lower.Main,
+    QuantumQueryProblems.Triangle.Lower.DetectCost,
+    QuantumQueryProblems.Triangle.Lower.Split,
+    QuantumQueryProblems.Triangle.Lower.Tests,
+    QuantumQueryProblems.Triangle.Lower.FinderCost,
+    QuantumQueryProblems.Triangle.Lower.Finder,
+    QuantumQueryProblems.Triangle.Lower.Detection]
   pins [
     QuantumQueryProblems.Triangle.Lower.card_triEdges,
     QuantumQueryProblems.Triangle.Lower.card_triEdges_inter_le_one,
@@ -110,4 +117,25 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Triangle.Lower.triOut_of_isTriangleOut,
     QuantumQueryProblems.Triangle.Lower.not_cliqueFree_liftGraph,
     QuantumQueryProblems.Triangle.Lower.theorem_1_1,
-    QuantumQueryProblems.Triangle.Lower.theorem_1_1_std]
+    QuantumQueryProblems.Triangle.Lower.theorem_1_1_std,
+    QuantumQueryProblems.Triangle.Lower.graphOf_adjRead,
+    QuantumQueryProblems.Triangle.Lower.triDetect_adjRead,
+    QuantumQueryProblems.Triangle.Lower.triDetect_padRead_pairMap,
+    QuantumQueryProblems.Triangle.Lower.detCost_mem,
+    QuantumQueryProblems.Triangle.Lower.detCost_mono,
+    QuantumQueryProblems.Triangle.Lower.detCost_regular,
+    QuantumQueryProblems.Triangle.Lower.testFun_iff,
+    QuantumQueryProblems.Triangle.Lower.card_partUnion_le,
+    QuantumQueryProblems.Triangle.Lower.exists_partUnion,
+    QuantumQueryProblems.Triangle.Lower.hasTriIn_nextSet,
+    QuantumQueryProblems.Triangle.Lower.baseDecode_good,
+    QuantumQueryProblems.Triangle.Lower.exists_test,
+    QuantumQueryProblems.Triangle.Lower.exists_level,
+    QuantumQueryProblems.Triangle.Lower.exists_base,
+    QuantumQueryProblems.Triangle.Lower.levelCost_le,
+    QuantumQueryProblems.Triangle.Lower.realizes_step,
+    QuantumQueryProblems.Triangle.Lower.exists_finder,
+    QuantumQueryProblems.Triangle.Lower.detCost_le_of_decides,
+    QuantumQueryProblems.Triangle.Lower.detCost_lower,
+    QuantumQueryProblems.Triangle.Lower.detection_lower,
+    QuantumQueryProblems.Triangle.Lower.detection_lower_std]
