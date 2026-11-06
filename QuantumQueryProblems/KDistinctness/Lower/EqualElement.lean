@@ -50,6 +50,48 @@ def IsBlockConst (P : Part n) (x : Fin n → ZMod q) : Prop :=
 instance (P : Part n) : DecidablePred (IsBlockConst (q := q) P) := fun x => by
   unfold IsBlockConst; infer_instance
 
+/-- **The lift** `z↑P` of block values `z ∈ Z_q^P` [Bel26, (4.1)]: `(z↑P)ᵢ = z_B` for the block
+`B ∋ i`. -/
+def liftBlocks (P : Part n) (z : P.parts → ZMod q) : Fin n → ZMod q :=
+  fun i => z ⟨P.part i, P.part_mem.2 (Finset.mem_univ i)⟩
+
+/-- A lift is constant on the blocks. -/
+theorem isBlockConst_liftBlocks (P : Part n) (z : P.parts → ZMod q) :
+    IsBlockConst P (liftBlocks P z) := by
+  intro i j hj
+  have h : P.part j = P.part i := P.part_eq_of_mem (P.part_mem.2 (mem_univ i)) hj
+  simp only [liftBlocks, h]
+
+/-- Different block values lift to different inputs. -/
+theorem liftBlocks_injective (P : Part n) : Function.Injective (liftBlocks (q := q) P) := by
+  intro z w h
+  funext B
+  obtain ⟨i, hi⟩ := P.nonempty_of_mem_parts B.2
+  have hB : (⟨P.part i, P.part_mem.2 (mem_univ i)⟩ : P.parts) = B :=
+    Subtype.ext (P.part_eq_of_mem B.2 hi)
+  have := congrFun h i
+  simp only [liftBlocks, hB] at this
+  exact this
+
+/-- Every input constant on the blocks is a lift. -/
+theorem exists_liftBlocks_of_isBlockConst {P : Part n} {x : Fin n → ZMod q}
+    (hx : IsBlockConst P x) : ∃ z, liftBlocks P z = x := by
+  refine ⟨fun B => x (P.nonempty_of_mem_parts B.2).choose, funext fun i => ?_⟩
+  have hmem : (P.nonempty_of_mem_parts (P.part_mem.2 (mem_univ i))).choose ∈ P.part i :=
+    (P.nonempty_of_mem_parts (P.part_mem.2 (mem_univ i))).choose_spec
+  exact (hx i _ hmem).symm
+
+/-- There are `q^{|P|}` inputs constant on the blocks of `P`. -/
+theorem card_filter_isBlockConst (P : Part n) :
+    (univ.filter (IsBlockConst (q := q) P)).card = q ^ P.parts.card := by
+  have himg : univ.filter (IsBlockConst (q := q) P) = univ.image (liftBlocks P) := by
+    ext x
+    simp only [mem_filter, mem_univ, true_and, mem_image]
+    exact ⟨fun hx => exists_liftBlocks_of_isBlockConst hx,
+      fun ⟨z, hz⟩ => hz ▸ isBlockConst_liftBlocks P z⟩
+  rw [himg, card_image_of_injective _ (liftBlocks_injective P), card_univ, Fintype.card_fun,
+    ZMod.card, Fintype.card_coe]
+
 variable {M : Type} [Fintype M] [DecidableEq M]
 
 /-- **The inputs of the relaxed Equal Element Problem** with types `part : M → Part n`
@@ -69,7 +111,24 @@ noncomputable def relaxedDist [Nonempty M] (part : M → Part n) (q : ℕ) [NeZe
     FinDist (RInput part q) where
   mass ω := 1 / ((Fintype.card M : ℝ) * (q : ℝ) ^ (part (rType ω)).parts.card)
   mass_nonneg _ := by positivity
-  sum_mass := sorry
+  sum_mass := by
+    simp only [rType]
+    rw [← Finset.sum_subtype (univ.filter fun p : M × (Fin n → ZMod q) =>
+        IsBlockConst (part p.1) p.2) (fun p => by simp)
+      (fun p : M × (Fin n → ZMod q) =>
+        1 / ((Fintype.card M : ℝ) * (q : ℝ) ^ (part p.1).parts.card)),
+      Finset.sum_filter, Fintype.sum_prod_type]
+    have hq : (0 : ℝ) < q := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne q))
+    have hM : (0 : ℝ) < Fintype.card M := Nat.cast_pos.mpr Fintype.card_pos
+    have hinner : ∀ μ : M, (∑ x : Fin n → ZMod q, if IsBlockConst (part μ) x then
+        1 / ((Fintype.card M : ℝ) * (q : ℝ) ^ (part μ).parts.card) else 0)
+          = 1 / (Fintype.card M : ℝ) := by
+      intro μ
+      rw [← Finset.sum_filter, Finset.sum_const, card_filter_isBlockConst, nsmul_eq_mul]
+      push_cast
+      field_simp
+    simp only [hinner, Finset.sum_const, card_univ, nsmul_eq_mul]
+    field_simp
 
 /-- **The knowledge system of a highlighted collection** [Bel26, Definition 6.1]: the supersets
 of the highlighted block. -/
@@ -79,7 +138,9 @@ def hlKnow (hl : M → Finset (Fin n)) : M → Set (Finset (Fin n)) :=
 /-- The supersets of a nonempty highlighted block form a knowledge system
 [Bel26, Definition 3.16]. -/
 theorem isKnowledgeSystem_hlKnow {hl : M → Finset (Fin n)} (h : ∀ μ, (hl μ).Nonempty) :
-    FinDist.IsKnowledgeSystem (hlKnow hl) := sorry
+    FinDist.IsKnowledgeSystem (hlKnow hl) :=
+  ⟨fun μ h0 => (h μ).ne_empty (Finset.subset_empty.mp h0),
+    fun _ _ _ hST hS => hS.trans hST⟩
 
 /-- **Finding `k` equal elements** [Bel26, Definition 4.7]: on the relaxed input `ω`, the valid
 outputs are the `k`-subsets of `[n]` inside a block of its type. -/
