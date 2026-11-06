@@ -1,12 +1,12 @@
 name = "QuantumQueryProblems"
 version = "0.1.0"
 description = "Quantum query bounds for specific problems, built on the QuantumQueryComplexity library"
-defaultTargets = ["Triangle", "QuantumQueryProblemsChecks"]
+defaultTargets = ["Triangle", "KDistinctness", "QuantumQueryProblemsChecks"]
 
 [[require]]
 name = "QuantumQueryComplexity"
 git = "https://github.com/troyjlee/quantum-query-complexity"
-rev = "4bdefd430ac8a45c36a464c01cf8e6ef40568ca8"
+rev = "a5726dd5c78a683ee7a65481c2f80959a90629cf"
 
 # One library target per problem. Build a single problem with `lake build <Name>`.
 
@@ -14,6 +14,17 @@ rev = "4bdefd430ac8a45c36a464c01cf8e6ef40568ca8"
 name = "Triangle"
 roots = ["QuantumQueryProblems.Triangle"]
 globs = ["QuantumQueryProblems.Triangle.*"]
+
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "KDistinctness"
+roots = ["QuantumQueryProblems.KDistinctness"]
+globs = ["QuantumQueryProblems.KDistinctness.*"]
 
 [lean_lib.leanOptions]
 pp.unicode.fun = true
