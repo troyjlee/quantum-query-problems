@@ -469,16 +469,6 @@ theorem choose_mul_sum_normSq_pairCoef_le {t : ℕ} (α : (Fin n → ZMod q) →
 
 /-! ## Records -/
 
-/-- `recLe t` is idempotent for the uniform distribution on `Z_qⁿ`. -/
-theorem recLe_mul_recLe_unifZ (t : ℕ) :
-    (unifZ n q).recLe t * (unifZ n q).recLe t = (unifZ n q).recLe t := by
-  refine recLe_mul_eq_self_of isFullProduct_uniform fun S hS => ?_
-  rw [recLe, Matrix.mul_sum]
-  refine sum_eq_zero fun S' hS' => recProj_mul_recProj isFullProduct_uniform ?_
-  rintro rfl
-  simp only [mem_filter, mem_univ, true_and] at hS'
-  omega
-
 /-! ## Anti-concentration -/
 
 /-- **Element Distinctness, anti-concentration** [Bel26, Theorem 5.2]: for `t + 4 ≤ n`, the
@@ -498,7 +488,7 @@ theorem ed_antiConc [Fact (2 ≤ n)] {t : ℕ} (ht : t + 4 ≤ n) :
   have hφ' : Matrix.toLin' (X * (unifZ n q).recLe t) v = X *ᵥ ϕ := by
     rw [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
   have hϕ : (unifZ n q).recLe t *ᵥ ϕ = ϕ := by
-    rw [hϕdef, Matrix.mulVec_mulVec, recLe_mul_recLe_unifZ]
+    rw [hϕdef, Matrix.mulVec_mulVec, recLe_mul_recLe isFullProduct_uniform]
   have hα : ∀ σ, t < (zsupp σ).card → fourierCoeff ϕ σ = 0 :=
     fun σ hσ => fourierCoeff_eq_zero_of_recLe hϕ hσ
   rw [hφ']
@@ -584,17 +574,11 @@ theorem foldSq_bot_univ (α : (Fin n → ZMod q) → ℂ) :
   exact card_le_one.2 fun σ hσ σ' hσ' =>
     eq_of_blockSum_bot_eq ((mem_filter.1 hσ).2.trans (mem_filter.1 hσ').2.symm)
 
-/-- The squared norm of a joint vector is the sum of the squared norms of its columns. -/
-theorem jNormSq_eq_sum_qNormSq_col {X A : Type} [Fintype X] [Fintype A] (f : JVec X A) :
-    jNormSq f = ∑ a, qNormSq (fun x => f x a) := by
-  simp only [jNormSq, qNormSq]
-  exact sum_comm
-
 /-- **The transfer operator of `M◦₁` preserves norms** [Bel26, (3.30)]: `‖Υ◦₁ ψ‖ = ‖ψ‖`. -/
 theorem jNormSq_xferOp_unitPart_mul {B : Type} [Fintype B] (ψ : JVec (unifZ n q).Supp B) :
     jNormSq (xferOp (unifZ n q) (relaxedDist (unitPart (n := n)) q) rRead * ψ) = jNormSq ψ := by
   have h := jNormSq_knowOp_mul (unitPart (n := n)) (fun _ => Set.univ) univ ψ
-  simp only [mem_univ, ↓reduceIte, knowOp_univ] at h
+  simp only [mem_univ, ↓reduceIte, knowOp_univ isFullProduct_uniform] at h
   rw [h, jNormSq_eq_sum_qNormSq_col ψ]
   simp [unitPart, foldSq_bot_univ, qNormSq_eq_sum_fourierCoeff]
 
@@ -671,24 +655,6 @@ theorem card_fin_div_card_pairIdx [Fact (2 ≤ n)] :
   field_simp
 
 /-! ## Unit norm of the phase-model joint states -/
-
-/-- The state of the phase-oracle model is a unit vector. -/
-theorem isQState_zqState_ed {O W : Type} [Fintype W] [DecidableEq W]
-    (A : QAlg (Fin n) (ZMod q) O W) (a : Fin n → ZMod q) (t : ℕ) : IsQState (zqState A a t) := by
-  induction t with
-  | zero => exact IsQState.mulVec (A.step_unitary 0) A.init_isQState
-  | succ t ih =>
-    rw [zqState_succ]
-    exact IsQState.mulVec (A.step_unitary (t + 1))
-      (IsQState.mulVec (phaseZqOracleMat_mem_unitaryGroup a) ih)
-
-/-- A phase-model joint state is a unit vector. -/
-theorem jNormSq_jointZqState_ed {Ω : Type} [Fintype Ω] [DecidableEq Ω] (ρ : FinDist Ω)
-    (read : Ω → Fin n → ZMod q) {O W : Type} [Fintype W] [DecidableEq W]
-    (A : QAlg (Fin n) (ZMod q) O W) (t : ℕ) : jNormSq (ρ.jointZqState read A t) = 1 := by
-  rw [jNormSq_eq_sum_wvec, ← ρ.sum_mass_supp]
-  refine sum_congr rfl fun x _ => ?_
-  rw [jointZqState, wvec_ofWvec, (isQState_zqState_ed A _ t : qNormSq _ = 1), mul_one]
 
 /-! ## The four theorems -/
 
@@ -768,7 +734,7 @@ theorem ed_knowledge [Fact (2 ≤ n)] {O W : Type} [Fintype W] [DecidableEq W]
     intro j hj
     have hjt : j + 1 ≤ t := mem_range.1 hj
     have hR := recLe_mul_jointZqState isFullProduct_uniform A j
-    have h1 := jNormSq_jointZqState_ed (unifZ n q) id A j
+    have h1 := (unifZ n q).jNormSq_jointZqState id A j
     have hO : jNormSq (jOracle phaseZqOracleMat (fun x : (unifZ n q).Supp =>
         (x : Fin n → ZMod q)) ((unifZ n q).jointZqState id A j)) = 1 := by
       rw [← jNorm_sq, jNorm_jOracle_of_mem_unitaryGroup phaseZqOracleMat_mem_unitaryGroup,
@@ -1078,7 +1044,7 @@ theorem theorem_6_10_zq (hn : 2 ≤ n) (hq : n ^ 2 ≤ q) {W : Type} [Fintype W]
   have hn0 : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have ht0 : (0 : ℝ) ≤ t * Real.sqrt t := by positivity
   have havg1 : avg ≤ 1 :=
-    avg_le_one _ _ (fun _ => goodProb_le_one _ _ (isQState_zqState_ed A _ t))
+    avg_le_one _ _ (fun _ => goodProb_le_one _ _ (zqState_isQState A _ t))
   by_cases hbig : (n : ℝ) ≤ 8 + 6 * t * Real.sqrt t
   · calc Real.sqrt avg ≤ 1 := Real.sqrt_le_one.mpr havg1
       _ ≤ (8 + 6 * t * Real.sqrt t) / n := by rw [le_div_iff₀ hn0]; linarith

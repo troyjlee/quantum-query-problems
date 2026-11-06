@@ -188,12 +188,6 @@ theorem foldSq_boundary_le_of_isSplitOff {Q P : Part n} {B : Finset (Fin n)} {i 
 
 /-! ## Lemma 6.6: the query gain -/
 
-/-- The squared norm of a joint vector is the sum of the squared norms of its columns. -/
-private lemma jNormSq_eq_sum_col {X A : Type} [Fintype X] [Fintype A] (f : JVec X A) :
-    jNormSq f = ∑ a, qNormSq (fun x => f x a) := by
-  simp only [jNormSq, qNormSq]
-  exact sum_comm
-
 /-- `qNormSq_knowOp_mulVec` with all types. -/
 private lemma qNormSq_knowOp_mulVec_univ {M : Type} [Fintype M] [DecidableEq M] [Nonempty M]
     (part : M → Part n) (F : M → Set (Finset (Fin n))) (ϕ : (unifZ n q).Supp → ℂ) :
@@ -250,7 +244,7 @@ theorem jNormSq_gainOp_le_of_isSplitOff {M₂ M₁ : Type} [Fintype M₂] [Decid
         (fun S hS => hS.1 ((subset_insert_iff_of_notMem hμ).1 hS.2)) α)
   have hM₁ : (0 : ℝ) < Fintype.card M₁ := by exact_mod_cast Fintype.card_pos
   have hM₂ : (0 : ℝ) < Fintype.card M₂ := by exact_mod_cast Fintype.card_pos
-  rw [jNormSq_eq_sum_col, jNormSq_eq_sum_col, mul_sum]
+  rw [jNormSq_eq_sum_qNormSq_col, jNormSq_eq_sum_qNormSq_col, mul_sum]
   refine sum_le_sum fun p _ => ?_
   obtain ⟨o, b⟩ := p
   cases o with
@@ -443,7 +437,7 @@ theorem jNormSq_knowOp_singleton_le {Mu Mh : Type} [Fintype Mu] [DecidableEq Mu]
     simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct] using congrFun (congrFun hψ x) b
   have h1 := jNormSq_knowOp_mul partH (hlKnow hlH) univ ψ
   have h2 := jNormSq_knowOp_mul partU (fun _ => Set.univ) univ ψ
-  simp only [mem_univ, ↓reduceIte, knowOp_univ] at h1 h2
+  simp only [mem_univ, ↓reduceIte, knowOp_univ isFullProduct_uniform] at h1 h2
   rw [h1, h2]
   have hX : ∀ b, ∑ μ, foldSq (partH μ) (hlKnow hlH μ) (fourierCoeff fun x => ψ x b)
       ≤ t * ∑ ν, foldSq (partU ν) Set.univ (fourierCoeff fun x => ψ x b) := fun b =>

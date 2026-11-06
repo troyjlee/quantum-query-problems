@@ -59,7 +59,7 @@ inputs the pair is the only valid output. The bounds hold for every finite works
 | Def. 4.7, finding `k` equal elements | `KEqualOut`, `IsKEqual` | As in the paper |
 | Def. 6.1, highlighted partitions and their knowledge | `hlKnow`, `isKnowledgeSystem_hlKnow` | Change of statement (collections) |
 | Def. 6.3, splitting off | `IsSplitOff` | As in the paper |
-| Prop. 4.5, Claim 4.6, Parseval (4.5) | `qNormSq_knowOp_mulVec`, `jNormSq_knowOp_mul`, with `fourierCoeff`, `blockSum`, `zsupp`, `foldSq` | As in the paper (stated as a norm identity) |
+| Prop. 4.5, Claim 4.6, Parseval (4.5) | `qNormSq_knowOp_mulVec`, `jNormSq_knowOp_mul`, with `blockSum`, `foldSq` (and the library's `fourierCoeff`, `zsupp`) | As in the paper (stated as a norm identity) |
 | Lemma 5.3, local alterations | `local_alterations` | Change of statement (counting core) |
 | Thm. 5.2, anti-concentration | `ed_antiConc`: `γ = √(2/C(n−2−t,2))` for `t + 4 ≤ n` | Explicit constant |
 | Claim 6.4 | `foldSq_boundary_le_of_isSplitOff` | As in the paper |
@@ -82,7 +82,15 @@ inputs the pair is the only valid output. The bounds hold for every finite works
 - The transfer operator and knowledge: `xferOp`, `knowOp`, `boundary`, `gainOp`,
   `IsKnowledgeSystem`.
 - The phase oracle over `Z_q`: `zqChar`, `fourierVec`, `phaseZqOracleMat`, `zqState`,
-  `zqSuccessProbOn`, `jointZqState`, `avgZqSuccessProb`, `isSectorLocal_phaseZqOracleMat`.
+  `zqSuccessProbOn`, `jointZqState`, `avgZqSuccessProb`, `isSectorLocal_phaseZqOracleMat`; the
+  unit-norm facts `zqState_isQState` and `FinDist.jNormSq_jointZqState`.
+- Fourier analysis on `Z_qⁿ` (`Quantum/Records/ZqFourier.lean`): character orthogonality and
+  Parseval for character sums; the Fourier coefficients `fourierCoeff ϕ σ = ⟨σ̂|ϕ⟩` and the
+  support `zsupp σ`; Fourier inversion and Parseval `qNormSq_eq_sum_fourierCoeff`; the record
+  projections `recIn_mulVec_fourierVec` [Bel26, (3.20)] and the knowledge operator
+  `knowOp_mulVec_apply` in the Fourier basis; `fourierCoeff_eq_zero_of_recLe`.
+- Small facts on records: `recLe_mul_recLe`, `recIn_univ`, `knowOp_univ`, and
+  `jNormSq_eq_sum_qNormSq_col`.
 - The knowledge bound in the phase model, [Bel26, Corollary 3.24]:
   `FinDist.jNorm_knowOp_jointZqState_le`; the record-count bound `recLe_mul_jointZqState`.
 - The framework, [Bel26, Lemma 3.18]: `FinDist.sqrt_avgZqSuccessProb_le_of_knowledge`, with
