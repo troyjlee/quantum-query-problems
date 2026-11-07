@@ -1,0 +1,19 @@
+import QuantumQueryProblems.GraphCollision.Basic
+import QuantumQueryProblems.GraphCollision.Reductions
+import QuantumQueryProblems.GraphCollision.Lower.Incidence
+import QuantumQueryProblems.GraphCollision.Lower.Parameters
+
+/-!
+# Graph collision
+
+Quantum query bounds for graph collision on a known graph, after Cornelissen, Gilani, Kintali,
+Le Gall, Patro and Zhou, *Breaking the quantum barriers for Graph Collision*, arXiv:2611.05356v1.
+The plan is `docs/graph-collision/FORMALIZATION_PLAN.md`.
+
+* The shared layer (`QuantumQueryProblems.GraphCollision`): the problem, marked volume
+  (Definition 2.1, Lemma 2.2), and the bipartite double cover (Lemma 2.3).
+* The lower bound (`QuantumQueryProblems.GraphCollision.Lower`): the point–line incidence graph
+  over a finite field and the parameters (6.1). The adversary construction of Section 6, Theorem
+  6.1 and Theorem 1.2 are later milestones.
+* The upper bound (Theorem 1.1, `Õ(n^{11/17})`) is a later track.
+-/
