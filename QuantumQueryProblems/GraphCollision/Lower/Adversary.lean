@@ -147,20 +147,20 @@ theorem norm_weightD_le_one (k : ℕ) : ‖weightD F k‖ ≤ 1 := by
 /-! ## Lemma 6.4 -/
 
 /-- The identity matrix has `L²` operator norm at most one. -/
-private lemma norm_one_matrix_le {n : Type*} [Fintype n] [DecidableEq n] :
+theorem norm_one_matrix_le {n : Type*} [Fintype n] [DecidableEq n] :
     ‖(1 : Matrix n n ℝ)‖ ≤ 1 := by
   rw [← diagonal_one, l2_opNorm_diagonal]
   exact (pi_norm_le_iff_of_nonneg zero_le_one).2 fun _ => by simp
 
 /-- An isometry (`Uᵀ U = 1`) has `L²` operator norm at most one. -/
-private lemma norm_le_one_of_transpose_mul {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
+theorem norm_le_one_of_transpose_mul {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {U : Matrix m n ℝ} (hU : Uᵀ * U = 1) : ‖U‖ ≤ 1 := by
   have h := l2_opNorm_conjTranspose_mul_self U
   rw [conjTranspose_eq_transpose_of_trivial, hU] at h
   nlinarith [norm_one_matrix_le (n := n), norm_nonneg U]
 
 /-- `‖A M B‖ ≤ ‖M‖` when `A` and `B` have `L²` operator norm at most one. -/
-private lemma norm_mul_mul_le {l m n o : Type*} [Fintype l] [Fintype m] [Fintype n] [Fintype o]
+theorem norm_mul_mul_le {l m n o : Type*} [Fintype l] [Fintype m] [Fintype n] [Fintype o]
     [DecidableEq m] [DecidableEq n] [DecidableEq o] {A : Matrix l m ℝ} {M : Matrix m n ℝ}
     {B : Matrix n o ℝ} (hA : ‖A‖ ≤ 1) (hB : ‖B‖ ≤ 1) : ‖A * M * B‖ ≤ ‖M‖ :=
   calc ‖A * M * B‖ ≤ ‖A * M‖ * ‖B‖ := l2_opNorm_mul _ _
@@ -169,7 +169,7 @@ private lemma norm_mul_mul_le {l m n o : Type*} [Fintype l] [Fintype m] [Fintype
     _ = ‖M‖ := by ring
 
 /-- Conjugating by orthogonal matrices preserves the `L²` operator norm: `‖A M Bᵀ‖ = ‖M‖`. -/
-private lemma norm_mul_mul_transpose_eq {l m n o : Type*} [Fintype l] [Fintype m] [Fintype n]
+theorem norm_mul_mul_transpose_eq {l m n o : Type*} [Fintype l] [Fintype m] [Fintype n]
     [Fintype o] [DecidableEq l] [DecidableEq m] [DecidableEq n] [DecidableEq o]
     {A : Matrix l m ℝ} {B : Matrix o n ℝ} (hA : Aᵀ * A = 1) (hA' : A * Aᵀ = 1)
     (hB : Bᵀ * B = 1) (hB' : B * Bᵀ = 1) (M : Matrix m n ℝ) : ‖A * M * Bᵀ‖ = ‖M‖ := by

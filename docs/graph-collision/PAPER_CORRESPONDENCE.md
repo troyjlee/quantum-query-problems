@@ -7,12 +7,16 @@ Patro and Zhou, *Breaking the quantum barriers for Graph Collision* [CGKLPZ26]
 - Section 2: the problem, Definition 2.1, Lemma 2.2, and the combinatorial part of Lemma 2.3;
 - the start of Section 6: the point–line incidence graph `G_q` and the parameter conditions (6.1);
 - Section 6.1: the input distributions, the bases of Lemma 6.2, the planting map and Lemma 6.3,
-  the adversary matrix `Γ` and its numerator, Lemma 6.4.
+  the adversary matrix `Γ` and its numerator, Lemma 6.4;
+- Section 6.2 up to the counting: Lemma 6.5 (the local query projections), Lemma 6.6 with an
+  explicit constant, the weight identity, and (6.5)–(6.6), which reduce the denominator to the
+  term `‖E_v D‖`.
 
 The rectangular adversary bound, Lemma 2.10, is general and belongs in the library, where it is
 merged (`QuantumQueryComplexity.Quantum.LowerBound.Rect`). This repository does not use it yet.
-The denominator (Section 6.2), Theorem 6.1, Theorem 1.2 and the upper bound (Theorem 1.1) are later
-milestones; there are no endpoints yet.
+The bound on `‖E_v D‖` by counting (Lemmas 6.7–6.9), Theorem 6.1, Theorem 1.2 and the upper bound
+(Theorem 1.1) are later milestones; there are no endpoints yet. Lemma 6.7 (weighted counting) is
+general and is being added to the library.
 
 Each row is classed as one of:
 
@@ -29,8 +33,10 @@ Unqualified Lean names are in `QuantumQueryProblems.GraphCollision` (Section 2, 
 [`Lower/Parameters`](../../QuantumQueryProblems/GraphCollision/Lower/Parameters.lean),
 [`Lower/Distributions`](../../QuantumQueryProblems/GraphCollision/Lower/Distributions.lean),
 [`Lower/Basis`](../../QuantumQueryProblems/GraphCollision/Lower/Basis.lean),
-[`Lower/Planting`](../../QuantumQueryProblems/GraphCollision/Lower/Planting.lean) and
-[`Lower/Adversary`](../../QuantumQueryProblems/GraphCollision/Lower/Adversary.lean)).
+[`Lower/Planting`](../../QuantumQueryProblems/GraphCollision/Lower/Planting.lean),
+[`Lower/Adversary`](../../QuantumQueryProblems/GraphCollision/Lower/Adversary.lean),
+[`Lower/QueryProjections`](../../QuantumQueryProblems/GraphCollision/Lower/QueryProjections.lean) and
+[`Lower/IndexCount`](../../QuantumQueryProblems/GraphCollision/Lower/IndexCount.lean)).
 
 Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 [changes of statement](#changes-of-statement), [constants](#constants), [checks](#checks).
@@ -88,6 +94,15 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 | §6.1, rows positive, columns negative | `posRead`, `negRead`, `graphCollision_posRead`, `graphCollision_negRead`, `posRead_injective` | As in the paper |
 | §6.1, `C e∅ = 0`, `D e∅ = e∅`, `‖D‖ ≤ 1`, `‖Γ‖ = ‖Γ̃‖` | `corrC_mulVec_single_empty`, `weightD_mulVec_single_empty`, `tildeGamma_mulVec_single_empty`, `norm_weightD_le_one`, `norm_adversaryGamma` | As in the paper |
 | Lemma 6.4, `‖Γ‖ = Ω(q √(log q))` | `sqrt_le_norm_tildeGamma`, `sqrt_le_norm_adversaryGamma` (`√(q³ r r̄) ≤ ‖Γ̃‖ = ‖Γ‖`) | Change of statement (before the parameters; see below) |
+| Lemma 6.5, line queries: `I − z zᵀ` on two coordinates, `z = (√r̄, −√r)` | `lineCoef`, `negProj_line_apply`, `posProjBlock_line_apply` | Change of statement (entry formulas; see below) |
+| Lemma 6.5 and (6.7), point queries: `m mᵀ` on each block, `m = √p z_F ⊕ √p̄` | `pointCoef`, `negProj_point_apply`, `posProjBlock_point_apply` | Change of statement (entry formulas; see below) |
+| Lemma 6.5, the fixed bits of `µ_{aℓ}` | `posProjBlock_planted_point`, `posProjBlock_planted_line` (identity), `posProjBlock_point_on_line`, `posProjBlock_line_through` (zero) | As in the paper |
+| §6.2, the number of indices `N = diag(\|S\| + \|T\|)` | `indexCount` | As in the paper |
+| Lemma 6.6, `‖Π⁻_v N − N Π⁻_v‖ = O(√p (1 + q r))` | `norm_negProj_commutator_le` (`≤ 2 √p (1 + q r)` when `r ≤ p`); `sum_zF_sq_mul_card_sub_one_sq` (the binomial second moment), `le_of_balance` (`r ≤ p`) | Explicit constant |
+| §6.2, the weight identity `Π D − D Π = −(1/k) D (Π N − N Π) D` | `commutator_weightD` (for every matrix `P`) | As in the paper |
+| (6.5), `‖Γ ∘ Δ_v‖ = ‖Π⁺_v Γ̃ − Γ̃ Π⁻_v‖` | `queryMask`, `norm_hadamard_queryMask` | Change of statement (local mask; see below) |
+| §6.2, the two contributions, `E_v = Π⁺_v (B + C) − (B + C) Π⁻_v` | `queryErr`, `posProj_mul_tildeGamma_sub` | As in the paper |
+| (6.6), `‖Γ ∘ Δ_v‖/‖Γ‖ ≤ ‖E_v D‖/‖Γ‖ + O(√p (1 + q r)/k)` | `norm_hadamard_queryMask_le`, `norm_hadamard_queryMask_le_count` | Change of statement (multiplied by `‖Γ‖`; see below) |
 
 ## Changes of statement
 
@@ -128,6 +143,25 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   `Ω(q √(log q))`; that step comes with Theorem 6.1. The bound on `‖Γ̃‖` reads one column and
   needs only `r < 1`, `0 < p` and the balance identity; the equality `‖Γ̃‖ = ‖Γ‖` uses the
   orthogonality of the bases and so all of `0 < r, p < 1`.
+- **Lemma 6.5 as entry formulas.** Each query projection is stated entry by entry, as
+  `[i and j in the same block] · (block entry)`, where the block of an index is given by an
+  explicit base: `(S, T ∖ {h})` for a line query `h`, `(S ∖ {u}, T ∖ N(u))` for a point query `u`.
+  So the paper's local blocks are exhaustive and pairwise orthogonal by construction. For a line
+  `h ∈ N(S)` the column of `(S, T)` is zero. On the positive space of `(a, ℓ)` the point formula
+  deletes the lines of `N(a)` from `F` (`pointCoef r p (linesThrough a)`), and the six cases (the
+  point `a`, the other points on `ℓ`, the points off `ℓ`; the line `ℓ`, the other lines through
+  `a`, the lines not through `a`) are exhaustive.
+- **Lemma 6.6.** The hypothesis is `r ≤ p` instead of the paper's parameters; the balance identity
+  gives it (`le_of_balance`). Lemma 6.5 and (6.5)–(6.6) assume only `r, p ∈ (0, 1)`, and `k ≥ 1`
+  where `D⁻¹` appears.
+- **The local mask in (6.5).** `queryMask F v` is `Δ_v(y, x) = 1[y_v ≠ x_v]` on the rows and columns
+  of `Γ`. It has the same definition as the library's `rectDOn posRead negRead v`, which the pinned
+  library revision does not have yet; the identification `queryMask F v = rectDOn posRead negRead v`
+  (by `rfl`) comes with the library update.
+- **(6.6) multiplied by `‖Γ‖`.** The paper divides by `‖Γ‖`, positive by Lemma 6.4. Here the bound
+  is `‖Γ ∘ Δ_v‖ ≤ ‖E_v D‖ + ‖Γ‖ ‖Π⁻_v N − N Π⁻_v‖ / k`, which needs no positivity and no bound on
+  `‖B + C‖` (it uses `(B + C) D = Γ̃`, `‖Γ̃‖ = ‖Γ‖` and `‖D‖ ≤ 1`). With Lemma 6.6 it becomes
+  `‖Γ ∘ Δ_v‖ ≤ ‖E_v D‖ + ‖Γ‖ · 2 √p (1 + q r) / k`.
 
 ## Constants
 
@@ -145,10 +179,15 @@ The binding condition is `4r ≤ p`. The sufficient condition `((q − 1)/q) ln 
 `q = 2^16` and holds from `2^17`. The later milestones may need a larger threshold for their own
 estimates; Theorem 6.1's threshold will be the maximum.
 
+**Lemma 6.6's constant `2`** comes from the paper's argument: on a point block, `Π⁻_u = m mᵀ` with
+`‖m‖ = 1`, and the commutator of `m mᵀ` with the shifted diagonal `N − c` is `m wᵀ − w mᵀ`, of norm at
+most `2 ‖w‖`, where `‖w‖² = p E[(j − 1)²] = p (1 − |F| r + |F|(|F| − 1) r²) ≤ p (1 + q r)²`
+(`j ∼ Bin(|F|, r)`, `|F| ≤ q`). On a line block the commutator has norm `√(r r̄) ≤ √p`.
+
 ## Checks
 
 - [`Test/GraphCollisionAxioms.lean`](../../QuantumQueryProblems/Test/GraphCollisionAxioms.lean):
-  every declaration of the eight modules depends only on `propext`, `Classical.choice` and
+  every declaration of the ten modules depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins on the results above.
 - [`Test/GraphCollisionExamples.lean`](../../QuantumQueryProblems/Test/GraphCollisionExamples.lean):
   the definitions on tiny graphs:

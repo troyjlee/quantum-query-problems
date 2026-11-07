@@ -9,7 +9,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/GraphCollisionAxioms.lean
 
-Every declaration of the eight modules under `QuantumQueryProblems/GraphCollision/` may depend only
+Every declaration of the ten modules under `QuantumQueryProblems/GraphCollision/` may depend only
 on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check,
 including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no
 declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.GraphCollision`
@@ -21,7 +21,8 @@ marked volume (Definition 2.1, Lemma 2.2), the bipartite double cover (Lemma 2.3
 part), the point–line incidence graph of Section 6, the parameter conditions (6.1), and the
 adversary matrix of Section 6.1: the distributions and their supports, Lemma 6.2 (orthonormality,
 completeness, `U±` orthogonal), (6.2), (6.3), Lemma 6.3 with the projection identities, the rows
-and columns of `Γ`, and Lemma 6.4.
+and columns of `Γ`, Lemma 6.4, and Section 6.2 up to the counting: Lemma 6.5 (the local query
+projections), Lemma 6.6 with its explicit constant, the weight identity, and (6.5)–(6.6).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -34,7 +35,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Lower.Distributions,
     QuantumQueryProblems.GraphCollision.Lower.Basis,
     QuantumQueryProblems.GraphCollision.Lower.Planting,
-    QuantumQueryProblems.GraphCollision.Lower.Adversary]
+    QuantumQueryProblems.GraphCollision.Lower.Adversary,
+    QuantumQueryProblems.GraphCollision.Lower.QueryProjections,
+    QuantumQueryProblems.GraphCollision.Lower.IndexCount]
   pins [
     QuantumQueryProblems.GraphCollision.graphCollision_eq_true_iff,
     QuantumQueryProblems.GraphCollision.not_hasCollision_iff,
@@ -85,4 +88,20 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Lower.norm_weightD_le_one,
     QuantumQueryProblems.GraphCollision.Lower.norm_adversaryGamma,
     QuantumQueryProblems.GraphCollision.Lower.sqrt_le_norm_tildeGamma,
-    QuantumQueryProblems.GraphCollision.Lower.sqrt_le_norm_adversaryGamma]
+    QuantumQueryProblems.GraphCollision.Lower.sqrt_le_norm_adversaryGamma,
+    QuantumQueryProblems.GraphCollision.Lower.negProj_line_apply,
+    QuantumQueryProblems.GraphCollision.Lower.negProj_point_apply,
+    QuantumQueryProblems.GraphCollision.Lower.posProjBlock_planted_point,
+    QuantumQueryProblems.GraphCollision.Lower.posProjBlock_planted_line,
+    QuantumQueryProblems.GraphCollision.Lower.posProjBlock_point_on_line,
+    QuantumQueryProblems.GraphCollision.Lower.posProjBlock_line_through,
+    QuantumQueryProblems.GraphCollision.Lower.posProjBlock_line_apply,
+    QuantumQueryProblems.GraphCollision.Lower.posProjBlock_point_apply,
+    QuantumQueryProblems.GraphCollision.Lower.sum_zF_sq_mul_card_sub_one_sq,
+    QuantumQueryProblems.GraphCollision.Lower.le_of_balance,
+    QuantumQueryProblems.GraphCollision.Lower.norm_negProj_commutator_le,
+    QuantumQueryProblems.GraphCollision.Lower.commutator_weightD,
+    QuantumQueryProblems.GraphCollision.Lower.norm_hadamard_queryMask,
+    QuantumQueryProblems.GraphCollision.Lower.posProj_mul_tildeGamma_sub,
+    QuantumQueryProblems.GraphCollision.Lower.norm_hadamard_queryMask_le,
+    QuantumQueryProblems.GraphCollision.Lower.norm_hadamard_queryMask_le_count]
