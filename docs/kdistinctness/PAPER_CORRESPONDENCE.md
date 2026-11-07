@@ -1,12 +1,11 @@
-# Element Distinctness search lower bound: correspondence with the paper
+# Element Distinctness and k-distinctness search lower bounds: correspondence with the paper
 
 This document maps the `KDistinctness` library target to Belovs, *Tight Quantum Lower Bound for
-k-Distinctness* [Bel26] (FOCS 2026, arXiv:2604.05133v2). It covers the Element Distinctness
-case `k = 2`: Section 4 (the Equal Element Problem), Section 5.1 (anti-concentration),
-Sections 6.1–6.3 (highlighted partitions, the two lemmata, Element Distinctness) and
-Theorem 6.10. The general k-distinctness bound (Theorem 5.4, Sections 6.4–6.5, Theorem 6.16) is
-a later goal; the shared machinery below is stated for general partitions so that it can be
-reused there.
+k-Distinctness* [Bel26] (FOCS 2026, arXiv:2604.05133v2). It covers Section 4 (the Equal Element Problem), Section 5
+(anti-concentration, Theorems 5.2 and 5.4), Sections 6.1–6.3 (highlighted partitions, the two
+lemmata, Element Distinctness, Theorem 6.10) and Sections 6.5–6.6 (the refined query gain,
+k-distinctness, Theorems 6.15 and 6.16). Section 6.4, the first attempt at 3-distinctness, only
+motivates Section 6.5 and is not formalized.
 
 Each row is classed as one of:
 
@@ -48,6 +47,26 @@ inputs the pair is the only valid output. The bounds hold for every finite works
 `t`. `√σ ≤ (8 + 6t^{3/2})/n` gives `σ ≤ 2(64 + 36 t³)/n²`, which is the paper's
 `O(1/n² + T³/n²)`.
 
+[Bel26] Theorem 6.16: for constant `k` and `q = Ω(n²)`, solving the search version of
+k-distinctness with constant success needs `Ω(n^{(3·2^{k−2}−1)/(2^k−1)})` queries, even when the
+input has exactly one `k`-tuple of equal elements and the number of `ℓ`-tuples is known for every
+`ℓ < k`. Below `β = (3·2^{k−2}−1)/(2^k−1)` and `D = k·2^{k+3}`.
+
+| Lean | Statement |
+| --- | --- |
+| `theorem_6_16_zq` | Phase oracle, `k ≥ 2`, `n ≥ (8k)^{3k}`, `q ≥ n²`: success `2/3` on every input with exactly one `k`-subset of equal elements forces `n^β/D^{k+1} ≤ t` |
+| `theorem_6_16_std` | Value oracle: `n^β/(2D^{k+1}) ≤ t` |
+| `theorem_6_16_profile_zq` | One orbit (a hard partition `P₀` with `m ≥ 4k`), average over its strict inputs, phase oracle: `√σ ≤ √(2k(4k)^k n^{k−1}/m^k) + 2D^k t^{2−2^{1−k}}/m^{3/2−2^{1−k}}` |
+| `theorem_6_16_profile_std` | The same, value oracle, with `8D^k` |
+| `theorem_6_16_profile_zq_two_thirds` | One orbit, `13k(4k)^k n^{k−1} ≤ m^k`: success `2/3` on its strict inputs forces `m^β/(5D^k) ≤ t` |
+| `theorem_6_16_profile_std_two_thirds` | The same, value oracle: `m^β/(10D^k) ≤ t` |
+| `kd_exponent_eq` | `β = 3/4 − 1/(4(2^k−1))` |
+
+The orbit forms are the "even if" part of Theorem 6.16: the strict inputs of one orbit are the
+strings with exactly the numbers of `ℓ`-tuples of `P₀`. `theorem_6_16_zq` is proved from them
+with the hard partition of `exists_isKDPart` (one `k`-block, `⌊n/k²⌋` blocks of each size
+`2, …, k−1`, singletons elsewhere).
+
 ## The correspondence
 
 | [Bel26] | Lean | Class |
@@ -73,6 +92,23 @@ inputs the pair is the only valid output. The bounds hold for every finite works
 | Prop. 4.4 for Element Distinctness | `ed_strict_le_relaxed_zq` (factor `2` for `q ≥ n²`) | Explicit constant, change of proof |
 | Thm. 6.10 | the four endpoints above | Explicit constant, change of statement |
 | §6.3, the collections `M₂`, `M₁`, `M◦₁` | `PairIdx`, `pairPart`, `pairHl`; `singlePart`, `singleHl`; `unitPart` | As in the paper |
+| Def. 5.1, orbit | `Orbit P₀` (the partitions with the block-size profile `Part.profile` of `P₀`), `ProfColl` | Change of statement (profiles) |
+| §6.1, the collections `M_k`, `M_ℓ`, `M◦_ℓ` | `Orbit P₀` with `kKnow k`; `HlColl P₀ k ℓ` (profile `splitProfile`); `UColl P₀ k ℓ` | As in the paper |
+| §6.1, the partition `μ_k` | `IsKDPart k m P₀`, `exists_isKDPart` | Explicit constant |
+| Claim 6.5 | `succ_mul_card_hlColl`, `mul_card_orbit`, `card_hlColl` (exact identities) | Explicit constant |
+| Def. 4.2, strict problem (every orbit) | `levelPart`, `IsStrictFor`; `IsUniqueKEqual` (Def. 4.8) | As in the paper |
+| §4.3, knowledge of finding `k` equal elements | `kKnow`, `isKnowledgeSystem_kKnow` | As in the paper |
+| Thm. 5.4, anti-concentration with singletons | `antiConc_singletons`: `γ² = k 2^b n^{k−1}/C(s−t,k)` for `t + k ≤ s` | Explicit constant, change of proof |
+| Def. 6.11, Claim 6.12 | `hlXi`, `knowOp_boundary_eq_zero_of_not_hlXi` | As in the paper |
+| Lemma 6.13 | library `FinDist.jNormSq_knowOp_jOracle_sub_le` (with `xiMask`) | As in the paper |
+| Lemma 6.14 | `jNormSq_xiMask_knowOp_le`: `‖ΞΥ⁺_ℓψ'_t‖² ≤ k4^k/m`, `1 ≤ ℓ ≤ k−1` | Explicit constant, change of statement |
+| (6.17) | `kd_knowOp_one_le`: `‖Υ⁺₁ψ'_t‖² ≤ t/m` | Explicit constant |
+| Cor. 6.7, general `k` | `kd_gainOp_le`, `kd_gainOp_top_le`: `‖Ψ^∂_{ℓ+1}ψ‖² ≤ (k/m)‖Υ⁺_ℓψ‖²` | Explicit constant |
+| Thm. 6.15 (the induction) | `kd_knowledge_level`: `‖Υ⁺_ℓψ'_t‖² ≤ D^{ℓ−1}(t/m)^{2−2^{1−ℓ}}`, `t ≤ m` | Explicit constant, change of statement |
+| Thm. 6.15 | `kd_knowledge`: `‖Υ⁺_kψ'_t‖ ≤ D^k t^{2−2^{1−k}}/m^{3/2−2^{1−k}}`, `t ≤ m` | Explicit constant, change of statement |
+| Lemma 3.18 for k-distinctness | `kd_relaxed_zq` | Explicit constant |
+| Prop. 4.4, every orbit | `strict_le_relaxed_zq` (factor `2` for `q ≥ n²`, `k ≥ 1`) | Explicit constant, change of proof |
+| Thm. 6.16 | the endpoints above | Explicit constant, change of statement |
 
 ## Results used from the library
 
@@ -114,8 +150,26 @@ inputs the pair is the only valid output. The bounds hold for every finite works
   2-subset of equal values. Valid outputs are the pairs of equal elements.
 - **Theorem 6.10** is stated as an explicit bound on `√σ` for every `t`, with `q ≥ n²` in place
   of `q = Ω(n²)`, and in the two-thirds forms for `n ≥ 30`.
+- **Orbits** (k-distinctness). Two partitions of `[n]` lie in the same `S_n`-orbit iff they have
+  the same multiset of block sizes, so an orbit is the type of partitions with a given profile.
+  No group action is formalized. The collections `M_k`, `M_ℓ`, `M◦_ℓ` of Section 6.1 are concrete
+  types, and the counting of Claim 6.5 is proved exactly, by splitting and merging blocks.
+- **Lemma 6.14** is stated for the algorithm states `ψ'_t`, as in the paper, and holds for
+  `1 ≤ ℓ ≤ k − 1` (the paper needs `2 ≤ ℓ ≤ k − 1`).
+- **Theorem 6.15** is stated for `t ≤ m`: the paper's `O(·)` proof uses `(t+1)/n ≤ 1`. The
+  endpoints treat larger `t` separately, where the bound exceeds `1`.
+- **Theorem 6.16** is stated with `q ≥ n²`, `n ≥ (8k)^{3k}` and explicit constants, both for one
+  orbit (the "even if" form) and for all inputs with exactly one `k`-subset of equal elements.
 
 ## Changes of proof
+
+- **Theorem 5.4.** The alterations `J ⊆ ρ ∪ D` are indexed by swaps: `X ⊆ ρ` and `Y ⊆ D` with
+  `|X| = |Y|`, giving `J = (ρ \ X) ∪ Y`. Then `μ_J` is the image of `μ` under the involution that
+  exchanges `X` and `Y`, which keeps the profile, and `τ_J` is `τ` composed with it. Identity
+  (5.10) is proved exactly, with coefficients `(−1)^i/C(k,i)`.
+- **Proposition 4.4 for every orbit.** As for Element Distinctness: the strict inputs of type `μ`
+  are the lifts of injective block values, `(q)_b` of the `q^b` lifts, and `q^b ≤ 2(q)_b` when
+  `b² ≤ q`.
 
 - **Proposition 4.4.** The paper conditions the relaxed distribution on distinct block values.
   Here the strict average is compared to the relaxed one by an injection of the strict inputs
@@ -127,6 +181,24 @@ inputs the pair is the only valid output. The bounds hold for every finite works
   on a non-dependent index type `PairIdx n × (Fin n → ZMod q)`.
 
 ## Constants
+
+**k-distinctness** (`D = k 2^{k+3}`, `s₁` the number of singletons of `P₀`, `s₁ ≥ m`):
+
+- **Theorem 5.4:** `K = C(s−t,k)` labels, local constant `C = k` (`∑_{J≠ρ} c_J² = k` with
+  `|c_J| = 1/C(k,i)` and `C(k,i)²` sets `J` with `|J ∩ D| = i`), multiplicity `K' ≤ 2^b n^{k−1}`.
+- **Claim 6.5:** `|M_ℓ|/|M_{ℓ+1}| = (ℓ+1)/(s₁+k−ℓ) ≤ k/m` and `|M_{k−1}|/|M_k| = k/(s₁+1) ≤ k/m`.
+- **Lemma 6.14:** inclusion–exclusion gives `|β⁺|² ≤ 2^ℓ ∑_{J⊆B} |β[μ_J,τ_J]|²`; with exact
+  fibre counts and `|M◦_j|/|M_ℓ|` from Claim 6.5, the total is at most `(ℓ+1)4^ℓ/m ≤ k4^k/m`.
+- **Theorem 6.15:** `C_1 = 1` and `C_{ℓ+1} ≤ 2^{k+2}k√C_ℓ + 4kC_ℓ ≤ D C_ℓ`, so `C_ℓ ≤ D^{ℓ−1}`;
+  at the top, `2√(kD^{k−2}) ≤ D^k`.
+- **The orbit endpoints:** for `2t ≤ m`, `C(m−t,k) ≥ (m/(2k))^k` (from `a^k ≤ k^k C(a,k)`); for
+  `2t > m` the bound exceeds `1`. Value queries cost two phase queries each, `(2t)^e ≤ 4t^e`.
+- **Two-thirds forms:** `hnm` makes the first term at most `√(2/13) < 0.4`, and
+  `√(2/3) − 0.4 > 0.4`, so `t ≥ (0.2/D^k)^{1/e} m^{(e−1/2)/e} ≥ m^β/(5D^k)`.
+- **Theorem 6.16:** `n ≥ (8k)^{3k} ≥ 13k(8k³)^k` gives `m ≥ 4k` and `hnm` for the hard partition
+  with `n ≤ 2k²m`, and `m^β ≥ n^β/(2k²)`, `10k² ≤ D`.
+
+**Element Distinctness:**
 
 - **Anti-concentration:** `K = C(n−2−t, 2)` labels (pairs of zero singletons), local constant
   `C = 2` (the QM–AM step (5.8)), multiplicity `K' = 1`, so `γ² = 2/C(n−2−t,2)`.
@@ -155,12 +227,17 @@ inputs the pair is the only valid output. The bounds hold for every finite works
 - The collections are nonempty: `PairIdx n` and `Fin n` for `n ≥ 2` (instances from
   `Fact (2 ≤ n)`), and `Unit`.
 - `C(n−2−t, 2) > 0` for `t + 4 ≤ n`, so `γ` is finite.
+- k-distinctness: the strict inputs of every orbit exist when `n ≤ q`, proved explicitly
+  (`card_isStrictFor_pos`, and in the proofs from the count `|Orbit P₀|·(q)_b`); the collections
+  `M_ℓ`, `M◦_ℓ` are nonempty (`nonempty_hlColl`, `nonempty_uColl`); `C(m−t,k) ≥ 1` for
+  `t + k ≤ m`.
 
 ## Checks
 
-- `QuantumQueryProblems/Test/KDistinctnessAxioms.lean`: every declaration of the six modules
+- `QuantumQueryProblems/Test/KDistinctnessAxioms.lean`: every declaration of the ten modules
   uses only `propext`, `Classical.choice` and `Quot.sound`, with pins on the results above.
-- `QuantumQueryProblems/Test/KDistinctnessEndpoints.lean`: the four endpoints, the nonexistence
-  form, the positivity of the strict-input count and a concrete workspace, restated in full.
+- `QuantumQueryProblems/Test/KDistinctnessEndpoints.lean`: the endpoints of Theorems 6.10 and
+  6.16, the nonexistence forms, the existence of strict inputs and concrete workspaces, restated
+  in full.
 
 Both run in the default build (target `QuantumQueryProblemsChecks`) and directly in CI.

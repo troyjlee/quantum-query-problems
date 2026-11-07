@@ -64,6 +64,20 @@ def Part.profile (P : Part n) : Multiset ℕ := P.parts.val.map Finset.card
 /-- The number of blocks of size `ℓ`. -/
 def Part.numBlocks (P : Part n) (ℓ : ℕ) : ℕ := (P.parts.filter fun B => B.card = ℓ).card
 
+/-- The number of singleton indices is the number of blocks of size `1`. -/
+theorem Part.card_singletons (P : Part n) : P.singletons.card = P.numBlocks 1 := by
+  unfold Part.singletons Part.numBlocks
+  rw [← card_image_of_injective _ singleton_injective]
+  congr 1
+  ext B
+  simp only [mem_image, mem_filter, mem_univ, true_and]
+  constructor
+  · rintro ⟨d, hd, rfl⟩
+    exact ⟨hd, card_singleton d⟩
+  · rintro ⟨hB, hc⟩
+    obtain ⟨d, rfl⟩ := card_eq_one.1 hc
+    exact ⟨d, hB, rfl⟩
+
 /-! ## Orbits -/
 
 /-- **The partitions with profile `s`**: an orbit of the symmetric group on `[n]`
@@ -651,7 +665,7 @@ instance (k : ℕ) : DecidablePred (IsUniqueKEqual (n := n) (q := q) k) := fun x
   unfold IsUniqueKEqual; infer_instance
 
 /-- Two indices lie in the same level set iff the input agrees on them. -/
-private theorem strict_mem_part_levelPart (x : Fin n → ZMod q) (i j : Fin n) :
+theorem mem_part_levelPart (x : Fin n → ZMod q) (i j : Fin n) :
     j ∈ (levelPart x).part i ↔ x i = x j :=
   @Finpartition.mem_part_ofSetoid_iff_rel _ _ i _ (Setoid.ker x) (fun a b => decEq (x a) (x b)) j
 
@@ -672,7 +686,7 @@ theorem IsStrictFor.isUniqueKEqual {k m : ℕ} {P₀ : Part n} (h : IsKDPart k m
         rw [← card_pos, hrc]
         exact lt_of_lt_of_le two_pos h.two_le
       have hsub : r ⊆ (levelPart x).part i := fun j hj =>
-        (strict_mem_part_levelPart x i j).mpr (hr i hi j hj)
+        (mem_part_levelPart x i j).mpr (hr i hi j hj)
       have hpm : (levelPart x).part i ∈ (levelPart x).parts :=
         (levelPart x).part_mem.mpr (mem_univ i)
       have hri := eq_of_subset_of_card_le hsub (hrc ▸ hle _ hpm)
@@ -680,12 +694,12 @@ theorem IsStrictFor.isUniqueKEqual {k m : ℕ} {P₀ : Part n} (h : IsKDPart k m
     · rintro ⟨hB, hrc⟩
       refine ⟨hrc, fun i hi j hj => ?_⟩
       rw [← (levelPart x).part_eq_of_mem hB hi] at hj
-      exact (strict_mem_part_levelPart x i j).mp hj
+      exact (mem_part_levelPart x i j).mp hj
   rw [IsUniqueKEqual, heq, ← Part.numBlocks, ← Part.count_profile, hx,
     Part.count_profile, h.numBlocks_k]
 
 /-- Partitions of `[n]` with the same block of each index are equal. -/
-private theorem strict_part_ext {P Q : Part n} (h : ∀ i, P.part i = Q.part i) : P = Q := by
+theorem Part.ext_of_part {P Q : Part n} (h : ∀ i, P.part i = Q.part i) : P = Q := by
   have key : ∀ (R : Part n) (B : Finset (Fin n)), B ∈ R.parts ↔ ∃ i, R.part i = B :=
     fun R B => ⟨fun hB => let ⟨i, _, hi⟩ := R.part_surjOn hB; ⟨i, hi⟩,
       fun ⟨i, hi⟩ => hi ▸ R.part_mem.mpr (mem_univ i)⟩
@@ -700,9 +714,9 @@ theorem card_isStrictFor_pos (P₀ : Part n) (hq : n ≤ q) :
     rw [Fintype.card_coe, ZMod.card]
     exact (P₀.card_parts_le_card.trans (card_univ.trans (Fintype.card_fin n)).le).trans hq)
   have hlev : levelPart (liftBlocks P₀ g) = P₀ := by
-    refine strict_part_ext fun i => ?_
+    refine Part.ext_of_part fun i => ?_
     ext j
-    rw [strict_mem_part_levelPart, liftBlocks, liftBlocks, g.injective.eq_iff, Subtype.mk.injEq,
+    rw [mem_part_levelPart, liftBlocks, liftBlocks, g.injective.eq_iff, Subtype.mk.injEq,
       P₀.mem_part_iff_part_eq_part (mem_univ j) (mem_univ i), eq_comm]
   exact card_pos.mpr ⟨liftBlocks P₀ g, mem_filter.mpr ⟨mem_univ _, by rw [IsStrictFor, hlev]⟩⟩
 

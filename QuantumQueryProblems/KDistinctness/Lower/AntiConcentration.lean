@@ -837,19 +837,6 @@ private lemma mem_labels {P₀ : Part n} {k : ℕ} {a : Orbit P₀ × (Fin n →
   rw [labels, mem_powersetCard, and_comm]
   simp [subset_iff, Part.singletons]
 
-private lemma card_singletons (P : Part n) : P.singletons.card = P.numBlocks 1 := by
-  unfold Part.singletons Part.numBlocks
-  rw [← card_image_of_injective _ singleton_injective]
-  congr 1
-  ext B
-  simp only [mem_image, mem_filter, mem_univ, true_and]
-  constructor
-  · rintro ⟨d, hd, rfl⟩
-    exact ⟨hd, card_singleton d⟩
-  · rintro ⟨hB, hc⟩
-    obtain ⟨d, rfl⟩ := card_eq_one.1 hc
-    exact ⟨d, hB, rfl⟩
-
 /-- The blocks of the partitions in the orbit of `P₀` have the sizes of the blocks of `P₀`. -/
 private lemma card_le_of_mem_orbit {P₀ : Part n} {b : ℕ} (hb : ∀ B ∈ P₀.parts, B.card ≤ b)
     (μ : Orbit P₀) {B : Finset (Fin n)} (hB : B ∈ μ.1.parts) : B.card ≤ b := by
@@ -879,7 +866,7 @@ private lemma choose_le_card_labels {P₀ : Part n} {k s t : ℕ} {α : (Fin n �
   have hcard := card_filter_add_card_filter_not (s := a.1.1.singletons) (fun d => a.2 d = 0)
   have h1 := card_le_card hsub
   have h2 : s ≤ a.1.1.singletons.card := by
-    rw [card_singletons, ← Part.count_profile, a.1.2, Part.count_profile]
+    rw [Part.card_singletons, ← Part.count_profile, a.1.2, Part.count_profile]
     exact hs
   rw [labels, card_powersetCard]
   exact_mod_cast Nat.choose_le_choose k (by omega)
