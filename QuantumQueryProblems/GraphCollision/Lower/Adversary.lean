@@ -23,8 +23,9 @@ Stacking the blocks of the incident pairs (`stackRows`), (6.4) defines
 negative inputs (`negRead`), as in Lemma 2.10. Distinct rows are distinct inputs
 (`posRead_injective`), so the rows are the union of the positive supports.
 
-Both corrections fix the coordinate `e∅` indexed by `S = T = ∅`: `C e∅ = 0` and `D e∅ = e∅`, so
-`Γ̃ e∅ = B e∅`. Also `‖D‖ ≤ 1`. Since `U⁺` and `U⁻` are orthogonal, `‖Γ‖ = ‖Γ̃‖`.
+Both corrections preserve the image under `B` of the coordinate `e∅` indexed by `S = T = ∅`:
+`C` annihilates `e∅` (`C e∅ = 0`), while `D` fixes it (`D e∅ = e∅`), so `Γ̃ e∅ = B e∅`.
+Also `‖D‖ ≤ 1`. Since `U⁺` and `U⁻` are orthogonal, `‖Γ‖ = ‖Γ̃‖`.
 
 **Lemma 6.4:** `‖Γ‖ = ‖Γ̃‖ ≥ √(q³ r r̄)`. The vector `B e∅` has the coefficient
 `√p r̄^{q/2} = √(r r̄)` at each of the `q³` positive coordinates `(a, ℓ, ∅, ∅)`, and no other
