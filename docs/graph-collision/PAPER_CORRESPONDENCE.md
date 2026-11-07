@@ -125,8 +125,9 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   paper's positive inputs.
 - **Lemma 6.4 before the parameters.** The bound is `√(q³ r (1 − r)) ≤ ‖Γ̃‖ = ‖Γ‖`, for any
   parameters satisfying the balance identity. With `r = ln q/(8q)` it is the paper's
-  `Ω(q √(log q))`; that step comes with Theorem 6.1. The approved statement of `sqrt_le_norm_tildeGamma` keeps the
-  hypotheses `0 < r` and `p < 1`, which its proof does not need.
+  `Ω(q √(log q))`; that step comes with Theorem 6.1. The bound on `‖Γ̃‖` reads one column and
+  needs only `r < 1`, `0 < p` and the balance identity; the equality `‖Γ̃‖ = ‖Γ‖` uses the
+  orthogonality of the bases and so all of `0 < r, p < 1`.
 
 ## Constants
 

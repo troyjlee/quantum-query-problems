@@ -211,12 +211,11 @@ private lemma plantB_emptyIdx (r p : ℝ) (e : IncEdge F) (j : PosIdx e) :
   · simp [hS, Ne.symm hS]
 
 /-- **Lemma 6.4, the numerator bound** [CGKLPZ26]: `‖Γ̃‖ ≥ √(q³ r r̄)`, under the balance
-identity `p r̄^{q−1} = r` and `k ≥ 1`. -/
-theorem sqrt_le_norm_tildeGamma {r p : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (hp0 : 0 < p)
-    (hp1 : p < 1) (hbal : p * (1 - r) ^ (Fintype.card F - 1) = r) {k : ℕ} (hk : 0 < k) :
+identity `p r̄^{q−1} = r` and `k ≥ 1`. Besides these it needs only `r < 1` and `0 < p`: it reads
+one column of `Γ̃` and does not use the orthogonality of the bases. -/
+theorem sqrt_le_norm_tildeGamma {r p : ℝ} (hr1 : r < 1) (hp0 : 0 < p)
+    (hbal : p * (1 - r) ^ (Fintype.card F - 1) = r) {k : ℕ} (hk : 0 < k) :
     √((Fintype.card F : ℝ) ^ 3 * r * (1 - r)) ≤ ‖tildeGamma F r p k‖ := by
-  -- The bound holds without `0 < r` and `p < 1`.
-  have _ : 0 < r ∧ p < 1 := ⟨hr0, hp1⟩
   have hq : 1 ≤ Fintype.card F := Fintype.card_pos
   have hc : (√p * √(1 - r) ^ Fintype.card F) ^ 2 = r * (1 - r) := by
     rw [mul_pow, ← pow_mul, pow_mul', Real.sq_sqrt hp0.le,
@@ -245,7 +244,7 @@ theorem sqrt_le_norm_adversaryGamma {r p : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (hp0
     (hp1 : p < 1) (hbal : p * (1 - r) ^ (Fintype.card F - 1) = r) {k : ℕ} (hk : 0 < k) :
     √((Fintype.card F : ℝ) ^ 3 * r * (1 - r)) ≤ ‖adversaryGamma F r p k‖ := by
   rw [norm_adversaryGamma hr0 hr1 hp0 hp1]
-  exact sqrt_le_norm_tildeGamma hr0 hr1 hp0 hp1 hbal hk
+  exact sqrt_le_norm_tildeGamma hr1 hp0 hbal hk
 
 end
 
