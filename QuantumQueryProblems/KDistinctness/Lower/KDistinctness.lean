@@ -34,8 +34,8 @@ with the supersets of the highlighted block (`hlKnow hlCollHl`); `M◦_ℓ = UCo
 (`antiConc_singletons`, `b = k`, `s = m`) and Theorem 6.15.
 
 **The strict problem** (`strict_le_relaxed_zq`, [Bel26, Proposition 4.4]): for every partition
-`P₀` and `q ≥ n²`, the average success over the strict inputs of the orbit of `P₀` is at most
-twice the relaxed average.
+`P₀`, `k ≥ 1` and `q ≥ n²`, the average success over the strict inputs of the orbit of `P₀` is at
+most twice the relaxed average.
 
 **The endpoints** (Theorem 6.16), with explicit constants:
 * for a hard partition with `m ≥ 4k` and `q ≥ n²`, the average success `σ` over its strict
@@ -133,10 +133,11 @@ theorem kd_relaxed_zq {k m : ℕ} {P₀ : Part n} (h : IsKDPart k m P₀) {W : T
   sorry
 
 /-- **From the strict to the relaxed problem** [Bel26, Proposition 4.4]: for every partition
-`P₀` and `q ≥ n²`, the average success over the strict inputs of the orbit of `P₀` is at most
-twice the average success on the relaxed problem. -/
-theorem strict_le_relaxed_zq (P₀ : Part n) (k : ℕ) (hq : n ^ 2 ≤ q) {W : Type} [Fintype W]
-    [DecidableEq W] (A : QAlg (Fin n) (ZMod q) (Finset (Fin n)) W) (t : ℕ) :
+`P₀`, `k ≥ 1` and `q ≥ n²`, the average success over the strict inputs of the orbit of `P₀` is at
+most twice the average success on the relaxed problem. (For `k = 0` it fails: `IsKEqual 0`
+accepts `∅`, while `KEqualOut 0` needs a block containing it, and for `n = 0` there is none.) -/
+theorem strict_le_relaxed_zq (P₀ : Part n) {k : ℕ} (hk : 1 ≤ k) (hq : n ^ 2 ≤ q) {W : Type}
+    [Fintype W] [DecidableEq W] (A : QAlg (Fin n) (ZMod q) (Finset (Fin n)) W) (t : ℕ) :
     (∑ x ∈ univ.filter (IsStrictFor (q := q) P₀), zqSuccessProbOn A t id (IsKEqual k) x)
         / ((univ.filter (IsStrictFor (q := q) P₀)).card : ℝ)
       ≤ 2 * (relaxedDist (orbitPart P₀) q).avgZqSuccessProb A t rRead
