@@ -13,6 +13,11 @@ Small cases that the definitions of [CGKLPZ26, Section 2] must get right, as the
 plan asks: no edge, one edge, a path, a triangle, isolated vertices, the double cover of an edge,
 and the common neighbours of a vertex with itself (its degree, not zero). Then the incidence
 graph over the two-element field and the parameter conditions at the threshold `q = 2^20`.
+
+The objects of the adversary matrix [CGKLPZ26, Section 6.1] over the two-element field: the
+neighbourhoods, the `8` incident pairs, a unique marked edge, planting, and the completeness counts
+of Lemma 6.2 (`G_2` is an `8`-cycle, with `47` independent sets; the support of `µ_{aℓ}` is the
+`8` independent sets of the path left after removing `a`, `ℓ` and their other neighbours).
 -/
 
 open QuantumQueryProblems.GraphCollision QuantumQueryProblems.GraphCollision.Lower
@@ -103,6 +108,43 @@ example : (incGraph (ZMod 2)).Adj (Sum.inl (0, 1)) (Sum.inr (1, 1)) ∧
   · rw [card_incVertex, ZMod.card]; rfl
   · rw [degree_incGraph, ZMod.card]
   · rw [card_edgeFinset_incGraph, ZMod.card]; rfl
+
+/-! ## The adversary objects over the two-element field -/
+
+/-- The planted pair `a = (0, 0)` and `ℓ = (0, 0)`, the line `b = 0`, over `𝔽₂`. -/
+abbrev e00 : IncEdge (ZMod 2) := ⟨((0, 0), (0, 0)), by decide⟩
+
+/-- Two lines through a point, two points on a line; the points `(0, 0)` and `(1, 0)` share one
+line, so together they lie on three. -/
+example : (linesThrough ((0, 0) : ZMod 2 × ZMod 2)).card = 2 ∧
+    (pointsOn ((1, 1) : ZMod 2 × ZMod 2)).card = 2 ∧
+    (lineNbhd ({(0, 0), (1, 0)} : Finset (ZMod 2 × ZMod 2))).card = 3 := by
+  decide
+
+/-- `q³ = 8` incident pairs. -/
+example : Fintype.card (IncEdge (ZMod 2)) = 8 := by decide
+
+/-- Marking only `a` and `ℓ` gives the unique marked edge `aℓ`. -/
+example : IsUniqueEdge e00 (fun v => decide (v = Sum.inl (0, 0) ∨ v = Sum.inr (0, 0))) := by
+  decide
+
+/-- Planting `aℓ` into the negative input that marks `a` and the other point `(1, 0)` of `ℓ`
+unmarks `(1, 0)` and marks `ℓ`, leaving exactly the edge `aℓ`. -/
+example : ¬ HasCollision (incGraph (ZMod 2))
+      (fun v => decide (v = Sum.inl (0, 0) ∨ v = Sum.inl (1, 0))) ∧
+    plant e00 (fun v => decide (v = Sum.inl (0, 0) ∨ v = Sum.inl (1, 0))) =
+      (fun v => decide (v = Sum.inl (0, 0) ∨ v = Sum.inr (0, 0))) := by
+  decide
+
+/-- Completeness of the negative basis (Lemma 6.2) on `G_2`, an `8`-cycle: `47` negative inputs
+and `47` basis indices. -/
+example : Fintype.card (NegSupp (ZMod 2)) = 47 ∧ Fintype.card (NegIdx (ZMod 2)) = 47 := by
+  decide
+
+/-- Completeness of the positive basis of `e00` (Lemma 6.2): `8` inputs whose only marked edge is
+`aℓ`, and `8` basis indices. -/
+example : Fintype.card (PosSupp e00) = 8 ∧ Fintype.card (PosIdx e00) = 8 := by
+  decide
 
 /-! ## The parameters at the threshold -/
 
