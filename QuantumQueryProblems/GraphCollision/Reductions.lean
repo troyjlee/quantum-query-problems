@@ -46,14 +46,26 @@ theorem doubleCover_adj_snd_ne {p p' : V × Bool} (h : (doubleCover G).Adj p p')
 has a collision in `G`. -/
 theorem hasCollision_doubleCover_iff (x : V → Bool) :
     HasCollision (doubleCover G) (fun p => x p.1) ↔ HasCollision G x := by
-  sorry
+  constructor
+  · rintro ⟨p, q, h, hp, hq⟩
+    exact ⟨p.1, q.1, h.2, hp, hq⟩
+  · rintro ⟨u, v, h, hu, hv⟩
+    exact ⟨(u, false), (v, true), ⟨Bool.false_ne_true, h⟩, hu, hv⟩
 
 /-- The double cover preserves degrees: `deg (v, b) = deg v`. -/
 theorem degree_doubleCover (p : V × Bool) : (doubleCover G).degree p = G.degree p.1 := by
-  sorry
+  have h : (doubleCover G).neighborFinset p =
+      (G.neighborFinset p.1).image fun w => (w, !p.2) := by
+    obtain ⟨u, b⟩ := p
+    ext ⟨w, c⟩
+    simp only [SimpleGraph.mem_neighborFinset, mem_image, Prod.mk.injEq]
+    cases b <;> cases c <;> simp [doubleCover]
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, h,
+    Finset.card_image_of_injective _ fun a b hab => (Prod.mk.inj hab).1,
+    SimpleGraph.card_neighborFinset_eq_degree]
 
 /-- The double cover has `2n` vertices. -/
 theorem card_doubleCover_vertices : Fintype.card (V × Bool) = 2 * Fintype.card V := by
-  sorry
+  rw [Fintype.card_prod, Fintype.card_bool, mul_comm]
 
 end QuantumQueryProblems.GraphCollision
