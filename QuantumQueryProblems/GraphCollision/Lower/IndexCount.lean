@@ -1,4 +1,5 @@
 import QuantumQueryProblems.GraphCollision.Lower.QueryProjections
+import QuantumQueryComplexity.Quantum.LowerBound.Rect
 import Mathlib.LinearAlgebra.Matrix.Hadamard
 
 set_option linter.style.header false
@@ -572,10 +573,16 @@ theorem commutator_weightD {k : ℕ} (hk : 0 < k) (P : Matrix (NegIdx F) (NegIdx
 
 variable (F) in
 /-- **The query mask** `Δ_v(y, x) = 1[y_v ≠ x_v]` [CGKLPZ26, Lemma 2.10] on the rows and columns of
-`Γ`. It is the library's `rectDOn posRead negRead v`, written out here until the library
-dependency is updated. -/
+`Γ`. It is the library's `rectDOn posRead negRead v` (`queryMask_eq_rectDOn`). -/
 def queryMask (v : IncVertex F) : Matrix (Σ e : IncEdge F, PosSupp e) (NegSupp F) ℝ :=
   Matrix.of fun y x => if posRead y v = negRead x v then 0 else 1
+
+variable (F) in
+/-- **The query mask is the mask of the rectangular adversary bound** [CGKLPZ26, Lemma 2.10]:
+`queryMask F v` is the library's `rectDOn posRead negRead v`, by definition. -/
+theorem queryMask_eq_rectDOn (v : IncVertex F) :
+    queryMask F v = QuantumQueryComplexity.rectDOn posRead negRead v :=
+  rfl
 
 variable (F) in
 /-- **The query error** `E_v = Π⁺_v (B + C) − (B + C) Π⁻_v` [CGKLPZ26, Section 6.2]. -/

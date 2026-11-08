@@ -22,7 +22,8 @@ part), the point–line incidence graph of Section 6, the parameter conditions (
 adversary matrix of Section 6.1: the distributions and their supports, Lemma 6.2 (orthonormality,
 completeness, `U±` orthogonal), (6.2), (6.3), Lemma 6.3 with the projection identities, the rows
 and columns of `Γ`, Lemma 6.4, and Section 6.2 up to the counting: Lemma 6.5 (the local query
-projections), Lemma 6.6 with its explicit constant, the weight identity, and (6.5)–(6.6).
+projections), Lemma 6.6 with its explicit constant, the weight identity, the identification of
+the query mask with the mask of the library's rectangular adversary bound, and (6.5)–(6.6).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -101,6 +102,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Lower.le_of_balance,
     QuantumQueryProblems.GraphCollision.Lower.norm_negProj_commutator_le,
     QuantumQueryProblems.GraphCollision.Lower.commutator_weightD,
+    QuantumQueryProblems.GraphCollision.Lower.queryMask_eq_rectDOn,
     QuantumQueryProblems.GraphCollision.Lower.norm_hadamard_queryMask,
     QuantumQueryProblems.GraphCollision.Lower.posProj_mul_tildeGamma_sub,
     QuantumQueryProblems.GraphCollision.Lower.norm_hadamard_queryMask_le,

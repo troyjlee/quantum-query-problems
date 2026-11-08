@@ -12,11 +12,13 @@ Patro and Zhou, *Breaking the quantum barriers for Graph Collision* [CGKLPZ26]
   explicit constant, the weight identity, and (6.5)–(6.6), which reduce the denominator to the
   term `‖E_v D‖`.
 
-The rectangular adversary bound, Lemma 2.10, is general and belongs in the library, where it is
-merged (`QuantumQueryComplexity.Quantum.LowerBound.Rect`). This repository does not use it yet.
-The bound on `‖E_v D‖` by counting (Lemmas 6.7–6.9), Theorem 6.1, Theorem 1.2 and the upper bound
-(Theorem 1.1) are later milestones; there are no endpoints yet. Lemma 6.7 (weighted counting) is
-general and is being added to the library.
+The rectangular adversary bound, Lemma 2.10, and weighted counting, Lemma 6.7, are general and
+belong in the library, where both are merged
+(`QuantumQueryComplexity.Quantum.LowerBound.Rect` and
+`QuantumQueryComplexity.Quantum.LowerBound.WeightedCounting`) and pinned here. So far this
+repository uses only the mask of Lemma 2.10 (`queryMask_eq_rectDOn`). The bound on `‖E_v D‖` by
+counting (Lemmas 6.7–6.9), Theorem 6.1, Theorem 1.2 and the upper bound (Theorem 1.1) are later
+milestones; there are no endpoints yet.
 
 Each row is classed as one of:
 
@@ -100,7 +102,7 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 | §6.2, the number of indices `N = diag(\|S\| + \|T\|)` | `indexCount` | As in the paper |
 | Lemma 6.6, `‖Π⁻_v N − N Π⁻_v‖ = O(√p (1 + q r))` | `norm_negProj_commutator_le` (`≤ 2 √p (1 + q r)` when `r ≤ p`); `sum_zF_sq_mul_card_sub_one_sq` (the binomial second moment), `le_of_balance` (`r ≤ p`) | Explicit constant |
 | §6.2, the weight identity `Π D − D Π = −(1/k) D (Π N − N Π) D` | `commutator_weightD` (for every matrix `P`) | As in the paper |
-| (6.5), `‖Γ ∘ Δ_v‖ = ‖Π⁺_v Γ̃ − Γ̃ Π⁻_v‖` | `queryMask`, `norm_hadamard_queryMask` | Change of statement (local mask; see below) |
+| (6.5), `‖Γ ∘ Δ_v‖ = ‖Π⁺_v Γ̃ − Γ̃ Π⁻_v‖` | `queryMask` (the library's `rectDOn posRead negRead v` by `rfl`, `queryMask_eq_rectDOn`), `norm_hadamard_queryMask` | As in the paper |
 | §6.2, the two contributions, `E_v = Π⁺_v (B + C) − (B + C) Π⁻_v` | `queryErr`, `posProj_mul_tildeGamma_sub` | As in the paper |
 | (6.6), `‖Γ ∘ Δ_v‖/‖Γ‖ ≤ ‖E_v D‖/‖Γ‖ + O(√p (1 + q r)/k)` | `norm_hadamard_queryMask_le`, `norm_hadamard_queryMask_le_count` | Change of statement (multiplied by `‖Γ‖`; see below) |
 
@@ -154,10 +156,6 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 - **Lemma 6.6.** The hypothesis is `r ≤ p` instead of the paper's parameters; the balance identity
   gives it (`le_of_balance`). Lemma 6.5 and (6.5)–(6.6) assume only `r, p ∈ (0, 1)`, and `k ≥ 1`
   where `D⁻¹` appears.
-- **The local mask in (6.5).** `queryMask F v` is `Δ_v(y, x) = 1[y_v ≠ x_v]` on the rows and columns
-  of `Γ`. It has the same definition as the library's `rectDOn posRead negRead v`, which the pinned
-  library revision does not have yet; the identification `queryMask F v = rectDOn posRead negRead v`
-  (by `rfl`) comes with the library update.
 - **(6.6) multiplied by `‖Γ‖`.** The paper divides by `‖Γ‖`, positive by Lemma 6.4. Here the bound
   is `‖Γ ∘ Δ_v‖ ≤ ‖E_v D‖ + ‖Γ‖ ‖Π⁻_v N − N Π⁻_v‖ / k`, which needs no positivity and no bound on
   `‖B + C‖` (it uses `(B + C) D = Γ̃`, `‖Γ̃‖ = ‖Γ‖` and `‖D‖ ≤ 1`). With Lemma 6.6 it becomes
