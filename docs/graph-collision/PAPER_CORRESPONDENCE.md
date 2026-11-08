@@ -8,17 +8,19 @@ Patro and Zhou, *Breaking the quantum barriers for Graph Collision* [CGKLPZ26]
 - the start of Section 6: the point–line incidence graph `G_q` and the parameter conditions (6.1);
 - Section 6.1: the input distributions, the bases of Lemma 6.2, the planting map and Lemma 6.3,
   the adversary matrix `Γ` and its numerator, Lemma 6.4;
-- Section 6.2 up to the counting: Lemma 6.5 (the local query projections), Lemma 6.6 with an
-  explicit constant, the weight identity, and (6.5)–(6.6), which reduce the denominator to the
-  term `‖E_v D‖`.
+- Section 6.2: Lemma 6.5 (the local query projections), Lemma 6.6 with an explicit constant, the
+  weight identity, and (6.5)–(6.6), which reduce the denominator to the term `‖E_v D‖`; Lemma 6.8
+  (the cancellation identities (6.8)–(6.9)); Lemma 6.9 case by case, with the explicit constant
+  `25`; the column weight and the uniform bound `‖E_v D‖ ≤ 10`; and the resulting bound on the
+  denominator for the parameters (6.1).
 
 The rectangular adversary bound, Lemma 2.10, and weighted counting, Lemma 6.7, are general and
 belong in the library, where both are merged
 (`QuantumQueryComplexity.Quantum.LowerBound.Rect` and
 `QuantumQueryComplexity.Quantum.LowerBound.WeightedCounting`) and pinned here. So far this
-repository uses only the mask of Lemma 2.10 (`queryMask_eq_rectDOn`). The bound on `‖E_v D‖` by
-counting (Lemmas 6.7–6.9), Theorem 6.1, Theorem 1.2 and the upper bound (Theorem 1.1) are later
-milestones; there are no endpoints yet.
+repository uses the mask of Lemma 2.10 (`queryMask_eq_rectDOn`) and weighted counting
+(`sum_sq_stackRows_mulVec_le`). Theorem 6.1, Theorem 1.2 and the upper bound (Theorem 1.1) are
+later milestones; there are no endpoints yet.
 
 Each row is classed as one of:
 
@@ -37,8 +39,12 @@ Unqualified Lean names are in `QuantumQueryProblems.GraphCollision` (Section 2, 
 [`Lower/Basis`](../../QuantumQueryProblems/GraphCollision/Lower/Basis.lean),
 [`Lower/Planting`](../../QuantumQueryProblems/GraphCollision/Lower/Planting.lean),
 [`Lower/Adversary`](../../QuantumQueryProblems/GraphCollision/Lower/Adversary.lean),
-[`Lower/QueryProjections`](../../QuantumQueryProblems/GraphCollision/Lower/QueryProjections.lean) and
-[`Lower/IndexCount`](../../QuantumQueryProblems/GraphCollision/Lower/IndexCount.lean)).
+[`Lower/QueryProjections`](../../QuantumQueryProblems/GraphCollision/Lower/QueryProjections.lean),
+[`Lower/IndexCount`](../../QuantumQueryProblems/GraphCollision/Lower/IndexCount.lean),
+[`Lower/Cancellation`](../../QuantumQueryProblems/GraphCollision/Lower/Cancellation.lean),
+[`Lower/QueryCases`](../../QuantumQueryProblems/GraphCollision/Lower/QueryCases.lean),
+[`Lower/QueryCount`](../../QuantumQueryProblems/GraphCollision/Lower/QueryCount.lean) and
+[`Lower/QueryBound`](../../QuantumQueryProblems/GraphCollision/Lower/QueryBound.lean)).
 
 Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 [changes of statement](#changes-of-statement), [constants](#constants), [checks](#checks).
@@ -105,6 +111,21 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 | (6.5), `‖Γ ∘ Δ_v‖ = ‖Π⁺_v Γ̃ − Γ̃ Π⁻_v‖` | `queryMask` (the library's `rectDOn posRead negRead v` by `rfl`, `queryMask_eq_rectDOn`), `norm_hadamard_queryMask` | As in the paper |
 | §6.2, the two contributions, `E_v = Π⁺_v (B + C) − (B + C) Π⁻_v` | `queryErr`, `posProj_mul_tildeGamma_sub` | As in the paper |
 | (6.6), `‖Γ ∘ Δ_v‖/‖Γ‖ ≤ ‖E_v D‖/‖Γ‖ + O(√p (1 + q r)/k)` | `norm_hadamard_queryMask_le`, `norm_hadamard_queryMask_le_count` | Change of statement (multiplied by `‖Γ‖`; see below) |
+| Lemma 6.7, weighted counting | the library's `weighted_counting`; for the stacked blocks of the planted pairs `sum_sq_stackRows_mulVec_le`, and for local blocks of fixed point set `sum_sq_stackRows_mulVec_le_keyed` (`pointRows`) | As in the paper |
+| §6.1, the two terms of `B` | `plantSub`, `plantPt`, `plantB_eq_add` | As in the paper |
+| Lemma 6.5, the vectors `z` and `m` as maps from block bases | `lineLift` (`I − Π⁻_h = Z_h Z_hᵀ + diag(1[h ∈ N(S)])`, `one_sub_negProj_line`), `pointLift` (`Π⁻_u = M_u M_uᵀ`, `negProj_point_eq`); `norm_lineLift_le`, `norm_pointLift_le` | Change of statement (matrix products; see below) |
+| (6.8), `g z = √p (z_H − r̄^{\|H\|/2} e_∅) + ϵ_∅ e_∅` | `contractNonempty`, `contractEmpty`, `emptyCoef`, `plantedRest`, `plantSub_add_corrC_mul_lineLift`; `norm_contractNonempty_le` (`≤ √p`) | Change of statement (matrix products; see below) |
+| Lemma 6.8, the query to `ℓ`, `g (I − Π⁻_ℓ) = (g z) z*` | `plantSub_add_corrC_mul_one_sub_negProj_line` | Change of statement (matrix products; see below) |
+| (6.9), `g Π⁻_u = √p (g z) ⊗ \|z_{F_u}⟩ m*` | `rowShift`, `plantSub_add_corrC_mul_negProj_point`; `norm_rowShift_le` | Change of statement (matrix products; see below) |
+| §6.1 and the proof of Lemma 6.9, the cancellation; `ϵ_∅ ≤ √p r c ≤ √p r s` | `emptyCoef_eq_zero` (`c = 0`), `emptyCoef_nonneg`, `emptyCoef_le`, `card_linesThrough_inter_lineNbhd_le` (`c ≤ \|S\|`) | As in the paper |
+| Proof of Lemma 6.9, the cases by queried vertex, with the zero contributions | `errBlock`, `queryErr_eq_stackRows`; `errBlock_planted_point`, `errBlock_point_on_line`, `errBlock_point_off_line`, `errBlock_point_off_line_row_eq_zero`, `errBlock_planted_line`, `errBlock_line_through`, `errBlock_line_off` | As in the paper |
+| Proof of Lemma 6.9, the types of contributions | `errPtPlanted`, `errPtRemoval`, `errPtEmpty`, `errPtNonempty`, `errPtOff`, `errLnPlanted`, `errLnNonempty`, `errLnEmpty`, `errLnThrough`; `queryErr_point_eq`, `queryErr_line_eq` | As in the paper |
+| Proof of Lemma 6.9, the endpoint contractions | `card_corrC_planted_point_le`, `norm_errPtPlanted_le`, `errPtPlanted_weighted`; `card_plantPt_planted_line_le`, `norm_errLnPlanted_le`, `errLnPlanted_weighted`; `norm_one_sub_negProj_le` | As in the paper |
+| Proof of Lemma 6.9, contributions from point indices | point removal (`norm_plantPt_mul_negProj_le`, `plantPt_mul_negProj_support`, `card_removal_le`, `errPtRemoval_weighted`); the empty part of (6.8) for a point query (`norm_pointRows_errPtEmpty_le`, `errPtEmpty_support`, `card_onLine_edges`, `errPtEmpty_weighted`) and for the line query (`norm_pointRows_errLnEmpty_le`, `errLnEmpty_support`, `card_plantedLine_edges`, `errLnEmpty_weighted`) | Explicit constant |
+| Proof of Lemma 6.9, contributions from line indices | the nonempty part of (6.8) for the line query (`norm_errLnNonempty_local_le`, `errLnNonempty_support`, `card_plantedLine_through_le`, `errLnNonempty_weighted`) and for a point query (`norm_errPtNonempty_local_le`, `errPtNonempty_support`, `card_onLine_through_le`, `errPtNonempty_weighted`); line removal (`norm_corrC_mul_negProj_line_le`, `corrC_mul_negProj_line_support`, `card_lineThrough_le`, `errLnThrough_weighted`); the correction for a point off `ℓ` (`norm_errPtOff_local_le`, `errPtOff_support`, `card_offLine_le`, `errPtOff_weighted`) | Explicit constant |
+| Lemma 6.9, `‖E_v f‖² = O(1) ∑ (1 + q p² (\|S\| + \|T\|))² \|f_{S,T}\|²` | `queryErr_point_weighted`, `queryErr_line_weighted`, `queryErr_weighted_le` (constant `25`, when `r ≤ p` and `q p ≥ 1`) | Explicit constant |
+| §6.2, applying the column weight, `‖E_v D‖ = O(1)` | `weight_mul_le_two` (`d_{S,T} (1 + c(\|S\| + \|T\|)) ≤ 2` when `k c ≤ 2`), `norm_queryErr_mul_weightD_le` (`≤ 10`) | Explicit constant |
+| §6.2 for the parameters (6.1) | `ParamCond.norm_queryErr_mul_weightD_le` (`‖E_v D‖ ≤ 10`), `ParamCond.norm_hadamard_queryMask_le_ten` (`‖Γ ∘ Δ_v‖ ≤ 10 + ‖Γ‖ · 2 √p (1 + q r) / k`) | Explicit constant |
 
 ## Changes of statement
 
@@ -161,6 +182,21 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   `‖B + C‖` (it uses `(B + C) D = Γ̃`, `‖Γ̃‖ = ‖Γ‖` and `‖D‖ ≤ 1`). With Lemma 6.6 it becomes
   `‖Γ ∘ Δ_v‖ ≤ ‖E_v D‖ + ‖Γ‖ · 2 √p (1 + q r) / k`.
 
+- **Lemma 6.8 as matrix products.** The paper's vectors and tensor products become maps from the
+  bases of the local query blocks: `Z_h` (`lineLift`) sends a base `(S', T')` with
+  `h ∉ N(S') ∪ T'` to `z` on the pair `(S', T')`, `(S', T' ∪ {h})`; `M_u` (`pointLift`) sends a base
+  `(S', T')` with `u ∉ S'`, `T' ∩ N(u) = ∅` to `m` on its block; `rowShift` groups the output line
+  indices in `F_u`. Each has orthonormal or zero columns, so norm at most `1`. The paper's `g z` is
+  `g Z_ℓ` with `g = B_sub + C`, and (6.8)–(6.9) are exact identities between matrices on all of the
+  index spaces.
+- **Lemma 6.9 by named contributions.** The proof's types of contributions are stacked matrices
+  (`errPt…`, `errLn…`), and each type is bounded through a local norm, a support statement and an
+  incidence count, combined by weighted counting. The two empty parts are bounded on the local
+  blocks of fixed point set `S`, since their local norm depends on `S` through `ϵ_∅`; every source
+  read by such a block has at least `|S| ≥ c` points. The paper combines the types with "a constant
+  number of types … costs only a constant factor"; here that factor is Cauchy–Schwarz over the
+  five (points) or four (lines) contributions.
+
 ## Constants
 
 **The threshold `2^20` in (6.1)** is explicit, and `paramCond_of_le` proves it for every natural
@@ -182,10 +218,37 @@ estimates; Theorem 6.1's threshold will be the maximum.
 most `2 ‖w‖`, where `‖w‖² = p E[(j − 1)²] = p (1 − |F| r + |F|(|F| − 1) r²) ≤ p (1 + q r)²`
 (`j ∼ Bin(|F|, r)`, `|F| ≤ q`). On a line block the commutator has norm `√(r r̄) ≤ √p`.
 
+**Lemma 6.9's constant `25` and `‖E_v D‖ ≤ 10`.** With `s = |S|`, `t = |T|`, the local norms and
+counts give, for a source `(S, T)`, the squared weights:
+
+| contribution | local norm | count | squared weight |
+|---|---|---|---|
+| endpoint at the planted point | `1` (partial matching) | `1` | `1` |
+| point removal | `√(p p̄)` | `s` | `p s` |
+| empty part, point query | `√p · √p r c ≤ p r s` | `q(q − 1)` | `q² p² r² s²` |
+| nonempty part, point query | `√p · √p` | `q t` | `q p² t` |
+| correction, point off `ℓ` | `2 √(2 p r)` | `q t` | `8 q p r t` |
+| endpoint at the planted line | `√p̄ ≤ 1` (partial matching) | `1` | `1` |
+| nonempty part, line query | `√p` | `t` | `p t` |
+| empty part, line query | `√p r c ≤ √p r s` | `q` | `q p r² s²` |
+| line removal | `√r` | `t` | `r t` |
+
+The correction's `2 √(2pr)`: on each block, `Π⁺_u C − C Π⁻_u` is the difference of two rank-one maps
+whose vectors differ in the line `h` through `u` and `a` (if it exists and is not yet covered);
+each of the two terms has norm at most `√p · √(2(1 − √r̄)) ≤ √p √(2r)`. Cauchy–Schwarz over the
+contributions costs `5` for a point query and `4` for a line query. With `x = q p² s`, `y = q p² t`,
+the hypotheses `r ≤ p` and `q p ≥ 1` give `p s ≤ x`, `q² p² r² s² ≤ x²`, `8 q p r t ≤ 8y`,
+`q p r² s² ≤ x²`, `p t ≤ y`, `r t ≤ y`, so the weights are at most `5 (1 + x + x² + 9y)` and
+`4 (1 + 2y + x²)`, both at most `25 (1 + x + y)²`. The column weight `d_{S,T} = k/(k + s + t)`
+satisfies `d_{S,T} (1 + q p² (s + t)) ≤ 2` when `k q p² ≤ 2`, so `‖E_v D‖ ≤ 2 √25 = 10`. Under
+(6.1), `k = ⌈1/(q p²)⌉` gives `k q p² ≤ 2`. Neither constant depends on `q` or on `v`; the
+parameters (6.1) enter only through `r ≤ p`, `q p ≥ 1` and `k q p² ≤ 2` (and the balance
+identity in `ϵ_∅`).
+
 ## Checks
 
 - [`Test/GraphCollisionAxioms.lean`](../../QuantumQueryProblems/Test/GraphCollisionAxioms.lean):
-  every declaration of the ten modules depends only on `propext`, `Classical.choice` and
+  every declaration of the fourteen modules depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins on the results above.
 - [`Test/GraphCollisionExamples.lean`](../../QuantumQueryProblems/Test/GraphCollisionExamples.lean):
   the definitions on tiny graphs:

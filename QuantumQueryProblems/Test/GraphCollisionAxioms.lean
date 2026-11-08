@@ -9,10 +9,10 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/GraphCollisionAxioms.lean
 
-Every declaration of the ten modules under `QuantumQueryProblems/GraphCollision/` may depend only
-on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check,
-including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no
-declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.GraphCollision`
+Every declaration of the fourteen modules under `QuantumQueryProblems/GraphCollision/` may depend
+only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
+check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes
+no declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.GraphCollision`
 only imports these modules and declares nothing.)
 
 The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pins are the results
@@ -23,7 +23,10 @@ adversary matrix of Section 6.1: the distributions and their supports, Lemma 6.2
 completeness, `U±` orthogonal), (6.2), (6.3), Lemma 6.3 with the projection identities, the rows
 and columns of `Γ`, Lemma 6.4, and Section 6.2 up to the counting: Lemma 6.5 (the local query
 projections), Lemma 6.6 with its explicit constant, the weight identity, the identification of
-the query mask with the mask of the library's rectangular adversary bound, and (6.5)–(6.6).
+the query mask with the mask of the library's rectangular adversary bound, and (6.5)–(6.6); and
+the counting: Lemma 6.8 (the cancellation identities (6.8)–(6.9)), every case of Lemma 6.9 (local
+norm, support, incidence count, weighted bound), Lemma 6.9 with the constant `25`, the column
+weight, `‖E_v D‖ ≤ 10`, and the denominator bound for the parameters (6.1).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -38,7 +41,11 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Lower.Planting,
     QuantumQueryProblems.GraphCollision.Lower.Adversary,
     QuantumQueryProblems.GraphCollision.Lower.QueryProjections,
-    QuantumQueryProblems.GraphCollision.Lower.IndexCount]
+    QuantumQueryProblems.GraphCollision.Lower.IndexCount,
+    QuantumQueryProblems.GraphCollision.Lower.Cancellation,
+    QuantumQueryProblems.GraphCollision.Lower.QueryCases,
+    QuantumQueryProblems.GraphCollision.Lower.QueryCount,
+    QuantumQueryProblems.GraphCollision.Lower.QueryBound]
   pins [
     QuantumQueryProblems.GraphCollision.graphCollision_eq_true_iff,
     QuantumQueryProblems.GraphCollision.not_hasCollision_iff,
@@ -106,4 +113,72 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Lower.norm_hadamard_queryMask,
     QuantumQueryProblems.GraphCollision.Lower.posProj_mul_tildeGamma_sub,
     QuantumQueryProblems.GraphCollision.Lower.norm_hadamard_queryMask_le,
-    QuantumQueryProblems.GraphCollision.Lower.norm_hadamard_queryMask_le_count]
+    QuantumQueryProblems.GraphCollision.Lower.norm_hadamard_queryMask_le_count,
+    QuantumQueryProblems.GraphCollision.Lower.plantB_eq_add,
+    QuantumQueryProblems.GraphCollision.Lower.one_sub_negProj_line,
+    QuantumQueryProblems.GraphCollision.Lower.negProj_point_eq,
+    QuantumQueryProblems.GraphCollision.Lower.norm_lineLift_le,
+    QuantumQueryProblems.GraphCollision.Lower.norm_pointLift_le,
+    QuantumQueryProblems.GraphCollision.Lower.plantSub_add_corrC_mul_lineLift,
+    QuantumQueryProblems.GraphCollision.Lower.plantSub_add_corrC_mul_one_sub_negProj_line,
+    QuantumQueryProblems.GraphCollision.Lower.norm_contractNonempty_le,
+    QuantumQueryProblems.GraphCollision.Lower.card_linesThrough_inter_lineNbhd_le,
+    QuantumQueryProblems.GraphCollision.Lower.emptyCoef_eq_zero,
+    QuantumQueryProblems.GraphCollision.Lower.emptyCoef_nonneg,
+    QuantumQueryProblems.GraphCollision.Lower.emptyCoef_le,
+    QuantumQueryProblems.GraphCollision.Lower.norm_rowShift_le,
+    QuantumQueryProblems.GraphCollision.Lower.plantSub_add_corrC_mul_negProj_point,
+    QuantumQueryProblems.GraphCollision.Lower.queryErr_eq_stackRows,
+    QuantumQueryProblems.GraphCollision.Lower.errBlock_planted_point,
+    QuantumQueryProblems.GraphCollision.Lower.errBlock_point_on_line,
+    QuantumQueryProblems.GraphCollision.Lower.errBlock_point_off_line,
+    QuantumQueryProblems.GraphCollision.Lower.errBlock_point_off_line_row_eq_zero,
+    QuantumQueryProblems.GraphCollision.Lower.errBlock_planted_line,
+    QuantumQueryProblems.GraphCollision.Lower.errBlock_line_through,
+    QuantumQueryProblems.GraphCollision.Lower.errBlock_line_off,
+    QuantumQueryProblems.GraphCollision.Lower.queryErr_point_eq,
+    QuantumQueryProblems.GraphCollision.Lower.queryErr_line_eq,
+    QuantumQueryProblems.GraphCollision.Lower.sum_sq_stackRows_mulVec_le,
+    QuantumQueryProblems.GraphCollision.Lower.sum_sq_stackRows_mulVec_le_keyed,
+    QuantumQueryProblems.GraphCollision.Lower.norm_one_sub_negProj_le,
+    QuantumQueryProblems.GraphCollision.Lower.card_corrC_planted_point_le,
+    QuantumQueryProblems.GraphCollision.Lower.norm_errPtPlanted_le,
+    QuantumQueryProblems.GraphCollision.Lower.errPtPlanted_weighted,
+    QuantumQueryProblems.GraphCollision.Lower.norm_plantPt_mul_negProj_le,
+    QuantumQueryProblems.GraphCollision.Lower.plantPt_mul_negProj_support,
+    QuantumQueryProblems.GraphCollision.Lower.card_removal_le,
+    QuantumQueryProblems.GraphCollision.Lower.errPtRemoval_weighted,
+    QuantumQueryProblems.GraphCollision.Lower.norm_pointRows_errPtEmpty_le,
+    QuantumQueryProblems.GraphCollision.Lower.errPtEmpty_support,
+    QuantumQueryProblems.GraphCollision.Lower.card_onLine_edges,
+    QuantumQueryProblems.GraphCollision.Lower.errPtEmpty_weighted,
+    QuantumQueryProblems.GraphCollision.Lower.norm_errPtNonempty_local_le,
+    QuantumQueryProblems.GraphCollision.Lower.errPtNonempty_support,
+    QuantumQueryProblems.GraphCollision.Lower.card_onLine_through_le,
+    QuantumQueryProblems.GraphCollision.Lower.errPtNonempty_weighted,
+    QuantumQueryProblems.GraphCollision.Lower.norm_errPtOff_local_le,
+    QuantumQueryProblems.GraphCollision.Lower.errPtOff_support,
+    QuantumQueryProblems.GraphCollision.Lower.card_offLine_le,
+    QuantumQueryProblems.GraphCollision.Lower.errPtOff_weighted,
+    QuantumQueryProblems.GraphCollision.Lower.card_plantPt_planted_line_le,
+    QuantumQueryProblems.GraphCollision.Lower.norm_errLnPlanted_le,
+    QuantumQueryProblems.GraphCollision.Lower.errLnPlanted_weighted,
+    QuantumQueryProblems.GraphCollision.Lower.norm_errLnNonempty_local_le,
+    QuantumQueryProblems.GraphCollision.Lower.errLnNonempty_support,
+    QuantumQueryProblems.GraphCollision.Lower.card_plantedLine_through_le,
+    QuantumQueryProblems.GraphCollision.Lower.errLnNonempty_weighted,
+    QuantumQueryProblems.GraphCollision.Lower.norm_pointRows_errLnEmpty_le,
+    QuantumQueryProblems.GraphCollision.Lower.errLnEmpty_support,
+    QuantumQueryProblems.GraphCollision.Lower.card_plantedLine_edges,
+    QuantumQueryProblems.GraphCollision.Lower.errLnEmpty_weighted,
+    QuantumQueryProblems.GraphCollision.Lower.norm_corrC_mul_negProj_line_le,
+    QuantumQueryProblems.GraphCollision.Lower.corrC_mul_negProj_line_support,
+    QuantumQueryProblems.GraphCollision.Lower.card_lineThrough_le,
+    QuantumQueryProblems.GraphCollision.Lower.errLnThrough_weighted,
+    QuantumQueryProblems.GraphCollision.Lower.queryErr_point_weighted,
+    QuantumQueryProblems.GraphCollision.Lower.queryErr_line_weighted,
+    QuantumQueryProblems.GraphCollision.Lower.queryErr_weighted_le,
+    QuantumQueryProblems.GraphCollision.Lower.weight_mul_le_two,
+    QuantumQueryProblems.GraphCollision.Lower.norm_queryErr_mul_weightD_le,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.norm_queryErr_mul_weightD_le,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.norm_hadamard_queryMask_le_ten]
