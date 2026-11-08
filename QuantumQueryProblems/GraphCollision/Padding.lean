@@ -50,12 +50,20 @@ noncomputable def padInput (e : V ↪ W) (x : V → Bool) : W → Bool :=
 
 /-- The padded input reads `x v` at `e v`. -/
 theorem padInput_apply (e : V ↪ W) (x : V → Bool) (v : V) : padInput e x (e v) = x v := by
-  sorry
+  unfold padInput padRead
+  rw [Function.partialInv_left e.injective v]
 
 /-- The padded input reads `false` outside the range of `e`. -/
 theorem padInput_of_forall_ne (e : V ↪ W) (x : V → Bool) {w : W} (hw : ∀ v, e v ≠ w) :
     padInput e x w = false := by
-  sorry
+  have h : Function.partialInv e w = none := by
+    unfold Function.partialInv
+    split_ifs with hex
+    · obtain ⟨a, ha⟩ := hex
+      exact absurd ha (hw a)
+    · rfl
+  unfold padInput padRead
+  rw [h]
 
 /-! ## The padded graph -/
 
@@ -63,23 +71,44 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-- The vertex `e v` of the padded graph has the degree of `v`. -/
 theorem degree_map_apply (e : V ↪ W) (v : V) : (G.map e).degree (e v) = G.degree v := by
-  sorry
+  have h : (G.map e).neighborFinset (e v) = (G.neighborFinset v).map e := by
+    ext w
+    simp only [SimpleGraph.mem_neighborFinset, SimpleGraph.map_adj, Finset.mem_map]
+    constructor
+    · rintro ⟨u, u', hadj, hu, rfl⟩
+      obtain rfl := e.injective hu
+      exact ⟨u', hadj, rfl⟩
+    · rintro ⟨u', hadj, rfl⟩
+      exact ⟨v, u', hadj, rfl, rfl⟩
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree,
+    h, Finset.card_map]
 
 /-- **The added vertices are isolated.** -/
 theorem degree_map_of_forall_ne (e : V ↪ W) {w : W} (hw : ∀ v, e v ≠ w) :
     (G.map e).degree w = 0 := by
-  sorry
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_zero]
+  refine Finset.eq_empty_of_forall_notMem fun w' h => ?_
+  rw [SimpleGraph.mem_neighborFinset, SimpleGraph.map_adj] at h
+  obtain ⟨u, u', -, hu, -⟩ := h
+  exact hw u hu
 
 /-- A collision of the padded graph uses only the marks on the range of `e`. -/
 theorem hasCollision_map_iff (e : V ↪ W) (z : W → Bool) :
     HasCollision (G.map e) z ↔ HasCollision G (z ∘ e) := by
-  sorry
+  simp only [HasCollision, SimpleGraph.map_adj, Function.comp_apply]
+  constructor
+  · rintro ⟨_, _, ⟨u, v, hadj, rfl, rfl⟩, hu, hv⟩
+    exact ⟨u, v, hadj, hu, hv⟩
+  · rintro ⟨u, v, hadj, hu, hv⟩
+    exact ⟨e u, e v, ⟨u, v, hadj, rfl, rfl⟩, hu, hv⟩
 
 /-- **Padding preserves the answer** [CGKLPZ26, proof of Theorem 6.1]: the padded input has a
 collision in the padded graph iff the input has one in `G`. -/
 theorem graphCollision_map_padInput (e : V ↪ W) (x : V → Bool) :
     graphCollision (G.map e) (padInput e x) = graphCollision G x := by
-  sorry
+  have h : padInput e x ∘ e = x := funext (padInput_apply e x)
+  unfold graphCollision
+  rw [decide_eq_decide, hasCollision_map_iff, h]
 
 /-! ## Padding a rectangular adversary matrix -/
 
@@ -92,13 +121,15 @@ theorem rectDOn_padInput_apply (readY : Y → V → Bool) (readX : X → V → B
     (v : V) :
     rectDOn (fun y => padInput e (readY y)) (fun x => padInput e (readX x)) (e v) =
       rectDOn readY readX v := by
-  sorry
+  ext y x
+  simp only [rectDOn, Matrix.of_apply, padInput_apply]
 
 /-- **The padded mask at an added vertex is zero**: both inputs read `false` there. -/
 theorem rectDOn_padInput_of_forall_ne (readY : Y → V → Bool) (readX : X → V → Bool)
     (e : V ↪ W) {w : W} (hw : ∀ v, e v ≠ w) :
     rectDOn (fun y => padInput e (readY y)) (fun x => padInput e (readX x)) w = 0 := by
-  sorry
+  ext y x
+  simp only [rectDOn, Matrix.of_apply, padInput_of_forall_ne e _ hw, ite_true, Matrix.zero_apply]
 
 end Rect
 
@@ -108,7 +139,9 @@ padded graph is at least as hard as on `G`. -/
 theorem xorQQueryOn_le_map (e : V ↪ W) :
     xorQQueryOn id (graphCollision G) (1 / 3) ≤
       xorQQueryOn id (graphCollision (G.map e)) (1 / 3) := by
-  sorry
+  refine xorQQueryOn_le_of_padRead (Function.partialInv e) ?_ fun y => ?_
+  · exact xorQueryCounts_nonempty (fun x y h => congrArg _ h) (by norm_num)
+  · exact ⟨padInput e y, rfl, graphCollision_map_padInput G e y⟩
 
 /-! ## Relabelling to `Fin n` -/
 

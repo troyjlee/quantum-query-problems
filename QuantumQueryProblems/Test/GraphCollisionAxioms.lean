@@ -9,7 +9,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/GraphCollisionAxioms.lean
 
-Every declaration of the fourteen modules under `QuantumQueryProblems/GraphCollision/` may depend
+Every declaration of the eighteen modules under `QuantumQueryProblems/GraphCollision/` may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes
 no declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.GraphCollision`
@@ -26,7 +26,12 @@ projections), Lemma 6.6 with its explicit constant, the weight identity, the ide
 the query mask with the mask of the library's rectangular adversary bound, and (6.5)–(6.6); and
 the counting: Lemma 6.8 (the cancellation identities (6.8)–(6.9)), every case of Lemma 6.9 (local
 norm, support, incidence count, weighted bound), Lemma 6.9 with the constant `25`, the column
-weight, `‖E_v D‖ ≤ 10`, and the denominator bound for the parameters (6.1).
+weight, `‖E_v D‖ ≤ 10`, and the denominator bound for the parameters (6.1); isolated-vertex
+padding (the padded input, the padded masks, the XOR restriction); the explicit estimates for the
+parameters; the adversary ratio, the rectangular bound applied to `G_q`, and the endpoints:
+Theorem 6.1 (both oracle models, the query-complexity corollaries, the padded form) and
+Theorem 1.2 (the power-of-two field, the hard graph on `Fin n`, both oracle models, the
+query-complexity corollaries and the existential form).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -34,6 +39,7 @@ open QuantumQueryComplexity.AxiomAudit
 #audit_axioms_of_modules [
     QuantumQueryProblems.GraphCollision.Basic,
     QuantumQueryProblems.GraphCollision.Reductions,
+    QuantumQueryProblems.GraphCollision.Padding,
     QuantumQueryProblems.GraphCollision.Lower.Incidence,
     QuantumQueryProblems.GraphCollision.Lower.Parameters,
     QuantumQueryProblems.GraphCollision.Lower.Distributions,
@@ -45,7 +51,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Lower.Cancellation,
     QuantumQueryProblems.GraphCollision.Lower.QueryCases,
     QuantumQueryProblems.GraphCollision.Lower.QueryCount,
-    QuantumQueryProblems.GraphCollision.Lower.QueryBound]
+    QuantumQueryProblems.GraphCollision.Lower.QueryBound,
+    QuantumQueryProblems.GraphCollision.Lower.Estimates,
+    QuantumQueryProblems.GraphCollision.Lower.Main,
+    QuantumQueryProblems.GraphCollision.Lower.Padded]
   pins [
     QuantumQueryProblems.GraphCollision.graphCollision_eq_true_iff,
     QuantumQueryProblems.GraphCollision.not_hasCollision_iff,
@@ -181,4 +190,43 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Lower.weight_mul_le_two,
     QuantumQueryProblems.GraphCollision.Lower.norm_queryErr_mul_weightD_le,
     QuantumQueryProblems.GraphCollision.Lower.ParamCond.norm_queryErr_mul_weightD_le,
-    QuantumQueryProblems.GraphCollision.Lower.ParamCond.norm_hadamard_queryMask_le_ten]
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.norm_hadamard_queryMask_le_ten,
+    QuantumQueryProblems.GraphCollision.padInput_apply,
+    QuantumQueryProblems.GraphCollision.padInput_of_forall_ne,
+    QuantumQueryProblems.GraphCollision.degree_map_apply,
+    QuantumQueryProblems.GraphCollision.degree_map_of_forall_ne,
+    QuantumQueryProblems.GraphCollision.hasCollision_map_iff,
+    QuantumQueryProblems.GraphCollision.graphCollision_map_padInput,
+    QuantumQueryProblems.GraphCollision.rectDOn_padInput_apply,
+    QuantumQueryProblems.GraphCollision.rectDOn_padInput_of_forall_ne,
+    QuantumQueryProblems.GraphCollision.xorQQueryOn_le_map,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.gcR_le,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.log_pos,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.cast_mul_gcR,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.gcP_le_rpow,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.one_div_gcK_le,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.div_three_le_sqrt,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.denominator_le_rpow,
+    QuantumQueryProblems.GraphCollision.Lower.cube_mul_le_exp,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.denominator_le,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.div_three_le_norm,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.norm_hadamard_queryMask_le_ratio,
+    QuantumQueryProblems.GraphCollision.Lower.ParamCond.le_of_computes,
+    QuantumQueryProblems.GraphCollision.Lower.theorem_6_1,
+    QuantumQueryProblems.GraphCollision.Lower.theorem_6_1_boundedErrorQQuery,
+    QuantumQueryProblems.GraphCollision.Lower.theorem_6_1_xor,
+    QuantumQueryProblems.GraphCollision.Lower.theorem_6_1_xorQQuery,
+    QuantumQueryProblems.GraphCollision.Lower.theorem_6_1_map,
+    QuantumQueryProblems.GraphCollision.Lower.two_mul_four_pow_gcExp_le,
+    QuantumQueryProblems.GraphCollision.Lower.lt_eight_mul_four_pow_gcExp,
+    QuantumQueryProblems.GraphCollision.Lower.twenty_le_gcExp,
+    QuantumQueryProblems.GraphCollision.Lower.card_hardField,
+    QuantumQueryProblems.GraphCollision.Lower.hardGraph_eq_map,
+    QuantumQueryProblems.GraphCollision.Lower.degree_hardGraph,
+    QuantumQueryProblems.GraphCollision.Lower.card_filter_degree_hardGraph,
+    QuantumQueryProblems.GraphCollision.Lower.sqrt_mul_log_le,
+    QuantumQueryProblems.GraphCollision.Lower.theorem_1_2,
+    QuantumQueryProblems.GraphCollision.Lower.theorem_1_2_boundedErrorQQuery,
+    QuantumQueryProblems.GraphCollision.Lower.theorem_1_2_xor,
+    QuantumQueryProblems.GraphCollision.Lower.theorem_1_2_xorQQuery,
+    QuantumQueryProblems.GraphCollision.Lower.theorem_1_2_exists]

@@ -2,7 +2,8 @@
 
 This document maps the `GraphCollision` library target to Cornelissen, Gilani, Kintali, Le Gall,
 Patro and Zhou, *Breaking the quantum barriers for Graph Collision* [CGKLPZ26]
-(arXiv:2611.05356v1). The formalization is in progress. It covers so far:
+(arXiv:2611.05356v1). The lower bound is complete; the upper bound (Theorem 1.1) is a later
+milestone. The formalization covers:
 
 - Section 2: the problem, Definition 2.1, Lemma 2.2, and the combinatorial part of Lemma 2.3;
 - the start of Section 6: the point–line incidence graph `G_q` and the parameter conditions (6.1);
@@ -12,15 +13,20 @@ Patro and Zhou, *Breaking the quantum barriers for Graph Collision* [CGKLPZ26]
   weight identity, and (6.5)–(6.6), which reduce the denominator to the term `‖E_v D‖`; Lemma 6.8
   (the cancellation identities (6.8)–(6.9)); Lemma 6.9 case by case, with the explicit constant
   `25`; the column weight and the uniform bound `‖E_v D‖ ≤ 10`; and the resulting bound on the
-  denominator for the parameters (6.1).
+  denominator for the parameters (6.1);
+- the proof of Theorem 6.1: explicit estimates for the parameters, the adversary ratio, Lemma 2.10
+  applied to graph collision on `G_q`, and **Theorem 6.1** (`q √(ln q)/5000` queries for every
+  finite field with `q ≥ 2^20` elements);
+- its last paragraph: isolated-vertex padding, the power-of-two fields, and **Theorem 1.2**
+  (`√(n ln n)/30000` queries on a graph on `Fin n`, for every `n ≥ 2^41`).
 
 The rectangular adversary bound, Lemma 2.10, and weighted counting, Lemma 6.7, are general and
 belong in the library, where both are merged
 (`QuantumQueryComplexity.Quantum.LowerBound.Rect` and
 `QuantumQueryComplexity.Quantum.LowerBound.WeightedCounting`) and pinned here. So far this
-repository uses the mask of Lemma 2.10 (`queryMask_eq_rectDOn`) and weighted counting
-(`sum_sq_stackRows_mulVec_le`). Theorem 6.1, Theorem 1.2 and the upper bound (Theorem 1.1) are
-later milestones; there are no endpoints yet.
+repository uses Lemma 2.10 (`queryMask_eq_rectDOn`, `le_of_computes_rect`) and weighted counting
+(`sum_sq_stackRows_mulVec_le`). The endpoints are restated in full in
+[`Test/GraphCollisionEndpoints.lean`](../../QuantumQueryProblems/Test/GraphCollisionEndpoints.lean).
 
 Each row is classed as one of:
 
@@ -30,8 +36,9 @@ Each row is classed as one of:
 - **Change of proof:** the statement follows the paper, the argument does not.
 
 Unqualified Lean names are in `QuantumQueryProblems.GraphCollision` (Section 2, modules
-[`Basic`](../../QuantumQueryProblems/GraphCollision/Basic.lean) and
-[`Reductions`](../../QuantumQueryProblems/GraphCollision/Reductions.lean)) or
+[`Basic`](../../QuantumQueryProblems/GraphCollision/Basic.lean),
+[`Reductions`](../../QuantumQueryProblems/GraphCollision/Reductions.lean) and
+[`Padding`](../../QuantumQueryProblems/GraphCollision/Padding.lean)) or
 `QuantumQueryProblems.GraphCollision.Lower` (Section 6, modules
 [`Lower/Incidence`](../../QuantumQueryProblems/GraphCollision/Lower/Incidence.lean),
 [`Lower/Parameters`](../../QuantumQueryProblems/GraphCollision/Lower/Parameters.lean),
@@ -43,11 +50,15 @@ Unqualified Lean names are in `QuantumQueryProblems.GraphCollision` (Section 2, 
 [`Lower/IndexCount`](../../QuantumQueryProblems/GraphCollision/Lower/IndexCount.lean),
 [`Lower/Cancellation`](../../QuantumQueryProblems/GraphCollision/Lower/Cancellation.lean),
 [`Lower/QueryCases`](../../QuantumQueryProblems/GraphCollision/Lower/QueryCases.lean),
-[`Lower/QueryCount`](../../QuantumQueryProblems/GraphCollision/Lower/QueryCount.lean) and
-[`Lower/QueryBound`](../../QuantumQueryProblems/GraphCollision/Lower/QueryBound.lean)).
+[`Lower/QueryCount`](../../QuantumQueryProblems/GraphCollision/Lower/QueryCount.lean),
+[`Lower/QueryBound`](../../QuantumQueryProblems/GraphCollision/Lower/QueryBound.lean),
+[`Lower/Estimates`](../../QuantumQueryProblems/GraphCollision/Lower/Estimates.lean),
+[`Lower/Main`](../../QuantumQueryProblems/GraphCollision/Lower/Main.lean) and
+[`Lower/Padded`](../../QuantumQueryProblems/GraphCollision/Lower/Padded.lean)).
 
 Contents: [the model](#the-model), [the correspondence](#the-correspondence),
-[changes of statement](#changes-of-statement), [constants](#constants), [checks](#checks).
+[changes of statement](#changes-of-statement), [changes of proof](#changes-of-proof),
+[constants](#constants), [checks](#checks).
 
 ## The model
 
@@ -66,6 +77,12 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   (`NegSupp F`), rows by `Σ e : IncEdge F, PosSupp e`, the disjoint union over incident pairs of
   the inputs whose only marked edge is `e`. The bases are indexed by `NegIdx F` and `PosIdx e`.
   Norms are `L²` operator norms.
+- Queries: `Q₂` is the library's bounded-error query complexity with its native value oracle,
+  `boundedErrorQQuery` (error `1/3`); an algorithm `A` on a finite workspace `W` computes
+  `graphCollision G` in `t` queries when `ComputesWithErrorOn A t id (graphCollision G) (1/3)`.
+  The Boolean XOR oracle (`XorComputesWithErrorOn`, `xorQQueryOn`) is reached through the library's
+  simulation, two value queries per XOR query, so its constants are half as large. The endpoints
+  hold for every finite workspace, every algorithm and every query count; the graph is fixed first.
 
 ## The correspondence
 
@@ -126,6 +143,15 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 | Lemma 6.9, `‖E_v f‖² = O(1) ∑ (1 + q p² (\|S\| + \|T\|))² \|f_{S,T}\|²` | `queryErr_point_weighted`, `queryErr_line_weighted`, `queryErr_weighted_le` (constant `25`, when `r ≤ p` and `q p ≥ 1`) | Explicit constant |
 | §6.2, applying the column weight, `‖E_v D‖ = O(1)` | `weight_mul_le_two` (`d_{S,T} (1 + c(\|S\| + \|T\|)) ≤ 2` when `k c ≤ 2`), `norm_queryErr_mul_weightD_le` (`≤ 10`) | Explicit constant |
 | §6.2 for the parameters (6.1) | `ParamCond.norm_queryErr_mul_weightD_le` (`‖E_v D‖ ≤ 10`), `ParamCond.norm_hadamard_queryMask_le_ten` (`‖Γ ∘ Δ_v‖ ≤ 10 + ‖Γ‖ · 2 √p (1 + q r) / k`) | Explicit constant |
+| §6.1, `p = q^{−7/8+o(1)}` | `ParamCond.gcP_le_rpow` (`p ≤ r q^{1/7}`); `ParamCond.gcR_le` (`r ≤ 1/16`), `ParamCond.log_pos`, `ParamCond.cast_mul_gcR` (`q r = ln q/8`) | Change of statement (a one-sided bound; see below) |
+| Proof of Theorem 6.1, `√p (1 + q r)/k ≤ q p^{5/2} (1 + q r) = O(1/(q √(log q)))` | `ParamCond.one_div_gcK_le` (`1/k ≤ q p²`), `ParamCond.denominator_le_rpow`, `cube_mul_le_exp`, `ParamCond.denominator_le` (`2 √p (1 + q r)/k ≤ 100/(q √(ln q))`) | Explicit constant |
+| Lemma 6.4 for the parameters, `‖Γ‖ = Ω(q √(log q))` | `ParamCond.div_three_le_sqrt`, `ParamCond.div_three_le_norm` (`‖Γ‖ ≥ q √(ln q)/3`) | Explicit constant |
+| Proof of Theorem 6.1, `max_v ‖Γ ∘ Δ_v‖/‖Γ‖ = O(1/(q √(log q)))` | `ParamCond.norm_hadamard_queryMask_le_ratio` (`‖Γ ∘ Δ_v‖ ≤ ‖Γ‖ · 130/(q √(ln q))`) | Explicit constant |
+| Proof of Theorem 6.1, Lemma 2.10 applied | `ParamCond.le_of_computes` (the library's `le_of_computes_rect` with rows `posRead`, columns `negRead`, the total function `graphCollision (incGraph F)`) | As in the paper |
+| Theorem 6.1, `Q₂(gc_{G_q}) = Ω(q √(log q))` for sufficiently large `q` | `theorem_6_1`, `theorem_6_1_boundedErrorQQuery` (`q √(ln q)/5000`, `q ≥ 2^20`); `theorem_6_1_xor`, `theorem_6_1_xorQQuery` (XOR oracle, `q √(ln q)/10000`) | Explicit constant |
+| Proof of Theorem 6.1, adding isolated vertices and fixing their bits to zero | `padInput`, `padInput_apply`, `padInput_of_forall_ne`, `degree_map_apply`, `degree_map_of_forall_ne`, `hasCollision_map_iff`, `graphCollision_map_padInput`, `rectDOn_padInput_apply`, `rectDOn_padInput_of_forall_ne`, `theorem_6_1_map`; the paper's argument in the XOR model: `xorQQueryOn_le_map` | Change of proof (see below) |
+| Proof of Theorem 6.1, a power of two `q` with `2q² ≤ n < 8q²` | `gcExp` (`⌊log₄(n/2)⌋`), `two_mul_four_pow_gcExp_le`, `lt_eight_mul_four_pow_gcExp`, `twenty_le_gcExp`; `hardField` (`GaloisField 2 m`), `card_hardField`; `finEmb`, `hardGraph`, `hardGraph_eq_map`, `degree_hardGraph`, `card_filter_degree_hardGraph`; `sqrt_mul_log_le` (`√(n ln n) ≤ 6 q √(ln q)`) | As in the paper |
+| Theorem 6.1 ("consequently") and Theorem 1.2, an `n`-vertex graph with `Q₂(gc_G) = Ω(√(n log n))` | `theorem_1_2`, `theorem_1_2_boundedErrorQQuery` (`√(n ln n)/30000`, every `n ≥ 2^41`, the graph `hardGraph n`); `theorem_1_2_xor`, `theorem_1_2_xorQQuery` (XOR oracle, `/60000`); `theorem_1_2_exists` (the graph chosen before the algorithm) | Explicit constant |
 
 ## Changes of statement
 
@@ -141,14 +167,14 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   the library has only the XOR version (`xorQQueryOn_le_of_padRead`). The paper uses Lemma 2.3
   only in the improved algorithm, so the claim belongs to the upper-bound track.
 - **The field.** The paper takes `F_q` for a prime power `q`. Here `F` is any finite field and
-  `q = Fintype.card F`; Theorem 1.2 will use `GaloisField 2 k`.
+  `q = Fintype.card F`; Theorem 1.2 uses `GaloisField 2 m`.
 - **The logarithm.** The paper's preliminaries take logarithms to base two, but its
   `r = ln q/(8q)` is the natural logarithm, which Section 6 uses. Here `ln` is `Real.log`.
 - **General parameters in Section 6.1.** The distributions, bases, `B`, `C`, `D` and `Γ` take any
   real `r`, `p` and natural `k`. Lemma 6.2 and the orthogonality of `U±` assume `r, p ∈ (0, 1)`.
   Lemma 6.3 and Lemma 6.4 also assume the balance identity `p (1 − r)^{q−1} = r`, which is all
   they use of the paper's choice of `p`; the weight lemmas assume `k ≥ 1`. The paper's values
-  satisfy every hypothesis (`ParamCond`, `gcP_mul_pow`), and Theorem 6.1 will instantiate them.
+  satisfy every hypothesis (`ParamCond`, `gcP_mul_pow`), and Theorem 6.1 instantiates them.
 - **Lemma 6.2, completeness.** The paper says the bases span the functions on the supports. Here
   completeness is the equality of the number of basis indices with the size of the support (both
   are counts of independent sets); with orthonormality it gives `U±ᵀ U± = U± U±ᵀ = 1`.
@@ -163,7 +189,7 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   paper's positive inputs.
 - **Lemma 6.4 before the parameters.** The bound is `√(q³ r (1 − r)) ≤ ‖Γ̃‖ = ‖Γ‖`, for any
   parameters satisfying the balance identity. With `r = ln q/(8q)` it is the paper's
-  `Ω(q √(log q))`; that step comes with Theorem 6.1. The bound on `‖Γ̃‖` reads one column and
+  `Ω(q √(log q))`: `ParamCond.div_three_le_norm` gives `‖Γ‖ ≥ q √(ln q)/3`. The bound on `‖Γ̃‖` reads one column and
   needs only `r < 1`, `0 < p` and the balance identity; the equality `‖Γ̃‖ = ‖Γ‖` uses the
   orthogonality of the bases and so all of `0 < r, p < 1`.
 - **Lemma 6.5 as entry formulas.** Each query projection is stated entry by entry, as
@@ -196,6 +222,30 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   read by such a block has at least `|S| ≥ c` points. The paper combines the types with "a constant
   number of types … costs only a constant factor"; here that factor is Cauchy–Schwarz over the
   five (points) or four (lines) contributions.
+- **The upper bound on `p`.** The paper states `p = q^{−7/8+o(1)}` and uses it in the proof of
+  Theorem 6.1. Only an upper bound is needed, and here it is explicit: `p ≤ r q^{1/7}`, that is
+  `p ≤ (ln q/8) q^{−6/7}`, under (6.1). It follows from `ln(1 − r) ≥ −r/(1 − r) ≥ −(8/7) r`. (The
+  lower bound `p ≥ 4r` is part of (6.1).)
+- **The ratio multiplied by `‖Γ‖`.** The paper bounds `max_v ‖Γ ∘ Δ_v‖/‖Γ‖`; here
+  `‖Γ ∘ Δ_v‖ ≤ ‖Γ‖ · 130/(q √(ln q))` for every `v`, whose right side is the constant `c` of
+  Lemma 2.10.
+- **The endpoints.** Theorem 6.1 is stated for every finite field `F` with `|F| ≥ 2^20`, for every
+  finite workspace, every algorithm and every query count, and as a bound on `Q₂`. Theorem 1.2
+  names its graph: `hardGraph n` depends only on `n`; `theorem_1_2_exists` is the paper's form
+  ("there is an `n`-vertex graph"). For `n < 8` the definition gives the empty graph, which the
+  theorems never use.
+
+## Changes of proof
+
+- **Padding on the adversary matrix.** The paper adds isolated vertices to `G_q` and observes that
+  "restricting their input bits to zero recovers the original problem", a simulation of an
+  algorithm for the padded graph by one for `G_q`. The library proves that simulation only for the
+  XOR oracle (`xorQQueryOn_le_of_padRead`); used for the value oracle it would cost a factor `4`
+  (two conversions between the models). Here the adversary matrix is padded instead: its rows and
+  columns are read through `padInput e`, which reads `x v` at `e v` and `false` at the added
+  vertices. The disagreement mask at `e v` is the original one, and at an added vertex it is zero,
+  so the bound `c` of Lemma 2.10 is unchanged (`theorem_6_1_map`), in both oracle models. The
+  paper's simulation is also proved, for the XOR oracle (`xorQQueryOn_le_map`).
 
 ## Constants
 
@@ -210,8 +260,7 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 - **`1 ≤ q p`:** `p ≥ r` gives `q p ≥ ln q/8 > 1`.
 
 The binding condition is `4r ≤ p`. The sufficient condition `((q − 1)/q) ln q ≥ 8 ln 4` fails at
-`q = 2^16` and holds from `2^17`. The later milestones may need a larger threshold for their own
-estimates; Theorem 6.1's threshold will be the maximum.
+`q = 2^16` and holds from `2^17`. Theorem 6.1 needs no larger threshold (below).
 
 **Lemma 6.6's constant `2`** comes from the paper's argument: on a point block, `Π⁻_u = m mᵀ` with
 `‖m‖ = 1`, and the commutator of `m mᵀ` with the shifted diagonal `N − c` is `m wᵀ − w mᵀ`, of norm at
@@ -245,11 +294,34 @@ satisfies `d_{S,T} (1 + q p² (s + t)) ≤ 2` when `k q p² ≤ 2`, so `‖E_v D
 parameters (6.1) enter only through `r ≤ p`, `q p ≥ 1` and `k q p² ≤ 2` (and the balance
 identity in `ϵ_∅`).
 
+**Theorem 6.1: `1/5000` for `q ≥ 2^20`.** Write `L = ln q`. Under (6.1):
+
+- `‖Γ‖ ≥ √(q³ r r̄) ≥ q √L/3`, since `q r = L/8` and `r̄ ≥ 15/16`.
+- `δ = 2 √p (1 + q r)/k ≤ 2 q p^{5/2} (1 + q r)`, since `1/k ≤ q p²`. With `p ≤ r q^{1/7}`,
+  `(δ q √L)² ≤ L⁶ (8 + L)²/(524288 q^{2/7})`, and `L³ (8 + L) ≤ 72000 e^{L/7}` for every `L ≥ 0`
+  (from `e^y ≥ y³/6 + y⁴/24`). As `72000² ≤ 524288 · 10⁴`, `δ ≤ 100/(q √L)`. This holds for every
+  `q` with (6.1), so the threshold stays `2^20`.
+- `‖Γ ∘ Δ_v‖ ≤ 10 + ‖Γ‖ δ ≤ ‖Γ‖ (30 + 100)/(q √L)`.
+- Lemma 2.10 (the library's sharp Boolean form, factor `1/36`) gives
+  `t ≥ (1/36) · q √L/130 = q √L/4680 ≥ q √L/5000`.
+
+Numerically (for `q` from `2^20` to `2^400`) the worst cases are `δ q √L ≈ 7.3` and
+`(10 + ‖Γ‖ δ) q √L/‖Γ‖ ≈ 36`, so the constants are generous.
+
+**Theorem 1.2: `1/30000` for `n ≥ 2^41`.** For `m = ⌊log₄(n/2)⌋`, `q = 2^m` satisfies
+`2q² ≤ n < 8q²`. If `n ≥ 2^41` then `m ≥ 20`, so `q ≥ 2^20`, and `q⁴ ≥ n`. Hence
+`n ln n ≤ 8q² · 4 ln q = 32 q² ln q`, so `√(n ln n) ≤ 6 q √(ln q)` and `5000 · 6 = 30000`.
+
 ## Checks
 
 - [`Test/GraphCollisionAxioms.lean`](../../QuantumQueryProblems/Test/GraphCollisionAxioms.lean):
-  every declaration of the fourteen modules depends only on `propext`, `Classical.choice` and
+  every declaration of the eighteen modules depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins on the results above.
+- [`Test/GraphCollisionEndpoints.lean`](../../QuantumQueryProblems/Test/GraphCollisionEndpoints.lean):
+  Theorems 6.1 and 1.2 restated in full, in both oracle models, with their query-complexity
+  corollaries, the nonexistence forms (no workspace and algorithm beat the bound), the form with
+  constants, threshold and graph chosen before the algorithm, the padded form of Theorem 6.1, the
+  facts about `hardGraph n`, and concrete workspaces.
 - [`Test/GraphCollisionExamples.lean`](../../QuantumQueryProblems/Test/GraphCollisionExamples.lean):
   the definitions on tiny graphs:
   - no edge; one edge; a path; a triangle; isolated vertices;
@@ -261,4 +333,4 @@ identity in `ϵ_∅`).
     `8` inputs with unique marked edge `aℓ` and basis indices);
   - (6.1) at `q = 2^20`.
 
-Both are compiled by the default build and run directly with `lake env lean --trust=0`.
+All three are compiled by the default build and run directly with `lake env lean --trust=0`.
