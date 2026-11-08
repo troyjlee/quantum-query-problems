@@ -305,8 +305,10 @@ identity in `ϵ_∅`).
 - Lemma 2.10 (the library's sharp Boolean form, factor `1/36`) gives
   `t ≥ (1/36) · q √L/130 = q √L/4680 ≥ q √L/5000`.
 
-Numerically (for `q` from `2^20` to `2^400`) the worst cases are `δ q √L ≈ 7.3` and
-`(10 + ‖Γ‖ δ) q √L/‖Γ‖ ≈ 36`, so the constants are generous.
+In numerical samples with `q` between `2^20` and `2^400`, the largest observed value of
+`δ q √L` is about `7.3`. Substituting the proved lower bound `√(q³ r (1 − r))` for `‖Γ‖`
+gives an upper estimate for `(10 + ‖Γ‖ δ) q √L/‖Γ‖` whose largest sampled value is about `36`.
+These samples do not compute the operator norm of `Γ`.
 
 **Theorem 1.2: `1/30000` for `n ≥ 2^41`.** For `m = ⌊log₄(n/2)⌋`, `q = 2^m` satisfies
 `2q² ≤ n < 8q²`. If `n ≥ 2^41` then `m ≥ 20`, so `q ≥ 2^20`, and `q⁴ ≥ n`. Hence
