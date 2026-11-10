@@ -16,6 +16,10 @@ import QuantumQueryProblems.GraphCollision.Lower.QueryBound
 import QuantumQueryProblems.GraphCollision.Lower.Estimates
 import QuantumQueryProblems.GraphCollision.Lower.Main
 import QuantumQueryProblems.GraphCollision.Lower.Padded
+import QuantumQueryProblems.GraphCollision.Upper.ListWalk
+import QuantumQueryProblems.GraphCollision.Upper.BipartiteTest
+import QuantumQueryProblems.GraphCollision.Upper.CoverTest
+import QuantumQueryProblems.GraphCollision.Upper.FewMarked
 
 /-!
 # Graph collision
@@ -37,5 +41,8 @@ The plan is `docs/graph-collision/FORMALIZATION_PLAN.md`.
   `‖E_v D‖ ≤ 10`; explicit estimates for the parameters, the adversary ratio, and the operational
   endpoints: Theorem 6.1 (`q √(ln q)/5000` queries on `G_q` for `q ≥ 2^20`) and Theorem 1.2
   (`√(n ln n)/30000` queries on a padded incidence graph on `Fin n` for every `n ≥ 2^41`).
-* The upper bound (Theorem 1.1, `Õ(n^{11/17})`) is a later track.
+* The upper bound (`QuantumQueryProblems.GraphCollision.Upper`, Theorem 1.1, `Õ(n^{11/17})`), in
+  progress: the three collision tests (U2), namely the cover test (Lemma 2.7), the bipartite test
+  through a list walk on all configurations (Lemma 2.8), and few marked vertices in a cover
+  (Lemma 2.9).
 -/
