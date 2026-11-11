@@ -2,8 +2,9 @@
 
 This document maps the `GraphCollision` library target to Cornelissen, Gilani, Kintali, Le Gall,
 Patro and Zhou, *Breaking the quantum barriers for Graph Collision* [CGKLPZ26]
-(arXiv:2611.05356v1). The lower bound is complete; the upper bound (Theorem 1.1) is a later
-milestone. The formalization covers:
+(arXiv:2611.05356v1). The lower bound is complete. Of the upper bound (Theorem 1.1), the three
+collision tests of Section 2 (Lemmas 2.7–2.9) are formalized; the rest is a later milestone. The
+formalization covers:
 
 - Section 2: the problem, Definition 2.1, Lemma 2.2, and the combinatorial part of Lemma 2.3;
 - the start of Section 6: the point–line incidence graph `G_q` and the parameter conditions (6.1);
@@ -18,7 +19,11 @@ milestone. The formalization covers:
   applied to graph collision on `G_q`, and **Theorem 6.1** (`q √(ln q)/5000` queries for every
   finite field with `q ≥ 2^20` elements);
 - its last paragraph: isolated-vertex padding, the power-of-two fields, and **Theorem 1.2**
-  (`√(n ln n)/30000` queries on a graph on `Fin n`, for every `n ≥ 2^41`).
+  (`√(n ln n)/30000` queries on a graph on `Fin n`, for every `n ≥ 2^41`);
+- for the upper bound, Section 2 and Appendix B: the collision tests with explicit query budgets,
+  **Lemma 2.7** (a cover of small marked volume), **Lemma 2.8** (the bipartite test, through the
+  list walk and the library's approximate quantum-walk search, Lemma 2.6) and **Lemma 2.9** (few
+  marked vertices in a cover).
 
 The rectangular adversary bound, Lemma 2.10, and weighted counting, Lemma 6.7, are general and
 belong in the library, where both are merged
@@ -54,7 +59,12 @@ Unqualified Lean names are in `QuantumQueryProblems.GraphCollision` (Section 2, 
 [`Lower/QueryBound`](../../QuantumQueryProblems/GraphCollision/Lower/QueryBound.lean),
 [`Lower/Estimates`](../../QuantumQueryProblems/GraphCollision/Lower/Estimates.lean),
 [`Lower/Main`](../../QuantumQueryProblems/GraphCollision/Lower/Main.lean) and
-[`Lower/Padded`](../../QuantumQueryProblems/GraphCollision/Lower/Padded.lean)).
+[`Lower/Padded`](../../QuantumQueryProblems/GraphCollision/Lower/Padded.lean)) or
+`QuantumQueryProblems.GraphCollision.Upper` (the upper bound, modules
+[`Upper/ListWalk`](../../QuantumQueryProblems/GraphCollision/Upper/ListWalk.lean),
+[`Upper/BipartiteTest`](../../QuantumQueryProblems/GraphCollision/Upper/BipartiteTest.lean),
+[`Upper/CoverTest`](../../QuantumQueryProblems/GraphCollision/Upper/CoverTest.lean) and
+[`Upper/FewMarked`](../../QuantumQueryProblems/GraphCollision/Upper/FewMarked.lean)).
 
 Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 [changes of statement](#changes-of-statement), [changes of proof](#changes-of-proof),
@@ -152,6 +162,12 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 | Proof of Theorem 6.1, adding isolated vertices and fixing their bits to zero | `padInput`, `padInput_apply`, `padInput_of_forall_ne`, `degree_map_apply`, `degree_map_of_forall_ne`, `hasCollision_map_iff`, `graphCollision_map_padInput`, `rectDOn_padInput_apply`, `rectDOn_padInput_of_forall_ne`, `theorem_6_1_map`; the paper's argument in the XOR model: `xorQQueryOn_le_map` | Change of proof (see below) |
 | Proof of Theorem 6.1, a power of two `q` with `2q² ≤ n < 8q²` | `gcExp` (`⌊log₄(n/2)⌋`), `two_mul_four_pow_gcExp_le`, `lt_eight_mul_four_pow_gcExp`, `twenty_le_gcExp`; `hardField` (`GaloisField 2 m`), `card_hardField`; `finEmb`, `hardGraph`, `hardGraph_eq_map`, `degree_hardGraph`, `card_filter_degree_hardGraph`; `sqrt_mul_log_le` (`√(n ln n) ≤ 6 q √(ln q)`) | As in the paper |
 | Theorem 6.1 ("consequently") and Theorem 1.2, an `n`-vertex graph with `Q₂(gc_G) = Ω(√(n log n))` | `theorem_1_2`, `theorem_1_2_boundedErrorQQuery` (`√(n ln n)/30000`, every `n ≥ 2^41`, the graph `hardGraph n`); `theorem_1_2_xor`, `theorem_1_2_xorQQuery` (XOR oracle, `/60000`); `theorem_1_2_exists` (the graph chosen before the algorithm) | Explicit constant |
+| Algorithm 12, the walk on ordered lists of `s` marked vertices of `B`, refreshing a uniform entry | `ListConf`, `listP`, `ListGood`, `listπ`; `exists_listWalk` (the library's `ApproxWalkOK` on all configurations, gap `1/s`, setup, update and check lengths) | Change of proof (the refreshed position is recorded; see below) |
+| Algorithm 12, the check "search `A` for a marked neighbor of some list entry" | `listPartner`, `listMarked` (the first `B`-partner), `hasCollision_of_listMarked`, `listMarked_iff_of_good`; `checkLevels`, `checkLen` | Change of proof (first partner; the check's workspace in the query index; see below) |
+| Proof of Lemma 2.8, the accepting mass `1 − (1 − 1/r)^s ≥ s/(r + s) ≥ s/(3r̂)` | `listπ_marked_ge` | As in the paper |
+| Lemma 2.8, `Õ(√a + √b + (a² b k)^{1/6})` | `exists_bipartiteTest`, `bipartiteBudget` (`⌈10¹² (√a + √b + (a² b k)^{1/6}) (1 + ln(a + b + 1)) (1 + ln(1/ε))⌉`) | Explicit constant |
+| Lemma 2.7, `Õ(√\|U\| + √b)` | `exists_coverTest`, `coverBudget` (`⌈10⁶ (√\|U\| + √b) (1 + ln(n + 1))² (1 + ln(1/ε))⌉`) | Explicit constant |
+| Lemma 2.9, `Õ(√n (1 + k)^{1/6})` | `exists_fewMarkedTest`, `fewMarkedBudget` (`⌈10¹³ √n (1 + k)^{1/6} (1 + ln(n + 1)) (1 + ln(1/ε))⌉`) | Explicit constant |
 
 ## Changes of statement
 
@@ -165,7 +181,14 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   degrees and has `2n` vertices. The paper's query-cost claim ("one original query per query to
   the copied input") is not proved here. It needs a value-oracle simulation of index relabelling;
   the library has only the XOR version (`xorQQueryOn_le_of_padRead`). The paper uses Lemma 2.3
-  only in the improved algorithm, so the claim belongs to the upper-bound track.
+  only in the improved algorithm, so the claim belongs to the upper-bound track. (The library now
+  has the value-oracle form, `Realizes.reindex`; the collision tests use it for copied labels.)
+- **The collision tests.** The paper's tests have fixed query limits and "accept every positive
+  input and reject negative inputs satisfying" a bound, with error probabilities assigned by the
+  caller. Here each test is one algorithm, chosen before the input, with a budget in closed form
+  (`Realizes`), and a one-sided promise law (`IsPromiseLaw`) with error `ε` for every `ε > 0`.
+  Positive inputs are accepted whatever their marked counts. In Lemma 2.8 the sides `A` and `B`
+  need not be disjoint: every edge joins them.
 - **The field.** The paper takes `F_q` for a prime power `q`. Here `F` is any finite field and
   `q = Fintype.card F`; Theorem 1.2 uses `GaloisField 2 m`.
 - **The logarithm.** The paper's preliminaries take logarithms to base two, but its
@@ -246,6 +269,32 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   vertices. The disagreement mask at `e v` is the original one, and at an added vertex it is zero,
   so the bound `c` of Lemma 2.10 is unchanged (`theorem_6_1_map`), in both oracle models. The
   paper's simulation is also proved, for the XOR oracle (`xorQQueryOn_le_map`).
+- **The list walk records the refreshed position.** The paper's walk refreshes an unrecorded
+  uniform entry, and its update erases the refresh index from the old and new lists. On lists of
+  marked vertices, the only lists the paper's walk visits, this is correct. The library's
+  approximate walk search asks for the update on **every** configuration (`ApproxWalkOK`),
+  because its compiled walk applies the update to states that are not combinations of rows;
+  there the erasure fails on lists with unmarked entries (when the refreshed list equals the old
+  one, the index is uniform only over the positions holding marked vertices). Here a
+  configuration is a list, a position `j` and a scratch label; the chain picks a new position
+  `j'`, refreshes the entry `j + j'` and keeps `j'`. Nothing is left to erase, so the update is one
+  clean coherent preparation on every configuration. On lists of marked vertices the stationary
+  distribution, the gap `1/s`, the accepting mass and the costs are the paper's, and the gap `1/s`
+  holds on all configurations.
+- **The marked set uses the first partner.** On a list with unmarked entries, "an entry with a
+  marked neighbour in `A`" certifies no collision. Here a configuration is marked when some
+  marked `a ∈ A` has a marked first `B`-neighbour in the list. Every marked configuration
+  certifies a collision, so nothing is marked on a negative input; on lists of marked vertices it
+  is the paper's check.
+- **The check's workspace is the query index.** The walk contract compares the check with the
+  phase flip on every vector with blank query registers, whatever the configuration holds, so the
+  check cannot use scratch inside the configuration. The walk runs on copied labels `V × E`,
+  charged by `Realizes.reindex`, and an index `(v, e)` queries `x v`: `E` holds the check's clock,
+  dilution bit and partner slot. The AND of the two marks is computed in the answer register with
+  four queries. The search is a clock-randomized, diluted Grover base (good mass at least `1/4`),
+  raised by Grover's π/3 recursion to precision `η`; on a configuration without a good candidate
+  the check is exactly the identity. The error bound on superpositions uses that every step is
+  controlled on the configuration.
 
 ## Constants
 
@@ -314,10 +363,24 @@ These samples do not compute the operator norm of `Γ`.
 `2q² ≤ n < 8q²`. If `n ≥ 2^41` then `m ≥ 20`, so `q ≥ 2^20`, and `q⁴ ≥ n`. Hence
 `n ln n ≤ 8q² · 4 ln q = 32 q² ln q`, so `√(n ln n) ≤ 6 q √(ln q)` and `5000 · 6 = 30000`.
 
+**The collision tests.** Each test is the median of `2j + 1` independent base tests,
+`j = ⌈ln(1/ε)/ln(3/2)⌉` (`Realizes.median`), with base error at most `1/6`; `2j + 1 ≤ 5 (1 + ln(1/ε))`.
+- Lemma 2.8: counting with error `1/10`, then three walk runs at walk error `1/60` (base error at
+  most `1/10 + (7/20)³` on positive inputs and `1/10 + 3/60` on negative ones). The base test is
+  bounded by `2·10¹¹ (√a + √b + (a² b k)^{1/6}) (1 + ln(a + b + 1))` for every estimate
+  `1 ≤ r̂ ≤ 2 min(k, b)`, with the list length `s = min(r̂, max(1, ⌈(a r̂²/b)^{1/3}⌉))` and all
+  roundings; a numerical evaluation of the exact budget gives about `2·10¹⁰`. Hence `10¹²`.
+- Lemma 2.7: per degree group, counting with error `1/(10Γ)`, `Γ = ⌊log₂ n⌋ + 1`, then three
+  amplified trials for `1 ≤ r̂ ≤ min(|U_g|, 2b/2^g)`. The base test is bounded by
+  `2·10⁵ (√|U| + √b) (1 + ln(n + 1))²`; numerically about `6·10³`. Hence `10⁶`.
+- Lemma 2.9: the bipartite test on a copy with `a = n`, `b = |U| ≤ n`, and
+  `√n + √|U| + (n² |U| k)^{1/6} ≤ 3 √n (1 + k)^{1/6}`, `1 + ln(n + |U| + 1) ≤ 2 (1 + ln(n + 1))`;
+  `6·10¹² ≤ 10¹³`.
+
 ## Checks
 
 - [`Test/GraphCollisionAxioms.lean`](../../QuantumQueryProblems/Test/GraphCollisionAxioms.lean):
-  every declaration of the eighteen modules depends only on `propext`, `Classical.choice` and
+  every declaration of the twenty-two modules depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins on the results above.
 - [`Test/GraphCollisionEndpoints.lean`](../../QuantumQueryProblems/Test/GraphCollisionEndpoints.lean):
   Theorems 6.1 and 1.2 restated in full, in both oracle models, with their query-complexity

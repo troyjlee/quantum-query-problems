@@ -9,7 +9,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/GraphCollisionAxioms.lean
 
-Every declaration of the eighteen modules under `QuantumQueryProblems/GraphCollision/` may depend
+Every declaration of the twenty-two modules under `QuantumQueryProblems/GraphCollision/` may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes
 no declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.GraphCollision`
@@ -31,7 +31,11 @@ padding (the padded input, the padded masks, the XOR restriction); the explicit 
 parameters; the adversary ratio, the rectangular bound applied to `G_q`, and the endpoints:
 Theorem 6.1 (both oracle models, the query-complexity corollaries, the padded form) and
 Theorem 1.2 (the power-of-two field, the hard graph on `Fin n`, both oracle models, the
-query-complexity corollaries and the existential form).
+query-complexity corollaries and the existential form); and, for the upper bound, the three
+collision tests with explicit budgets, Lemma 2.7 (a cover of small marked volume), Lemma 2.8 (the
+bipartite test) and Lemma 2.9 (few marked vertices in a cover), and the list walk of Lemma 2.8:
+the walk contract of the library's approximate walk search on all configurations, the marked
+configurations certifying collisions, the paper's check on good lists, and the marked mass.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -54,7 +58,11 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Lower.QueryBound,
     QuantumQueryProblems.GraphCollision.Lower.Estimates,
     QuantumQueryProblems.GraphCollision.Lower.Main,
-    QuantumQueryProblems.GraphCollision.Lower.Padded]
+    QuantumQueryProblems.GraphCollision.Lower.Padded,
+    QuantumQueryProblems.GraphCollision.Upper.ListWalk,
+    QuantumQueryProblems.GraphCollision.Upper.BipartiteTest,
+    QuantumQueryProblems.GraphCollision.Upper.CoverTest,
+    QuantumQueryProblems.GraphCollision.Upper.FewMarked]
   pins [
     QuantumQueryProblems.GraphCollision.graphCollision_eq_true_iff,
     QuantumQueryProblems.GraphCollision.not_hasCollision_iff,
@@ -229,4 +237,11 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Lower.theorem_1_2_boundedErrorQQuery,
     QuantumQueryProblems.GraphCollision.Lower.theorem_1_2_xor,
     QuantumQueryProblems.GraphCollision.Lower.theorem_1_2_xorQQuery,
-    QuantumQueryProblems.GraphCollision.Lower.theorem_1_2_exists]
+    QuantumQueryProblems.GraphCollision.Lower.theorem_1_2_exists,
+    QuantumQueryProblems.GraphCollision.Upper.hasCollision_of_listMarked,
+    QuantumQueryProblems.GraphCollision.Upper.listMarked_iff_of_good,
+    QuantumQueryProblems.GraphCollision.Upper.listπ_marked_ge,
+    QuantumQueryProblems.GraphCollision.Upper.exists_listWalk,
+    QuantumQueryProblems.GraphCollision.Upper.exists_bipartiteTest,
+    QuantumQueryProblems.GraphCollision.Upper.exists_coverTest,
+    QuantumQueryProblems.GraphCollision.Upper.exists_fewMarkedTest]
