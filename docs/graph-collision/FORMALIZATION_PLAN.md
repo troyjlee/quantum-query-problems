@@ -5,7 +5,9 @@ Status (2026-11-12): the lower-bound track L1–L6 is complete and audited in
 XOR oracle models. On the upper-bound track, U1's primitives are in the library
 (PR #9), U2's three collision tests are complete and audited (`a4a9933`), and U3
 (marked-neighbourhood sampling and degree reduction, Lemmas 4.1–4.2) is complete and
-audited (`1a69323`; decisions recorded under U3 below); U4–U7 remain.
+audited (`1a69323`; decisions recorded under U3 below). U4 (the graph partition and
+the least-squares comparison, Lemmas C.1–C.2, 3.2, 3.3 and 4.3) is complete
+(decisions recorded under U4 below); U5–U7 remain.
 
 The sections below preserve the original plan and proposed names. The
 [paper correspondence](PAPER_CORRESPONDENCE.md) records the implemented theorem
@@ -391,6 +393,24 @@ Suggested modules: `Upper/Partition.lean`, `Upper/LeastSquares.lean`.
 
 Acceptance: query-free graph operations and deterministic inequalities are proved
 separately from the sampling and quantum realization proofs.
+
+**Decisions (2026-11-12).** The user approved the eight U4 statements (`6d25b41`,
+with the docstring correction `fd48475`; review `GRAPHCOLLISION-U4-REVIEW.md`):
+
+- Pieces are **exact edge lists** `Fin j → Finset (Sym2 V)` with graph `edgeGraph`,
+  nonempty, pairwise disjoint, with union exactly the edge set; the sides are
+  disjoint, and the recorded degree bounds are attained maxima (`IsPiece`).
+- Constants: `γ = 8 (⌊log₂ n⌋ + 1)²` (at most `32 (log₂ n)²` for `n ≥ 2`) and at
+  most `4 (⌊log₂ n⌋ + 1)³` pieces, superseding `γ = 32*(log₂ n)²` above.
+- Lemma C.1 is stated on `pieceSide F A` (the vertices of positive degree), with
+  `m ≤ a d_A ≤ γ m` and counts `|M ∩ pieceSide F A| ≤ a · min(1, γℓ/m)`; it
+  assumes a loopless edge list. Later steps capture `pieceSide` when a piece is
+  created and keep those labels after deletions.
+- The minimizer `psiMin` is a fixed choice over the sets `S ⊆ A ∪ B` within the
+  count bounds, a function of known data and the estimates only.
+- Lemma 4.3 assumes `|e_v| ≤ η` only on `A ∪ B` and drops the edge count `m`;
+  no nonnegativity hypotheses on `p`, `η`.
+- Lemma 3.2 stays; both modules stay in the problems repository.
 
 ### U5. Extraction and simultaneous estimates
 

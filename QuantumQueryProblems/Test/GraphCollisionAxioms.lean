@@ -9,7 +9,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/GraphCollisionAxioms.lean
 
-Every declaration of the twenty-four modules under `QuantumQueryProblems/GraphCollision/` may depend
+Every declaration of the twenty-six modules under `QuantumQueryProblems/GraphCollision/` may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes
 no declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.GraphCollision`
@@ -37,7 +37,11 @@ bipartite test) and Lemma 2.9 (few marked vertices in a cover), and the list wal
 the walk contract of the library's approximate walk search on all configurations, the marked
 configurations certifying collisions, the paper's check on good lists, and the marked mass; and
 the high-degree case of the upper bound, with budgets on every execution: Lemma 4.1
-(marked-neighbourhood sampling), counting in two ways, and Lemma 4.2 (degree reduction).
+(marked-neighbourhood sampling), counting in two ways, and Lemma 4.2 (degree reduction); and
+the query-free parts of the low-degree case: Lemma C.2 (the exact partition into pieces of
+comparable degrees, Algorithm 13), Lemma C.1 (marked counts in a piece), the double-counting and
+completing-the-square identities, Lemma 3.3 (comparison with the marked set), Lemma 3.2
+(thresholding), the least-squares minimizer, and Lemma 4.3 (separate thresholds).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -66,7 +70,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Upper.CoverTest,
     QuantumQueryProblems.GraphCollision.Upper.FewMarked,
     QuantumQueryProblems.GraphCollision.Upper.MarkedSampling,
-    QuantumQueryProblems.GraphCollision.Upper.DegreeReduction]
+    QuantumQueryProblems.GraphCollision.Upper.DegreeReduction,
+    QuantumQueryProblems.GraphCollision.Upper.Partition,
+    QuantumQueryProblems.GraphCollision.Upper.LeastSquares]
   pins [
     QuantumQueryProblems.GraphCollision.graphCollision_eq_true_iff,
     QuantumQueryProblems.GraphCollision.not_hasCollision_iff,
@@ -251,4 +257,12 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Upper.exists_fewMarkedTest,
     QuantumQueryProblems.GraphCollision.Upper.exists_sampleNbr,
     QuantumQueryProblems.GraphCollision.Upper.card_highDegree_marked_le,
-    QuantumQueryProblems.GraphCollision.Upper.exists_capDegrees]
+    QuantumQueryProblems.GraphCollision.Upper.exists_capDegrees,
+    QuantumQueryProblems.GraphCollision.Upper.exists_partition,
+    QuantumQueryProblems.GraphCollision.Upper.piece_bounds,
+    QuantumQueryProblems.GraphCollision.Upper.sum_nbrCount_mul,
+    QuantumQueryProblems.GraphCollision.Upper.psi_eq,
+    QuantumQueryProblems.GraphCollision.Upper.sqErr_le_of_psi_le,
+    QuantumQueryProblems.GraphCollision.Upper.thresholding,
+    QuantumQueryProblems.GraphCollision.Upper.psiMin_spec,
+    QuantumQueryProblems.GraphCollision.Upper.separate_thresholds]

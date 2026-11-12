@@ -27,7 +27,11 @@ formalization covers:
   marked vertices in a cover);
 - for the upper bound, Section 4.1: **Lemma 4.1** (marked-neighbourhood sampling, Algorithm 5)
   and **Lemma 4.2** (degree reduction, Algorithm 6), with query budgets that hold on every
-  execution.
+  execution;
+- for the upper bound, the query-free parts of Section 3 (Parts 1–2), Section 4.2 (Part 1) and
+  Appendix C: **Lemma C.2** (the exact partition into pieces of comparable degrees, Algorithm 13),
+  **Lemma C.1** (marked counts in a piece), **Lemma 3.3** (comparison with the marked set),
+  **Lemma 3.2** (thresholding) and **Lemma 4.3** (separate thresholds), with explicit constants.
 
 The rectangular adversary bound, Lemma 2.10, and weighted counting, Lemma 6.7, are general and
 belong in the library, where both are merged
@@ -69,8 +73,10 @@ Unqualified Lean names are in `QuantumQueryProblems.GraphCollision` (Section 2, 
 [`Upper/BipartiteTest`](../../QuantumQueryProblems/GraphCollision/Upper/BipartiteTest.lean),
 [`Upper/CoverTest`](../../QuantumQueryProblems/GraphCollision/Upper/CoverTest.lean),
 [`Upper/FewMarked`](../../QuantumQueryProblems/GraphCollision/Upper/FewMarked.lean),
-[`Upper/MarkedSampling`](../../QuantumQueryProblems/GraphCollision/Upper/MarkedSampling.lean) and
-[`Upper/DegreeReduction`](../../QuantumQueryProblems/GraphCollision/Upper/DegreeReduction.lean)).
+[`Upper/MarkedSampling`](../../QuantumQueryProblems/GraphCollision/Upper/MarkedSampling.lean),
+[`Upper/DegreeReduction`](../../QuantumQueryProblems/GraphCollision/Upper/DegreeReduction.lean),
+[`Upper/Partition`](../../QuantumQueryProblems/GraphCollision/Upper/Partition.lean) and
+[`Upper/LeastSquares`](../../QuantumQueryProblems/GraphCollision/Upper/LeastSquares.lean)).
 
 Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 [changes of statement](#changes-of-statement), [changes of proof](#changes-of-proof),
@@ -178,6 +184,15 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 | Lemma 4.1, `Õ(√n + √(a r)/θ)` on a good estimate | `exists_sampleNbr`, `sampleNbrBudget` (`⌈10⁵ (√n + √(a R)/θ) (1 + ln(n + 1)) (1 + ln(1/ε))⌉`, `R` a declared bound on `r`) | Change of statement |
 | Proof of Lemma 4.2, counting in two ways | `highDegree`, `card_highDegree_marked_le` | As in the paper |
 | Lemma 4.2, `Õ(n^{3/4}/d^{1/4})` | `exists_capDegrees`, `capDegreesBudget` (`⌈10¹⁴ n^{3/4}/d^{1/4} (1 + ln(n + 1))³ (1 + ln(1/ε))⌉`) | Change of statement |
+| Appendix C, a piece with sides `A`, `B` and degree bounds `d_A`, `d_B` | `edgeGraph` (the graph of an edge list), `pieceSide` (the vertices of a side with positive degree), `IsPiece` (degrees in `[d/γ, d]`, `d` attained) | Change of statement |
+| Lemma C.2 and Algorithm 13, `j = O((log n)³)` pieces, `γ = 32 (log n)²` | `exists_partition`, `partCount` (`4 (⌊log₂ n⌋ + 1)³`), `partGamma` (`8 (⌊log₂ n⌋ + 1)²`) | Explicit constant |
+| Lemma C.1, marked counts in a piece | `piece_bounds` (`m ≤ a d_A ≤ γ m`; `\|M ∩ pieceSide F A\| ≤ a · min(1, γℓ/m)`) | Change of statement |
+| Section 3 Part 2, `ℓ_u(S)`, `ψ_z`, `e_v`, and `∑_u ℓ_u(S) ℓ_u(T) = ∑_{v ∈ S, w ∈ T} c_vw` | `nbrCount`, `psi`, `sumErr`, `sqErr`, `sum_nbrCount_mul` | As in the paper |
+| Proof of Lemma 3.3, completing the square | `psi_eq` | Change of proof |
+| Lemma 3.3 | `sqErr_le_of_psi_le` | As in the paper |
+| Lemma 3.2 | `thresholding` (`lowSet`; `G[P]` is `isolate G (V \ P)`) | As in the paper |
+| Section 4.2 Part 1, the constrained minimizer `S` | `Feasible`, `IsPsiMin`, `psiMin`, `psiMin_spec` | Change of statement |
+| Lemma 4.3 | `separate_thresholds` (`thresholdSet`) | Change of statement |
 
 ## Changes of statement
 
@@ -222,6 +237,29 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   a negative input a collision is reported with probability at most `ε`. Only `d ≥ 1` is assumed
   (for `d ≥ n` no query is needed), and the paper's "marked volume at most `nd`" follows from the
   degree bound.
+- **Pieces as exact edge lists (Appendix C).** A piece is a list `E` of edges with graph
+  `edgeGraph E` on the full vertex type; the partition of Lemma C.2 is `j` nonempty, pairwise
+  disjoint edge lists whose union is exactly the edge set (so marked volume is additive over the
+  pieces, `markedVol_eq_sum_of_partition`). The sides `A`, `B` must be disjoint, and every edge joins
+  them. The recorded degree bounds are the attained maxima on each side ("record `F` and its maximum
+  degree on each side"), and `IsPiece` says every vertex of positive degree on a side has degree in
+  `[d/γ, d]`.
+- **Lemma C.1 on the sides of positive degree.** The side sizes are `a = |pieceSide F A|`, the
+  vertices of `A` with positive degree in the piece, and the count bounds are on
+  `M ∩ pieceSide F A`: a marked vertex of `A` isolated in the piece is not counted (the bound on
+  `|M ∩ A|` would be false for it). The degree conclusions are stated as `m ≤ a d_A ≤ γ m`; with
+  `p = min(1, γℓ/m)` the counts are `|M ∩ pieceSide F A| ≤ a p`. The edge list must have no loops
+  (its graph drops them, its count would not). The count bounds concern the side labels fixed when
+  the piece is created and the marks, so they stay valid after later edge deletions; nothing is
+  claimed about degrees after deletions.
+- **The constrained minimizer (Section 4.2).** `psiMin G A B k_A k_B z` is a fixed choice of a
+  minimizer of `ψ_z` over the sets `S ⊆ A ∪ B` with `|S ∩ A| ≤ k_A`, `|S ∩ B| ≤ k_B`: a function of
+  the known graph, the sides, the bounds and the estimates only, never of the marks.
+  `psiMin_spec` proves it is a minimizer when `k_A, k_B ≥ 0`.
+- **Lemma 4.3 with weaker hypotheses.** The estimation errors need `|e_v| ≤ η` only on `A ∪ B`
+  (other vertices are isolated), and the paper's edge count `m` is not used. There are no
+  hypotheses `p, η ≥ 0`: they follow from the count and error hypotheses when a side is nonempty,
+  and the conclusions are trivial otherwise.
 - **The field.** The paper takes `F_q` for a prime power `q`. Here `F` is any finite field and
   `q = Fintype.card F`; Theorem 1.2 uses `GaloisField 2 m`.
 - **The logarithm.** The paper's preliminaries take logarithms to base two, but its
@@ -338,6 +376,22 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   successful round, by counting in two ways; it is the final test's negative promise
   (`n/2^T ≤ 4k`). A false report on a negative input needs a failed round or a test error, and a
   lost collision on a positive input needs a failed round or a test error.
+- **Algorithm 13 with degree classes `[2^c, 2^{c+1})`.** The paper groups by `(d/2, d]`; here a
+  vertex of positive degree has class `⌊log₂ deg⌋ < L = ⌊log₂ n⌋ + 1`. A pair of classes with the
+  most edges has at least `m/L²` of them; trimming removes, on each side, at most
+  `(m/2^c) · 2^{c+1}/γ = 2m/γ` edges (a class-`c` side has at most `m/2^c` vertices), so a piece
+  keeps at least `m/L² − 4m/γ = m/(2L²)` edges. Trimming is peeling (`pt_trim`): repeatedly delete
+  all edges at a vertex whose positive degree is below the threshold; trimmed edges stay in the graph
+  for later pieces. The number of pieces is bounded in `ℕ`, without logarithms: with `N = 2L²`,
+  a piece leaves at most `(N − 1)/N` of the edges, so after `j` pieces
+  `N^{j−1} ≤ (N − 1)^{j−1} m₀`; Bernoulli's inequality `2 (N − 1)^N ≤ N^N` halves the edge count
+  every `N` pieces, and `m₀ < 4^L` gives `j − 1 < 2L · N = 4L³`.
+- **Completing the square.** The paper derives Lemma 3.3 by expanding `ψ_z(S) − ψ_z(M)`; here the
+  identity `ψ_z(S) = ∑_u (ℓ_u(S) − ℓ_u(M))² − 2 ∑_{v ∈ S} e_v − ∑_u ℓ_u(M)²` (`psi_eq`) is proved
+  once and used for Lemmas 3.3 and 4.3.
+- **Lemma 4.3's comparison set.** The minimizer `S` is compared with the feasible
+  `(S ∩ A) ∪ (M ∩ B)`, which has the same counts as `S` on `B` and exact counts on `A`; this bounds
+  the error on `A` by `2η (|S ∩ B| + |M ∩ B|) ≤ 4 b p η`, and symmetrically on `B`.
 
 ## Constants
 
@@ -435,11 +489,16 @@ tests, `j = ⌈ln(1/ε)/ln(3/2)⌉` (`Realizes.median`), with base error at most
   `1 + ln(n + 1)`. The final test costs at most
   `10¹³ · 9^{1/6} n^{3/4}/d^{1/4} (1 + ln(n + 1)) (1 + ln(2/ε)) + 1`, since `1 + 4k ≤ 9 (n/d)^{3/2}`;
   it dominates. Floating-point spot checks give at most `0.05` of `capDegreesBudget`. Hence `10¹⁴`.
+- Appendix C: `γ = partGamma n = 8 (⌊log₂ n⌋ + 1)²`, which is at most the paper's `32 (log₂ n)²`
+  for `n ≥ 2`, is exactly what the trimming bound `4m/γ ≤ m/(2L²)` needs. With at least
+  `m/(2L²)` edges per piece, the edge count halves every `2L²` pieces, and `m₀ < n² < 4^L` edges,
+  so there are at most `2L · 2L² = 4 L³ = partCount n` pieces. Numerically, on 1497 random
+  bipartite graphs the number of pieces was at most `0.02` of `partCount n`.
 
 ## Checks
 
 - [`Test/GraphCollisionAxioms.lean`](../../QuantumQueryProblems/Test/GraphCollisionAxioms.lean):
-  every declaration of the twenty-four modules depends only on `propext`, `Classical.choice` and
+  every declaration of the twenty-six modules depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins on the results above.
 - [`Test/GraphCollisionEndpoints.lean`](../../QuantumQueryProblems/Test/GraphCollisionEndpoints.lean):
   Theorems 6.1 and 1.2 restated in full, in both oracle models, with their query-complexity
