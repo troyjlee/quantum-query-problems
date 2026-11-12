@@ -21,11 +21,13 @@ positive degree (`pieceSide`) have degrees between `d_A/γ` and `d_A`, and `d_A`
   disjoint edge lists whose union is the edge set, each a piece with
   `γ = partGamma n = 8 (⌊log₂ n⌋ + 1)²`. Marked volume is then additive over the pieces
   (`markedVol_eq_sum_of_partition`).
-* `piece_bounds` (Lemma C.1): a piece with `m` edges and side sizes `a`, `b` satisfies
-  `m ≤ a d_A ≤ γ m` (so its degrees on `A` lie between `m/(γa)` and `γm/a`), and if its marked
-  volume is at most `ℓ` then `|M ∩ A| ≤ a · min(1, γℓ/m)`; the same on `B`. The count bounds are
-  about the fixed side labels and the marks, so they stay valid after edge deletions, although the
-  degree bounds need not.
+* `piece_bounds` (Lemma C.1): a piece `F` with `m` edges, whose sides `pieceSide F A` and
+  `pieceSide F B` have sizes `a` and `b`, satisfies `m ≤ a d_A ≤ γ m` (so its degrees on
+  `pieceSide F A` lie between `m/(γa)` and `γm/a`), and if its marked volume is at most `ℓ` then
+  `|M ∩ pieceSide F A| ≤ a · min(1, γℓ/m)`; the same on `B`. (The bound is about `pieceSide F A`,
+  not `A`: marked vertices of `A` isolated in `F` are not counted.) The count bounds are about the
+  side labels fixed when the piece is created and the marks, so they stay valid after edge
+  deletions, although the degree bounds need not.
 
 Construction (Algorithm 13, adapted from [CDR19, Lemma 11]). While edges remain: group each side
 by degree classes `[2^c, 2^{c+1})` in the current graph (`L = ⌊log₂ n⌋ + 1` classes per side);
@@ -88,8 +90,8 @@ theorem exists_partition (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset 
 /-- **Marked counts in a piece** [CGKLPZ26, Lemma C.1]: a piece with `m` edges (an edge list with
 no loops) between disjoint sides `A`, `B`, with side sizes `a = |pieceSide F A|` and
 `b = |pieceSide F B|`, satisfies `m ≤ a d_A ≤ γ m` and `m ≤ b d_B ≤ γ m`; if its marked volume is
-at most `ℓ`, then
-`|M ∩ A| ≤ a · min(1, γℓ/m)` and `|M ∩ B| ≤ b · min(1, γℓ/m)` on its sides. -/
+at most `ℓ`, then `|M ∩ pieceSide F A| ≤ a · min(1, γℓ/m)` and
+`|M ∩ pieceSide F B| ≤ b · min(1, γℓ/m)`, where `F = edgeGraph E`. -/
 theorem piece_bounds {E : Finset (Sym2 V)} (hE : ∀ e ∈ E, ¬ e.IsDiag) {A B : Finset V}
     (hAB : Disjoint A B) (hbip : ∀ u v, (edgeGraph E).Adj u v → u ∈ A ∧ v ∈ B ∨ u ∈ B ∧ v ∈ A)
     {γ dA dB : ℕ}
