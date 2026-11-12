@@ -363,8 +363,9 @@ These samples do not compute the operator norm of `Γ`.
 `2q² ≤ n < 8q²`. If `n ≥ 2^41` then `m ≥ 20`, so `q ≥ 2^20`, and `q⁴ ≥ n`. Hence
 `n ln n ≤ 8q² · 4 ln q = 32 q² ln q`, so `√(n ln n) ≤ 6 q √(ln q)` and `5000 · 6 = 30000`.
 
-**The collision tests.** Each test is the median of `2j + 1` independent base tests,
-`j = ⌈ln(1/ε)/ln(3/2)⌉` (`Realizes.median`), with base error at most `1/6`; `2j + 1 ≤ 5 (1 + ln(1/ε))`.
+**The collision tests.** For `0 < ε < 1`, each test is the median of `2j + 1` independent base
+tests, `j = ⌈ln(1/ε)/ln(3/2)⌉` (`Realizes.median`), with base error at most `1/6`; then
+`2j + 1 ≤ 5 (1 + ln(1/ε))`. For `ε ≥ 1` the test outputs a constant and makes no queries.
 - Lemma 2.8: counting with error `1/10`, then three walk runs at walk error `1/60` (base error at
   most `1/10 + (7/20)³` on positive inputs and `1/10 + 3/60` on negative ones). The base test is
   bounded by `2·10¹¹ (√a + √b + (a² b k)^{1/6}) (1 + ln(a + b + 1))` for every estimate
