@@ -26,6 +26,8 @@ import QuantumQueryProblems.GraphCollision.Upper.Partition
 import QuantumQueryProblems.GraphCollision.Upper.LeastSquares
 import QuantumQueryProblems.GraphCollision.Upper.Extraction
 import QuantumQueryProblems.GraphCollision.Upper.Estimation
+import QuantumQueryProblems.GraphCollision.Upper.PieceReduction
+import QuantumQueryProblems.GraphCollision.Upper.VolumeReduction
 
 /-!
 # Graph collision
