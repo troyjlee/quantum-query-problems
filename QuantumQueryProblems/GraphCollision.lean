@@ -24,6 +24,8 @@ import QuantumQueryProblems.GraphCollision.Upper.MarkedSampling
 import QuantumQueryProblems.GraphCollision.Upper.DegreeReduction
 import QuantumQueryProblems.GraphCollision.Upper.Partition
 import QuantumQueryProblems.GraphCollision.Upper.LeastSquares
+import QuantumQueryProblems.GraphCollision.Upper.Extraction
+import QuantumQueryProblems.GraphCollision.Upper.Estimation
 
 /-!
 # Graph collision
