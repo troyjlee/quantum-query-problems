@@ -31,9 +31,9 @@ decreasing coefficient); if `c_{u,R} > δ`, record the edges between `R` and `N(
 * `exists_extract` (Lemma 4.5): for a bipartite graph with disjoint sides `A`, `B` and degrees at
   most `d_A` on `A`, the output edge list `E'` is a sublist of the edges of `G`, every row of `A`
   is sparse in `edgeGraph E'`, and one algorithm with `extractBudget` queries (on every execution)
-  accepts, except with probability `ε`, every input with a collision of `G` deleted in `E'`, and
-  rejects, except with probability `ε`, every negative input with at most `θ_B` marked neighbours
-  in `B` at every vertex.
+  accepts, except with probability `ε`, every input on which `G` has a collision and `edgeGraph E'`
+  has none, and rejects, except with probability `ε`, every negative input with at most `θ_B`
+  marked neighbours in `B` at every vertex.
 
 Proofs. After row `u` extracts `R`, its columns in `R` become `0` (every edge from `R` to `N(u)` is
 deleted), and the others can only decrease. A dense set `Q` of the new large columns is disjoint
@@ -158,8 +158,8 @@ theorem rowSplit_of_sparseRow (H : SimpleGraph V) [DecidableRel H.Adj] (A : Fins
 sides `A`, `B` and degrees at most `d_A` on `A`, the output edge list `E' = extractOut G A s_A θ_A
 d_A δ` consists of edges of `G`, every row of `A` is sparse in `edgeGraph E'`, and one algorithm
 with `extractBudget n m s_A θ_A θ_B d_A δ ε` queries (`m` the number of edges of `G`) accepts every
-input with a collision of `G` that is not a collision of `edgeGraph E'`, and rejects every negative
-input with at most `θ_B` marked neighbours in `B` at every vertex, each with probability at least
+input on which `G` has a collision and `edgeGraph E'` has none, and rejects every negative input
+with at most `θ_B` marked neighbours in `B` at every vertex, each with probability at least
 `1 − ε`. -/
 theorem exists_extract (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V)
     (hAB : Disjoint A B) (hbip : ∀ u v, G.Adj u v → u ∈ A ∧ v ∈ B ∨ u ∈ B ∧ v ∈ A) {dA : ℕ}

@@ -37,7 +37,7 @@ probability `1/12` (Markov), and its true value is at most `δ`. So a batch aver
 fails with probability at most `(2/3)^j/3 ≤ ε/(3n)`; a union bound over the rows gives the
 simultaneous bound. If `r = 0`, a good estimate is `0` and `z = 0 = f`.
 
-Cost: counting `3000 (√a + 1)(1 + ln(3/ε))`, and, for `0 < r̂ ≤ 2R`, sampling
+Cost: counting `3000 (√a + 1)(1 + ln(3/ε))`, and, for `0 < r̂ ≤ min(a, 2R)`, sampling
 `80 ((2j + 1) h + 1 + ln(3/ε)) √(a/r̂)` with `h √(a/r̂) ≤ 24 √(2aR) v/δ² + 2 √a` and `v/δ² ≤ 1`.
 
 **Change from the paper.** As in Lemma 4.1, the caller declares a bound `R` on `r = |A ∩ M|` and an
