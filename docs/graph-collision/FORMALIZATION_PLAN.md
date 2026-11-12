@@ -1,13 +1,15 @@
 # Graph collision: Lean formalization plan
 
-Status (2026-11-12): the lower-bound track L1–L6 is complete and audited in
+Status (2026-11-13): the lower-bound track L1–L6 is complete and audited in
 `e514f5b` (milestones GC-1–GC-5), including Theorems 6.1 and 1.2 in the value and
 XOR oracle models. On the upper-bound track, U1's primitives are in the library
 (PR #9), U2's three collision tests are complete and audited (`a4a9933`), and U3
 (marked-neighbourhood sampling and degree reduction, Lemmas 4.1–4.2) is complete and
 audited (`1a69323`; decisions recorded under U3 below). U4 (the graph partition and
 the least-squares comparison, Lemmas C.1–C.2, 3.2, 3.3 and 4.3) is complete and
-audited (`a92d478`; decisions recorded under U4 below); U5–U7 remain.
+audited (`a92d478`; decisions recorded under U4 below). U5 (extraction and the
+simultaneous estimates, Lemmas 4.5–4.6) is complete (decisions recorded under U5
+below); U6–U7 remain.
 
 The sections below preserve the original plan and proposed names. The
 [paper correspondence](PAPER_CORRESPONDENCE.md) records the implemented theorem
@@ -438,6 +440,26 @@ normalization error and the required hypothesis `0 < v ≤ δ²`.
 
 Acceptance: simultaneous `O(δ)` accuracy and its query cost, with explicit
 constants and all independence/error assumptions discharged.
+
+**Decisions (2026-11-13).** The user approved the four U5 statements (`4d69d59`,
+with the docstring corrections `980d42b`; review `GRAPHCOLLISION-U5-REVIEW.md`):
+
+- Algorithm 7 is known-data graph surgery (`extractOut`, rows of `A` in a fixed
+  order, edge lists with `edgeGraph`) plus one test. The test's positive promise is
+  "`G` has a collision and the retained graph has none", which suffices for
+  "detected or survives"; it is the library's promise OR of bipartite tests on the
+  recorded graphs, and its budget holds on every execution.
+- The invariant `SparseRow` is stated over all sets of large columns (equivalent to
+  the paper's prefixes) and survives arbitrary edge deletion (`SparseRow.mono`);
+  (4.2) is the separate deterministic lemma `rowSplit_of_sparseRow`, the interface
+  U6 needs.
+- Lemma 4.6 has an abstract finite outcome type with an estimate map, both fixed
+  before the input, and a declared count bound `R` (an estimate above `2R` returns
+  zero); U6 uses `R = a·p`.
+- Constants: `T = s_A θ_A d_A/(1 + ln n)`, `s_A > 0`, accuracy `26 δ` (U6 uses
+  `η = 26 δ` and absorbs the factor into its parameter constants), `10²²` with
+  `(1 + ln(n + 1))⁵` for extraction, `10⁵` for estimation.
+- Both modules stay in the problems repository; no library change.
 
 ### U6. Piece reduction and repeated volume reduction
 

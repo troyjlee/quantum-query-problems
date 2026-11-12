@@ -31,7 +31,10 @@ formalization covers:
 - for the upper bound, the query-free parts of Section 3 (Parts 1–2), Section 4.2 (Part 1) and
   Appendix C: **Lemma C.2** (the exact partition into pieces of comparable degrees, Algorithm 13),
   **Lemma C.1** (marked counts in a piece), **Lemma 3.3** (comparison with the marked set),
-  **Lemma 3.2** (thresholding) and **Lemma 4.3** (separate thresholds), with explicit constants.
+  **Lemma 3.2** (thresholding) and **Lemma 4.3** (separate thresholds), with explicit constants;
+- for the upper bound, Section 4.2 Parts 3–4: **Lemma 4.5** (extraction of dense regions,
+  Algorithm 7, with the coefficient bounds (4.2)) and **Lemma 4.6** (simultaneous estimates of the
+  common-neighbour sums, Algorithm 8), with query budgets that hold on every execution.
 
 The rectangular adversary bound, Lemma 2.10, and weighted counting, Lemma 6.7, are general and
 belong in the library, where both are merged
@@ -75,8 +78,10 @@ Unqualified Lean names are in `QuantumQueryProblems.GraphCollision` (Section 2, 
 [`Upper/FewMarked`](../../QuantumQueryProblems/GraphCollision/Upper/FewMarked.lean),
 [`Upper/MarkedSampling`](../../QuantumQueryProblems/GraphCollision/Upper/MarkedSampling.lean),
 [`Upper/DegreeReduction`](../../QuantumQueryProblems/GraphCollision/Upper/DegreeReduction.lean),
-[`Upper/Partition`](../../QuantumQueryProblems/GraphCollision/Upper/Partition.lean) and
-[`Upper/LeastSquares`](../../QuantumQueryProblems/GraphCollision/Upper/LeastSquares.lean)).
+[`Upper/Partition`](../../QuantumQueryProblems/GraphCollision/Upper/Partition.lean),
+[`Upper/LeastSquares`](../../QuantumQueryProblems/GraphCollision/Upper/LeastSquares.lean),
+[`Upper/Extraction`](../../QuantumQueryProblems/GraphCollision/Upper/Extraction.lean) and
+[`Upper/Estimation`](../../QuantumQueryProblems/GraphCollision/Upper/Estimation.lean)).
 
 Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 [changes of statement](#changes-of-statement), [changes of proof](#changes-of-proof),
@@ -193,6 +198,12 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 | Lemma 3.2 | `thresholding` (`lowSet`; `G[P]` is `isolate G (V \ P)`) | As in the paper |
 | Section 4.2 Part 1, the constrained minimizer `S` | `Feasible`, `IsPsiMin`, `psiMin`, `psiMin_spec` | Change of statement |
 | Lemma 4.3 | `separate_thresholds` (`thresholdSet`) | Change of statement |
+| Section 4.2 Part 3, `c_{u,R}`, the large columns, dense regions | `coefSum`, `largeCols`, `IsDense`, `IsLongestDense` | As in the paper |
+| Algorithm 7, steps 1–7 (the deletions) | `extractSet`, `betweenEdges`, `extractStep`, `extractEdges`, `extractOut` (rows of `A` in the order `A.toList`), `extractThr` (`T = s_A θ_A d_A/(1 + ln n)`) | Change of statement |
+| Proof of Lemma 4.5, "every prefix of sum greater than `δ` fails the inequality", and its survival under later deletions | `SparseRow`, `SparseRow.mono` | Change of statement |
+| (4.2) | `RowSplit`, `rowSplit_of_sparseRow` (`v_A = 2 s_A θ_A d_A`) | Change of statement |
+| Lemma 4.5 and Algorithm 7, step 8 (the test, (4.1)) | `exists_extract`, `extractBudget` (`⌈10²² √m (s_A^{-1/2} + √(d_A/δ) + s_A^{-1/3} (θ_B/θ_A)^{1/6}) (1 + ln(n + 1))⁵ (1 + ln(1/ε))⌉`) | Change of statement |
+| Lemma 4.6 and Algorithm 8, `\|f_u − z_u\| = O(δ)`, (4.3) | `exists_estimateSums` (`26 δ`, a finite outcome type with an estimate map), `estimateBudget` (`⌈10⁵ (√a + √(a R v/δ²)) (1 + ln(n + 1)) (1 + ln(1/ε))⌉`, `R` a declared bound on `\|A ∩ M\|`) | Change of statement |
 
 ## Changes of statement
 
@@ -260,6 +271,31 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   (other vertices are isolated), and the paper's edge count `m` is not used. There are no
   hypotheses `p, η ≥ 0`: they follow from the count and error hypotheses when a side is nonempty,
   and the conclusions are trivial otherwise.
+- **Algorithm 7 as known-data surgery plus one test.** The deletions use only the known graph: for
+  each row `u ∈ A` (in the order `A.toList`) the region `R` is a longest dense set of maximum sum,
+  which is the paper's longest dense initial segment of the large columns sorted decreasingly (for
+  some tie-breaking); the empty set is always dense, so "if none exist" is `R = ∅`, which is skipped.
+  Graphs are edge lists with `edgeGraph`. The only random part is the test of the recorded graphs:
+  it accepts, except with probability `ε`, every input on which `G` has a collision and the retained
+  graph has none ("detected or survives"), and rejects every negative input with at most `θ_B` marked
+  neighbours in `B` at every vertex. Its budget depends only on the known graph, so it holds on every
+  execution.
+- **Lemma 4.5's invariant over all sets.** The paper's "every prefix of sum greater than `δ` fails
+  the inequality" is stated for all sets of large columns (`SparseRow`): equivalent, since a top-`i`
+  set dominates every set of size `i`, and visibly preserved by every later edge deletion
+  (`SparseRow.mono`), including extraction on the opposite side.
+- **(4.2) as a deterministic lemma.** `rowSplit_of_sparseRow` derives the coefficient bounds from a
+  sparse row, `deg u ≤ d_A` and at most `θ_A` marked neighbours in `A` at every vertex (the output
+  form `NbrBounded` of Lemma 4.1), on every input; the paper's proof never uses negativity. The
+  threshold is `T = s_A θ_A d_A/(1 + ln n)` (the paper's `/(2 log n)`), so that `∑_{i ≤ n} 1/i ≤
+  1 + ln n` keeps `v_A = 2 s_A θ_A d_A` exactly. Only `s_A > 0` is assumed (the paper has `s_A ≥ 1`).
+- **Lemma 4.6: a declared count bound and a finite outcome.** As in Lemma 4.1, the caller declares
+  a bound `R` on `r = |A ∩ M|`, and an estimate above `2R` returns `z = 0`; a good estimate is at most
+  `2r ≤ 2R`, so nothing changes on a good execution, and the budget holds on every execution. The
+  caller has such a bound (`R = a p`, Lemma C.1). The algorithm has a finite outcome type and an
+  estimate map, both fixed before the input; the accuracy `|z_u − f_u| ≤ 26 δ` holds for every row
+  `u ∈ A` simultaneously, where `f_u = ∑_{w ∈ A ∩ M} c_uw`, on every input whose rows all satisfy
+  (4.2); there is no negativity hypothesis.
 - **The field.** The paper takes `F_q` for a prime power `q`. Here `F` is any finite field and
   `q = Fintype.card F`; Theorem 1.2 uses `GaloisField 2 m`.
 - **The logarithm.** The paper's preliminaries take logarithms to base two, but its
@@ -376,6 +412,24 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   successful round, by counting in two ways; it is the final test's negative promise
   (`n/2^T ≤ 4k`). A false report on a negative input needs a failed round or a test error, and a
   lost collision on a positive input needs a failed round or a test error.
+- **Lemma 4.5's sparse rows.** After a row extracts `R`, every column of `R` becomes `0` (all edges
+  from `R` to `N(u)` are deleted) and the others can only decrease; a dense set of new large columns
+  would make `R ∪ Q` a longer dense set, since `√(T|R|) + √(T|Q|) ≥ √(T(|R| + |Q|))`. If a row is
+  skipped, `c_{u,R}` is the top-`|R|` sum, which bounds every dense set. No bipartiteness is needed
+  here; it enters only the cost, through `R ∩ N(u) = ∅` (a recorded graph has exactly `c_{u,R}`
+  edges).
+- **Lemma 4.5's test.** The recorded graphs are tested by the bipartite test with error `1/3` and
+  marked bound `k = min(⌊θ_B⌋, |N(u)|)`, combined by the library's promise OR (Lemma 2.5). The cap by
+  `|N(u)|` keeps every child budget polynomial in `n`, which bounds the logarithm of the total cost
+  in Lemma 2.5's budget.
+- **Lemma 4.6's medians.** One call to the sampler gives all `(2j + 1) h` samples, split into
+  `2j + 1` batches of `h = ⌈24 r̂ v/δ²⌉ + 1`. Conditional on the count transcript and on sampling
+  success the samples are independent and uniform (the sampler's product law). For one row and one
+  batch, Chebyshev (the part outside `E_u`, variance at most `δ²/12`), the count normalization (at
+  most `√v/2 ≤ δ/2`, using `|r̂ − r| ≤ √r/2`) and Markov (the part on `E_u`, mean at most `2δ`, below
+  `24δ` with probability `11/12`) give accuracy `25.5 δ` with probability `5/6`. The median of the
+  batches fails with probability at most `(2/3)^j/3 ≤ ε/(3n)`, `j = ⌈ln(n/ε)/ln(3/2)⌉`, row by row;
+  rows need not be independent, and a union bound over the rows gives the simultaneous bound.
 - **Algorithm 13 with degree classes `[2^c, 2^{c+1})`.** The paper groups by `(d/2, d]`; here a
   vertex of positive degree has class `⌊log₂ deg⌋ < L = ⌊log₂ n⌋ + 1`. A pair of classes with the
   most edges has at least `m/L²` of them; trimming removes, on each side, at most
@@ -494,11 +548,26 @@ tests, `j = ⌈ln(1/ε)/ln(3/2)⌉` (`Realizes.median`), with base error at most
   `m/(2L²)` edges per piece, the edge count halves every `2L²` pieces, and `m₀ < n² < 4^L` edges,
   so there are at most `2L · 2L² = 4 L³ = partCount n` pieces. Numerically, on 1497 random
   bipartite graphs the number of pieces was at most `0.02` of `partCount n`.
+- Lemma 4.5 (`ε < 1`): each recorded graph's bipartite test has error `1/3` and budget `q` with
+  `q + 1 ≤ 4·10¹² X (1 + ln(n + 1))`, `X = √a + √b + (a² b k)^{1/6}`, and the selection rule gives
+  `X² ≤ 3 c_{u,R} (1 + ln(n + 1)) Br²`, `Br = s_A^{-1/2} + √(d_A/δ) + s_A^{-1/3} (θ_B/θ_A)^{1/6}` (the
+  cube-root term by comparing sixth powers); the recorded edge lists account for at most `m` edges, so
+  `√(∑ (q + 1)²) ≤ 7·10¹² (1 + ln(n + 1))² Br √m`. Lemma 2.5's budget bound (`10⁵`, with
+  `1 + log₂ j ≤ 2 (1 + ln(n + 1))`, `3 + log₂(1 + ∑ q) ≤ 47 (1 + ln(n + 1))` and
+  `1 + log₂(1/ε) ≤ 2 (1 + ln(1/ε))`) gives at most `6.2·10²¹ √m Br (1 + ln(n + 1))⁵ (1 + ln(1/ε))`.
+  Hence `10²²`. On random and extremal recorded families the exact budget was at most `7.6·10⁻⁷` of
+  `extractBudget`.
+- Lemma 4.6 (`ε < 1`, `A ≠ ∅`): counting with error `ε/3` costs at most `3000 (√a + 1)(1 + ln(3/ε))`;
+  for `0 < r̂ ≤ min(a, 2R)`, sampling `(2j + 1) h` samples with error `ε/3` costs at most
+  `80 ((2j + 1) h + 1 + ln(3/ε)) √(a/r̂)`, with `h √(a/r̂) ≤ 34 √(aRv/δ²) + 2√a` (`r̂ ≤ 2R`,
+  `v ≤ δ²`) and `2j + 1 ≤ 6 (1 + ln(n + 1)) (1 + ln(1/ε))`. The total is below
+  `(16320 √(aRv/δ²) + 19200 √a) (1 + ln(n + 1)) (1 + ln(1/ε))`; numerically at most `0.104` of
+  `estimateBudget`. Hence `10⁵`.
 
 ## Checks
 
 - [`Test/GraphCollisionAxioms.lean`](../../QuantumQueryProblems/Test/GraphCollisionAxioms.lean):
-  every declaration of the twenty-six modules depends only on `propext`, `Classical.choice` and
+  every declaration of the twenty-eight modules depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins on the results above.
 - [`Test/GraphCollisionEndpoints.lean`](../../QuantumQueryProblems/Test/GraphCollisionEndpoints.lean):
   Theorems 6.1 and 1.2 restated in full, in both oracle models, with their query-complexity
