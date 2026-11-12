@@ -6,8 +6,8 @@ XOR oracle models. On the upper-bound track, U1's primitives are in the library
 (PR #9), U2's three collision tests are complete and audited (`a4a9933`), and U3
 (marked-neighbourhood sampling and degree reduction, Lemmas 4.1–4.2) is complete and
 audited (`1a69323`; decisions recorded under U3 below). U4 (the graph partition and
-the least-squares comparison, Lemmas C.1–C.2, 3.2, 3.3 and 4.3) is complete
-(decisions recorded under U4 below); U5–U7 remain.
+the least-squares comparison, Lemmas C.1–C.2, 3.2, 3.3 and 4.3) is complete and
+audited (`a92d478`; decisions recorded under U4 below); U5–U7 remain.
 
 The sections below preserve the original plan and proposed names. The
 [paper correspondence](PAPER_CORRESPONDENCE.md) records the implemented theorem
