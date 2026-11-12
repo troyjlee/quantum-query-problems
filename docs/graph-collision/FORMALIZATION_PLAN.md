@@ -3,9 +3,9 @@
 Status (2026-11-12): the lower-bound track L1–L6 is complete and audited in
 `e514f5b` (milestones GC-1–GC-5), including Theorems 6.1 and 1.2 in the value and
 XOR oracle models. On the upper-bound track, U1's primitives are in the library
-(PR #9), U2's three collision tests are complete and audited (`a4a9933`), and the
-U3 statements were approved on 2026-11-12 (decisions recorded under U3 below);
-U4–U7 remain.
+(PR #9), U2's three collision tests are complete and audited (`a4a9933`), and U3
+(marked-neighbourhood sampling and degree reduction, Lemmas 4.1–4.2) is complete and
+audited (`1a69323`; decisions recorded under U3 below); U4–U7 remain.
 
 The sections below preserve the original plan and proposed names. The
 [paper correspondence](PAPER_CORRESPONDENCE.md) records the implemented theorem

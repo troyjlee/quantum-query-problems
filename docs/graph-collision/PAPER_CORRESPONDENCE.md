@@ -426,7 +426,7 @@ tests, `j = ⌈ln(1/ε)/ln(3/2)⌉` (`Realizes.median`), with base error at most
   `s = ⌈(2r̂/θ) ln(3n/ε)⌉` samples for `1 ≤ r̂ ≤ min(a, 2R)`, and counting on `N_G(Z)`, each with
   error `ε/3`. A vertex with more than `θ` marked neighbours in `S` is missed by every sample with
   probability at most `(1 − θ/(2r̂))^s ≤ ε/(3n)` when `r ≤ 2r̂`. With `labelCountBudget_le`,
-  `sampleBudget_le` and `r̂ ≤ 2R`, the budget is below `3·10⁴ (√n + √(aR)/θ) (1 + ln(n + 1))
+  `sampleBudget_le` and `r̂ ≤ 2R`, the budget is below `3.7·10⁴ (√n + √(aR)/θ) (1 + ln(n + 1))
   (1 + ln(1/ε))`; floating-point spot checks give at most `0.051` of `sampleNbrBudget`. Hence `10⁵`.
 - Lemma 4.2 (`d < n`, `ε < 1`; otherwise no query is needed): `k = ⌈(n/d)^{3/2}⌉`, `T` the least
   `t` with `n ≤ 4k · 2^t`, round `i < T` with `R_i = n/2^i` and `θ_i = d/2^{i+3}`. The rounds'
