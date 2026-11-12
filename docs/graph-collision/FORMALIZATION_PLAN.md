@@ -8,8 +8,8 @@ XOR oracle models. On the upper-bound track, U1's primitives are in the library
 audited (`1a69323`; decisions recorded under U3 below). U4 (the graph partition and
 the least-squares comparison, Lemmas C.1–C.2, 3.2, 3.3 and 4.3) is complete and
 audited (`a92d478`; decisions recorded under U4 below). U5 (extraction and the
-simultaneous estimates, Lemmas 4.5–4.6) is complete (decisions recorded under U5
-below); U6–U7 remain.
+simultaneous estimates, Lemmas 4.5–4.6) is complete and audited (`4e23009`;
+decisions recorded under U5 below); U6–U7 remain.
 
 The sections below preserve the original plan and proposed names. The
 [paper correspondence](PAPER_CORRESPONDENCE.md) records the implemented theorem

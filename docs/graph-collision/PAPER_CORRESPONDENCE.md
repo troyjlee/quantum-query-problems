@@ -3,9 +3,11 @@
 This document maps the `GraphCollision` library target to Cornelissen, Gilani, Kintali, Le Gall,
 Patro and Zhou, *Breaking the quantum barriers for Graph Collision* [CGKLPZ26]
 (arXiv:2611.05356v1). The lower bound is complete. Of the upper bound (Theorem 1.1), the three
-collision tests of Section 2 (Lemmas 2.7–2.9) and the marked-neighbourhood sampling and degree
-reduction of Section 4.1 (Lemmas 4.1–4.2) are formalized; the rest is a later milestone. The
-formalization covers:
+collision tests of Section 2 (Lemmas 2.7–2.9), the marked-neighbourhood sampling and degree
+reduction of Section 4.1 (Lemmas 4.1–4.2), the least-squares lemmas of Section 3 (Lemmas 3.2–3.3),
+the partition of Appendix C (Lemmas C.1–C.2), and the parts of Section 4.2 up to the estimates
+(Lemmas 4.3, 4.5 and 4.6) are formalized; the piece and volume reductions (Lemmas 4.4, 4.7 and
+4.8) and the final assembly of Theorem 1.1 are later milestones. The formalization covers:
 
 - Section 2: the problem, Definition 2.1, Lemma 2.2, and the combinatorial part of Lemma 2.3;
 - the start of Section 6: the point–line incidence graph `G_q` and the parameter conditions (6.1);
