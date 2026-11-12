@@ -22,6 +22,8 @@ import QuantumQueryProblems.GraphCollision.Upper.CoverTest
 import QuantumQueryProblems.GraphCollision.Upper.FewMarked
 import QuantumQueryProblems.GraphCollision.Upper.MarkedSampling
 import QuantumQueryProblems.GraphCollision.Upper.DegreeReduction
+import QuantumQueryProblems.GraphCollision.Upper.Partition
+import QuantumQueryProblems.GraphCollision.Upper.LeastSquares
 
 /-!
 # Graph collision
