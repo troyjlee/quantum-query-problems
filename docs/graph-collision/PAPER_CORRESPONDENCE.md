@@ -3,7 +3,8 @@
 This document maps the `GraphCollision` library target to Cornelissen, Gilani, Kintali, Le Gall,
 Patro and Zhou, *Breaking the quantum barriers for Graph Collision* [CGKLPZ26]
 (arXiv:2611.05356v1). The lower bound is complete. Of the upper bound (Theorem 1.1), the three
-collision tests of Section 2 (Lemmas 2.7–2.9) are formalized; the rest is a later milestone. The
+collision tests of Section 2 (Lemmas 2.7–2.9) and the marked-neighbourhood sampling and degree
+reduction of Section 4.1 (Lemmas 4.1–4.2) are formalized; the rest is a later milestone. The
 formalization covers:
 
 - Section 2: the problem, Definition 2.1, Lemma 2.2, and the combinatorial part of Lemma 2.3;
@@ -23,7 +24,10 @@ formalization covers:
 - for the upper bound, Section 2 and Appendix B: the collision tests with explicit query budgets,
   **Lemma 2.7** (a cover of small marked volume), **Lemma 2.8** (the bipartite test, through the
   list walk and the library's approximate quantum-walk search, Lemma 2.6) and **Lemma 2.9** (few
-  marked vertices in a cover).
+  marked vertices in a cover);
+- for the upper bound, Section 4.1: **Lemma 4.1** (marked-neighbourhood sampling, Algorithm 5)
+  and **Lemma 4.2** (degree reduction, Algorithm 6), with query budgets that hold on every
+  execution.
 
 The rectangular adversary bound, Lemma 2.10, and weighted counting, Lemma 6.7, are general and
 belong in the library, where both are merged
@@ -63,8 +67,10 @@ Unqualified Lean names are in `QuantumQueryProblems.GraphCollision` (Section 2, 
 `QuantumQueryProblems.GraphCollision.Upper` (the upper bound, modules
 [`Upper/ListWalk`](../../QuantumQueryProblems/GraphCollision/Upper/ListWalk.lean),
 [`Upper/BipartiteTest`](../../QuantumQueryProblems/GraphCollision/Upper/BipartiteTest.lean),
-[`Upper/CoverTest`](../../QuantumQueryProblems/GraphCollision/Upper/CoverTest.lean) and
-[`Upper/FewMarked`](../../QuantumQueryProblems/GraphCollision/Upper/FewMarked.lean)).
+[`Upper/CoverTest`](../../QuantumQueryProblems/GraphCollision/Upper/CoverTest.lean),
+[`Upper/FewMarked`](../../QuantumQueryProblems/GraphCollision/Upper/FewMarked.lean),
+[`Upper/MarkedSampling`](../../QuantumQueryProblems/GraphCollision/Upper/MarkedSampling.lean) and
+[`Upper/DegreeReduction`](../../QuantumQueryProblems/GraphCollision/Upper/DegreeReduction.lean)).
 
 Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 [changes of statement](#changes-of-statement), [changes of proof](#changes-of-proof),
@@ -168,6 +174,10 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 | Lemma 2.8, `Õ(√a + √b + (a² b k)^{1/6})` | `exists_bipartiteTest`, `bipartiteBudget` (`⌈10¹² (√a + √b + (a² b k)^{1/6}) (1 + ln(a + b + 1)) (1 + ln(1/ε))⌉`) | Explicit constant |
 | Lemma 2.7, `Õ(√\|U\| + √b)` | `exists_coverTest`, `coverBudget` (`⌈10⁶ (√\|U\| + √b) (1 + ln(n + 1))² (1 + ln(1/ε))⌉`) | Explicit constant |
 | Lemma 2.9, `Õ(√n (1 + k)^{1/6})` | `exists_fewMarkedTest`, `fewMarkedBudget` (`⌈10¹³ √n (1 + k)^{1/6} (1 + ln(n + 1)) (1 + ln(1/ε))⌉`) | Explicit constant |
+| Algorithm 5, deleting the edges at `N_G(Z)` | `isolate` (every edge with an endpoint in `D` deleted), `markedNbrs`, `NbrBounded` | Change of statement |
+| Lemma 4.1, `Õ(√n + √(a r)/θ)` on a good estimate | `exists_sampleNbr`, `sampleNbrBudget` (`⌈10⁵ (√n + √(a R)/θ) (1 + ln(n + 1)) (1 + ln(1/ε))⌉`, `R` a declared bound on `r`) | Change of statement |
+| Proof of Lemma 4.2, counting in two ways | `highDegree`, `card_highDegree_marked_le` | As in the paper |
+| Lemma 4.2, `Õ(n^{3/4}/d^{1/4})` | `exists_capDegrees`, `capDegreesBudget` (`⌈10¹⁴ n^{3/4}/d^{1/4} (1 + ln(n + 1))³ (1 + ln(1/ε))⌉`) | Change of statement |
 
 ## Changes of statement
 
@@ -189,6 +199,29 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   (`Realizes`), and a one-sided promise law (`IsPromiseLaw`) with error `ε` for every `ε > 0`.
   Positive inputs are accepted whatever their marked counts. In Lemma 2.8 the sides `A` and `B`
   need not be disjoint: every edge joins them.
+- **Residual graphs (Algorithms 5–6).** The paper's routines return the graph with some edges
+  deleted, or **Yes**. Every graph they produce is `G` with all edges at some vertex set deleted,
+  so here they return `Option (Finset V)`: `none` reports a collision (**Yes**), and `some D`
+  returns `isolate G D`. Isolation keeps the vertex labels and composes by union. Outputs are
+  known classical data, usable directly by a later call.
+- **Lemma 4.1: a declared count bound.** The paper bounds the cost "conditional on a good count
+  estimate", and its callers add a global cutoff. Here the caller declares a bound `R` on
+  `r = |M ∩ S|`, and an estimate above `2R` deletes nothing. A good estimate is at most `2r`, so
+  nothing changes on a good execution when `r ≤ R`, and the budget, in terms of `R`, holds on
+  every execution. Both callers have such a bound (Algorithm 6's invariant, and the count bound of
+  Lemma 4.4). The guarantees: a reported collision is always real; on a positive input a collision
+  is reported or survives, except with probability `ε`, whatever `R` is; and if `r ≤ R`, then
+  except with probability `ε` a collision is reported or every vertex has at most `θ` marked
+  neighbours in `S`, on any input.
+- **Lemma 4.2: no cutoff, and the degree bound on every execution.** Algorithm 6 aborts with
+  **No** when a global budget is exceeded. Here every call has a fixed budget (each round passes
+  its invariant bound as the declared count bound), so the stated budget holds on every execution
+  and no cutoff is needed. Every residual graph the routine can return has maximum degree at most
+  `d`, on every input, not only on good negative executions: the final step isolates all
+  remaining high-degree vertices. On a positive input a collision is reported or survives, and on
+  a negative input a collision is reported with probability at most `ε`. Only `d ≥ 1` is assumed
+  (for `d ≥ n` no query is needed), and the paper's "marked volume at most `nd`" follows from the
+  degree bound.
 - **The field.** The paper takes `F_q` for a prime power `q`. Here `F` is any finite field and
   `q = Fintype.card F`; Theorem 1.2 uses `GaloisField 2 m`.
 - **The logarithm.** The paper's preliminaries take logarithms to base two, but its
@@ -296,6 +329,16 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   the check is exactly the identity. The error bound on superpositions uses that every step is
   controlled on the configuration.
 
+- **Algorithm 5's search is a count.** The neighbourhood `N_G(Z)` is searched by the counting
+  estimate of Lemma 2.4 (`exists_count`), which reports a collision when the estimate is nonzero.
+  The estimate is surely `0` when `N_G(Z)` has no marked vertex, and the samples are surely
+  marked (`exists_sample` gives their exact conditional law), so a report is always real.
+- **Algorithm 6's error accounting.** Each of the `T` sampling rounds gets error `ε/(2T)` and the
+  final few-marked test `ε/2`. The invariant `|M ∩ H_i| ≤ n/2^i` holds on every input after a
+  successful round, by counting in two ways; it is the final test's negative promise
+  (`n/2^T ≤ 4k`). A false report on a negative input needs a failed round or a test error, and a
+  lost collision on a positive input needs a failed round or a test error.
+
 ## Constants
 
 **The threshold `2^20` in (6.1)** is explicit, and `paramCond_of_le` proves it for every natural
@@ -378,10 +421,25 @@ tests, `j = ⌈ln(1/ε)/ln(3/2)⌉` (`Realizes.median`), with base error at most
   `√n + √|U| + (n² |U| k)^{1/6} ≤ 3 √n (1 + k)^{1/6}`, `1 + ln(n + |U| + 1) ≤ 2 (1 + ln(n + 1))`;
   `6·10¹² ≤ 10¹³`.
 
+**Marked-neighbourhood sampling and degree reduction.**
+- Lemma 4.1 (`ε < 1`; for `ε ≥ 1` nothing is deleted and no query is made): counting on `S`,
+  `s = ⌈(2r̂/θ) ln(3n/ε)⌉` samples for `1 ≤ r̂ ≤ min(a, 2R)`, and counting on `N_G(Z)`, each with
+  error `ε/3`. A vertex with more than `θ` marked neighbours in `S` is missed by every sample with
+  probability at most `(1 − θ/(2r̂))^s ≤ ε/(3n)` when `r ≤ 2r̂`. With `labelCountBudget_le`,
+  `sampleBudget_le` and `r̂ ≤ 2R`, the budget is below `3·10⁴ (√n + √(aR)/θ) (1 + ln(n + 1))
+  (1 + ln(1/ε))`; floating-point spot checks give at most `0.051` of `sampleNbrBudget`. Hence `10⁵`.
+- Lemma 4.2 (`d < n`, `ε < 1`; otherwise no query is needed): `k = ⌈(n/d)^{3/2}⌉`, `T` the least
+  `t` with `n ≤ 4k · 2^t`, round `i < T` with `R_i = n/2^i` and `θ_i = d/2^{i+3}`. The rounds'
+  terms `√(n R_i)/θ_i = 8 n 2^{i/2}/d` sum to at most `13.7 n^{3/2}/(d √k) ≤ 13.7 n^{3/4}/d^{1/4}`;
+  `T √n ≤ 1.45 (1 + ln(n + 1)) n^{3/4}/d^{1/4}`, and the error `ε/(2T)` brings the third power of
+  `1 + ln(n + 1)`. The final test costs at most
+  `10¹³ · 9^{1/6} n^{3/4}/d^{1/4} (1 + ln(n + 1)) (1 + ln(2/ε)) + 1`, since `1 + 4k ≤ 9 (n/d)^{3/2}`;
+  it dominates. Floating-point spot checks give at most `0.05` of `capDegreesBudget`. Hence `10¹⁴`.
+
 ## Checks
 
 - [`Test/GraphCollisionAxioms.lean`](../../QuantumQueryProblems/Test/GraphCollisionAxioms.lean):
-  every declaration of the twenty-two modules depends only on `propext`, `Classical.choice` and
+  every declaration of the twenty-four modules depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins on the results above.
 - [`Test/GraphCollisionEndpoints.lean`](../../QuantumQueryProblems/Test/GraphCollisionEndpoints.lean):
   Theorems 6.1 and 1.2 restated in full, in both oracle models, with their query-complexity

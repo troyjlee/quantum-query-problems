@@ -1,9 +1,11 @@
 # Graph collision: Lean formalization plan
 
-Status (2026-11-09): the lower-bound track L1–L6 is complete and audited in
+Status (2026-11-12): the lower-bound track L1–L6 is complete and audited in
 `e514f5b` (milestones GC-1–GC-5), including Theorems 6.1 and 1.2 in the value and
-XOR oracle models. The upper-bound track U1–U7 remains; next is statement review
-for U1's primitive contracts and execution interfaces.
+XOR oracle models. On the upper-bound track, U1's primitives are in the library
+(PR #9), U2's three collision tests are complete and audited (`a4a9933`), and the
+U3 statements were approved on 2026-11-12 (decisions recorded under U3 below);
+U4–U7 remain.
 
 The sections below preserve the original plan and proposed names. The
 [paper correspondence](PAPER_CORRESPONDENCE.md) records the implemented theorem
@@ -343,6 +345,30 @@ small on positive as well as negative inputs when the internal guarantees hold.
 Acceptance: a degree-reduction routine with a worst-case query budget and proved
 collision preservation, including the branch where the loop is skipped.
 
+**Decisions (2026-11-12; statements approved at `722ab58`).** Implemented in
+`Upper/MarkedSampling.lean` and `Upper/DegreeReduction.lean`; the paper
+correspondence records the names and constants.
+- Algorithm 5 takes a **declared count bound** `R`, and an estimate above `2R`
+  deletes nothing. This replaces conditioning the sampling cost on a good
+  estimate: preservation holds even when `R` is wrong, only the neighbour
+  guarantee uses it, and the budget holds on every execution.
+- Algorithm 6 has **no global cutoff**, superseding "the global cutoff returns
+  **No**, as in the paper" above. Each round passes its invariant bound
+  `R_i = n/2^i` as the declared count bound, so every call has a fixed budget.
+  Algorithm 9's timeout remains a separate U6 obligation.
+- Outputs are `Option (Finset V)`: `none` reports a collision (**Yes**), and
+  `some D` returns `isolate G D`, the graph with every edge at `D` deleted.
+  Isolation composes by union and keeps the vertex labels. The degree guarantee
+  is unconditional: it holds for every returned graph on every input, including
+  the trivial branches `d ≥ n` and `ε ≥ 1`.
+- Constants: `10⁵` for Lemma 4.1, and `10¹⁴` with `(1 + ln(n + 1))³` for
+  Lemma 4.2. Neither statement assumes `ε ≤ 1`.
+- **Lemma 4.4 moves to U6**, next to Algorithm 9. U4 still establishes the
+  marked-count bounds from the degrees before deletions. For piece-sized
+  budgets, apply the sampling on the piece's vertex type and transfer the
+  queries with `Realizes.reindex`.
+- Both modules stay in the problems repository.
+
 ### U4. Graph partition and least-squares comparison
 
 Suggested modules: `Upper/Partition.lean`, `Upper/LeastSquares.lean`.
@@ -541,7 +567,7 @@ The correspondence should map every required result to the milestones above:
 | Lemma 2.10 | Upstream rectangular adversary wrapper, used by L6 |
 | Lemmas 3.2-3.3; Lemma 4.3 | U4 |
 | Lemmas 4.1-4.2; Algorithms 5-6 | U3 |
-| Lemma 4.4 | U3-U4 interface: marked sampling applied to partition pieces |
+| Lemma 4.4 | U6 (with Algorithm 9): marked sampling applied to partition pieces, count bounds from U4 |
 | Lemmas 4.5-4.6; Algorithms 7-8 | U5 |
 | Lemmas 4.7-4.8; Algorithms 9-10 | U6 |
 | Section 4.3; Theorem 1.1 | U7 |
