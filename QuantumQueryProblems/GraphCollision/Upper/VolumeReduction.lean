@@ -28,19 +28,24 @@ powers of the logarithm suffice here) and, for `d > n`, `d` replaced by `n`:
    `θ_A = a √p/t`, `θ_B = b √p/t`, `s_A = s √(b/a)`, `s_B = s √(a/b)`, `c = 1/2000`; keep the
    union of the retained edge lists and halve `ℓ`;
 3. run the cover test with cover `A` and bound `⌊t²⌋`.
-Every call has error `ε/N`, `N` a fixed bound on the number of calls; every round's cost is
-padded to a fixed bound, so the budget holds on every execution.
+Every call has error `ε/N`, `N` a fixed bound on the number of calls. The number of rounds, `N`
+and each round's padded cost are fixed from known data, so the budget holds on every execution,
+including those on which the marked-volume invariant below fails.
 
-Proof. On a good negative execution the current marked volume stays at most `ℓ`: by
-`piece_bounds` each large piece has `|M ∩ pieceSide| ≤ a p` and `≤ b p`; Lemma 4.7 retains at
-most `ℓ/(16 j) + 4 √(26 c/γ) ℓ/j ≤ ℓ/(4 j)` per piece; the retained lists are disjoint, so the next
-volume is at most `ℓ/4`. The preconditions `v_A, v_B ≤ δ²` follow from
-`v_A/δ² ≤ 2 j⁴ γ⁵ n⁶ d²/(c² t^{11})` and `T^{11} ≥ n^{13/2} d^{3/2} ≥ n⁶ d²`. Each piece costs
-`O(t · polylog n)`: sampling `√n + t`; extraction `√(m/s_A) ≤ t`, `√m s^{-1/3} ≤ t`,
-`√(m d_A/δ) ≤ j γ n^{3/2} d/(2 √c t²) ≤ t`; estimation (sharp) `a √p v_A/δ² ≤ j⁴ γ⁶ s n⁵/(16 c² t⁷)`
-with `s n⁵/t⁷ = n^{13/2} d^{3/2}/t^{10} ≤ t`; the cover bound `b_out ≤ 212992 c t²`. On positive
-inputs every deleted collision is covered by a preceding test, so a collision is reported or
-survives; a union bound over the calls gives error `ε`.
+Proof. Empty vertex types, edgeless graphs, `d = 0` and `ε ≥ 1` are handled first; otherwise `d`
+is clamped to `n`. On a good negative execution the current marked volume stays at most `ℓ`: by
+`piece_bounds` on the original active side sets each large piece has `|M ∩ pieceSide| ≤ a p` and
+`≤ b p`; Lemma 4.7 retains at most `ℓ/(16 j) + 4 √(26 c/γ) ℓ/j ≤ ℓ/(4 j)` per piece (`γ ≥ 8`, and
+`4 √(26/16000) ≤ 0.162 < 3/16`); the retained lists are disjoint, so the next volume is at most
+`ℓ/4`. The preconditions `v_A, v_B ≤ δ²` follow from `v_A/δ² ≤ 2 j⁴ γ⁵ n⁶ d²/(c² t^{11})` and
+`T^{11} ≥ n^{13/2} d^{3/2} ≥ n⁶ d²`. Each piece costs `O(t · polylog n)`: sampling `√n + t`;
+extraction `√(m/s_A) ≤ t`, `√m s^{-1/3} ≤ t`, `√(m d_A/δ) ≤ j γ n^{3/2} d/(2 √c t²) ≤ t`;
+estimation (sharp) `a √p v_A/δ² ≤ j⁴ γ⁶ s n⁵/(16 c² t⁷)` with `s n⁵/t⁷ = n^{13/2} d^{3/2}/t^{10}
+≤ t`; the cover test `√n + √b_out` with `b_out ≤ 212992 c t² < 121 t²`. (Sampling and the cover
+test use the ambient size `n`; `√n ≤ t` absorbs it.) None of these cost and precondition bounds
+uses the marked-volume invariant. On positive inputs every deleted collision is covered by a
+preceding test, so a collision is reported or survives; a union bound over the calls gives
+error `ε`.
 
 **Changes from the paper.** The polylogarithmic slack in `t` is `64 (1 + ln(n + 1))³` instead
 of `K log^{10}(2n)`, and `c = 1/2000`; both are internal to the algorithm. No timeout and no

@@ -21,7 +21,8 @@ value-oracle queries and outcome law `P`.
   with probability `ε`, a collision is reported or every vertex has at most `θ_A` marked
   neighbours in `A` and at most `θ_B` in `B` in the residual graph. (For a piece of Appendix C,
   `piece_bounds` supplies `R_A = a p`, `R_B = b p` with `p = min(1, γℓ/m)` when its marked volume
-  is at most `ℓ`.)
+  is at most `ℓ`, on the original active side sets, before any deletion; deletions change neither
+  those sets nor their marked counts.)
 * `exists_reduceVolume` (Lemma 4.7): Algorithm 9 on a bipartite graph with disjoint sides `A`, `B`
   of sizes `a`, `b`, degrees at most `d_A ≥ 1`, `d_B ≥ 1`, and `m` edges, with parameters
   `p ≥ 0`, `θ_A, θ_B, δ, τ_A, τ_B, s_A, s_B > 0`, `v_A = 2 s_A θ_A d_A ≤ δ²`,
@@ -34,7 +35,7 @@ value-oracle queries and outcome law `P`.
 
 Algorithm 9 (each of its seven calls with error `ε/7`):
 1. sample marked neighbourhoods on `A` (count bound `a p`, threshold `θ_A`) and on `B` (`b p`,
-   `θ_B`) (Lemma 4.4); report a collision if found;
+   `θ_B`) (Lemma 4.4 with total error `2ε/7`, so `ε/7` per side); report a collision if found;
 2. extract dense regions for the rows of `A`, then of `B` (Lemma 4.5); report a collision if a
    test accepts;
 3. estimate the common-neighbour sums of each side (Lemma 4.6, sharp budget, count bounds `a p`,
@@ -50,9 +51,11 @@ exceeded, because its cost bound holds only on good negative executions within t
 Here every call has a fixed budget on every execution (declared count bounds in Lemmas 4.1 and
 4.6, known data in Lemma 4.5, a declared volume bound in Lemma 2.7, a cover of size at most `n`),
 so the budget, `reduceBudget`, holds on every execution and no cutoff is needed; acceptance on
-positive inputs needs no count bound. (2) The sampling terms carry `√n` (Lemma 4.1 on the whole
-vertex type) instead of `√(a + b)`; in Lemma 4.8 every piece cost is compared with `t ≥ √n`, so
-nothing is lost. (3) Explicit constants: `η = 26 δ`, `c_0 = 104`, error `ε/7` per call.
+positive inputs needs no count bound. (2) Ambient size `n` in two local budgets, a chosen weaker
+form: the sampling terms carry `√n` (Lemma 4.1 on the whole vertex type) instead of `√(a + b)`,
+and the cover test is padded to a cover of size `n` (`coverBudget n n …`) instead of `|V \ P|`.
+In Lemma 4.8 every piece cost is compared with `t ≥ √n`, which absorbs both. (3) Explicit
+constants: `η = 26 δ`, `c_0 = 104`, error `ε/7` per call.
 -/
 
 namespace QuantumQueryProblems.GraphCollision.Upper
