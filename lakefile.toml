@@ -1,7 +1,7 @@
 name = "QuantumQueryProblems"
 version = "0.1.0"
 description = "Quantum query bounds for specific problems, built on the QuantumQueryComplexity library"
-defaultTargets = ["Triangle", "KDistinctness", "GraphCollision", "QuantumQueryProblemsChecks"]
+defaultTargets = ["Triangle", "KDistinctness", "GraphCollision", "WeldedTrees", "QuantumQueryProblemsChecks"]
 
 [[require]]
 name = "QuantumQueryComplexity"
@@ -36,6 +36,17 @@ maxSynthPendingDepth = 3
 name = "GraphCollision"
 roots = ["QuantumQueryProblems.GraphCollision"]
 globs = ["QuantumQueryProblems.GraphCollision.*"]
+
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "WeldedTrees"
+roots = ["QuantumQueryProblems.WeldedTrees"]
+globs = ["QuantumQueryProblems.WeldedTrees.*"]
 
 [lean_lib.leanOptions]
 pp.unicode.fun = true
