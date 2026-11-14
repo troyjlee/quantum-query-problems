@@ -2,12 +2,11 @@
 
 This document maps the `GraphCollision` library target to Cornelissen, Gilani, Kintali, Le Gall,
 Patro and Zhou, *Breaking the quantum barriers for Graph Collision* [CGKLPZ26]
-(arXiv:2611.05356v1). The lower bound is complete. Of the upper bound (Theorem 1.1), the three
-collision tests of Section 2 (Lemmas 2.7–2.9), the marked-neighbourhood sampling and degree
-reduction of Section 4.1 (Lemmas 4.1–4.2), the least-squares lemmas of Section 3 (Lemmas 3.2–3.3),
-the partition of Appendix C (Lemmas C.1–C.2), and Section 4.2 (Lemmas 4.3–4.8, the low-degree
-algorithm) are formalized; the final assembly of Theorem 1.1 is a later milestone. The
-formalization covers:
+(arXiv:2611.05356v1). Both bounds are complete: the lower bound (Theorems 6.1 and 1.2) and the
+upper bound (Theorem 1.1), assembled from the three collision tests of Section 2 (Lemmas 2.7–2.9),
+the marked-neighbourhood sampling and degree reduction of Section 4.1 (Lemmas 4.1–4.2), the
+least-squares lemmas of Section 3 (Lemmas 3.2–3.3), the partition of Appendix C (Lemmas C.1–C.2),
+and Section 4.2 (Lemmas 4.3–4.8, the low-degree algorithm). The formalization covers:
 
 - Section 2: the problem, Definition 2.1, Lemma 2.2, and the combinatorial part of Lemma 2.3;
 - the start of Section 6: the point–line incidence graph `G_q` and the parameter conditions (6.1);
@@ -43,7 +42,10 @@ formalization covers:
   (piece reduction, Algorithm 9), with a budget that holds on every execution and no timeout;
 - for the upper bound, the end of Section 4.2 (pp. 29–31): **Lemma 4.8** (iterated volume
   reduction, Algorithm 10), the low-degree algorithm with `lowDegBudget`
-  (`⌈10³² min(√(nd), T) (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉`) on every execution.
+  (`⌈10³² min(√(nd), T) (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉`) on every execution;
+- Section 4.3 (p. 31): **Theorem 1.1** (`⌈10³⁹ n^{11/17} (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉` value
+  queries for error `ε`, for every known graph on a finite vertex type with `n` vertices), with the
+  query-complexity corollaries in both oracle models and error `n^{-a}` for high probability.
 
 The rectangular adversary bound, Lemma 2.10, and weighted counting, Lemma 6.7, are general and
 belong in the library, where both are merged
@@ -91,8 +93,9 @@ Unqualified Lean names are in `QuantumQueryProblems.GraphCollision` (Section 2, 
 [`Upper/LeastSquares`](../../QuantumQueryProblems/GraphCollision/Upper/LeastSquares.lean),
 [`Upper/Extraction`](../../QuantumQueryProblems/GraphCollision/Upper/Extraction.lean),
 [`Upper/Estimation`](../../QuantumQueryProblems/GraphCollision/Upper/Estimation.lean) and
-[`Upper/PieceReduction`](../../QuantumQueryProblems/GraphCollision/Upper/PieceReduction.lean) and
-[`Upper/VolumeReduction`](../../QuantumQueryProblems/GraphCollision/Upper/VolumeReduction.lean)).
+[`Upper/PieceReduction`](../../QuantumQueryProblems/GraphCollision/Upper/PieceReduction.lean),
+[`Upper/VolumeReduction`](../../QuantumQueryProblems/GraphCollision/Upper/VolumeReduction.lean) and
+[`Upper/Main`](../../QuantumQueryProblems/GraphCollision/Upper/Main.lean)).
 
 Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 [changes of statement](#changes-of-statement), [changes of proof](#changes-of-proof),
@@ -219,6 +222,10 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 | Lemma 4.4 | `exists_sampleSides` (declared count bounds `R_A`, `R_B`; error `ε/2` per side) | Change of statement |
 | Lemma 4.8 and Algorithm 10, `Õ(min(√(nd), max(n^{13/22} d^{3/22}, n^{1/2} d^{1/3})))` | `exists_lowDegree` (`IsPromiseLaw`, sides disjoint, no `d ≤ n` or `ε ≤ 1` hypothesis), `lowDegBudget` (`⌈10³² min(√(nd), T) (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉`) | Change of statement |
 | Lemma 4.7 and Algorithm 9 | `exists_reduceVolume` (`Option (Finset (Sym2 V))`: `none` = **Yes**, `some E'` the retained edge list, `E' ⊆ E(G)`), `reduceBudget` (the seven calls), `reduceCover` (`b_out = 104 p δ (d_A b/τ_A² + d_B a/τ_B²)`) | Change of statement |
+| Lemma 2.3, one original query per query to the copied input | the library's `Realizes.reindex`, applied with `Prod.fst` to the double cover in the proof of Theorem 1.1 | As in the paper |
+| Proof of Theorem 1.1, `d = n^{7/17}`: Lemma 4.2, then Lemma 4.8 on the double cover of the residual graph | `upperBudget`; the private construction in `Upper/Main` (degree reduction with error `ε/2`, the sanitized residual graph, the low-degree algorithm with error `ε/2`) | Change of proof (the sanitized residual graph; see below) |
+| Theorem 1.1, `Q(gc_G) = Õ(n^{11/17})` for every known `n`-vertex graph | `exists_upper` (the outcome law), `theorem_1_1` (an algorithm on a finite workspace with error `ε` in `upperBudget n ε = ⌈10³⁹ n^{11/17} (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉` value queries); `theorem_1_1_boundedErrorQQuery`, `theorem_1_1_real` (`Q₂ ≤ 3·10³⁹ n^{11/17} (1 + ln(n + 1))²⁰`, every `n`); `theorem_1_1_xor`, `theorem_1_1_xorQQuery` (XOR oracle, twice the budget) | Change of statement (any finite vertex type, every `n`; see below) |
+| Theorem 1.1, "with high probability" | `theorem_1_1_high_probability`, `highProbBudget` (error `n^{-a}` with `⌈10³⁹ (a + 1) n^{11/17} (1 + ln(n + 1))²¹⌉` queries) | Change of proof (through the error parameter; see below) |
 
 ## Changes of statement
 
@@ -233,7 +240,8 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   the copied input") is not proved here. It needs a value-oracle simulation of index relabelling;
   the library has only the XOR version (`xorQQueryOn_le_of_padRead`). The paper uses Lemma 2.3
   only in the improved algorithm, so the claim belongs to the upper-bound track. (The library now
-  has the value-oracle form, `Realizes.reindex`; the collision tests use it for copied labels.)
+  has the value-oracle form, `Realizes.reindex`; the collision tests use it for copied labels, and
+  the proof of Theorem 1.1 uses it for the double cover, with `Prod.fst`.)
 - **The collision tests.** The paper's tests have fixed query limits and "accept every positive
   input and reject negative inputs satisfying" a bound, with error probabilities assigned by the
   caller. Here each test is one algorithm, chosen before the input, with a budget in closed form
@@ -417,6 +425,16 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   names its graph: `hardGraph n` depends only on `n`; `theorem_1_2_exists` is the paper's form
   ("there is an `n`-vertex graph"). For `n < 8` the definition gives the empty graph, which the
   theorems never use.
+- **Theorem 1.1.** The graph is any known simple graph on any finite vertex type with decidable
+  equality, not only `Fin n` (the `Fin n` form is restated in the endpoint checks), and one constant
+  works for every `n`: the paper's "for bounded `n`, query all input bits" is not needed (with no
+  edge, in particular for `n ≤ 1`, the constant answer **No** is exact and costs nothing). The
+  statements are an outcome law realized by one algorithm chosen before the input
+  (`exists_upper`, the form of every earlier subroutine) and an algorithm on a finite workspace
+  with two-sided error `ε` on every input (`theorem_1_1`), for every `ε > 0`; the bounded-error
+  statements are bounds on `Q₂` (`≤ upperBudget n (1/3)`, and `≤ 3·10³⁹ n^{11/17} (1 + ln(n + 1))²⁰`
+  for every `n`). The XOR forms cost the library's factor `2`
+  (`two_mul_mem_xorQueryCounts_of_std`).
 
 ## Changes of proof
 
@@ -526,6 +544,17 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 - **Lemma 4.3's comparison set.** The minimizer `S` is compared with the feasible
   `(S ∩ A) ∪ (M ∩ B)`, which has the same counts as `S` on `B` and exact counts on `A`; this bounds
   the error on `A` by `2η (|S ∩ B| + |M ∩ B|) ≤ 4 b p η`, and symmetrically on `B`.
+- **The sanitized residual graph.** The paper runs the low-degree algorithm on the residual graph
+  `isolate G D` left by degree reduction, whose degrees are at most `d` on the outcomes of positive
+  probability. Here the second call must be defined on every outcome, so it runs on
+  `isolate G (D ∪ highDegree (isolate G D) d)`, which has every degree at most `d` for every `D`
+  and equals `isolate G D` on the support of degree reduction (there `highDegree (isolate G D) d`
+  is empty). It is a subgraph of `G`, so it has no collision on a negative input. Each stage has
+  error `ε/2` (the paper uses `1/6` each, for total error `1/3`); the second stage on outcome
+  **Yes** is the constant answer **Yes**.
+- **High probability through `ε`.** The paper amplifies to error `1/3` and repeats `O(log n)` times
+  with a majority vote. Here every subroutine already costs `1 + ln(1/ε)`, so Theorem 1.1 is
+  specialized to `ε = n^{-a}`: `1 + ln(n^a) ≤ (a + 1)(1 + ln(n + 1))` gives `highProbBudget`.
 
 ## Constants
 
@@ -663,16 +692,36 @@ tests, `j = ⌈ln(1/ε)/ln(3/2)⌉` (`Realizes.median`), with base error at most
   each of the seven calls has error `ε/7`; `reduceBudget` is their exact sum, with the cover test at
   bound `⌊b_out⌋` (a natural marked volume at most the real `b_out` is at most its floor).
 
+**Theorem 1.1.** `n ≥ 2` (otherwise there is no edge), `0 < ε < 1` (otherwise a constant law),
+`d = ⌈n^{7/17}⌉`, so `n^{7/17} ≤ d ≤ 2 n^{7/17}`; `L = 1 + ln(n + 1)`, `E = 1 + ln(1/ε)`,
+`X = n^{11/17} L²⁰ E ≥ 1`.
+- Degree reduction with error `ε/2`: `n^{3/4}/d^{1/4} ≤ n^{3/4 − 7/68} = n^{11/17}`,
+  `1 + ln(2/ε) ≤ 2E` (`ln 2 ≤ 1`) and `L³ ≤ L²⁰`, so `capDegreesBudget n d (ε/2) ≤ 2·10¹⁴ X + 1`.
+- The low-degree algorithm on `2n` labels with error `ε/2`: `min(√(2nd), T) ≤ T`, and
+  `(2n)^{13/22} d^{3/22} ≤ 2^{8/11} n^{11/17}`, `√(2n) d^{1/3} ≤ 2^{5/6} n^{65/102}`, both `≤ 2 n^{11/17}`
+  (`13/22 + (7/17)(3/22) = 11/17`, `65/102 < 11/17`); `1 + ln(2n + 1) ≤ 2L`; so
+  `lowDegBudget (2n) d (ε/2) ≤ 2²²·10³² X + 1`.
+- The total is at most `(4.2·10³⁸ + 2·10¹⁴) X + 2 ≤ 10³⁹ X ≤ upperBudget n ε`. (The sharper rounded
+  factors `1.8` and `1.7` of the review give `3.21·10³⁸`; numerically the two budgets together are
+  at most `2.1·10⁻⁵` of `upperBudget`.)
+- `Q₂`: `1 + ln 3 ≤ 2.5` (`ln 3 ≤ 3/2`), so `upperBudget n (1/3) ≤ 2.5·10³⁹ n^{11/17} L²⁰ + 1 ≤
+  3·10³⁹ n^{11/17} L²⁰` for `n ≥ 1`; for `n = 0` both sides are `0`.
+- High probability: `1/n^{-a} = n^a` and `1 + a ln n ≤ (a + 1) L`, so
+  `upperBudget n (n^{-a}) ≤ highProbBudget n a` for `n ≥ 1`.
+
 ## Checks
 
 - [`Test/GraphCollisionAxioms.lean`](../../QuantumQueryProblems/Test/GraphCollisionAxioms.lean):
-  every declaration of the thirty modules depends only on `propext`, `Classical.choice` and
+  every declaration of the thirty-one modules depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins on the results above.
 - [`Test/GraphCollisionEndpoints.lean`](../../QuantumQueryProblems/Test/GraphCollisionEndpoints.lean):
   Theorems 6.1 and 1.2 restated in full, in both oracle models, with their query-complexity
   corollaries, the nonexistence forms (no workspace and algorithm beat the bound), the form with
   constants, threshold and graph chosen before the algorithm, the padded form of Theorem 6.1, the
-  facts about `hardGraph n`, and concrete workspaces.
+  facts about `hardGraph n`, and concrete workspaces; and Theorem 1.1 restated in full: the
+  algorithm and outcome-law forms for any finite vertex type, the `Fin n` forms in both oracle
+  models, the `Q₂` bounds, error `n^{-a}`, and the paper's form with the constant first and one
+  algorithm per graph chosen before the input.
 - [`Test/GraphCollisionExamples.lean`](../../QuantumQueryProblems/Test/GraphCollisionExamples.lean):
   the definitions on tiny graphs:
   - no edge; one edge; a path; a triangle; isolated vertices;

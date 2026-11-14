@@ -12,7 +12,11 @@ simultaneous estimates, Lemmas 4.5–4.6) is complete and audited (`4e23009`;
 decisions recorded under U5 below). U6 (piece reduction and iterated volume
 reduction; statements `917aae0`, documentation `79a8bc9`) is complete and audited
 in two loops: U6a, the sharp Lemma 4.6 and Lemmas 4.4 and 4.7 (`5c0bc9c`), and U6b,
-Lemma 4.8 (`3da2caa`); decisions recorded under U6 below. U7 remains.
+Lemma 4.8 (`3da2caa`); decisions recorded under U6 below. U7 (Theorem 1.1;
+statements `19029fb`, documentation `855e380`) is complete (loop GC-U7; decisions
+recorded under U7 below), so both tracks are complete: Theorem 1.1, the upper bound
+`⌈10³⁹ n^{11/17} (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉` for every known graph, is formalized
+in the value and XOR oracle models, with error `n^{-a}` for high probability.
 
 The sections below preserve the original plan and proposed names. The
 [paper correspondence](PAPER_CORRESPONDENCE.md) records the implemented theorem
@@ -566,6 +570,32 @@ the high-probability endpoint and expose the oracle-model corollaries.
 Acceptance: an actual finite-workspace algorithm and the uniform upper bound for
 all known graphs. No hypothetical sampler, walk, reduction, or algorithm-cost
 contract remains as an endpoint hypothesis.
+
+**Decisions (2026-11-14).** The user approved the seven U7 statements (`19029fb`,
+with the documentation correction `855e380`; reviews `GRAPHCOLLISION-U7-REVIEW.md`
+and `GRAPHCOLLISION-U7-CODEX-REVIEW.md`):
+
+- **The statement set:** `exists_upper` (the outcome law), `theorem_1_1` (an
+  algorithm on a finite workspace with error `ε` on every input),
+  `theorem_1_1_boundedErrorQQuery` and `theorem_1_1_real` (`Q₂`, also with the
+  explicit constant `3·10³⁹` and no threshold on `n`), `theorem_1_1_xor` and
+  `theorem_1_1_xorQQuery` (twice the budget), `theorem_1_1_high_probability`
+  (error `n^{-a}`).
+- **Constants:** `upperBudget n ε = ⌈10³⁹ n^{11/17} (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉`,
+  `highProbBudget n a = ⌈10³⁹ (a + 1) n^{11/17} (1 + ln(n + 1))²¹⌉`; no optimization.
+- **Any finite vertex type**, with the `Fin n` form restated in the endpoint checks.
+- **High probability through `ε`**, replacing the repetition and majority vote above:
+  every subroutine already costs `1 + ln(1/ε)`. `n ≤ 1` is exact (no edge), and
+  `ε ≥ 1` is handled before any logarithmic estimate.
+- **One module**, `Upper/Main.lean` (not `Upper/Parameters.lean` + `Upper/Main.lean`),
+  with separate private lemmas for correctness and cost.
+- **The construction:** `d = ⌈n^{7/17}⌉` and error `ε/2` per stage (instead of `1/6`);
+  the low-degree stage runs on the sanitized residual graph
+  `isolate G (D ∪ highDegree (isolate G D) d)`, which has every degree at most `d` on
+  every branch and equals `isolate G D` on the support of degree reduction, through the
+  double cover and `Realizes.reindex Prod.fst`.
+- **One loop**, GC-U7, which also extends the axiom audit to `Upper/Main` (seven pins),
+  restates the endpoints, and updates the correspondence, this plan and the README.
 
 ## 6. Order of implementation and dependencies
 

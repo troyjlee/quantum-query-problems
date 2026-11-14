@@ -1,17 +1,17 @@
 import QuantumQueryProblems.GraphCollision
 
 /-!
-# Endpoint statements of the graph collision lower bounds
+# Endpoint statements of the graph collision bounds
 
 Compiled by the default build (target `QuantumQueryProblemsChecks`), and run directly on
 every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/GraphCollisionEndpoints.lean
 
-The endpoints of [CGKLPZ26, Theorems 6.1 and 1.2] are restated here in full, with every hypothesis
-and constant written out, and each restatement is proved by the theorem it restates. A change that
-weakens an endpoint, or changes what it says, breaks this file. The axioms of the endpoints are
-checked by `GraphCollisionAxioms.lean`.
+The endpoints of [CGKLPZ26, Theorems 6.1, 1.2 and 1.1] are restated here in full, with every
+hypothesis and constant written out, and each restatement is proved by the theorem it restates.
+A change that weakens an endpoint, or changes what it says, breaks this file. The axioms of the
+endpoints are checked by `GraphCollisionAxioms.lean`.
 
 The graph is known; the input `x : V → Bool` marks vertices, and only the marks are queried. The
 function is total: `graphCollision G x = true` iff some edge of `G` has both endpoints marked.
@@ -20,6 +20,11 @@ Every bound holds for every finite workspace `W`, every algorithm `A` on it and 
 after `t` queries to the library's value oracle, `A` announces `f x` with probability at least
 `2/3` on every input `x`; `XorComputesWithErrorOn` is the same with the Boolean XOR oracle. The
 logarithm is natural (`Real.log`).
+
+The upper bound (Theorem 1.1) is existential: for every known graph `G` on a finite vertex type
+with `n` vertices, some algorithm on some finite workspace, chosen before the input (it may depend
+on `G`, not on `x`), computes graph collision with the stated error on every input, with an
+explicit number of value queries.
 -/
 
 open Finset QuantumQueryComplexity QuantumQueryProblems.GraphCollision
@@ -159,3 +164,96 @@ example {n : ℕ} (hn : 2 ^ 41 ≤ n) (A : QAlg (Fin n) Bool Bool (Fin (2 ^ 10))
     (hA : ComputesWithErrorOn A t id (graphCollision (hardGraph n)) (1 / 3)) :
     Real.sqrt (n * Real.log n) / 30000 ≤ t :=
   theorem_1_2 hn A t hA
+
+/-! ## Theorem 1.1: the upper bound -/
+
+/-- **Theorem 1.1**, value oracle: for every known graph `G` on a finite vertex type with `n`
+vertices and every `ε > 0`, some algorithm on a finite workspace computes graph collision with
+error at most `ε` on every input with `⌈10³⁹ n^{11/17} (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉` queries. -/
+example {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] {ε : ℝ}
+    (hε0 : 0 < ε) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg V Bool Bool W),
+      ComputesWithErrorOn A
+        ⌈10 ^ 39 * (Fintype.card V : ℝ) ^ ((11 : ℝ) / 17) *
+          (1 + Real.log (Fintype.card V + 1)) ^ 20 * (1 + Real.log (1 / ε))⌉₊
+        id (graphCollision G) ε :=
+  Upper.theorem_1_1 G hε0
+
+/-- **Theorem 1.1** as an outcome law: one algorithm, chosen before the input, with
+`⌈10³⁹ n^{11/17} (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉` queries accepts every positive input and rejects
+every negative input, each with probability at least `1 − ε`. -/
+example {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] {ε : ℝ}
+    (hε0 : 0 < ε) :
+    ∃ P : (V → Bool) → Bool → ℝ,
+      Realizes (id : (V → Bool) → V → Bool)
+        ⌈10 ^ 39 * (Fintype.card V : ℝ) ^ ((11 : ℝ) / 17) *
+          (1 + Real.log (Fintype.card V + 1)) ^ 20 * (1 + Real.log (1 / ε))⌉₊ P ∧
+      (∀ x, HasCollision G x → 1 - ε ≤ P x true) ∧
+      ∀ x, ¬ HasCollision G x → 1 - ε ≤ P x false :=
+  Upper.exists_upper G hε0
+
+/-- **Theorem 1.1** on `Fin n`, value oracle. -/
+example (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] {ε : ℝ} (hε0 : 0 < ε) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Fin n) Bool Bool W),
+      ComputesWithErrorOn A
+        ⌈10 ^ 39 * (n : ℝ) ^ ((11 : ℝ) / 17) * (1 + Real.log (n + 1)) ^ 20 *
+          (1 + Real.log (1 / ε))⌉₊
+        id (graphCollision G) ε := by
+  have h := Upper.theorem_1_1 G hε0
+  rw [Fintype.card_fin] at h
+  exact h
+
+/-- **Theorem 1.1** on `Fin n`, XOR oracle: twice the budget. -/
+example (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] {ε : ℝ} (hε0 : 0 < ε) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Fin n) Bool Bool W),
+      XorComputesWithErrorOn A
+        (2 * ⌈10 ^ 39 * (n : ℝ) ^ ((11 : ℝ) / 17) * (1 + Real.log (n + 1)) ^ 20 *
+          (1 + Real.log (1 / ε))⌉₊)
+        id (graphCollision G) ε := by
+  have h := Upper.theorem_1_1_xor G hε0
+  rw [Fintype.card_fin] at h
+  exact h
+
+/-- **Theorem 1.1** on `Fin n`, bounded-error query complexity (value oracle), for every `n`. -/
+example (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    (boundedErrorQQuery (graphCollision G) : ℝ) ≤
+      3 * 10 ^ 39 * (n : ℝ) ^ ((11 : ℝ) / 17) * (1 + Real.log (n + 1)) ^ 20 := by
+  have h := Upper.theorem_1_1_real G
+  rw [Fintype.card_fin] at h
+  exact h
+
+/-- **Theorem 1.1** on `Fin n`, bounded-error query complexity (XOR oracle). -/
+example (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    xorQQueryOn id (graphCollision G) (1 / 3) ≤
+      2 * ⌈10 ^ 39 * (n : ℝ) ^ ((11 : ℝ) / 17) * (1 + Real.log (n + 1)) ^ 20 *
+        (1 + Real.log (1 / (1 / 3 : ℝ)))⌉₊ := by
+  have h := Upper.theorem_1_1_xorQQuery G
+  rw [Fintype.card_fin] at h
+  exact h
+
+/-- **Theorem 1.1 with high probability** on `Fin n`: for each `a : ℕ`, error at most `n^{-a}` with
+`⌈10³⁹ (a + 1) n^{11/17} (1 + ln(n + 1))²¹⌉` value queries. -/
+example (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Fin n) Bool Bool W),
+      ComputesWithErrorOn A
+        ⌈10 ^ 39 * ((a : ℝ) + 1) * (n : ℝ) ^ ((11 : ℝ) / 17) * (1 + Real.log (n + 1)) ^ 21⌉₊
+        id (graphCollision G) ((n : ℝ) ^ (-(a : ℝ))) := by
+  have h := Upper.theorem_1_1_high_probability G a
+  rw [Fintype.card_fin] at h
+  exact h
+
+/-- **Theorem 1.1** in the form of the paper, `Q(gc_G) = O(n^{11/17} log^{20} n)`, with the
+quantifiers in order: a constant first; then for each `n` and each graph on `Fin n`, one algorithm,
+chosen before the input, with error at most `1/3` on every input. -/
+example : ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Fin n) Bool Bool W) (t : ℕ),
+      (t : ℝ) ≤ C * (n : ℝ) ^ ((11 : ℝ) / 17) * (1 + Real.log (n + 1)) ^ 20 ∧
+      ComputesWithErrorOn A t id (graphCollision G) (1 / 3) := by
+  refine ⟨3 * 10 ^ 39, by norm_num, fun n G _ => ?_⟩
+  obtain ⟨W, hW, hW', A, hA⟩ := Upper.theorem_1_1 G (ε := 1 / 3) (by norm_num)
+  obtain ⟨W', hW2, hW2', B, hB⟩ :
+      boundedErrorQQuery (graphCollision G) ∈ QueryCounts id (graphCollision G) (1 / 3) :=
+    Nat.sInf_mem ⟨_, mem_queryCounts hA⟩
+  have h := Upper.theorem_1_1_real G
+  rw [Fintype.card_fin] at h
+  exact ⟨W', hW2, hW2', B, _, h, hB⟩

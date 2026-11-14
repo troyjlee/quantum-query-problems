@@ -9,7 +9,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/GraphCollisionAxioms.lean
 
-Every declaration of the thirty modules under `QuantumQueryProblems/GraphCollision/` may depend
+Every declaration of the thirty-one modules under `QuantumQueryProblems/GraphCollision/` may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes
 no declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.GraphCollision`
@@ -46,7 +46,9 @@ preconditioning of the common-neighbour matrix: sparse rows and their monotonici
 bounds (4.2), Lemma 4.5 (extraction of dense regions, Algorithm 7, with its test) and Lemma 4.6
 (simultaneous estimates of the common-neighbour sums, Algorithm 8), also with the sharp budget of
 (4.3); and piece reduction: Lemma 4.4 (sampling on both sides) and Lemma 4.7 (Algorithm 9);
-and Lemma 4.8 (the low-degree algorithm, Algorithm 10).
+and Lemma 4.8 (the low-degree algorithm, Algorithm 10); and Theorem 1.1 (the upper bound
+`Õ(n^{11/17})`: the outcome law, the algorithm with error `ε`, the bounded-error query complexity
+with its explicit constant, both oracle models, and error `n^{-a}`).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -81,7 +83,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Upper.Extraction,
     QuantumQueryProblems.GraphCollision.Upper.Estimation,
     QuantumQueryProblems.GraphCollision.Upper.PieceReduction,
-    QuantumQueryProblems.GraphCollision.Upper.VolumeReduction]
+    QuantumQueryProblems.GraphCollision.Upper.VolumeReduction,
+    QuantumQueryProblems.GraphCollision.Upper.Main]
   pins [
     QuantumQueryProblems.GraphCollision.graphCollision_eq_true_iff,
     QuantumQueryProblems.GraphCollision.not_hasCollision_iff,
@@ -282,4 +285,11 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Upper.exists_estimateSums_sharp,
     QuantumQueryProblems.GraphCollision.Upper.exists_sampleSides,
     QuantumQueryProblems.GraphCollision.Upper.exists_reduceVolume,
-    QuantumQueryProblems.GraphCollision.Upper.exists_lowDegree]
+    QuantumQueryProblems.GraphCollision.Upper.exists_lowDegree,
+    QuantumQueryProblems.GraphCollision.Upper.exists_upper,
+    QuantumQueryProblems.GraphCollision.Upper.theorem_1_1,
+    QuantumQueryProblems.GraphCollision.Upper.theorem_1_1_boundedErrorQQuery,
+    QuantumQueryProblems.GraphCollision.Upper.theorem_1_1_real,
+    QuantumQueryProblems.GraphCollision.Upper.theorem_1_1_xor,
+    QuantumQueryProblems.GraphCollision.Upper.theorem_1_1_xorQQuery,
+    QuantumQueryProblems.GraphCollision.Upper.theorem_1_1_high_probability]
