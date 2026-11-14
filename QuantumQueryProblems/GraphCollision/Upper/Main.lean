@@ -39,7 +39,7 @@ Cost. `capDegreesBudget n d (ε/2) ≤ 10¹⁴ n^{3/4} d^{-1/4} L³ (1 + ln(2/ε
 (1 + ln(2/ε)) + 1` with `T = max((2n)^{13/22} d^{3/22}, (2n)^{1/2} d^{1/3}) ≤ 1.8 n^{11/17}` (from
 `d ≤ 2 n^{7/17}`: `13/22 + (7/17)(3/22) = 11/17` and `1/2 + (7/17)/3 = 65/102 < 11/17`); with
 `1 + ln(2n + 1) ≤ 2 (1 + ln(n + 1))` and `1 + ln(2/ε) ≤ 1.7 (1 + ln(1/ε))` for `ε < 1`, the sum is
-below `3.2·10³⁸ n^{11/17} L²⁰ (1 + ln(1/ε)) + 2 ≤ upperBudget n ε`.
+below `3.21·10³⁸ n^{11/17} L²⁰ (1 + ln(1/ε)) + 2 ≤ upperBudget n ε`.
 
 Correctness. On a positive input, degree reduction reports or keeps a collision in `isolate G D`
 (on its support `H = isolate G D`), and the double cover has a collision of the copied input
