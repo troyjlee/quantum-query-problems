@@ -8,7 +8,8 @@ the marked-neighbourhood sampling and degree reduction of Section 4.1 (Lemmas 4.
 least-squares lemmas of Section 3 (Lemmas 3.2–3.3), the partition of Appendix C (Lemmas C.1–C.2),
 and Section 4.2 (Lemmas 4.3–4.8, the low-degree algorithm). The formalization covers:
 
-- Section 2: the problem, Definition 2.1, Lemma 2.2, and the combinatorial part of Lemma 2.3;
+- Section 2: the problem, Definition 2.1, Lemma 2.2, and Lemma 2.3 (the double cover here, its
+  query cost through the library's `Realizes.reindex`);
 - the start of Section 6: the point–line incidence graph `G_q` and the parameter conditions (6.1);
 - Section 6.1: the input distributions, the bases of Lemma 6.2, the planting map and Lemma 6.3,
   the adversary matrix `Γ` and its numerator, Lemma 6.4;
@@ -135,7 +136,7 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 | Definition 2.1, marked volume `vol(G, S, x)` | `markedVol G S x` (a natural number) | As in the paper |
 | Lemma 2.2, `vol(G, S, x) = ∑_u \|N(u) ∩ S ∩ M\|` | `markedVol_eq_sum_card` | As in the paper |
 | Lemma 2.2, additivity over an edge partition | `markedVol_eq_sum_of_partition` | Change of statement (the partition is a family of graphs; see below) |
-| Lemma 2.3, the bipartite double cover | `doubleCover`, `hasCollision_doubleCover_iff`, `degree_doubleCover`, `doubleCover_adj_snd_ne`, `card_doubleCover_vertices` | Change of statement (combinatorial part only; see below) |
+| Lemma 2.3, the bipartite double cover | `doubleCover`, `hasCollision_doubleCover_iff`, `degree_doubleCover`, `doubleCover_adj_snd_ne`, `card_doubleCover_vertices` | Change of statement (split in two; see below) |
 | §6, the Levi graph `G_q` of points and nonvertical lines | `Incident`, `IncVertex`, `incGraph`, `incGraph_adj_inl_inr`, `incGraph_not_adj_inl`, `incGraph_not_adj_inr` | Change of statement (any finite field; see below) |
 | §6, `2q²` vertices, degree `q`, `q³` edges | `card_incVertex`, `degree_incGraph`, `card_edgeFinset_incGraph` | As in the paper |
 | §6, two points determine at most one line | `card_commonNeighbors_inl_le_one`; vertical pairs: `commonNeighbors_inl_eq_empty` | As in the paper |
@@ -233,15 +234,15 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   the parts are graphs `Hs i` on the same vertex type, pairwise `Disjoint` (no common edge), with
   `⨆ i, Hs i = G`. This is the same condition, and it keeps the vertex labels, as the paper
   requires.
-- **Lemma 2.3, combinatorial part only.** The double cover of `G` is `V × Bool`, with
+- **Lemma 2.3, in two parts.** The double cover of `G` is `V × Bool`, with
   `(u, b) ~ (v, c)` iff `b ≠ c` and `u ~ v`, and the copied marks are `x ∘ Prod.fst`. A marked
   edge exists in the cover exactly when it exists in `G`. The cover is bipartite, preserves
   degrees and has `2n` vertices. The paper's query-cost claim ("one original query per query to
-  the copied input") is not proved here. It needs a value-oracle simulation of index relabelling;
-  the library has only the XOR version (`xorQQueryOn_le_of_padRead`). The paper uses Lemma 2.3
-  only in the improved algorithm, so the claim belongs to the upper-bound track. (The library now
-  has the value-oracle form, `Realizes.reindex`; the collision tests use it for copied labels, and
-  the proof of Theorem 1.1 uses it for the double cover, with `Prod.fst`.)
+  the copied input") is the library's `Realizes.reindex`, stated for any index map `φ : κ → ι`
+  in the value oracle: an outcome law realized with `q` queries on inputs indexed by `κ` is
+  realized with `q` queries on `x : ι → σ`, read as `x ∘ φ`. The collision tests use it for
+  copied labels, and the proof of Theorem 1.1 applies it with `φ = Prod.fst` to run the
+  low-degree algorithm on the double cover.
 - **The collision tests.** The paper's tests have fixed query limits and "accept every positive
   input and reject negative inputs satisfying" a bound, with error probabilities assigned by the
   caller. Here each test is one algorithm, chosen before the input, with a budget in closed form
@@ -720,7 +721,8 @@ tests, `j = ⌈ln(1/ε)/ln(3/2)⌉` (`Realizes.median`), with base error at most
   constants, threshold and graph chosen before the algorithm, the padded form of Theorem 6.1, the
   facts about `hardGraph n`, and concrete workspaces; and Theorem 1.1 restated in full: the
   algorithm and outcome-law forms for any finite vertex type, the `Fin n` forms in both oracle
-  models, the `Q₂` bounds, error `n^{-a}`, and the paper's form with the constant first and one
+  models, the `Q₂` bounds (the ceiling form, and the real form with the constant `3·10³⁹`),
+  error `n^{-a}`, and the paper's form with the constant first and one
   algorithm per graph chosen before the input.
 - [`Test/GraphCollisionExamples.lean`](../../QuantumQueryProblems/Test/GraphCollisionExamples.lean):
   the definitions on tiny graphs:

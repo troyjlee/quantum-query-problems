@@ -1,6 +1,6 @@
 # Graph collision: Lean formalization plan
 
-Status (2026-11-14): the lower-bound track L1–L6 is complete and audited in
+Status (2026-11-15): the lower-bound track L1–L6 is complete and audited in
 `e514f5b` (milestones GC-1–GC-5), including Theorems 6.1 and 1.2 in the value and
 XOR oracle models. On the upper-bound track, U1's primitives are in the library
 (PR #9), U2's three collision tests are complete and audited (`a4a9933`), and U3
@@ -13,8 +13,11 @@ decisions recorded under U5 below). U6 (piece reduction and iterated volume
 reduction; statements `917aae0`, documentation `79a8bc9`) is complete and audited
 in two loops: U6a, the sharp Lemma 4.6 and Lemmas 4.4 and 4.7 (`5c0bc9c`), and U6b,
 Lemma 4.8 (`3da2caa`); decisions recorded under U6 below. U7 (Theorem 1.1;
-statements `19029fb`, documentation `855e380`) is complete (loop GC-U7; decisions
-recorded under U7 below), so both tracks are complete: Theorem 1.1, the upper bound
+statements `19029fb`, documentation `855e380`) is complete and audited (`510edcc`,
+loop GC-U7, approved in round 1; decisions recorded under U7 below). A separate
+commit, `409c5dd`, then added the endpoint restatement of the ceiling-form `Q₂` bound
+`theorem_1_1_boundedErrorQQuery`, closing the audit's one minor finding (F1). So both
+tracks are complete: Theorem 1.1, the upper bound
 `⌈10³⁹ n^{11/17} (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉` for every known graph, is formalized
 in the value and XOR oracle models, with error `n^{-a}` for high probability.
 
