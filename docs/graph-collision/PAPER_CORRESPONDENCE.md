@@ -39,9 +39,9 @@ Theorem 1.1 are later milestones. The formalization covers:
   Algorithm 7, with the coefficient bounds (4.2)) and **Lemma 4.6** (simultaneous estimates of the
   common-neighbour sums, Algorithm 8), with query budgets that hold on every execution, and the
   sharp form of its budget (4.3);
-- for the upper bound, Section 4.2 Part 5: **Lemma 4.4** (marked-neighbourhood sampling on both
-  sides) and **Lemma 4.7** (piece reduction, Algorithm 9), with a budget that holds on every
-  execution and no timeout.
+- for the upper bound, Section 4.2 Part 2 (pp. 24–25): **Lemma 4.4** (marked-neighbourhood
+  sampling on both sides); and the total volume reduction subroutine (pp. 28–29): **Lemma 4.7**
+  (piece reduction, Algorithm 9), with a budget that holds on every execution and no timeout.
 
 The rectangular adversary bound, Lemma 2.10, and weighted counting, Lemma 6.7, are general and
 belong in the library, where both are merged
@@ -87,8 +87,12 @@ Unqualified Lean names are in `QuantumQueryProblems.GraphCollision` (Section 2, 
 [`Upper/DegreeReduction`](../../QuantumQueryProblems/GraphCollision/Upper/DegreeReduction.lean),
 [`Upper/Partition`](../../QuantumQueryProblems/GraphCollision/Upper/Partition.lean),
 [`Upper/LeastSquares`](../../QuantumQueryProblems/GraphCollision/Upper/LeastSquares.lean),
-[`Upper/Extraction`](../../QuantumQueryProblems/GraphCollision/Upper/Extraction.lean) and
-[`Upper/Estimation`](../../QuantumQueryProblems/GraphCollision/Upper/Estimation.lean)).
+[`Upper/Extraction`](../../QuantumQueryProblems/GraphCollision/Upper/Extraction.lean),
+[`Upper/Estimation`](../../QuantumQueryProblems/GraphCollision/Upper/Estimation.lean) and
+[`Upper/PieceReduction`](../../QuantumQueryProblems/GraphCollision/Upper/PieceReduction.lean); the
+approved statement of Lemma 4.8 is in
+[`Upper/VolumeReduction`](../../QuantumQueryProblems/GraphCollision/Upper/VolumeReduction.lean),
+proof pending).
 
 Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 [changes of statement](#changes-of-statement), [changes of proof](#changes-of-proof),
