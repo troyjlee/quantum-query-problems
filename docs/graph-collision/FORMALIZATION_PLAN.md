@@ -11,8 +11,8 @@ audited (`a92d478`; decisions recorded under U4 below). U5 (extraction and the
 simultaneous estimates, Lemmas 4.5–4.6) is complete and audited (`4e23009`;
 decisions recorded under U5 below). U6's four statements are approved and frozen
 (`917aae0`, documentation `79a8bc9`); U6a (the sharp Lemma 4.6, Lemma 4.4 and
-Lemma 4.7) is complete and audited (`5c0bc9c`), and U6b (Lemma 4.8) follows;
-decisions recorded under U6 below. U7 remains.
+Lemma 4.7) is complete and audited (`5c0bc9c`), and U6b (Lemma 4.8) is proved in
+loop GC-U6B; decisions recorded under U6 below. U7 remains.
 
 The sections below preserve the original plan and proposed names. The
 [paper correspondence](PAPER_CORRESPONDENCE.md) records the implemented theorem
