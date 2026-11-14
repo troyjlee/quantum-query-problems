@@ -192,6 +192,14 @@ example {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel
       ∀ x, ¬ HasCollision G x → 1 - ε ≤ P x false :=
   Upper.exists_upper G hε0
 
+/-- **Theorem 1.1**, bounded-error query complexity (value oracle): at most the budget at
+`ε = 1/3`, `⌈10³⁹ n^{11/17} (1 + ln(n + 1))²⁰ (1 + ln 3)⌉`. -/
+example {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] :
+    boundedErrorQQuery (graphCollision G) ≤
+      ⌈10 ^ 39 * (Fintype.card V : ℝ) ^ ((11 : ℝ) / 17) *
+        (1 + Real.log (Fintype.card V + 1)) ^ 20 * (1 + Real.log (1 / (1 / 3 : ℝ)))⌉₊ :=
+  Upper.theorem_1_1_boundedErrorQQuery G
+
 /-- **Theorem 1.1** on `Fin n`, value oracle. -/
 example (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] {ε : ℝ} (hε0 : 0 < ε) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Fin n) Bool Bool W),
