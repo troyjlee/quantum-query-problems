@@ -9,10 +9,10 @@ audited (`1a69323`; decisions recorded under U3 below). U4 (the graph partition 
 the least-squares comparison, Lemmas C.1–C.2, 3.2, 3.3 and 4.3) is complete and
 audited (`a92d478`; decisions recorded under U4 below). U5 (extraction and the
 simultaneous estimates, Lemmas 4.5–4.6) is complete and audited (`4e23009`;
-decisions recorded under U5 below). U6's four statements are approved and frozen
-(`917aae0`, documentation `79a8bc9`); U6a (the sharp Lemma 4.6, Lemma 4.4 and
-Lemma 4.7) is complete and audited (`5c0bc9c`), and U6b (Lemma 4.8) is proved in
-loop GC-U6B; decisions recorded under U6 below. U7 remains.
+decisions recorded under U5 below). U6 (piece reduction and iterated volume
+reduction; statements `917aae0`, documentation `79a8bc9`) is complete and audited
+in two loops: U6a, the sharp Lemma 4.6 and Lemmas 4.4 and 4.7 (`5c0bc9c`), and U6b,
+Lemma 4.8 (`3da2caa`); decisions recorded under U6 below. U7 remains.
 
 The sections below preserve the original plan and proposed names. The
 [paper correspondence](PAPER_CORRESPONDENCE.md) records the implemented theorem
