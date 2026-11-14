@@ -9,11 +9,13 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/GraphCollisionAxioms.lean
 
-Every declaration of the twenty-eight modules under `QuantumQueryProblems/GraphCollision/` may
-depend only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails
-the check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
-contributes no declaration also fails, as does a missing pin. (The root
-`QuantumQueryProblems.GraphCollision` only imports these modules and declares nothing.)
+Every declaration of the twenty-nine modules listed below may depend only on `propext`,
+`Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check, including
+`sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no declaration
+also fails, as does a missing pin. The list is every module under
+`QuantumQueryProblems/GraphCollision/` except `Upper/VolumeReduction` (Lemma 4.8), whose approved
+statement is proved in loop GC-U6B, which adds it here. (The root
+`QuantumQueryProblems.GraphCollision` only imports the modules and declares nothing.)
 
 The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pins are the results
 of [CGKLPZ26] formalized so far: the problem and negative inputs, edge deletion and unions,
@@ -44,7 +46,8 @@ completing-the-square identities, Lemma 3.3 (comparison with the marked set), Le
 (thresholding), the least-squares minimizer, and Lemma 4.3 (separate thresholds); and the
 preconditioning of the common-neighbour matrix: sparse rows and their monotonicity, the coefficient
 bounds (4.2), Lemma 4.5 (extraction of dense regions, Algorithm 7, with its test) and Lemma 4.6
-(simultaneous estimates of the common-neighbour sums, Algorithm 8).
+(simultaneous estimates of the common-neighbour sums, Algorithm 8), also with the sharp budget of
+(4.3); and piece reduction: Lemma 4.4 (sampling on both sides) and Lemma 4.7 (Algorithm 9).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -77,7 +80,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Upper.Partition,
     QuantumQueryProblems.GraphCollision.Upper.LeastSquares,
     QuantumQueryProblems.GraphCollision.Upper.Extraction,
-    QuantumQueryProblems.GraphCollision.Upper.Estimation]
+    QuantumQueryProblems.GraphCollision.Upper.Estimation,
+    QuantumQueryProblems.GraphCollision.Upper.PieceReduction]
   pins [
     QuantumQueryProblems.GraphCollision.graphCollision_eq_true_iff,
     QuantumQueryProblems.GraphCollision.not_hasCollision_iff,
@@ -274,4 +278,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Upper.SparseRow.mono,
     QuantumQueryProblems.GraphCollision.Upper.rowSplit_of_sparseRow,
     QuantumQueryProblems.GraphCollision.Upper.exists_extract,
-    QuantumQueryProblems.GraphCollision.Upper.exists_estimateSums]
+    QuantumQueryProblems.GraphCollision.Upper.exists_estimateSums,
+    QuantumQueryProblems.GraphCollision.Upper.exists_estimateSums_sharp,
+    QuantumQueryProblems.GraphCollision.Upper.exists_sampleSides,
+    QuantumQueryProblems.GraphCollision.Upper.exists_reduceVolume]

@@ -1,6 +1,6 @@
 # Graph collision: Lean formalization plan
 
-Status (2026-11-13): the lower-bound track L1–L6 is complete and audited in
+Status (2026-11-14): the lower-bound track L1–L6 is complete and audited in
 `e514f5b` (milestones GC-1–GC-5), including Theorems 6.1 and 1.2 in the value and
 XOR oracle models. On the upper-bound track, U1's primitives are in the library
 (PR #9), U2's three collision tests are complete and audited (`a4a9933`), and U3
@@ -9,7 +9,10 @@ audited (`1a69323`; decisions recorded under U3 below). U4 (the graph partition 
 the least-squares comparison, Lemmas C.1–C.2, 3.2, 3.3 and 4.3) is complete and
 audited (`a92d478`; decisions recorded under U4 below). U5 (extraction and the
 simultaneous estimates, Lemmas 4.5–4.6) is complete and audited (`4e23009`;
-decisions recorded under U5 below); U6–U7 remain.
+decisions recorded under U5 below). U6's four statements are approved and frozen
+(`917aae0`, documentation `79a8bc9`); U6a (the sharp Lemma 4.6, Lemma 4.4 and
+Lemma 4.7) is proved in loop GC-U6A, and U6b (Lemma 4.8) follows; decisions recorded
+under U6 below. U7 remains.
 
 The sections below preserve the original plan and proposed names. The
 [paper correspondence](PAPER_CORRESPONDENCE.md) records the implemented theorem
@@ -509,6 +512,38 @@ upper bound on the number of rounds, pieces, samples, and quantum operations.
 Acceptance: the full low-degree bound
 `Õ(min(sqrt(n*d), max(n^(13/22)*d^(3/22), n^(1/2)*d^(1/3))))`, with bounded error
 on all inputs and a worst-case query limit.
+
+**Decisions (2026-11-13).** The user approved the four U6 statements (`917aae0`,
+with the documentation corrections `79a8bc9`; reviews `GRAPHCOLLISION-U6-REVIEW.md`
+and `GRAPHCOLLISION-U6-CODEX-REVIEW.md`):
+
+- **The sharp (4.3).** The rendered (4.3) has `√(a|M ∩ A|)·v/δ²`. U5's
+  `estimateBudget` (`√(aRv/δ²)`) is valid but too weak for Lemma 4.8, so
+  `sharpEstimateBudget` and `exists_estimateSums_sharp` are added to
+  `Upper/Estimation.lean`, reusing U5's program and accuracy proof with a sharper
+  budget argument; the audited definition and theorem are unchanged.
+- **No timeouts** in Algorithms 9 and 10, replacing the plan above: every call has a
+  fixed budget on every execution. Round counts and round budgets are fixed from
+  known data and hold even when the marked-volume invariant fails.
+- **Lemma 4.4 with declared counts** (`exists_sampleSides`), obtained for pieces from
+  `piece_bounds` on the original active side sets, before deletions; instantiated in
+  Algorithm 9 with total error `2ε/7`.
+- **Ambient `√n`** in the sampling terms and in the outside-cover test (cover padded to
+  size `n`), absorbed by `t ≥ √n`; no reindexing.
+- **Lemma 4.7** (`exists_reduceVolume`): output `Option (Finset (Sym2 V))` with the
+  subset guarantee on the support, "detected or survives" on every positive input,
+  the retained-volume bound `a τ_A + b τ_B + 4 √(26 a b p δ)` on negative inputs within
+  the count bounds, `reduceBudget` the exact seven-call sum, `η = 26 δ`,
+  `c_0 = 104`; hypotheses `d_A, d_B ≥ 1`, `p ≥ 0`, positive parameters,
+  `v_A, v_B ≤ δ²`.
+- **Lemma 4.8** (`exists_lowDegree`): `lowDegBudget = ⌈10³² min(√(nd), T)
+  (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉`, disjoint sides, no `d ≤ n` or `ε ≤ 1` hypothesis;
+  internally `t = 64 (1 + ln(n + 1))³ T`, `c = 1/2000`. Empty graphs, `d = 0` and
+  `ε ≥ 1` are handled separately.
+- **Two loops**, GC-U6A then GC-U6B; the axiom audit is extended as each finishes
+  (`Upper/PieceReduction` and its results after GC-U6A, `Upper/VolumeReduction` after
+  GC-U6B).
+- Both modules stay in the problems repository; no library change.
 
 ### U7. Balance parameters and export Theorem 1.1
 

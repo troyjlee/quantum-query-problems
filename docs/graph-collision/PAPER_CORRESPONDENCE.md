@@ -5,9 +5,10 @@ Patro and Zhou, *Breaking the quantum barriers for Graph Collision* [CGKLPZ26]
 (arXiv:2611.05356v1). The lower bound is complete. Of the upper bound (Theorem 1.1), the three
 collision tests of Section 2 (Lemmas 2.7–2.9), the marked-neighbourhood sampling and degree
 reduction of Section 4.1 (Lemmas 4.1–4.2), the least-squares lemmas of Section 3 (Lemmas 3.2–3.3),
-the partition of Appendix C (Lemmas C.1–C.2), and the parts of Section 4.2 up to the estimates
-(Lemmas 4.3, 4.5 and 4.6) are formalized; the piece and volume reductions (Lemmas 4.4, 4.7 and
-4.8) and the final assembly of Theorem 1.1 are later milestones. The formalization covers:
+the partition of Appendix C (Lemmas C.1–C.2), and Section 4.2 up to piece reduction
+(Lemmas 4.3–4.7) are formalized; the iterated volume reduction (Lemma 4.8, whose statement is
+approved and stated in `Upper/VolumeReduction.lean`, proof pending) and the final assembly of
+Theorem 1.1 are later milestones. The formalization covers:
 
 - Section 2: the problem, Definition 2.1, Lemma 2.2, and the combinatorial part of Lemma 2.3;
 - the start of Section 6: the point–line incidence graph `G_q` and the parameter conditions (6.1);
@@ -36,7 +37,11 @@ the partition of Appendix C (Lemmas C.1–C.2), and the parts of Section 4.2 up 
   **Lemma 3.2** (thresholding) and **Lemma 4.3** (separate thresholds), with explicit constants;
 - for the upper bound, Section 4.2 Parts 3–4: **Lemma 4.5** (extraction of dense regions,
   Algorithm 7, with the coefficient bounds (4.2)) and **Lemma 4.6** (simultaneous estimates of the
-  common-neighbour sums, Algorithm 8), with query budgets that hold on every execution.
+  common-neighbour sums, Algorithm 8), with query budgets that hold on every execution, and the
+  sharp form of its budget (4.3);
+- for the upper bound, Section 4.2 Part 5: **Lemma 4.4** (marked-neighbourhood sampling on both
+  sides) and **Lemma 4.7** (piece reduction, Algorithm 9), with a budget that holds on every
+  execution and no timeout.
 
 The rectangular adversary bound, Lemma 2.10, and weighted counting, Lemma 6.7, are general and
 belong in the library, where both are merged
@@ -206,6 +211,9 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
 | (4.2) | `RowSplit`, `rowSplit_of_sparseRow` (`v_A = 2 s_A θ_A d_A`) | Change of statement |
 | Lemma 4.5 and Algorithm 7, step 8 (the test, (4.1)) | `exists_extract`, `extractBudget` (`⌈10²² √m (s_A^{-1/2} + √(d_A/δ) + s_A^{-1/3} (θ_B/θ_A)^{1/6}) (1 + ln(n + 1))⁵ (1 + ln(1/ε))⌉`) | Change of statement |
 | Lemma 4.6 and Algorithm 8, `\|f_u − z_u\| = O(δ)`, (4.3) | `exists_estimateSums` (`26 δ`, a finite outcome type with an estimate map), `estimateBudget` (`⌈10⁵ (√a + √(a R v/δ²)) (1 + ln(n + 1)) (1 + ln(1/ε))⌉`, `R` a declared bound on `\|A ∩ M\|`) | Change of statement |
+| (4.3) as used in Lemmas 4.7–4.8, `Õ(√a + √(a\|M ∩ A\|) v/δ²)` | `exists_estimateSums_sharp`, `sharpEstimateBudget` (`⌈10⁵ (√a + √(a R)·v/δ²) (1 + ln(n + 1)) (1 + ln(1/ε))⌉`) | Change of statement |
+| Lemma 4.4 | `exists_sampleSides` (declared count bounds `R_A`, `R_B`; error `ε/2` per side) | Change of statement |
+| Lemma 4.7 and Algorithm 9 | `exists_reduceVolume` (`Option (Finset (Sym2 V))`: `none` = **Yes**, `some E'` the retained edge list, `E' ⊆ E(G)`), `reduceBudget` (the seven calls), `reduceCover` (`b_out = 104 p δ (d_A b/τ_A² + d_B a/τ_B²)`) | Change of statement |
 
 ## Changes of statement
 
@@ -282,6 +290,37 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   graph has none ("detected or survives"), and rejects every negative input with at most `θ_B` marked
   neighbours in `B` at every vertex. Its budget depends only on the known graph, so it holds on every
   execution.
+- **(4.3): the U5 budget and the sharp budget.** The rendered (4.3) reads
+  `Õ(√a + √(a|M ∩ A|)·v/δ²)`: the radical ends before `v` (pp. 27–29). `estimateBudget` (U5) has
+  `√(a R v/δ²)`, taken from a garbled text extraction. That bound is valid (since `v ≤ δ²`, it is
+  larger than the sharp one) but too weak downstream: with the parameters (4.4) it breaks Lemma 4.8
+  for `n^{1/4} ≲ d ≲ n^{9/16}`, which contains Theorem 1.1's `d = n^{7/17}`. The audited
+  `exists_estimateSums` is unchanged; `exists_estimateSums_sharp` is the same program with the
+  sharp budget `sharpEstimateBudget`, and Lemma 4.7 uses it.
+- **Lemma 4.4 with declared counts.** The paper derives `|M ∩ A| ≤ γℓ/d_A` from the degrees inside
+  the lemma. Here the caller declares `R_A`, `R_B` (Lemma 4.1's form); for a piece they come from
+  `piece_bounds` (Lemma C.1) on the original active side sets, before any deletion, and deletions
+  change neither those sets nor their marked counts. A reported collision is always real; on a
+  positive input a collision is reported or survives, except with probability `ε`; and within the
+  count bounds, except with probability `ε`, a collision is reported or both sides have bounded
+  marked neighbourhoods in the residual graph.
+- **Lemma 4.7: no timeout, and the output.** The paper returns **Yes** when a global budget is
+  exceeded, because its cost bound holds only on good negative executions within the count bounds.
+  Here every call has a fixed budget on every execution (declared counts in Lemmas 4.1 and 4.6,
+  known data in Lemma 4.5, a declared volume bound in Lemma 2.7), so `reduceBudget`, the sum of the
+  seven calls, holds on every execution, and acceptance on positive inputs needs no count bound. The
+  output is `none` (**Yes**) or the retained edge list `E'` (the paper's `G[P]`), with `E' ⊆ E(G)` on
+  every outcome of positive probability (used for disjointness across pieces in Lemma 4.8). On every
+  positive input a collision is reported or survives in `edgeGraph E'`, except with probability `ε`;
+  on a negative input within the count bounds `|A ∩ M| ≤ a p`, `|B ∩ M| ≤ b p`, except with
+  probability `ε`, the routine returns some `E'` of marked volume at most
+  `a τ_A + b τ_B + 4 √(26 a b p δ)` (Lemma 4.3 with `η = 26 δ`, the paper's `O(√(a b p δ))`). The
+  hypotheses are Algorithm 9's input conditions, with `s_A, s_B > 0`, `d_A, d_B ≥ 1` and `p ≥ 0`; no
+  `p ≤ 1` is needed.
+- **Ambient size `n` in two local budgets.** The sampling terms carry `√n` (Lemma 4.1 on the whole
+  vertex type) instead of `√(a + b)`, and the outside-cover test is padded to a cover of size `n`
+  (`coverBudget n n …`) instead of `|V \ P|`: a chosen weaker local budget, with no reindexing to the
+  piece's vertex type. In Lemma 4.8 every piece cost is compared with `t ≥ √n`, which absorbs both.
 - **Lemma 4.5's invariant over all sets.** The paper's "every prefix of sum greater than `δ` fails
   the inequality" is stated for all sets of large columns (`SparseRow`): equivalent, since a top-`i`
   set dominates every set of size `i`, and visibly preserved by every later edge deletion
@@ -432,6 +471,17 @@ Contents: [the model](#the-model), [the correspondence](#the-correspondence),
   `24δ` with probability `11/12`) give accuracy `25.5 δ` with probability `5/6`. The median of the
   batches fails with probability at most `(2/3)^j/3 ≤ ε/(3n)`, `j = ⌈ln(n/ε)/ln(3/2)⌉`, row by row;
   rows need not be independent, and a union bound over the rows gives the simultaneous bound.
+- **Algorithm 9 as a program.** Sampling on both sides (total error `2ε/7`), extraction for the
+  rows of `A` and then of `B` (each test with error `ε/7`, its budget padded from the current edge
+  count to `m`), the two sharp estimations (each `ε/7`), the threshold set of the glued estimates,
+  and the cover test of the edges with an endpoint outside `P` (`ε/7`), as one adaptive program
+  (`Prog`) over its data. The error accounting is generic over the data: on positive inputs the
+  extraction tests detect the loss of the last collision, and a collision of the final graph lies in
+  `G[P]` or in the outside edges, where the cover test's positive promise applies (no volume bound
+  is needed); on negative inputs the six error allowances add to `ε`, and `separate_thresholds`
+  gives both the retained bound and the cover test's negative promise. The glued estimate is `z_A`
+  on `A` and `z_B` elsewhere; in a bipartite graph `∑_{w ∈ M} c_uw = ∑_{w ∈ A ∩ M} c_uw` for `u ∈ A`,
+  which turns the side estimates into `|e_v| ≤ 26 δ` on `A ∪ B`.
 - **Algorithm 13 with degree classes `[2^c, 2^{c+1})`.** The paper groups by `(d/2, d]`; here a
   vertex of positive degree has class `⌊log₂ deg⌋ < L = ⌊log₂ n⌋ + 1`. A pair of classes with the
   most edges has at least `m/L²` of them; trimming removes, on each side, at most
@@ -565,12 +615,20 @@ tests, `j = ⌈ln(1/ε)/ln(3/2)⌉` (`Realizes.median`), with base error at most
   `v ≤ δ²`) and `2j + 1 ≤ 6 (1 + ln(n + 1)) (1 + ln(1/ε))`. The total is below
   `(16320 √(aRv/δ²) + 19200 √a) (1 + ln(n + 1)) (1 + ln(1/ε))`; numerically at most `0.104` of
   `estimateBudget`. Hence `10⁵`.
+- The sharp (4.3): the same chain with `h √(a/r̂) ≤ 24 √(2 a R)·v/δ² + 2 √a ≤ 34 √(a R)·v/δ² + 2 √a`
+  (`r̂ ≤ 2R`; `576 · 2 ≤ 34²`) gives at most `(16320 √(a R)·v/δ² + 19200 √a) (1 + ln(n + 1))
+  (1 + ln(1/ε))`. Hence `10⁵` in `sharpEstimateBudget`.
+- Lemma 4.7: `η = 26 δ` (Lemma 4.6's accuracy), so Lemma 4.3's outside bound `4 p η (…)` is
+  `b_out = 104 p δ (d_A b/τ_A² + d_B a/τ_B²)` and its retained bound `4 √(a b p η) = 4 √(26 a b p δ)`;
+  each of the seven calls has error `ε/7`; `reduceBudget` is their exact sum, with the cover test at
+  bound `⌊b_out⌋` (a natural marked volume at most the real `b_out` is at most its floor).
 
 ## Checks
 
 - [`Test/GraphCollisionAxioms.lean`](../../QuantumQueryProblems/Test/GraphCollisionAxioms.lean):
-  every declaration of the twenty-eight modules depends only on `propext`, `Classical.choice` and
-  `Quot.sound`, with pins on the results above.
+  every declaration of the twenty-nine audited modules (every module under `GraphCollision/` except
+  `Upper/VolumeReduction`, whose proof is pending) depends only on `propext`, `Classical.choice`
+  and `Quot.sound`, with pins on the results above.
 - [`Test/GraphCollisionEndpoints.lean`](../../QuantumQueryProblems/Test/GraphCollisionEndpoints.lean):
   Theorems 6.1 and 1.2 restated in full, in both oracle models, with their query-complexity
   corollaries, the nonexistence forms (no workspace and algorithm beat the bound), the form with

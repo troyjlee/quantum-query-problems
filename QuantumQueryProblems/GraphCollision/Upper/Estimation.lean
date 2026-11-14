@@ -44,6 +44,13 @@ Cost: counting `3000 (√a + 1)(1 + ln(3/ε))`, and, for `0 < r̂ ≤ min(a, 2R)
 estimate above `2R` returns `z = 0`; the paper's cost `Õ(√a + √(a r v/δ²))` holds conditionally on
 a good count estimate, while here the budget, in terms of `R`, holds on every execution. The
 caller of Algorithm 8 has such a bound (`|A ∩ M| ≤ a p`, Lemma C.1).
+
+**The sharp budget** (U6). The rendered (4.3) reads `Õ(√a + √(a|M ∩ A|)·v/δ²)`: the radical ends
+before `v`. `estimateBudget` above has the weaker `√(a R v/δ²)` (valid, since `v ≤ δ²`, but too
+weak for Lemma 4.8). `exists_estimateSums_sharp` is the same program with the budget
+`sharpEstimateBudget n a R v δ ε = ⌈10⁵ (√a + √(a R)·v/δ²) (1 + ln(n + 1)) (1 + ln(1/ε))⌉`: the
+batch bound is kept in the form `h √(a/r̂) ≤ 34 √(a R)·v/δ² + 2 √a` (from `r̂ ≤ 2R`), and the rest
+of the budget chain is unchanged. Lemma 4.7 uses the sharp form.
 -/
 
 namespace QuantumQueryProblems.GraphCollision.Upper
@@ -56,6 +63,13 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 `v`, `δ` and error `ε`: `⌈10⁵ (√a + √(a R v/δ²)) (1 + ln(n + 1)) (1 + ln(1/ε))⌉`. -/
 noncomputable def estimateBudget (n a : ℕ) (R v δ ε : ℝ) : ℕ :=
   ⌈10 ^ 5 * (Real.sqrt a + Real.sqrt (a * R * v / δ ^ 2)) * (1 + Real.log (n + 1)) *
+      (1 + Real.log (1 / ε))⌉₊
+
+/-- **The sharp estimation budget** [CGKLPZ26, (4.3) as used in Lemmas 4.7–4.8]:
+`⌈10⁵ (√a + √(a R) v/δ²) (1 + ln(n + 1)) (1 + ln(1/ε))⌉`. Since `v ≤ δ²`,
+`√(a R) v/δ² ≤ √(a R v/δ²)`, so it is at most `estimateBudget`; Lemma 4.8 needs the sharp form. -/
+noncomputable def sharpEstimateBudget (n a : ℕ) (R v δ ε : ℝ) : ℕ :=
+  ⌈10 ^ 5 * (Real.sqrt a + Real.sqrt (a * R) * v / δ ^ 2) * (1 + Real.log (n + 1)) *
       (1 + Real.log (1 / ε))⌉₊
 
 /-- **The batch size** `h = ⌈24 r̂ v/δ²⌉ + 1`. -/
@@ -702,6 +716,123 @@ private theorem est_budget_le {n a rh : ℕ} {R v δ ε : ℝ} (hδ : 0 < δ) (h
           estimateBudget n a R v δ ε) := by
   exact sg_est_budget_le hδ hv hvδ hε0 hε1 ha han
 
+/-! ## The sharp budget [CGKLPZ26, (4.3) as used in Lemmas 4.7–4.8] -/
+
+/-- **One batch, rescaled, sharp**: `h √(a/r̂) ≤ 34 √(a R) (v/δ²) + 2 √a` for `1 ≤ r̂ ≤ 2R`
+and `0 < v`. -/
+private lemma sh_batch_le {a rh : ℕ} (hr1 : 1 ≤ rh) {R v δ : ℝ} (hrR : (rh : ℝ) ≤ 2 * R)
+    (hδ : 0 < δ) (hv : 0 < v) :
+    (estBatch rh v δ : ℝ) * Real.sqrt (a / rh) ≤
+      34 * (Real.sqrt (a * R) * (v / δ ^ 2)) + 2 * Real.sqrt a := by
+  have hr' : (1 : ℝ) ≤ rh := by exact_mod_cast hr1
+  have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg _
+  have hδ2 : 0 < δ ^ 2 := by positivity
+  have hR : 0 < R := by linarith
+  have hh : (estBatch rh v δ : ℝ) ≤ 24 * rh * (v / δ ^ 2) + 2 := by
+    have h1 := Nat.ceil_lt_add_one (show (0 : ℝ) ≤ 24 * rh * v / δ ^ 2 by positivity)
+    have e : 24 * (rh : ℝ) * v / δ ^ 2 = 24 * rh * (v / δ ^ 2) := by ring
+    simp only [estBatch, Nat.cast_add, Nat.cast_one]
+    linarith
+  have hw0 : 0 < v / δ ^ 2 := div_pos hv hδ2
+  set w := v / δ ^ 2 with hw_def
+  set q := Real.sqrt (a / rh) with hq_def
+  have hq0 : 0 ≤ q := Real.sqrt_nonneg _
+  have hq2 : q ^ 2 = a / rh := Real.sq_sqrt (div_nonneg ha0 (by linarith))
+  have hqa : q ≤ Real.sqrt a := Real.sqrt_le_sqrt (div_le_self ha0 hr')
+  set Y := Real.sqrt (a * R) with hY_def
+  have hY0 : 0 ≤ Y := Real.sqrt_nonneg _
+  have hY2 : Y ^ 2 = a * R := Real.sq_sqrt (by positivity)
+  have hkey : 24 * rh * w * q ≤ 34 * (Y * w) := by
+    refine (pow_le_pow_iff_left₀ (by positivity) (by positivity) two_ne_zero).mp ?_
+    have hsq : (24 * rh * w * q) ^ 2 = 576 * rh * w ^ 2 * a := by
+      calc (24 * rh * w * q) ^ 2 = 576 * rh ^ 2 * w ^ 2 * q ^ 2 := by ring
+        _ = 576 * rh * w ^ 2 * a := by
+          rw [hq2]
+          field_simp
+    have hm := mul_le_mul_of_nonneg_right hrR (mul_nonneg (sq_nonneg w) ha0)
+    rw [hsq, mul_pow, mul_pow, hY2]
+    nlinarith
+  calc (estBatch rh v δ : ℝ) * q ≤ (24 * rh * w + 2) * q := mul_le_mul_of_nonneg_right hh hq0
+    _ = 24 * rh * w * q + 2 * q := by ring
+    _ ≤ 34 * (Y * w) + 2 * Real.sqrt a := by linarith
+
+/-- **The sampling budget** of Algorithm 8, sharp, for `1 ≤ r̂ ≤ a`, `1 ≤ n` and `r̂ ≤ 2R`. -/
+private lemma sh_sample_le {n a rh : ℕ} (hn : 1 ≤ n) (hr1 : 1 ≤ rh) (hra : rh ≤ a)
+    {R v δ ε : ℝ} (hrR : (rh : ℝ) ≤ 2 * R) (hδ : 0 < δ) (hv : 0 < v)
+    (hε0 : 0 < ε) (hε1 : ε < 1) :
+    (sampleBudget a rh ((2 * estBatches n ε + 1) * estBatch rh v δ) (ε / 3) : ℝ) ≤
+      (16320 * (Real.sqrt (a * R) * v / δ ^ 2) + 1200 * Real.sqrt a) *
+        (1 + Real.log (n + 1)) * (1 + Real.log (1 / ε)) := by
+  have h1 := sampleBudget_le ((2 * estBatches n ε + 1) * estBatch rh v δ) hr1 hra
+    (by linarith : 0 < ε / 3) (by linarith)
+  have hl := sg_log_err_le hε0 hε1
+  have hJ := sg_batches_le hn hε0 hε1
+  have hH := sh_batch_le (a := a) hr1 hrR hδ hv
+  have hr' : (1 : ℝ) ≤ rh := by exact_mod_cast hr1
+  have ha0 : (0 : ℝ) ≤ a := Nat.cast_nonneg _
+  have hqa : Real.sqrt (a / rh) ≤ Real.sqrt a := Real.sqrt_le_sqrt (div_le_self ha0 hr')
+  have hLe : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε0]; linarith)
+  have hLn : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith)
+  have hYe : Real.sqrt (a * R) * (v / δ ^ 2) = Real.sqrt (a * R) * v / δ ^ 2 := by ring
+  rw [hYe] at hH
+  push_cast at h1
+  set q := Real.sqrt (a / rh) with hq_def
+  have hq0 : 0 ≤ q := Real.sqrt_nonneg _
+  set Y := Real.sqrt (a * R) * v / δ ^ 2 with hY_def
+  have hY0 : 0 ≤ Y := by positivity
+  set Z := Real.sqrt a with hZ_def
+  have hZ0 : 0 ≤ Z := Real.sqrt_nonneg _
+  set Ln := 1 + Real.log (n + 1) with hLn_def
+  set Le := 1 + Real.log (1 / ε) with hLe_def
+  set J := 2 * (estBatches n ε : ℝ) + 1 with hJ_def
+  set H := (estBatch rh v δ : ℝ) with hH_def
+  have hA : J * (H * q) ≤ (6 * Ln * Le) * (34 * Y + 2 * Z) :=
+    mul_le_mul hJ hH (mul_nonneg (Nat.cast_nonneg _) hq0) (by positivity)
+  have hB : (1 + Real.log (1 / (ε / 3))) * q ≤ (3 * Le) * Z := mul_le_mul hl hqa hq0 (by positivity)
+  calc (sampleBudget a rh ((2 * estBatches n ε + 1) * estBatch rh v δ) (ε / 3) : ℝ)
+      ≤ 80 * (J * H + 1 + Real.log (1 / (ε / 3))) * q := h1
+    _ = 80 * (J * (H * q) + (1 + Real.log (1 / (ε / 3))) * q) := by ring
+    _ ≤ 80 * ((6 * Ln * Le) * (34 * Y + 2 * Z) + (3 * Le) * Z) := by linarith
+    _ ≤ (16320 * Y + 1200 * Z) * Ln * Le := by
+        nlinarith [mul_nonneg (mul_nonneg hZ0 (by positivity : (0 : ℝ) ≤ Le)) hLn]
+
+/-- **The sharp budget of Algorithm 8**: counting with error `ε/3`, and for `0 < r̂ ≤ min(a, 2R)`
+sampling `(2j + 1) h` samples with error `ε/3`, fit in `sharpEstimateBudget`; so does counting
+alone. -/
+private theorem sh_est_budget_le {n a rh : ℕ} {R v δ ε : ℝ} (hδ : 0 < δ) (hv : 0 < v)
+    (hε0 : 0 < ε) (hε1 : ε < 1) (ha : 1 ≤ a) (han : a ≤ n) :
+    labelCountBudget a (ε / 3) ≤ sharpEstimateBudget n a R v δ ε ∧
+      (0 < rh → rh ≤ a → (rh : ℝ) ≤ 2 * R →
+        labelCountBudget a (ε / 3) +
+            sampleBudget a rh ((2 * estBatches n ε + 1) * estBatch rh v δ) (ε / 3) ≤
+          sharpEstimateBudget n a R v δ ε) := by
+  have hn : 1 ≤ n := ha.trans han
+  have hC := sg_count_le ha hε0 hε1
+  have hLe : 0 ≤ Real.log (1 / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε0]; linarith)
+  have hLn : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith)
+  have hE : 10 ^ 5 * (Real.sqrt a + Real.sqrt (a * R) * v / δ ^ 2) * (1 + Real.log (n + 1)) *
+      (1 + Real.log (1 / ε)) ≤ (sharpEstimateBudget n a R v δ ε : ℝ) := Nat.le_ceil _
+  set Y := Real.sqrt (a * R) * v / δ ^ 2 with hY_def
+  have hY0 : 0 ≤ Y := by positivity
+  set Z := Real.sqrt a with hZ_def
+  have hZ0 : 0 ≤ Z := Real.sqrt_nonneg _
+  set Ln := 1 + Real.log (n + 1) with hLn_def
+  set Le := 1 + Real.log (1 / ε) with hLe_def
+  have hP : 1 ≤ Ln * Le := by nlinarith
+  have hCle : (labelCountBudget a (ε / 3) : ℝ) ≤ 18000 * Z * (Ln * Le) := by
+    nlinarith [mul_nonneg (mul_nonneg hZ0 (by positivity : (0 : ℝ) ≤ Le)) hLn]
+  refine ⟨?_, fun hr0 hra hrR => ?_⟩
+  · have h : (labelCountBudget a (ε / 3) : ℝ) ≤ sharpEstimateBudget n a R v δ ε := by
+      nlinarith [mul_nonneg hY0 (by positivity : (0 : ℝ) ≤ Ln * Le)]
+    exact_mod_cast h
+  · have hS := sh_sample_le hn hr0 hra hrR hδ hv hε0 hε1
+    have h : (labelCountBudget a (ε / 3) : ℝ) +
+        sampleBudget a rh ((2 * estBatches n ε + 1) * estBatch rh v δ) (ε / 3) ≤
+          sharpEstimateBudget n a R v δ ε := by
+      nlinarith [mul_nonneg hY0 (by positivity : (0 : ℝ) ≤ Ln * Le),
+        mul_nonneg hZ0 (by positivity : (0 : ℝ) ≤ Ln * Le)]
+    exact_mod_cast h
+
 /-! ## Generic facts about realized laws -/
 
 /-- Padding a realization to a larger budget (a copy of the library's private padding lemma). -/
@@ -824,6 +955,30 @@ private lemma sa_prog_budget (A : Finset V) (R : ℝ) {v δ ε : ℝ} (hδ : 0 <
     univ_nonempty fun rh => (sa_branch A R v δ ε hη rh).budget
   rw [hrh]
   have hb := est_budget_le (rh := rh) (R := R) hδ hv hvδ hε0 hε1 ha han
+  unfold sa_branch
+  split_ifs with hc
+  · simpa [Prog.budget] using hb.1
+  · push Not at hc
+    rw [Prog.budget_call]
+    have h0 : (univ.sup fun o : Option (Fin ((2 * estBatches (Fintype.card V) ε + 1) *
+        estBatch rh v δ) → V) => (Prog.ret (o.map fun y => (⟨rh, y⟩ : (Σ rh : Fin (A.card + 1),
+          Fin ((2 * estBatches (Fintype.card V) ε + 1) * estBatch rh v δ) → V))) :
+            Prog V Bool (sa_Out A v δ ε)).budget) = 0 :=
+      Nat.eq_zero_of_le_zero (Finset.sup_le fun o _ => by simp [Prog.budget])
+    rw [h0, add_zero]
+    exact hb.2 (Nat.pos_of_ne_zero hc.1) (Nat.lt_succ_iff.mp rh.isLt) hc.2
+
+/-- **The budget of Algorithm 8** fits in `sharpEstimateBudget`. -/
+private lemma sh_prog_budget (A : Finset V) (R : ℝ) {v δ ε : ℝ} (hδ : 0 < δ) (hv : 0 < v)
+    (hε0 : 0 < ε) (hε1 : ε < 1) (hη : 0 < ε / 3) (hA : A.Nonempty) :
+    (sa_prog A R v δ ε hη).budget ≤ sharpEstimateBudget (Fintype.card V) A.card R v δ ε := by
+  have ha : 1 ≤ A.card := Finset.card_pos.mpr hA
+  have han : A.card ≤ Fintype.card V := Finset.card_le_univ A
+  rw [sa_prog, Prog.budget_call]
+  obtain ⟨rh, -, hrh⟩ := Finset.exists_mem_eq_sup (univ : Finset (Fin (A.card + 1)))
+    univ_nonempty fun rh => (sa_branch A R v δ ε hη rh).budget
+  rw [hrh]
+  have hb := sh_est_budget_le (rh := rh) (R := R) hδ hv hε0 hε1 ha han
   unfold sa_branch
   split_ifs with hc
   · simpa [Prog.budget] using hb.1
@@ -1131,5 +1286,52 @@ theorem exists_estimateSums (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset
         1 - ε ≤ ∑ o, if ∀ u ∈ A, |z o u - coefSum G u (A ∩ marked x)| ≤ 26 * δ then P x o
           else 0 := by
   exact sa_exists_estimateSums G A R hδ hv hvδ hε0
+
+/-- **Simultaneous estimates with the sharp budget** (`exists_estimateSums_sharp`): the program
+of `exists_estimateSums`, with the sharp budget bound. -/
+private theorem sh_exists_estimateSums_sharp (G : SimpleGraph V) [DecidableRel G.Adj]
+    (A : Finset V) (R : ℝ) {v δ ε : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2)
+    (hε0 : 0 < ε) :
+    ∃ (O : Type) (_ : Fintype O) (_ : DecidableEq O) (z : O → V → ℝ)
+      (P : (V → Bool) → O → ℝ),
+      Realizes (id : (V → Bool) → V → Bool)
+        (sharpEstimateBudget (Fintype.card V) A.card R v δ ε) P ∧
+      ∀ x, ((A ∩ marked x).card : ℝ) ≤ R → (∀ u ∈ A, RowSplit G A x δ v u) →
+        1 - ε ≤ ∑ o, if ∀ u ∈ A, |z o u - coefSum G u (A ∩ marked x)| ≤ 26 * δ then P x o
+          else 0 := by
+  by_cases htriv : 1 ≤ ε ∨ A = ∅
+  · refine ⟨Unit, inferInstance, inferInstance, fun _ _ => 0, fun _ _ => 1,
+      (sa_realizes_mono (sa_realizes_const ()) (Nat.zero_le _)).congr fun _ _ => by simp,
+      fun x _ _ => ?_⟩
+    rcases htriv with h | h
+    · refine le_trans (by linarith) (Finset.sum_nonneg fun o _ => ?_)
+      split_ifs <;> norm_num
+    · subst h
+      simpa using hε0.le
+  · push Not at htriv
+    obtain ⟨hε1, hA'⟩ := htriv
+    have hη : 0 < ε / 3 := by positivity
+    refine ⟨sa_Out A v δ ε, inferInstance, inferInstance, sa_z G A v δ ε,
+      fun x o => (sa_prog A R v δ ε hη).law x o,
+      sa_realizes_mono (sa_prog A R v δ ε hη).realizes
+        (sh_prog_budget A R hδ hv hε0 hε1 hη hA'), fun x hR hsplit => ?_⟩
+    have hbad := sa_prog_bad G A R hδ hv hvδ hε0 hη hA' x hR hsplit
+    rw [sa_sum_ite_compl, Prog.sum_law] at hbad
+    linarith
+
+/-- **Simultaneous estimates with the sharp budget** [CGKLPZ26, Lemma 4.6 with (4.3) as used in
+Lemma 4.7]: `exists_estimateSums` with `sharpEstimateBudget n |A| R v δ ε` queries. The sampling
+cost `((2j + 1) h) √(a/r̂)` with `h = ⌈24 r̂ v/δ²⌉ + 1` is at most
+`(2j + 1)(24 √(2 a R) v/δ² + 2 √a)` for `0 < r̂ ≤ 2R`. -/
+theorem exists_estimateSums_sharp (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V)
+    (R : ℝ) {v δ ε : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2) (hε0 : 0 < ε) :
+    ∃ (O : Type) (_ : Fintype O) (_ : DecidableEq O) (z : O → V → ℝ)
+      (P : (V → Bool) → O → ℝ),
+      Realizes (id : (V → Bool) → V → Bool)
+        (sharpEstimateBudget (Fintype.card V) A.card R v δ ε) P ∧
+      ∀ x, ((A ∩ marked x).card : ℝ) ≤ R → (∀ u ∈ A, RowSplit G A x δ v u) →
+        1 - ε ≤ ∑ o, if ∀ u ∈ A, |z o u - coefSum G u (A ∩ marked x)| ≤ 26 * δ then P x o
+          else 0 := by
+  exact sh_exists_estimateSums_sharp G A R hδ hv hvδ hε0
 
 end QuantumQueryProblems.GraphCollision.Upper
