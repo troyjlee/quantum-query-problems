@@ -7,6 +7,11 @@ import QuantumQueryProblems.WeldedTrees.Paths
 import QuantumQueryProblems.WeldedTrees.WordHybrid
 import QuantumQueryProblems.WeldedTrees.SeqCoupling
 import QuantumQueryProblems.WeldedTrees.Lower.SingleCycle
+import QuantumQueryProblems.WeldedTrees.Operator
+import QuantumQueryProblems.WeldedTrees.PermOracle.Database
+import QuantumQueryProblems.WeldedTrees.PermOracle.Single
+import QuantumQueryProblems.WeldedTrees.PermOracle.Registers
+import QuantumQueryProblems.WeldedTrees.PermOracle.AssignmentTest
 import QuantumQueryProblems.WeldedTrees.Lower.Main
 
 /-!
@@ -36,6 +41,16 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
 * Transfer to a single-cycle weld (`Lower/SingleCycle`): a coupling of `D_prod` and `D_sing`, and
   Lemma 4.13, `p_{D_sing} ≤ 2 p_{D_prod} + 32 n q²/2^n` for every acceptance predicate on outputs
   (milestone WT7).
+* Operator tools (`Operator`): [WT26, Lemmas 2.1–2.4] in finite dimension (Lemma 2.4 in the case
+  `Π = Π' = 1`, the one used). Statements only (milestone P2, under review).
+* Compressed permutation oracles (`PermOracle/`), on top of Kim's vendored formalization
+  (`vendor/kim-cpo/`, the libs `QuantumOracle` and `RepresentationTheory`), which supplies the
+  databases, the compression, the isometry `I_s` and the estimate [WT26, (18)]:
+  the database interface and level spaces (`Database`, milestone P1b); one register: ordinary and
+  exact compressed queries, Observation 2.5, Proposition 2.6, Observation 2.7, (13), (18) and
+  Lemma 2.8 (`Single`); several registers with coherent control, the product isometry of (41) and
+  Lemma 2.8 for it (`Registers`); simultaneous assignment tests, Lemma 3.11 (`AssignmentTest`).
+  Statements only (milestones P2–P4, under review).
 * The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/Main`): Theorem 4.1 and Theorem 1.1,
   constant success and the worst case. Statements only (milestone WT0); the proofs come in later
   milestones.
