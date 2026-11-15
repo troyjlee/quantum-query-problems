@@ -3,6 +3,8 @@ Copyright (c) 2026 mathlib-initiative. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: mathlib-initiative
 -/
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 
 import Mathlib
 import RepresentationTheory.PermutationPolynomialAuxiliary
@@ -105,15 +107,15 @@ noncomputable instance partitionFDRep_simple (n : ℕ) (la : Nat.Partition n) :
       a • v = (show ↥(partitionSubmodule n la) from a • (show ↥(partitionSubmodule n la) from v)) := by
     intro a v
     induction a using MonoidAlgebra.induction_on with
-    | hM g =>
+    | of g =>
       change MonoidAlgebra.single g 1 • v = _
       rw [Representation.single_smul]
       simp only [one_smul, Representation.asModuleEquiv]
       simp [partitionSubspaceRepresentation, auxiliarySubtypePermutationEndomorphism]
       rfl
-    | hadd x y hx hy =>
+    | add x y hx hy =>
       rw [add_smul, hx, hy, add_smul]
-    | hsmul r x hx =>
+    | smul r x hx =>
       rw [smul_assoc, hx, smul_assoc]
 
   haveI : IsSimpleModule (MonoidAlgebra ℂ (Equiv.Perm (Fin n)))
@@ -189,17 +191,17 @@ theorem auxiliaryPolynomial_eq_sum (n : ℕ) :
 /-- The coefficient at `α + e` of a monomial at `e` times `P` is the monomial scalar times the coefficient of `P` at `α`. -/
 theorem coeff_add_monomial_mul {n : ℕ} (e α : Fin n →₀ ℕ) (c : ℂ)
     (P : MvPolynomial (Fin n) ℂ) :
-    MvPolynomial.coeff (α + e) (MvPolynomial.monomial e c * P) =
-      c * MvPolynomial.coeff α P := by
+    ((MvPolynomial.monomial e c * P)).coeff (α + e) =
+      c * (P).coeff α := by
   rw [mul_comm, MvPolynomial.coeff_mul_monomial]; ring
 
 /-- An auxiliary assertion whose type was unavailable from the displayed formal output. -/
 theorem auxiliaryResultB (n : ℕ) (P : MvPolynomial (Fin n) ℂ)
     (α : Fin n →₀ ℕ) :
-    MvPolynomial.coeff α (auxiliaryPolynomial n * P) =
+    ((auxiliaryPolynomial n * P)).coeff α =
       ∑ π : Equiv.Perm (Fin n),
         (Equiv.Perm.sign π : ℤ) • (if _ : auxiliaryPermutationFinsupp n π ≤ α
-          then (MvPolynomial.coeff (α - auxiliaryPermutationFinsupp n π) P : ℂ) else 0) := by
+          then ((P).coeff (α - auxiliaryPermutationFinsupp n π) : ℂ) else 0) := by
 
   rw [auxiliaryPolynomial_eq_sum]
   simp only [Finset.sum_mul, smul_mul_assoc, MvPolynomial.coeff_sum]
@@ -213,7 +215,7 @@ theorem auxiliaryResultB (n : ℕ) (P : MvPolynomial (Fin n) ℂ)
 theorem natCast_auxiliary_eq_coeff (n : ℕ) (la : Nat.Partition n)
     (σ : Equiv.Perm (Fin n)) :
     (partitionPermutationValue n la σ : ℂ) =
-      MvPolynomial.coeff (partitionNatFinsupp la) (permutationPolynomialAuxiliary n σ) :=
+      ((permutationPolynomialAuxiliary n σ)).coeff (partitionNatFinsupp la) :=
   partitionPermutationValue_eq_coefficient n la σ
 
 private theorem MvPolynomial.IsSymmetric.pow {σ : Type*} {R : Type*} [CommSemiring R]
@@ -361,7 +363,7 @@ theorem partitionFDRep_iso_iff (n : ℕ) (ν₁ ν₂ : Nat.Partition n) :
         φ (a • v) = a • (φ v) := by
       intro a
       induction a using MonoidAlgebra.induction_on with
-      | hM g =>
+      | of g =>
         intro v
 
         have e1 : (MonoidAlgebra.of ℂ _ g : natIndexedType n) • v =
@@ -369,8 +371,8 @@ theorem partitionFDRep_iso_iff (n : ℕ) (ν₁ ν₂ : Nat.Partition n) :
         have e2 : (MonoidAlgebra.of ℂ _ g : natIndexedType n) • (φ v) =
             auxiliarySubtypePermutationEndomorphism n ν₂ g (φ v) := rfl
         rw [e1, e2, hφ_group g v]
-      | hadd f g hf hg => intro v; rw [add_smul, map_add, hf, hg, add_smul]
-      | hsmul r f hf => intro v; rw [smul_assoc, map_smul, hf, smul_assoc]
+      | add f g hf hg => intro v; rw [add_smul, map_add, hf, hg, add_smul]
+      | smul r f hf => intro v; rw [smul_assoc, map_smul, hf, smul_assoc]
     exact (isEmpty_linearEquiv_of_ne n ν₁ ν₂ hne).false
       { φ with map_smul' := hφ_smul }
   · rintro rfl; exact ⟨CategoryTheory.Iso.refl _⟩
@@ -1963,9 +1965,7 @@ private theorem coeff_eq_youngsRule_expansion'
     (n : ℕ) (la : Nat.Partition n) (σ : Equiv.Perm (Fin n))
     (π : Equiv.Perm (Fin n))
     (h : auxiliaryPermutationFinsupp n π ≤ partitionNatFinsupp la + auxiliaryFinsupp n) :
-    (MvPolynomial.coeff
-      (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π)
-      (permutationPolynomialAuxiliary n σ) : ℂ) =
+    (((permutationPolynomialAuxiliary n σ)).coeff (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π) : ℂ) =
     ∑ nu : Nat.Partition n,
       ((auxiliaryPartitionNat n
         (partitionOfFinsuppSum
@@ -2030,9 +2030,7 @@ private theorem alternatingKostka_norm_sq_eq_one {n : ℕ} (la : Nat.Partition n
     ∑ π : Equiv.Perm (Fin n),
       (Equiv.Perm.sign π : ℤ) •
         (if h : auxiliaryPermutationFinsupp n π ≤ partitionNatFinsupp la + auxiliaryFinsupp n
-         then (MvPolynomial.coeff
-                 (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π)
-                 (permutationPolynomialAuxiliary n σ) : ℂ)
+         then (((permutationPolynomialAuxiliary n σ)).coeff (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π) : ℂ)
          else 0)
   have hn : (Nat.factorial n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
 
@@ -2042,9 +2040,7 @@ private theorem alternatingKostka_norm_sq_eq_one {n : ℕ} (la : Nat.Partition n
     have hstep : ∀ (π : Equiv.Perm (Fin n)),
         (Equiv.Perm.sign π : ℤ) •
           (if h : auxiliaryPermutationFinsupp n π ≤ partitionNatFinsupp la + auxiliaryFinsupp n
-           then (MvPolynomial.coeff
-                   (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π)
-                   (permutationPolynomialAuxiliary n σ) : ℂ)
+           then (((permutationPolynomialAuxiliary n σ)).coeff (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π) : ℂ)
            else 0) =
         ∑ nu : Nat.Partition n,
           ((Equiv.Perm.sign π : ℤ) •
@@ -2342,9 +2338,7 @@ private theorem coeff_eq_youngsRule_expansion
     (n : ℕ) (la : Nat.Partition n) (σ : Equiv.Perm (Fin n))
     (π : Equiv.Perm (Fin n))
     (h : auxiliaryPermutationFinsupp n π ≤ partitionNatFinsupp la + auxiliaryFinsupp n) :
-    (MvPolynomial.coeff
-      (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π)
-      (permutationPolynomialAuxiliary n σ) : ℂ) =
+    (((permutationPolynomialAuxiliary n σ)).coeff (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π) : ℂ) =
     ∑ nu : Nat.Partition n,
       ((auxiliaryPartitionNat n
         (partitionOfFinsuppSum
@@ -2381,16 +2375,12 @@ theorem auxiliaryResultC
       ∑ π : Equiv.Perm (Fin n),
         (Equiv.Perm.sign π : ℤ) • (if _h : auxiliaryPermutationFinsupp n π ≤
             partitionNatFinsupp la + auxiliaryFinsupp n
-          then (MvPolynomial.coeff
-            (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π)
-            (permutationPolynomialAuxiliary n σ) : ℂ) else 0) := by
+          then (((permutationPolynomialAuxiliary n σ)).coeff (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π) : ℂ) else 0) := by
 
   have hcoeff : ∀ (π : Equiv.Perm (Fin n)),
       (Equiv.Perm.sign π : ℤ) •
         (if h : auxiliaryPermutationFinsupp n π ≤ partitionNatFinsupp la + auxiliaryFinsupp n
-          then (MvPolynomial.coeff
-            (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π)
-            (permutationPolynomialAuxiliary n σ) : ℂ) else 0) =
+          then (((permutationPolynomialAuxiliary n σ)).coeff (partitionNatFinsupp la + auxiliaryFinsupp n - auxiliaryPermutationFinsupp n π) : ℂ) else 0) =
       ∑ nu : Nat.Partition n,
         ((Equiv.Perm.sign π : ℤ) •
           (if h : auxiliaryPermutationFinsupp n π ≤ partitionNatFinsupp la + auxiliaryFinsupp n
@@ -2432,8 +2422,7 @@ end
 theorem auxiliarySignSmul_eq_coefficient
     (n : ℕ) (la : Nat.Partition n) (σ : Equiv.Perm (Fin n)) :
     (Equiv.Perm.sign (Fin.revPerm (n := n)) : ℤ) • auxiliaryPartitionPermutationValue n la σ =
-      MvPolynomial.coeff (partitionNatFinsupp la + auxiliaryFinsupp n)
-        (auxiliaryPolynomial n * permutationPolynomialAuxiliary n σ) := by
+      ((auxiliaryPolynomial n * permutationPolynomialAuxiliary n σ)).coeff (partitionNatFinsupp la + auxiliaryFinsupp n) := by
   rw [auxiliaryResultC,
       auxiliaryResultB]
 

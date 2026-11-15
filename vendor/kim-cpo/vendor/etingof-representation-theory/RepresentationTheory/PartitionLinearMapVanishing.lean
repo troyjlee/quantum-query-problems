@@ -3,6 +3,8 @@ Copyright (c) 2026 mathlib-initiative. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: mathlib-initiative
 -/
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 
 import Mathlib
 import RepresentationTheory.Alignment.Attribute
@@ -342,7 +344,7 @@ private noncomputable def canonicalHom (n : ℕ) (la : Nat.Partition n) :
     simp only [RingHom.id_apply, SetLike.val_smul]
     change canonicalHom_ℂ n la (a • x) = a • canonicalHom_ℂ n la x
     induction a using MonoidAlgebra.induction_on with
-    | hM σ =>
+    | of σ =>
       induction x using MonoidAlgebra.induction_linear with
       | zero => simp [smul_zero, map_zero]
       | add x y hx hy =>
@@ -360,9 +362,9 @@ private noncomputable def canonicalHom (n : ℕ) (la : Nat.Partition n) :
         apply congrArg (c • ·)
         simp only [canonicalHom_v]
         rw [coset_rep_equivariance n la σ q, mul_assoc]
-    | hadd a b ha hb =>
+    | add a b ha hb =>
       rw [add_smul, map_add, ha, hb, add_smul]
-    | hsmul r a ha =>
+    | smul r a ha =>
       rw [permMod_smul_assoc, map_smul, ha, smul_assoc]
 private lemma canonicalHom_apply_identity (n : ℕ) (la : Nat.Partition n) :
     (canonicalHom n la (MonoidAlgebra.single (QuotientGroup.mk 1) 1) : natIndexedType n) =

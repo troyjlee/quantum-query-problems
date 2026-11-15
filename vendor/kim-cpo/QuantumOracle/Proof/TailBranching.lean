@@ -1,3 +1,5 @@
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import QuantumOracle.Proof.HookRowFactorization
 import QuantumOracle.Proof.SpechtHookBridge
 
@@ -76,7 +78,8 @@ theorem removeTailCorner_rowLen {N : ℕ} (mu : Nat.Partition (N + 1))
   rw [← YoungDiagram.mem_iff_lt_rowLen, ← YoungDiagram.mem_iff_lt_rowLen]
   change (0,j) ∈ (diagram (removeTailCorner mu c)).cells ↔ (0,j) ∈ (diagram mu).cells
   rw [removeTailCorner_cells, Finset.mem_erase]
-  simp [shiftRow]
+  have hs : shiftRow c.1.val = (c.1.val.1 + 1, c.1.val.2) := rfl
+  simp [hs]
 
 theorem tail_removeTailCorner {N : ℕ} (mu : Nat.Partition (N + 1))
     (c : CornerCells (tail (diagram mu))) :

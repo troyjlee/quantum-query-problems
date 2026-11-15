@@ -1,3 +1,5 @@
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import QuantumOracle.Proof.GramFiltration
 import Mathlib.Algebra.MonoidAlgebra.Module
 
@@ -114,9 +116,9 @@ theorem kernel_commutes_basis (N t : ℕ) (π : Perm N) :
 theorem kernel_commutes (N t : ℕ) (a : GroupAlgebra N) :
     kernel N t * a = a * kernel N t := by
   induction a using MonoidAlgebra.induction_on with
-  | hM π => exact kernel_commutes_basis N t π
-  | hadd a b ha hb => rw [mul_add, add_mul, ha, hb]
-  | hsmul c a ha => rw [mul_smul_comm, smul_mul_assoc, ha]
+  | of π => exact kernel_commutes_basis N t π
+  | add a b ha hb => rw [mul_add, add_mul, ha, hb]
+  | smul c a ha => rw [mul_smul_comm, smul_mul_assoc, ha]
 
 theorem kernel_mem_center (N t : ℕ) :
     kernel N t ∈ Subalgebra.center ℂ (GroupAlgebra N) := by

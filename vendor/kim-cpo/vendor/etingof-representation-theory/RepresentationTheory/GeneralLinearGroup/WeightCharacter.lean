@@ -3,6 +3,8 @@ Copyright (c) 2026 mathlib-initiative. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: mathlib-initiative
 -/
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 
 import Mathlib
 import RepresentationTheory.Alignment.Attribute
@@ -582,6 +584,7 @@ private theorem alternant_det_associated_prod' (N : ℕ) :
       Matrix.submatrix_apply, id, Fin.revPerm_apply]
     congr 2
     simp only [Fin.rev, Fin.val_mk]
+    congr 1
     omega
   rw [h1, Matrix.det_permute', Matrix.det_vandermonde]
   have hu : IsUnit (↑↑(@Fin.revPerm N).sign : MvPolynomial (Fin N) ℚ) :=
@@ -590,6 +593,9 @@ private theorem alternant_det_associated_prod' (N : ℕ) :
   exact (associated_isUnit_mul_left_iff hu).mpr (Associated.refl _)
 
 
+-- [port] Lean v4.35 / Mathlib (MvPolynomial = AddMonoidAlgebra): the file-wide
+-- `respectTransparency false` makes instance search time out here; restore the default.
+set_option backward.isDefEq.respectTransparency true in
 /-- The determinant of the specified auxiliary matrix is nonzero. -/
 theorem Auxiliary.det_ne_zero (N : ℕ) :
     (RepresentationTheory.SymmetricPolynomials.Alternant.alternantMatrix N (RepresentationTheory.SymmetricPolynomials.Alternant.staircaseExponents N)).det ≠ (0 : MvPolynomial (Fin N) ℚ) := by
@@ -2525,6 +2531,7 @@ private theorem alternantDet_eq_sign_mul_vandermondeProd' (N : ℕ) :
       Matrix.submatrix_apply, id, Fin.revPerm_apply]
     congr 2
     simp only [Fin.rev, Fin.val_mk]
+    congr 1
     omega
   rw [h1, Matrix.det_permute', Matrix.det_vandermonde]
 
@@ -2549,6 +2556,9 @@ private lemma shiftedExps_eq_toFinsupp_add_rhoShift
   exact (sortedParts_getD_eq_of_antitone n bp.parts bp.parts_antitone i).symm
 
 
+-- [port] Lean v4.35 / Mathlib (MvPolynomial = AddMonoidAlgebra): the file-wide
+-- `respectTransparency false` makes instance search time out here; restore the default.
+set_option backward.isDefEq.respectTransparency true in
 private lemma map_psumPart (n : ℕ) (μ : Nat.Partition n) :
     MvPolynomial.map (algebraMap ℚ ℂ) (MvPolynomial.psumPart (Fin n) ℚ μ) =
       MvPolynomial.psumPart (Fin n) ℂ μ := by
@@ -2556,10 +2566,8 @@ private lemma map_psumPart (n : ℕ) (μ : Nat.Partition n) :
   rw [map_multiset_prod]
   congr 1
   rw [Multiset.map_map]
-  congr 1; ext m
-  rw [Function.comp_apply, map_sum]
-  congr 1; ext i
-  simp [map_pow, MvPolynomial.map_X]
+  congr 1; funext m
+  simp only [Function.comp_apply, MvPolynomial.psum, map_sum, map_pow, MvPolynomial.map_X]
 
 
 private lemma psumPart_fullCycleType_eq_cycleTypePsumProduct
@@ -2570,6 +2578,9 @@ private lemma psumPart_fullCycleType_eq_cycleTypePsumProduct
   simp only [MvPolynomial.psumPart, cycleType]
 
 
+-- [port] Lean v4.35 / Mathlib (MvPolynomial = AddMonoidAlgebra): the file-wide
+-- `respectTransparency false` makes instance search time out here; restore the default.
+set_option backward.isDefEq.respectTransparency true in
 private lemma map_vandermondeProd (n : ℕ) :
     MvPolynomial.map (algebraMap ℚ ℂ)
       (∏ i : Fin n, ∏ j ∈ Finset.Ioi i,
@@ -2590,9 +2601,9 @@ private lemma charValue_eq_spechtModuleCharacter_of_eq
   set s := (Equiv.Perm.sign (@Fin.revPerm n) : ℤ)
 
   have hcast : (RepresentationTheory.SymmetricPolynomials.Alternant.partitionExpansionCoeff n bp μ : ℂ) =
-      MvPolynomial.coeff e (MvPolynomial.map (algebraMap ℚ ℂ)
+      ((MvPolynomial.map (algebraMap ℚ ℂ)
         ((RepresentationTheory.SymmetricPolynomials.Alternant.alternantMatrix n (RepresentationTheory.SymmetricPolynomials.Alternant.staircaseExponents n)).det *
-          MvPolynomial.psumPart (Fin n) ℚ μ)) := by
+          MvPolynomial.psumPart (Fin n) ℚ μ))).coeff e := by
     change (algebraMap ℚ ℂ) (RepresentationTheory.SymmetricPolynomials.Alternant.partitionExpansionCoeff n bp μ) = _
     rw [RepresentationTheory.SymmetricPolynomials.Alternant.partitionExpansionCoeff, MvPolynomial.coeff_map]
   rw [hcast]
@@ -2845,7 +2856,7 @@ private lemma coeff_restrictLastVar (N : ℕ) (p : MvPolynomial (Fin (N + 1)) �
   | C a =>
     intro g
     simp only [restrictLastVar, MvPolynomial.aeval_C]
-    change MvPolynomial.coeff g (MvPolynomial.C a) = _
+    change ((MvPolynomial.C a)).coeff g = _
     rw [MvPolynomial.coeff_C, MvPolynomial.coeff_C]
     simp only [eq_comm (a := (0 : _ →₀ ℕ))]
     congr 1; ext1; constructor
@@ -3029,9 +3040,9 @@ private lemma charValue_remove_trailing_zero (N n : ℕ)
   set ones := Finsupp.equivFunOnFinite.symm (fun _ : Fin N => 1)
 
 
-  have hstep1 : MvPolynomial.coeff (e_small + ones) (restrictLastVar N p) =
-      MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm (fun i : Fin (N + 1) =>
-        if h : (i : ℕ) < N then (e_small + ones) ⟨i.val, h⟩ else 0)) p :=
+  have hstep1 : ((restrictLastVar N p)).coeff (e_small + ones) =
+      (p).coeff (Finsupp.equivFunOnFinite.symm (fun i : Fin (N + 1) =>
+        if h : (i : ℕ) < N then (e_small + ones) ⟨i.val, h⟩ else 0)) :=
     coeff_restrictLastVar N p (e_small + ones)
 
   have hexp_eq : (Finsupp.equivFunOnFinite.symm (fun i : Fin (N + 1) =>
@@ -3411,9 +3422,8 @@ theorem symmetrizer_powerSum_sum_eq_smul_schurPolynomial
     rw [MvPolynomial.coeff_smul, smul_eq_mul]
 
 
-    change MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e) (F * Δ) -
-      α * MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e)
-        (RepresentationTheory.SymmetricPolynomials.Alternant.alternantMatrix N (RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase N (Auxiliary.partitionDataOfAntitone N lam hlam).parts)).det = 0
+    change ((F * Δ)).coeff (Finsupp.equivFunOnFinite.symm e) -
+      α * ((RepresentationTheory.SymmetricPolynomials.Alternant.alternantMatrix N (RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase N (Auxiliary.partitionDataOfAntitone N lam hlam).parts)).det).coeff (Finsupp.equivFunOnFinite.symm e) = 0
     rw [RepresentationTheory.SymmetricPolynomials.Alternant.coeff_det_alternantMatrix_of_strictAnti (RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase_strictAnti (Auxiliary.partitionDataOfAntitone N lam hlam)) he]
 
 
@@ -3423,14 +3433,13 @@ theorem symmetrizer_powerSum_sum_eq_smul_schurPolynomial
 
 
 
-    show MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e) (F * Δ) -
+    show ((F * Δ)).coeff (Finsupp.equivFunOnFinite.symm e) -
       α * (if RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase N (Auxiliary.partitionDataOfAntitone N lam hlam).parts = e then 1 else 0) = 0
 
-    have hF_coeff : MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e) (F * Δ) =
+    have hF_coeff : ((F * Δ)).coeff (Finsupp.equivFunOnFinite.symm e) =
         ∑ σ : Equiv.Perm (Fin n),
-          c.coeff σ * MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e)
-            (Δ * RepresentationTheory.Auxiliary.PermutationPolynomials.auxiliaryPermutationPolynomial N σ) := by
-      show MvPolynomial.coeff _ (F * Δ) = _
+          c.coeff σ * ((Δ * RepresentationTheory.Auxiliary.PermutationPolynomials.auxiliaryPermutationPolynomial N σ)).coeff (Finsupp.equivFunOnFinite.symm e) := by
+      show ((F * Δ)).coeff _ = _
       simp only [F, Finset.sum_mul, MvPolynomial.coeff_sum]
       apply Finset.sum_congr rfl; intro σ _
       rw [smul_mul_assoc, MvPolynomial.coeff_smul, smul_eq_mul, mul_comm (RepresentationTheory.Auxiliary.PermutationPolynomials.auxiliaryPermutationPolynomial N σ) Δ]
@@ -3446,8 +3455,7 @@ theorem symmetrizer_powerSum_sum_eq_smul_schurPolynomial
       obtain ⟨lam', hlam'⟩ := hbp
 
       have h_cv : ∀ σ,
-          MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e)
-            (Δ * MvPolynomial.psumPart (Fin N) ℚ (cycleType σ)) =
+          ((Δ * MvPolynomial.psumPart (Fin N) ℚ (cycleType σ))).coeff (Finsupp.equivFunOnFinite.symm e) =
           RepresentationTheory.SymmetricPolynomials.Alternant.partitionExpansionCoeff N lam' (cycleType σ) := by
         intro σ; rw [← hlam']; rfl
       simp_rw [h_cv]
@@ -3476,14 +3484,12 @@ theorem symmetrizer_powerSum_sum_eq_smul_schurPolynomial
 
 
       apply Finset.sum_eq_zero; intro σ _
-      suffices h : MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e)
-          (Δ * MvPolynomial.psumPart (Fin N) ℚ (cycleType σ)) = 0 by
+      suffices h : ((Δ * MvPolynomial.psumPart (Fin N) ℚ (cycleType σ))).coeff (Finsupp.equivFunOnFinite.symm e) = 0 by
         rw [h, mul_zero]
 
 
       by_contra h'
-      have h'' : MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e)
-          (Δ * MvPolynomial.psumPart (Fin N) ℚ (cycleType σ)) ≠ 0 := by
+      have h'' : ((Δ * MvPolynomial.psumPart (Fin N) ℚ (cycleType σ))).coeff (Finsupp.equivFunOnFinite.symm e) ≠ 0 := by
         exact fun heq => h' heq
       have hF := (RepresentationTheory.SymmetricPolynomials.Alternant.det_alternantMatrix_isHomogeneous (RepresentationTheory.SymmetricPolynomials.Alternant.staircaseExponents N)).mul
         (RepresentationTheory.SymmetricPolynomials.Alternant.psumPart_isHomogeneous N (cycleType σ))
@@ -3558,6 +3564,9 @@ noncomputable def schurDimension (N : ℕ) (lam : Fin N → ℕ) : ℚ :=
       ((((j : ℕ) : ℚ) - ((i : ℕ) : ℚ)))
 
 
+-- [port] Lean v4.35 / Mathlib (MvPolynomial = AddMonoidAlgebra): the file-wide
+-- `respectTransparency false` makes instance search time out here; restore the default.
+set_option backward.isDefEq.respectTransparency true in
 /-- Evaluating a weight character at all variables equal to one sums the dimensions of its nonzero weight spaces. -/
 theorem Auxiliary.eval_one_eq_weightMultiplicitySum (N : ℕ)
     (M : FDRep k (Matrix.GeneralLinearGroup (Fin N) k)) :
@@ -3827,6 +3836,9 @@ private lemma eval_one_prod_qFactor (N : ℕ) (e : Fin N → ℕ) :
   refine Finset.prod_congr rfl fun j _ => ?_
   exact eval_one_qFactor (e i) (e j)
 
+-- [port] Lean v4.35 / Mathlib (MvPolynomial = AddMonoidAlgebra): the file-wide
+-- `respectTransparency false` makes instance search time out here; restore the default.
+set_option backward.isDefEq.respectTransparency true in
 private lemma eval_one_aeval_pow (N : ℕ) (p : MvPolynomial (Fin N) ℚ) :
     Polynomial.eval 1 (MvPolynomial.aeval
         (fun i : Fin N => (Polynomial.X : Polynomial ℚ) ^ (i : ℕ)) p)

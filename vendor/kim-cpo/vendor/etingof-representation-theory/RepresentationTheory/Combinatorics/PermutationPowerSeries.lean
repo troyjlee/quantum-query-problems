@@ -3,6 +3,8 @@ Copyright (c) 2026 mathlib-initiative. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: mathlib-initiative
 -/
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 
 import Mathlib
 import RepresentationTheory.MvPowerSeries.AuxiliaryExponentCoefficients
@@ -371,7 +373,7 @@ private lemma finsupp_sum_single_iff' (n : ℕ) (α : Fin n →₀ ℕ) (σ : Eq
 /-- The coefficient of the displayed auxiliary polynomial is the cardinality of the corresponding permutation-indexed auxiliary type. -/
 theorem auxiliaryPolynomial_coeff_eq_card_permutationIndexedAuxiliary (n : ℕ) (α : Fin n →₀ ℕ)
     (σ : Equiv.Perm (Fin n)) :
-    MvPolynomial.coeff α (permutationPolynomialAuxiliary n σ) =
+    ((permutationPolynomialAuxiliary n σ)).coeff α =
     ↑(Fintype.card (PermutationIndexedAuxiliary n α σ)) := by
   rw [permutationPolynomialAuxiliary_eq_prod_psum]
   rw [← Multiset.prod_map_toList, ← List.ofFn_getElem_eq_map, List.prod_ofFn]
@@ -847,8 +849,8 @@ theorem sum_card_permutationIndexedAuxiliary_mul_eq_factorial_mul_card_functionP
 theorem sum_auxiliaryPolynomial_coeff_mul_eq_factorial_mul_auxiliaryPowerSeries_coeff_auxiliaryFinsupp (n : ℕ) (α β : Fin n →₀ ℕ)
     (hα : ∑ i, α i = n) (hβ : ∑ i, β i = n) :
     (∑ σ : Equiv.Perm (Fin n),
-      (MvPolynomial.coeff α (permutationPolynomialAuxiliary n σ) : ℂ) *
-      (MvPolynomial.coeff β (permutationPolynomialAuxiliary n σ) : ℂ)) =
+      (((permutationPolynomialAuxiliary n σ)).coeff α : ℂ) *
+      (((permutationPolynomialAuxiliary n σ)).coeff β : ℂ)) =
     (Nat.factorial n : ℂ) * MvPowerSeries.coeff (auxiliaryFinsupp n α β)
       (auxiliaryPowerSeries n ℂ) := by
 

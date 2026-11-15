@@ -1,3 +1,5 @@
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
@@ -53,7 +55,7 @@ theorem one_sub_prod_one_sub_le_sum {ι : Type*} (s : Finset ι) (u : ι → ℝ
     have hs : ∀ i ∈ s, 0 ≤ u i ∧ u i ≤ 1 :=
       fun i hi => hu i (Finset.mem_insert_of_mem hi)
     have hp : ∏ i ∈ s, (1 - u i) ≤ 1 :=
-      Finset.prod_le_one
+      Finset.prod_le_one₀
         (fun i hi => sub_nonneg.mpr (hs i hi).2)
         (fun i hi => sub_le_self _ (hs i hi).1)
     have hmul := mul_nonneg ha0 (sub_nonneg.mpr hp)

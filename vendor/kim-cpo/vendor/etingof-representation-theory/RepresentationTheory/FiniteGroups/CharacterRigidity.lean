@@ -3,6 +3,8 @@ Copyright (c) 2026 mathlib-initiative. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: mathlib-initiative
 -/
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import Mathlib
 
 /-!
@@ -65,7 +67,7 @@ instance isArtinianObject (V : FDRep ℂ G) : IsArtinianObject V := by
   have wf : WellFounded ((· < ·) : Subobject V → Subobject V → Prop) :=
     Subrelation.wf (fun {a b} hab => hlt a b hab) (InvImage.wf len wellFounded_lt)
   exact (isArtinianObject_iff_not_strictAnti V).mpr (fun f hf => by
-    haveI : WellFoundedLT (Subobject V) := ⟨wf⟩
+    haveI : WellFoundedLT (Subobject V) := ⟨wf.apply⟩
     exact not_strictAnti_of_wellFoundedLT f hf)
 
 omit [Finite G] in

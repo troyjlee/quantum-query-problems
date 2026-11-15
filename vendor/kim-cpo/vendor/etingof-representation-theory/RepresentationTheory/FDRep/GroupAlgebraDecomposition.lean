@@ -3,6 +3,8 @@ Copyright (c) 2026 mathlib-initiative. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: mathlib-initiative
 -/
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 
 import Mathlib
 import RepresentationTheory.Alignment.Attribute
@@ -234,12 +236,12 @@ private lemma DecompositionData.asModule_smul_eq_mulVec [NeZero (Nat.card G : k)
       (D.matrixBlockHom i a).mulVec ((D.coordinateRepresentation i).asModuleEquiv v) := by
   simp only [Representation.asModuleEquiv_map_smul]
   induction a using MonoidAlgebra.induction_on with
-  | hM g =>
+  | of g =>
     simp [Representation.asAlgebraHom, MonoidAlgebra.lift_apply,
           Finsupp.sum_single_index, DecompositionData.coordinateRepresentation]
-  | hadd a b ha hb =>
+  | add a b ha hb =>
     simp only [map_add, LinearMap.add_apply, Matrix.add_mulVec, ha, hb]
-  | hsmul r a ha =>
+  | smul r a ha =>
     simp only [map_smul, LinearMap.smul_apply, ha]
     rw [D.projRingHom_smul i r a, Matrix.smul_mulVec r]
 
@@ -319,10 +321,10 @@ private lemma equivariant_ext [NeZero (Nat.card G : k)] (D : DecompositionData k
     (a : MonoidAlgebra k G) (v : Fin (D.dimension i) → k) :
     f ((D.matrixBlockHom i a).mulVec v) = (D.matrixBlockHom j a).mulVec (f v) := by
   induction a using MonoidAlgebra.induction_on with
-  | hM g => exact hf g v
-  | hadd a b ha hb =>
+  | of g => exact hf g v
+  | add a b ha hb =>
     simp only [map_add, Matrix.add_mulVec, f.map_add, ha, hb]
-  | hsmul r a ha =>
+  | smul r a ha =>
     rw [D.projRingHom_smul i, D.projRingHom_smul j,
         Matrix.smul_mulVec r, f.map_smul, ha, Matrix.smul_mulVec r]
 

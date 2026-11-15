@@ -30,6 +30,18 @@ upper and lower bounds side by side.
 - Proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 - Results that are not specific to one problem belong in the library.
 
+## Vendored code
+
+`vendor/kim-cpo/` holds part of Sunyeop Kim's Lean formalization of compressed permutation
+oracles (*Improved Soundness for Compressed Permutation Oracles*, IACR ePrint 2026/2135; upstream
+commit `5bf7e7a`, MIT license), with the part of the Etingof representation theory formalization
+it uses (Apache License 2.0), ported to this toolchain. It provides the per-query estimate for the
+compression isometry used by the welded trees work, and is built as the library targets
+`QuantumOracle` and `RepresentationTheory` with upstream's module names. The licenses, notices and
+provenance are kept in that directory (`README.md`, `THIRD_PARTY_NOTICES.md`), every change made
+by the port is listed in `PORT_CHANGES.md`, and `QuantumQueryProblems/Test/KimOracleAxioms.lean`
+audits its axioms.
+
 ## Building
 
 The library and Mathlib are pinned in `lakefile.toml` and `lake-manifest.json`, with Lean and

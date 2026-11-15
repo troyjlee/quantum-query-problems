@@ -3,6 +3,8 @@ Copyright (c) 2026 mathlib-initiative. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: mathlib-initiative
 -/
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 
 import Mathlib
 import RepresentationTheory.Combinatorics.PartitionPolynomialAuxiliary
@@ -384,8 +386,7 @@ theorem det_descPochhammer_eval_eq_det_pow
 
 private lemma coeff_sum_X_pow_eq_multinomial (N n : ℕ) (γ : Fin N → ℕ)
     (hγ : ∑ i, γ i = n) :
-    MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm γ)
-        ((∑ i : Fin N, (MvPolynomial.X i : MvPolynomial (Fin N) ℚ)) ^ n)
+    (((∑ i : Fin N, (MvPolynomial.X i : MvPolynomial (Fin N) ℚ)) ^ n)).coeff (Finsupp.equivFunOnFinite.symm γ)
       = (Nat.multinomial Finset.univ γ : ℚ) := by
   classical
   rw [Finset.sum_pow_eq_sum_piAntidiag, MvPolynomial.coeff_sum, Finset.sum_eq_single γ]
@@ -451,9 +452,8 @@ theorem auxiliary_partition_value_eq_descPochhammer_determinant_formula
               (RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase N lam.parts i : ℤ)).det : ℚ) := by
   classical
   rw [show RepresentationTheory.SymmetricPolynomials.Alternant.partitionExpansionCoeff N lam (RepresentationTheory.Combinatorics.PartitionPolynomialAuxiliary.partitionChoice n)
-        = MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm (RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase N lam.parts))
-            ((RepresentationTheory.SymmetricPolynomials.Alternant.alternantMatrix N (RepresentationTheory.SymmetricPolynomials.Alternant.staircaseExponents N)).det *
-              MvPolynomial.psumPart (Fin N) ℚ (RepresentationTheory.Combinatorics.PartitionPolynomialAuxiliary.partitionChoice n)) from rfl,
+        = (((RepresentationTheory.SymmetricPolynomials.Alternant.alternantMatrix N (RepresentationTheory.SymmetricPolynomials.Alternant.staircaseExponents N)).det *
+              MvPolynomial.psumPart (Fin N) ℚ (RepresentationTheory.Combinatorics.PartitionPolynomialAuxiliary.partitionChoice n))).coeff (Finsupp.equivFunOnFinite.symm (RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase N lam.parts)) from rfl,
     RepresentationTheory.Combinatorics.PartitionPolynomialAuxiliary.psumPart_partitionChoice_eq_sum_variables_pow]
   set e := RepresentationTheory.SymmetricPolynomials.Alternant.staircaseExponents N with he_def
   set β := RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase N lam.parts with hβ_def
@@ -490,7 +490,7 @@ theorem auxiliary_partition_value_eq_descPochhammer_determinant_formula
   rw [hD, Finset.sum_mul, MvPolynomial.coeff_sum, hdet, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun σ _ => ?_)
   rw [smul_mul_assoc]
-  change MvPolynomial.coeff _ ((Equiv.Perm.sign σ : ℚ) • _) = _
+  change (((Equiv.Perm.sign σ : ℚ) • _ : MvPolynomial (Fin N) ℚ)).coeff _ = _
   rw [MvPolynomial.coeff_smul, MvPolynomial.coeff_monomial_mul', one_mul,
       mul_smul_comm]
   congr 1

@@ -3,6 +3,8 @@ Copyright (c) 2026 mathlib-initiative. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: mathlib-initiative
 -/
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 
 import Mathlib
 import RepresentationTheory.SymmetricGroup.PartitionCharacterPolynomial
@@ -255,9 +257,8 @@ lemma Auxiliary.sequence_transform_apply {n : ℕ} (f : Fin (n + 1) → ℕ) (j 
 
 /-- The displayed coefficient of the nested product determinant * ((sum of all variables) * partial power-sum expression) equals the sum of auxiliary values over the predecessor partition finset. -/
 lemma Auxiliary.coeff_eq_sum_partition_finset_pred (n : ℕ) (bpμ : RepresentationTheory.SymmetricPolynomials.Alternant.FinPartition (n + 1) (n + 1)) (ν : Nat.Partition n) :
-    MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm (RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase (n + 1) bpμ.parts))
-        ((RepresentationTheory.SymmetricPolynomials.Alternant.alternantMatrix (n + 1) (RepresentationTheory.SymmetricPolynomials.Alternant.staircaseExponents (n + 1))).det *
-          ((∑ i, MvPolynomial.X i) * MvPolynomial.psumPart (Fin (n + 1)) ℚ ν))
+    (((RepresentationTheory.SymmetricPolynomials.Alternant.alternantMatrix (n + 1) (RepresentationTheory.SymmetricPolynomials.Alternant.staircaseExponents (n + 1))).det *
+          ((∑ i, MvPolynomial.X i) * MvPolynomial.psumPart (Fin (n + 1)) ℚ ν))).coeff (Finsupp.equivFunOnFinite.symm (RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase (n + 1) bpμ.parts))
       = ∑ la ∈ Auxiliary.partition_finset_pred (bpμ.sum_parts ▸ RepresentationTheory.GeneralLinearGroup.WeightCharacter.partitionOfTuple (n + 1) bpμ.parts),
           RepresentationTheory.SymmetricPolynomials.Alternant.partitionExpansionCoeff (n + 1) (Auxiliary.construct_from_partition la) ν := by
   classical
@@ -307,7 +308,7 @@ lemma Auxiliary.coeff_eq_sum_partition_finset_pred (n : ℕ) (bpμ : Representat
     · rw [if_neg (fun h => hj h.symm), if_neg hj]; omega
 
   have hval_coeff : ∀ (i : Fin (n + 1)) (hleg : Auxiliary.index_condition bpμ.parts i),
-      MvPolynomial.coeff (D - Finsupp.single i (1 : ℕ)) g
+      (g).coeff (D - Finsupp.single i (1 : ℕ))
         = RepresentationTheory.SymmetricPolynomials.Alternant.partitionExpansionCoeff (n + 1) (Auxiliary.construct_from_partition (partOf i hleg)) ν := by
     intro i hleg
     have hpe : (bpd i hleg).parts = (Auxiliary.construct_from_partition (partOf i hleg)).parts := by
@@ -322,7 +323,7 @@ lemma Auxiliary.coeff_eq_sum_partition_finset_pred (n : ℕ) (bpμ : Representat
   set legalFinset := Finset.univ.filter (fun i : Fin (n + 1) => Auxiliary.index_condition bpμ.parts i) with hLF
 
   have hzero : ∀ i ∈ Finset.univ, i ∉ legalFinset →
-      (if i ∈ D.support then MvPolynomial.coeff (D - Finsupp.single i (1 : ℕ)) g else 0) = 0 := by
+      (if i ∈ D.support then (g).coeff (D - Finsupp.single i (1 : ℕ)) else 0) = 0 := by
     intro i _ hi
     have hnleg : ¬ Auxiliary.index_condition bpμ.parts i := by simpa [hLF] using hi
     by_cases hmem : i ∈ D.support
@@ -477,9 +478,8 @@ theorem Auxiliary.value_permutation_hom_succ_eq_sum_partition_finset_pred (n : �
   have hQ : RepresentationTheory.SymmetricPolynomials.Alternant.partitionExpansionCoeff (n + 1) bpμ (RepresentationTheory.GeneralLinearGroup.WeightCharacter.cycleType (Auxiliary.permutation_hom_succ n σ))
       = ∑ la ∈ Auxiliary.partition_finset_pred μ, RepresentationTheory.SymmetricPolynomials.Alternant.partitionExpansionCoeff (n + 1) (Auxiliary.construct_from_partition la) (RepresentationTheory.GeneralLinearGroup.WeightCharacter.cycleType σ) := by
     have hdef : RepresentationTheory.SymmetricPolynomials.Alternant.partitionExpansionCoeff (n + 1) bpμ (RepresentationTheory.GeneralLinearGroup.WeightCharacter.cycleType (Auxiliary.permutation_hom_succ n σ))
-        = MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm (RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase (n + 1) bpμ.parts))
-            ((RepresentationTheory.SymmetricPolynomials.Alternant.alternantMatrix (n + 1) (RepresentationTheory.SymmetricPolynomials.Alternant.staircaseExponents (n + 1))).det
-              * MvPolynomial.psumPart (Fin (n + 1)) ℚ (RepresentationTheory.GeneralLinearGroup.WeightCharacter.cycleType (Auxiliary.permutation_hom_succ n σ))) := rfl
+        = (((RepresentationTheory.SymmetricPolynomials.Alternant.alternantMatrix (n + 1) (RepresentationTheory.SymmetricPolynomials.Alternant.staircaseExponents (n + 1))).det
+              * MvPolynomial.psumPart (Fin (n + 1)) ℚ (RepresentationTheory.GeneralLinearGroup.WeightCharacter.cycleType (Auxiliary.permutation_hom_succ n σ)))).coeff (Finsupp.equivFunOnFinite.symm (RepresentationTheory.SymmetricPolynomials.Alternant.addStaircase (n + 1) bpμ.parts)) := rfl
     rw [hdef, Auxiliary.psum_part_permutation_hom_succ n σ, ← hbpμ]
     exact Auxiliary.coeff_eq_sum_partition_finset_pred n bpμ (RepresentationTheory.GeneralLinearGroup.WeightCharacter.cycleType σ)
   rw [hLHS, Finset.sum_congr rfl hRHS]

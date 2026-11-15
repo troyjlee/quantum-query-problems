@@ -1,3 +1,5 @@
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import QuantumOracle.Model.PermutationExtensions
 import Mathlib.Data.Finset.Powerset
 
@@ -136,8 +138,7 @@ theorem card_level_common (π σ : Perm N) (t : ℕ)
 theorem agreeingInputs_eq_fixedPoints (π σ : Perm N) :
     agreeingInputs π σ = Finset.univ.filter (fun x => (σ.trans π.symm) x = x) := by
   ext x
-  simp only [mem_agreeingInputs, Finset.mem_filter, Finset.mem_univ, true_and,
-    Equiv.trans_apply]
+  rw [mem_agreeingInputs, Finset.mem_filter_univ, Equiv.trans_apply]
   exact ⟨fun h => π.symm_apply_eq.mpr h.symm,
     fun h => (π.symm_apply_eq.mp h).symm⟩
 

@@ -1,3 +1,5 @@
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import QuantumOracle.Proof.SpechtBranchingMultiplicity
 import QuantumOracle.Proof.ResidualPermutation
 
@@ -32,10 +34,10 @@ def snocTuple {N t : ℕ} (e : Tuple N t) : Tuple (N + 1) (t + 1) where
       exact congrArg Fin.castSucc (e.injective (Fin.castSucc_injective _ h))
 
 @[simp] theorem snocTuple_last {N t : ℕ} (e : Tuple N t) :
-    snocTuple e (Fin.last t) = Fin.last N := by simp [snocTuple]
+    snocTuple e (Fin.last t) = Fin.last N := Fin.lastCases_last (motive := fun _ => Fin (N + 1))
 
 @[simp] theorem snocTuple_castSucc {N t : ℕ} (e : Tuple N t) (i : Fin t) :
-    snocTuple e i.castSucc = (e i).castSucc := by simp [snocTuple]
+    snocTuple e i.castSucc = (e i).castSucc := Fin.lastCases_castSucc (motive := fun _ => Fin (N + 1)) i
 
 theorem includePerm_last (N : ℕ) (σ : Perm N) :
     includePerm N σ (Fin.last N) = Fin.last N := by

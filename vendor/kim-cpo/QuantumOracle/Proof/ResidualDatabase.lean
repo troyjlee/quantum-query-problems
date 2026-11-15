@@ -1,3 +1,5 @@
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import QuantumOracle.Model.Database
 import QuantumOracle.Model.LevelEmbedding
 import Mathlib.Data.Fin.SuccPred
@@ -43,8 +45,12 @@ def lift (x y : Fin (N + 1)) (I : Database N) : Database (N + 1) where
 theorem mem_lift (x y : Fin (N + 1)) (I : Database N) (a b : Fin (N + 1)) :
     (a, b) ∈ (lift x y I).edges ↔
       ∃ u v, (u, v) ∈ I.edges ∧ x.succAbove u = a ∧ y.succAbove v = b := by
-  simp only [lift, Finset.mem_map, edgeEmbedding, Function.Embedding.coeFn_mk,
-    Prod.exists, Prod.mk.injEq]
+  simp only [lift, Finset.mem_map, edgeEmbedding, Prod.exists]
+  constructor
+  · rintro ⟨u, v, h, he⟩
+    exact ⟨u, v, h, (Prod.ext_iff.mp he).1, (Prod.ext_iff.mp he).2⟩
+  · rintro ⟨u, v, h, rfl, rfl⟩
+    exact ⟨u, v, h, rfl⟩
 
 @[simp] theorem mem_lift_succAbove (x y : Fin (N + 1)) (I : Database N) (a b : Fin N) :
     (x.succAbove a, y.succAbove b) ∈ (lift x y I).edges ↔ (a, b) ∈ I.edges := by

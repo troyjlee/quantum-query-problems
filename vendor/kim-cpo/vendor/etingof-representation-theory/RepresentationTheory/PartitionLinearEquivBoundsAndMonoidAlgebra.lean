@@ -3,6 +3,8 @@ Copyright (c) 2026 mathlib-initiative. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: mathlib-initiative
 -/
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 
 import Mathlib
 import RepresentationTheory.PartitionAuxiliary
@@ -76,7 +78,7 @@ theorem isEmpty_linearEquiv_of_ne_partition
     rw [← ψ.map_smul]; rfl
   have h3 : (ψ ⟨c * c, hc_sq_mem⟩ : A' n) = 0 := h2 ▸ h1
   have h4 : (⟨c * c, hc_sq_mem⟩ : V') = 0 :=
-    ψ.injective (Subtype.ext (by simp [h3, map_zero]))
+    ψ.injective (Subtype.ext (by simp [h3, LinearEquiv.map_zero]))
   exact hc_sq (congr_arg Subtype.val h4)
 private def conjClassToPartition (n : ℕ) :
     ConjClasses (Equiv.Perm (Fin n)) → Nat.Partition n :=

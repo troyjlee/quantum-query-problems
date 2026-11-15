@@ -6,6 +6,8 @@ Adapted for this project using Lean/mathlib 4.32.2.
 The byte-for-byte upstream source, license, notice and checker evidence are in
 vendor/proofatlas/hook-length-formula/. See that directory's README.md.
 -/
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 
 import Mathlib.Combinatorics.Young.YoungDiagram
 import Mathlib.Data.Nat.Factorial.Basic
@@ -421,7 +423,7 @@ theorem hookAffectedRowCells_map_cellValEmbedding (μ : YoungDiagram) (c : Cell 
     rw [← hdp]
     rw [Finset.mem_product]
     constructor
-    · simpa [cellValEmbedding] using hd.1.symm
+    · exact Finset.mem_singleton.mpr hd.1.symm
     · rw [Finset.mem_Ico]
       exact ⟨Nat.zero_le _, hd.2⟩
   · intro hp
@@ -511,7 +513,7 @@ theorem hookAffectedColCells_map_cellValEmbedding (μ : YoungDiagram) (c : Cell 
     constructor
     · rw [Finset.mem_Ico]
       exact ⟨Nat.zero_le _, hd.2⟩
-    · simpa [cellValEmbedding] using hd.1.symm
+    · exact Finset.mem_singleton.mpr hd.1.symm
   · intro hp
     rw [Finset.mem_product] at hp
     rcases hp with ⟨hrow, hcol⟩
@@ -1612,6 +1614,13 @@ theorem hookCells_eraseCorner (μ : YoungDiagram) (c : Cell μ) (hc : IsCornerCe
       (hookCells μ (eraseCornerCellEmbedding μ c hc d)).erase c.val := by
   ext p
   simp [hookCells, eraseCornerCellEmbedding_apply_val, and_assoc]
+  intro _
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact Finset.mem_filter.mpr ⟨h1, h2⟩
+  · intro h
+    obtain ⟨h1, h2⟩ := Finset.mem_filter.mp h
+    exact ⟨h1, h2⟩
 
 /--
 If the removed corner was in a remaining cell's hook, then that hook length

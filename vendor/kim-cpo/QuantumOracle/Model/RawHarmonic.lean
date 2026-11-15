@@ -1,3 +1,5 @@
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import QuantumOracle.Model.HarmonicLayers
 import QuantumOracle.Model.AdjointCoefficients
 import QuantumOracle.Model.LevelEmbedding
@@ -30,8 +32,8 @@ theorem raw_apply_of_size (N t : ℕ) (h : EuclideanSpace ℂ (Perm N))
     (I : Database N) (hI : I.size = t) :
     raw N t h I = ⟪ConsistentState.vector I, h⟫_ℂ := by
   change LevelEmbedding.embed N t ((T N t).adjoint h) I = _
-  rw [LevelEmbedding.embed_apply_of_size N t _ I hI,
-    AdjointCoefficients.adjoint_apply]
+  rw [LevelEmbedding.embed_apply_of_size N t _ I hI]
+  exact AdjointCoefficients.adjoint_apply N t h ⟨I, hI⟩
 
 theorem raw_apply_of_ne (N t : ℕ) (h : EuclideanSpace ℂ (Perm N))
     (I : Database N) (hI : I.size ≠ t) : raw N t h I = 0 :=

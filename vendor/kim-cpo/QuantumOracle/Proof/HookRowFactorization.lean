@@ -1,3 +1,5 @@
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import QuantumOracle.Proof.HookRatioProducts
 import Mathlib.Data.Finset.Preimage
 import Mathlib.Data.Nat.Factorial.BigOperators
@@ -103,7 +105,8 @@ theorem hookAt_shiftRow (μ : YoungDiagram) {p : ℕ × ℕ} (hp : p ∈ tail μ
     hookAt μ (shiftRow p) = hookAt (tail μ) p := by
   have hm := (mem_tail μ p).mp hp
   have hc : p.1 + 1 < μ.colLen p.2 := YoungDiagram.mem_iff_lt_colLen.mp hm
-  simp only [hookAt, tail_rowLen, tail_colLen, shiftRow, Function.Embedding.coeFn_mk]
+  have hs : shiftRow p = (p.1 + 1, p.2) := rfl
+  simp only [hookAt, tail_rowLen, tail_colLen, hs]
   omega
 
 /-- Product of the actual hook statistics over the actual first row. -/

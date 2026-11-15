@@ -3,6 +3,8 @@ Copyright (c) 2026 mathlib-initiative. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: mathlib-initiative
 -/
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 
 import Mathlib
 import RepresentationTheory.Alignment.Attribute
@@ -258,6 +260,7 @@ private theorem alternant_det_associated_prod (N : ℕ) :
       Matrix.submatrix_apply, id, Fin.revPerm_apply]
     congr 2
     simp only [Fin.rev, Fin.val_mk]
+    congr 1
     omega
   rw [h1, Matrix.det_permute', Matrix.det_vandermonde]
   have hu : IsUnit (↑↑(@Fin.revPerm N).sign : MvPolynomial (Fin N) ℚ) :=
@@ -306,9 +309,7 @@ structure FinPartition (N n : ℕ) where
 @[source_ref "Chapter5/Discussion_hook_length_derivation" (role := supporting)]
 noncomputable def partitionExpansionCoeff {n : ℕ} (N : ℕ) (lam : FinPartition N n)
     (μ : n.Partition) : ℚ :=
-  MvPolynomial.coeff
-    (Finsupp.equivFunOnFinite.symm (addStaircase N lam.parts))
-    ((alternantMatrix N (staircaseExponents N)).det * MvPolynomial.psumPart (Fin N) ℚ μ)
+  (((alternantMatrix N (staircaseExponents N)).det * MvPolynomial.psumPart (Fin N) ℚ μ)).coeff (Finsupp.equivFunOnFinite.symm (addStaircase N lam.parts))
 
 
 
@@ -355,8 +356,8 @@ theorem rename_det_alternantMatrix {N : ℕ} (e : Fin N → ℕ) (σ : Equiv.Per
 
 private lemma coeff_sign_smul {N : ℕ} (σ : Equiv.Perm (Fin N)) (m : Fin N →₀ ℕ)
     (p : MvPolynomial (Fin N) ℚ) :
-    MvPolynomial.coeff m (Equiv.Perm.sign σ • p)
-      = (Equiv.Perm.sign σ : ℤ) • MvPolynomial.coeff m p := by
+    ((Equiv.Perm.sign σ • p)).coeff m
+      = (Equiv.Perm.sign σ : ℤ) • (p).coeff m := by
   rw [Units.smul_def]
   exact map_zsmul (MvPolynomial.lcoeff ℚ m) _ p
 
@@ -425,7 +426,7 @@ theorem coeff_eq_zero_of_alternating_of_eq {N : ℕ}
     (p : MvPolynomial (Fin N) ℚ)
     (hp : ∀ σ : Equiv.Perm (Fin N), MvPolynomial.rename σ p = Equiv.Perm.sign σ • p)
     (d : (Fin N) →₀ ℕ) {i j : Fin N} (hij : i ≠ j) (hd : d i = d j) :
-    MvPolynomial.coeff d p = 0 := by
+    (p).coeff d = 0 := by
   have h1 := hp (Equiv.swap i j); rw [Equiv.Perm.sign_swap hij] at h1
   have h3 := MvPolynomial.coeff_rename_mapDomain (⇑(Equiv.swap i j))
     (Equiv.swap i j).injective p d
@@ -450,7 +451,7 @@ theorem addStaircase_strictAnti {N n : ℕ} (lam : FinPartition N n) :
 /-- For strictly antitone exponent tuples, the indicated coefficient of an alternant determinant is one exactly when the tuples agree and zero otherwise. -/
 theorem coeff_det_alternantMatrix_of_strictAnti {N : ℕ}
     {e e' : Fin N → ℕ} (he : StrictAnti e) (he' : StrictAnti e') :
-    MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e') (alternantMatrix N e).det =
+    ((alternantMatrix N e).det).coeff (Finsupp.equivFunOnFinite.symm e') =
     if e = e' then 1 else 0 := by
   rw [Matrix.det_apply]
   simp only [MvPolynomial.coeff_sum, coeff_sign_smul]
@@ -498,7 +499,7 @@ theorem coeff_det_alternantMatrix_of_strictAnti {N : ℕ}
 theorem eq_zero_of_alternating_coeff_strictAnti_eq_zero {N : ℕ} (p : MvPolynomial (Fin N) ℚ)
     (hp : ∀ σ : Equiv.Perm (Fin N), MvPolynomial.rename σ p = Equiv.Perm.sign σ • p)
     (hc : ∀ e : Fin N → ℕ, StrictAnti e →
-      MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e) p = 0) :
+      (p).coeff (Finsupp.equivFunOnFinite.symm e) = 0) :
     p = 0 := by
   ext d; simp only [MvPolynomial.coeff_zero]
   set f := Finsupp.equivFunOnFinite d
@@ -510,8 +511,7 @@ theorem eq_zero_of_alternating_coeff_strictAnti_eq_zero {N : ℕ} (p : MvPolynom
     have h1 := MvPolynomial.coeff_rename_mapDomain (⇑σ.symm) σ.symm.injective p d
     rw [show Finsupp.mapDomain (⇑σ.symm) d = Finsupp.equivFunOnFinite.symm (f ∘ ⇑σ) from by
       ext i; simp [Finsupp.mapDomain_equiv_apply, f, Finsupp.equivFunOnFinite], hp σ.symm] at h1
-    rw [show MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm (f ∘ ⇑σ))
-          (Equiv.Perm.sign σ.symm • p) = 0 from by
+    rw [show ((Equiv.Perm.sign σ.symm • p)).coeff (Finsupp.equivFunOnFinite.symm (f ∘ ⇑σ)) = 0 from by
       rcases Int.units_eq_one_or (Equiv.Perm.sign σ.symm) with h | h <;> simp [h, hc _ hσ]] at h1
     exact h1.symm
   · simp only [Function.Injective] at hinj; push Not at hinj
@@ -551,7 +551,7 @@ theorem det_alternantMatrix_isHomogeneous {N : ℕ} (e : Fin N → ℕ) :
 
 
   rw [coeff_sign_smul] at hd
-  have hne : MvPolynomial.coeff d (∏ i, alternantMatrix N e (σ i) i) ≠ 0 :=
+  have hne : ((∏ i, alternantMatrix N e (σ i) i)).coeff d ≠ 0 :=
     fun hc => hd (by rw [hc, smul_zero])
   exact (MvPolynomial.IsHomogeneous.prod _ _ _ (fun j _ =>
     (MvPolynomial.isHomogeneous_X ℚ (σ j)).pow (e j))) hne
@@ -624,8 +624,7 @@ theorem psumPart_eq_sum_partitionPolynomial
     · rw [map_mul, rename_det_alternantMatrix, (psumPart_isSymmetric N μ) σ, smul_mul_assoc]
     ·
       trans ∑ lam : FinPartition N n, Equiv.Perm.sign σ •
-        (MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm (addStaircase N lam.parts))
-          ((alternantMatrix N (staircaseExponents N)).det * psumPart (Fin N) ℚ μ) •
+        ((((alternantMatrix N (staircaseExponents N)).det * psumPart (Fin N) ℚ μ)).coeff (Finsupp.equivFunOnFinite.symm (addStaircase N lam.parts)) •
          (alternantMatrix N (addStaircase N lam.parts)).det)
       · rw [map_sum]; apply Finset.sum_congr rfl; intro lam _
         rw [AlgHom.map_smul_of_tower, rename_det_alternantMatrix, smul_comm]
@@ -637,11 +636,9 @@ theorem psumPart_eq_sum_partitionPolynomial
     simp_rw [coeff_det_alternantMatrix_of_strictAnti (addStaircase_strictAnti _) he, mul_ite, mul_one, mul_zero]
     have hsub : ∀ lam : FinPartition N n,
         (if addStaircase N lam.parts = e
-         then MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm (addStaircase N lam.parts))
-                ((alternantMatrix N (staircaseExponents N)).det * psumPart (Fin N) ℚ μ) else 0) =
+         then (((alternantMatrix N (staircaseExponents N)).det * psumPart (Fin N) ℚ μ)).coeff (Finsupp.equivFunOnFinite.symm (addStaircase N lam.parts)) else 0) =
         if addStaircase N lam.parts = e
-        then MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e)
-              ((alternantMatrix N (staircaseExponents N)).det * psumPart (Fin N) ℚ μ) else 0 :=
+        then (((alternantMatrix N (staircaseExponents N)).det * psumPart (Fin N) ℚ μ)).coeff (Finsupp.equivFunOnFinite.symm e) else 0 :=
       fun lam => by split_ifs with h <;> [rw [h]; rfl]
     simp_rw [hsub]
     rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const]
@@ -664,8 +661,7 @@ theorem psumPart_eq_sum_partitionPolynomial
         rw [Finset.card_eq_zero.mp hcard] at hmem
         exact absurd hmem (by simp)
       by_contra h
-      have h' : MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm e)
-          ((alternantMatrix N (staircaseExponents N)).det * psumPart (Fin N) ℚ μ) ≠ 0 := by
+      have h' : (((alternantMatrix N (staircaseExponents N)).det * psumPart (Fin N) ℚ μ)).coeff (Finsupp.equivFunOnFinite.symm e) ≠ 0 := by
         intro heq; exact h heq.symm
       have hF := (det_alternantMatrix_isHomogeneous (staircaseExponents N)).mul (psumPart_isHomogeneous N μ)
       have hd := hF h'

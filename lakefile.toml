@@ -1,7 +1,8 @@
 name = "QuantumQueryProblems"
 version = "0.1.0"
 description = "Quantum query bounds for specific problems, built on the QuantumQueryComplexity library"
-defaultTargets = ["Triangle", "KDistinctness", "GraphCollision", "WeldedTrees", "QuantumQueryProblemsChecks"]
+defaultTargets = ["Triangle", "KDistinctness", "GraphCollision", "WeldedTrees", "QuantumOracle",
+  "RepresentationTheory", "QuantumQueryProblemsChecks"]
 
 [[require]]
 name = "QuantumQueryComplexity"
@@ -53,6 +54,31 @@ pp.unicode.fun = true
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
+
+# Vendored: Sunyeop Kim's formalization of compressed permutation oracles (IACR ePrint 2026/2135,
+# upstream commit 5bf7e7a; MIT) and the part of the Etingof representation theory formalization it
+# uses (Apache-2.0), ported to this toolchain. See vendor/kim-cpo/README.md and PORT_CHANGES.md.
+# Module names and paths are upstream's; the lean options are upstream's, with the style linters
+# of the vendored representation theory relaxed.
+
+[[lean_lib]]
+name = "QuantumOracle"
+srcDir = "vendor/kim-cpo"
+roots = []
+globs = ["QuantumOracle.+"]
+
+[[lean_lib]]
+name = "RepresentationTheory"
+srcDir = "vendor/kim-cpo/vendor/etingof-representation-theory"
+roots = []
+globs = ["RepresentationTheory.+"]
+
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = false
+maxSynthPendingDepth = 3
+weak.backward.isDefEq.respectTransparency = false
 
 # Regression checks (axiom audits, endpoint statements), compiled by the default build.
 

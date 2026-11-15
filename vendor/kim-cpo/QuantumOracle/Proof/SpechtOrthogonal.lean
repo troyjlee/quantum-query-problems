@@ -1,3 +1,5 @@
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import QuantumOracle.Proof.SpechtIsotypic
 
 /-!
@@ -98,9 +100,9 @@ def projectionAlgebra (N : ℕ) (la : Nat.Partition N) :
   map_smul' a b := by
     change projectionLinear N la (a * b) = a * projectionLinear N la b
     induction a using MonoidAlgebra.induction_on with
-    | hM π => exact projectionLinear_mul_basis N la π b
-    | hadd a c ha hc => rw [add_mul, map_add, ha, hc, add_mul]
-    | hsmul c a ha => rw [smul_mul_assoc, map_smul, ha, smul_mul_assoc]
+    | of π => exact projectionLinear_mul_basis N la π b
+    | add a c ha hc => rw [add_mul, map_add, ha, hc, add_mul]
+    | smul c a ha => rw [smul_mul_assoc, map_smul, ha, smul_mul_assoc]
 
 @[simp] theorem projectionAlgebra_apply (N : ℕ) (la : Nat.Partition N) (a : GroupAlgebra N) :
     projectionAlgebra N la a = equiv N ((space N la).starProjection ((equiv N).symm a)) := rfl

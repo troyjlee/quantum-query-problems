@@ -1,3 +1,5 @@
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import QuantumOracle.Model.ExtensionOperator
 
 /-!
@@ -27,11 +29,11 @@ def embed (N t : ℕ) :
       map_add' := by
         intro v w
         ext I
-        by_cases hI : I.size = t <;> simp [hI]
+        by_cases hI : I.size = t <;> simp [hI] <;> rfl
       map_smul' := by
         intro c v
         ext I
-        by_cases hI : I.size = t <;> simp [hI]
+        by_cases hI : I.size = t <;> simp [hI] <;> rfl
       norm_map' := by
         intro v
         apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp

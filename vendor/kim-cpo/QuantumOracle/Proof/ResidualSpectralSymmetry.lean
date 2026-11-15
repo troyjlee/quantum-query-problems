@@ -1,3 +1,5 @@
+/- Modified 2026-11-16 by the quantum-query-problems project: ported to Lean v4.35.0-rc2 and
+its Mathlib. Every change is listed in vendor/kim-cpo/PORT_CHANGES.md. -/
 import QuantumOracle.Proof.ResidualSpectralDecomposition
 import QuantumOracle.Proof.ResidualEquivariance
 
@@ -98,9 +100,9 @@ def projectionAlgebra (x : Fin (N + 1)) (mu : Nat.Partition N) :
   map_smul' a b := by
     change projectionLinear x mu (a * b) = a * projectionLinear x mu b
     induction a using MonoidAlgebra.induction_on with
-    | hM β => exact projectionLinear_mul_basis x mu β b
-    | hadd a c ha hc => rw [add_mul, map_add, ha, hc, add_mul]
-    | hsmul c a ha => rw [smul_mul_assoc, map_smul, ha, smul_mul_assoc]
+    | of β => exact projectionLinear_mul_basis x mu β b
+    | add a c ha hc => rw [add_mul, map_add, ha, hc, add_mul]
+    | smul c a ha => rw [smul_mul_assoc, map_smul, ha, smul_mul_assoc]
 
 /-- Residual splitting does not mix distinct full-domain Specht types. -/
 theorem project_mem_full_space (x : Fin (N + 1)) (mu : Nat.Partition N)
