@@ -22,6 +22,8 @@ disagreement must be small at every query for every fixed `ω'`; an average over
 suffice. The hypothesis is therefore conditioned on the second coordinate, the distribution
 whose acceptance probability is bounded. It is stated without division, as
 `∑_ω π(ω, ω') [read ω i ≠ read ω' i] ≤ ε ρ'(ω')`, so it needs no positivity side condition.
+The sign `0 ≤ ε` is a separate hypothesis: for an empty query type the disagreement hypothesis
+is vacuous, and the conclusions would fail for negative `ε`.
 
 **Acceptance.** The acceptance event `Acc` is a predicate on outputs that does not depend on the
 input, so the bound compares one event under two input distributions. A success relation that
@@ -64,7 +66,7 @@ def IsCoupling (π : FinDist (Ω × Ω)) (ρ ρ' : FinDist Ω) : Prop :=
 of a coupling disagree at each query with probability at most `ε`, then the states after `q`
 word-XOR queries are at mean squared distance at most `4 q² ε`. -/
 theorem sum_mass_qNormSq_wordState_sub_le {π : FinDist (Ω × Ω)} {ρ ρ' : FinDist Ω}
-    (hπ : IsCoupling π ρ ρ') (read : Ω → ι → Hot κ) {ε : ℝ}
+    (hπ : IsCoupling π ρ ρ') (read : Ω → ι → Hot κ) {ε : ℝ} (hε0 : 0 ≤ ε)
     (hε : ∀ ω' i, ∑ ω, (if read ω i = read ω' i then 0 else π.mass (ω, ω')) ≤ ε * ρ'.mass ω')
     (A : QAlg ι (Hot κ) O W) (q : ℕ) :
     ∑ p, π.mass p * qNormSq (wordState A (read p.1) q - wordState A (read p.2) q) ≤
@@ -76,7 +78,7 @@ theorem sum_mass_qNormSq_wordState_sub_le {π : FinDist (Ω × Ω)} {ρ ρ' : Fi
 input-independent acceptance predicate `Acc` is, under `ρ'`, at most twice that under `ρ` plus
 `8 q² ε`. -/
 theorem avgWordSuccessProb_le_of_coupling {π : FinDist (Ω × Ω)} {ρ ρ' : FinDist Ω}
-    (hπ : IsCoupling π ρ ρ') (read : Ω → ι → Hot κ) {ε : ℝ}
+    (hπ : IsCoupling π ρ ρ') (read : Ω → ι → Hot κ) {ε : ℝ} (hε0 : 0 ≤ ε)
     (hε : ∀ ω' i, ∑ ω, (if read ω i = read ω' i then 0 else π.mass (ω, ω')) ≤ ε * ρ'.mass ω')
     (A : QAlg ι (Hot κ) O W) (q : ℕ) (Acc : O → Prop) [DecidablePred Acc] :
     avgWordSuccessProb ρ' A q read (fun _ => Acc) ≤

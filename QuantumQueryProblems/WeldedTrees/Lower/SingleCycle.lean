@@ -21,17 +21,20 @@ bijection is `u ↦ swapSide (σ_{wld,η} u)`. Let `h = (h_η)` be the weld of `
 One color at a time, the points of `L_η` are revealed in a uniformly random order, independent
 of `h`. At each step, `r` points are still unrevealed. Reveal `u` and `y = h_η(u)`. With
 probability `1 − 1/r`, set `z = y`. Otherwise, draw `z` from the correction distribution
-`t(u, ·) = 1 − (r − 1) Pr[h_η(u) = · | revealed record]`. Then exchange the values of `φ_η` at
-`y` and `z`, where `φ_η` starts as the identity on `R_η`.
+`t(u, ·) = 1 − (r − 1) Pr[h_η(u) = · | revealed record]`, the probability taken given the record
+before `(u, y)` is added. Then exchange the values of `φ_η` at `y` and `z`, where `φ_η` starts as
+the identity on `R_η`. At the last step (`r = 1`) the only unrevealed value is `y`, so `z = y`
+and nothing moves.
 
-The correction distribution is nonnegative by the conditional marginal estimate [WT26, (73)]:
-`Pr[h_η(u) = v | record] ≤ 1/(r − 1)`, a property of uniform single-cycle welds. It sums to one
-in each argument. Then `z` is uniform on the unrevealed values, so `g_η = φ_η ∘ h_η` is a
-uniform bijection, independent across colors. This is the weld of `D_prod`.
+For `r ≥ 2` the correction distribution is nonnegative by the conditional marginal estimate
+[WT26, (73)]: `Pr[h_η(u) = v | record] ≤ 1/(r − 1)`, a property of uniform single-cycle welds.
+It sums to one in each argument. Then `z` is uniform on the unrevealed values, so
+`g_η = φ_η ∘ h_η` is a uniform bijection, independent across colors. This is the weld of
+`D_prod`.
 
 A point is unrevealed at the step with `r` points left with probability `r/m_η`, and its value
-under `φ_η` moves at that step with probability at most `2/r²`. Hence, for every fixed `h` and
-every point `x` [WT26, (74)],
+under `φ_η` moves at that step with probability at most `2/r²` if `r ≥ 2` (never if `r = 1`).
+Hence, for every fixed `h` and every point `x` [WT26, (74)],
 `Pr[g_η(x) ≠ h_η(x) | h] ≤ (2/m_η) ∑_{r=2}^{m_η} 1/r ≤ 2n/m_η ≤ 4n/N`,
 and the same bound holds for `g_η⁻¹` against `h_η⁻¹`.
 
