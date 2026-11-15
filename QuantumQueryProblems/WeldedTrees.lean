@@ -4,6 +4,8 @@ import QuantumQueryProblems.WeldedTrees.Graph
 import QuantumQueryProblems.WeldedTrees.Oracle
 import QuantumQueryProblems.WeldedTrees.Distributions
 import QuantumQueryProblems.WeldedTrees.Paths
+import QuantumQueryProblems.WeldedTrees.WordHybrid
+import QuantumQueryProblems.WeldedTrees.Lower.SingleCycle
 import QuantumQueryProblems.WeldedTrees.Lower.Main
 
 /-!
@@ -24,7 +26,13 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   neighbor functions are involutions, the permuted classes are large (Observation 3.3), the
   single-cycle event has positive probability, `D_sing` is uniform on it, and its support consists
   of valid instances.
-* The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/`): Theorem 4.1 and Theorem 1.1,
+* The hybrid argument (`WordHybrid`): along a coupling of two input distributions whose inputs
+  rarely disagree, conditioned on the second, an acceptance probability transfers from the first
+  to the second (generic; statements only, milestone WT7).
+* Transfer to a single-cycle weld (`Lower/SingleCycle`): a coupling of `D_prod` and `D_sing`, and
+  Lemma 4.13, `p_{D_sing} ≤ 2 p_{D_prod} + 32 n q²/2^n` for every acceptance predicate on outputs
+  (statements only, milestone WT7).
+* The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/Main`): Theorem 4.1 and Theorem 1.1,
   constant success and the worst case. Statements only (milestone WT0); the proofs come in later
   milestones.
 -/
