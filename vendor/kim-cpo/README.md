@@ -27,7 +27,7 @@ v4.35.0-rc2. Porting changed 24 of the 162 files (130 lines added and 131 remove
 modification notices), for eleven
 Mathlib/Lean changes, mostly mechanical (`MvPolynomial` is now an alias of `AddMonoidAlgebra`,
 renamed lemmas and case tags, simp normal forms). No theorem changes its meaning; the only
-statement-level edits are the forced spelling `MvPolynomial.coeff m p` → `p.coeff m` in 15
+statement-level edits are the forced spelling `MvPolynomial.coeff m p` → `p.coeff m` in 17
 vendored lemmas and one definition. `PORT_CHANGES.md` lists every change, and each edited file
 carries a modification notice before its imports. Build targets: `QuantumOracle` (this directory)
 and `RepresentationTheory` (`vendor/etingof-representation-theory/`, upstream's lean options with
