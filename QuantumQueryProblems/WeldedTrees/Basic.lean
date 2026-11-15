@@ -58,8 +58,36 @@ def labelWord {n : ℕ} (l : Label n) : Word n := fun i => (l : ℕ).testBit i
 def wordLabel? {n : ℕ} (w : Word n) : Option (Label n) :=
   if h : wordVal w < labelMax n + 1 then some ⟨wordVal w, h⟩ else none
 
+/-- The bits of `m` below position `k` sum to `m % 2^k`. -/
+private theorem hc_sum_testBit (m k : ℕ) :
+    ∑ i ∈ Finset.range k, (if m.testBit i then 2 ^ i else 0) = m % 2 ^ k := by
+  induction k with
+  | zero => simp [Nat.mod_one]
+  | succ k ih =>
+    rw [Finset.sum_range_succ, ih, Nat.mod_pow_succ, Nat.testBit_eq_decide_div_mod_eq]
+    rcases Nat.mod_two_eq_zero_or_one (m / 2 ^ k) with h | h <;> simp [h]
+
+/-- The value of the word of a label is the label. -/
+private theorem hc_wordVal_labelWord {n : ℕ} (l : Label n) : wordVal (labelWord l) = l := by
+  unfold wordVal labelWord
+  rw [Fin.sum_univ_eq_sum_range (fun i => if (l : ℕ).testBit i then 2 ^ i else 0),
+    hc_sum_testBit]
+  apply Nat.mod_eq_of_lt
+  have h1 : (l : ℕ) < labelMax n + 1 := l.isLt
+  have h2 : labelMax n < 2 ^ (2 * n + 1) := by
+    unfold labelMax
+    rw [pow_succ]
+    have := Nat.one_le_two_pow (n := 2 * n)
+    omega
+  omega
+
+/-- A label is addressed by its own word. -/
+private theorem hc_wordLabel?_labelWord {n : ℕ} (l : Label n) :
+    wordLabel? (labelWord l) = some l := by
+  simp [wordLabel?, hc_wordVal_labelWord, Nat.lt_succ_iff.mp l.isLt]
+
 /-- A label is addressed by its own word. -/
 theorem wordLabel?_labelWord {n : ℕ} (l : Label n) : wordLabel? (labelWord l) = some l := by
-  sorry
+  exact hc_wordLabel?_labelWord l
 
 end QuantumQueryProblems.WeldedTrees

@@ -19,7 +19,12 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
 * The model (`Basic`, `Graph`, `Oracle`, `Distributions`, `Paths`): colors, words and labels; the
   two binary trees with structural indices, columns and a fixed proper coloring; the permuted edge
   classes, the neighbor function and the word oracle `O_σ^{(wt)}`; the distributions `D_prod` and
-  `D_sing` and valid welded trees instances; colored and label-only entrance–exit walks.
+  `D_sing` and valid welded trees instances; colored and label-only entrance–exit walks. Its
+  structural facts are proved (milestone WT1): column sizes and the color counts of Lemma 3.2, the
+  neighbor functions are involutions, the permuted classes are large (Observation 3.3), the
+  single-cycle event has positive probability, `D_sing` is uniform on it, and its support consists
+  of valid instances.
 * The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/`): Theorem 4.1 and Theorem 1.1,
-  constant success and the worst case. Statements only (milestone WT0).
+  constant success and the worst case. Statements only (milestone WT0); the proofs come in later
+  milestones.
 -/
