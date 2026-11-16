@@ -12,6 +12,10 @@ import QuantumQueryProblems.WeldedTrees.PermOracle.Database
 import QuantumQueryProblems.WeldedTrees.PermOracle.Single
 import QuantumQueryProblems.WeldedTrees.PermOracle.Registers
 import QuantumQueryProblems.WeldedTrees.PermOracle.AssignmentTest
+import QuantumQueryProblems.WeldedTrees.Compressed.Basic
+import QuantumQueryProblems.WeldedTrees.Compressed.Ordinary
+import QuantumQueryProblems.WeldedTrees.Compressed.Exact
+import QuantumQueryProblems.WeldedTrees.Compressed.Bridge
 import QuantumQueryProblems.WeldedTrees.Lower.Main
 
 /-!
@@ -42,15 +46,20 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   Lemma 4.13, `p_{D_sing} ≤ 2 p_{D_prod} + 32 n q²/2^n` for every acceptance predicate on outputs
   (milestone WT7).
 * Operator tools (`Operator`): [WT26, Lemmas 2.1–2.4] in finite dimension (Lemma 2.4 in the case
-  `Π = Π' = 1`, the one used). Statements only (milestone P2, under review).
+  `Π = Π' = 1`, the one used); milestone P2.
 * Compressed permutation oracles (`PermOracle/`), on top of Kim's vendored formalization
   (`vendor/kim-cpo/`, the libs `QuantumOracle` and `RepresentationTheory`), which supplies the
   databases, the compression, the isometry `I_s` and the estimate [WT26, (18)]:
   the database interface and level spaces (`Database`, milestone P1b); one register: ordinary and
   exact compressed queries, Observation 2.5, Proposition 2.6, Observation 2.7, (13), (18) and
   Lemma 2.8 (`Single`); several registers with coherent control, the product isometry of (41) and
-  Lemma 2.8 for it (`Registers`); simultaneous assignment tests, Lemma 3.11 (`AssignmentTest`).
-  Statements only (milestones P2–P4, under review).
+  Lemma 2.8 for it (`Registers`); simultaneous assignment tests, Lemma 3.11 (`AssignmentTest`);
+  milestones P1b–P4.
+* The compressed welded trees oracles (`Compressed/`): the label and edge registers and databases,
+  the oracle with its permutations in registers (`Basic`); the ordinary compressed oracle `cpWT` of
+  Definition 3.4 (`Ordinary`); the five-call oracle, Observation 3.5, the exact oracle `cpWT^` of
+  Definition 3.6 and Observation 3.7 (`Exact`); Lemma 3.8 (`Bridge`). Statements only (milestone
+  WT2, under review).
 * The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/Main`): Theorem 4.1 and Theorem 1.1,
   constant success and the worst case. Statements only (milestone WT0); the proofs come in later
   milestones.
