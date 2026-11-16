@@ -122,8 +122,10 @@ end Defs
 
 section Ordinary
 
-/-- `|+_{x,I}⟩`: the uniform superposition of the noncolliding extensions `I[x → y]`,
-`y ∉ Im(I)`, of [WT26, §2.1]. -/
+/-- `|+_{x,I}⟩` of [WT26, §2.1]: for `x ∉ Dom(I)`, the uniform superposition of the
+noncolliding extensions `I[x → y]`, `y ∉ Im(I)`. The definition is total, but this meaning holds
+only for `x ∉ Dom(I)`: for `x ∈ Dom(I)` the terms overwrite the value at `x`, and for a full
+database the vector is `0`. Every theorem using it assumes `x ∉ Dom(I)`. -/
 def plusState (x : Fin s) (I : Database s) : EuclideanSpace ℂ (Database s) :=
   ((Real.sqrt ((s - I.size : ℕ) : ℝ))⁻¹ : ℂ) •
     ∑ y ∈ Finset.univ.filter (fun y => y ∉ I.image), EuclideanSpace.single (I.set x y) 1

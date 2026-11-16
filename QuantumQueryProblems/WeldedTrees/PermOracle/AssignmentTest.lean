@@ -14,11 +14,11 @@ number `m` of tests is the same for every control value.
 
 * `testProjP tests` and `testProjD tests`: the projectors `Π_{x→Y,P}` and `Π_{x→Y,I}` (the product
   of the tests, in each control sector).
-* `lemma_3_11` (**[WT26, Lemma 3.11]**): if every tested register of `ξ` is at level at most `t`,
-  `4(t + m + 4) ≤ s₀`, every tested register has size at least `s₀`, and `∑_i |vals_i| ≤ Y` in
-  every control sector, then `‖Π_{x→Y,P} ξ‖ ≤ ‖Π_{x→Y,I} I_P ξ‖ + 10 (Y / s₀)^{1/2} ‖ξ‖`. The
-  constant `10` is explicit (the paper writes `C`); the error keeps the square-root dependence on
-  the total tested set size.
+* `lemma_3_11` (**[WT26, Lemma 3.11]**): if, in every control sector, the registers tested there
+  are at level at most `t`, `4(t + m + 4) ≤ s₀`, every tested register has size at least `s₀`,
+  and `∑_i |vals_i| ≤ Y` in every control sector, then
+  `‖Π_{x→Y,P} ξ‖ ≤ ‖Π_{x→Y,I} I_P ξ‖ + 10 (Y / s₀)^{1/2} ‖ξ‖`. The constant `10` is explicit (the
+  paper writes `C`); the error keeps the square-root dependence on the total tested set size.
 -/
 
 noncomputable section
@@ -67,15 +67,17 @@ def testProjD (tests : C → Fin m → AssignTest s) :
     EuclideanSpace ℂ ((C × A) × DbReg s) →L[ℂ] EuclideanSpace ℂ ((C × A) × DbReg s) :=
   diagProj fun p => ∀ i, (tests p.1.1 i).HoldsD p.2
 
-/-- **[WT26, Lemma 3.11]**, with coherent control and inverse tests: let every tested register of
-`ξ` be at level at most `t`, `4(t + m + 4) ≤ s₀ ≤ s_reg` for every tested register, and
-`∑_i |vals_i| ≤ Y` in every control sector. Then
+/-- **[WT26, Lemma 3.11]**, with coherent control and inverse tests: in every control sector `c`,
+let the registers tested there be at level at most `t` (in the sector `c` of `ξ`), let
+`4(t + m + 4) ≤ s₀ ≤ s_reg` for every tested register, and `∑_i |vals_i| ≤ Y` in every control
+sector. Then
 `‖Π_{x→Y,P} ξ‖ ≤ ‖Π_{x→Y,I} I_P ξ‖ + 10 (Y / s₀)^{1/2} ‖ξ‖`. -/
 theorem lemma_3_11 (tests : C → Fin m → AssignTest s) (t s₀ Y : ℕ)
     (hs₀ : 4 * (t + m + 4) ≤ s₀) (hreg : ∀ c i, s₀ ≤ s (tests c i).reg)
     (hY : ∀ c, ∑ i, (tests c i).vals.card ≤ Y)
     (ξ : EuclideanSpace ℂ ((C × A) × PermReg s))
-    (hξ : ∀ c i, SupportedAt s (C × A) (tests c i).reg (levelLE (s (tests c i).reg) t) ξ) :
+    (hξ : ∀ c i, SupportedAt s (C × A) (tests c i).reg (levelLE (s (tests c i).reg) t)
+      (diagProj (fun p => p.1.1 = c) ξ)) :
     ‖testProjP tests ξ‖ ≤
       ‖testProjD tests (prodIso s (C × A) ξ)‖ + 10 * Real.sqrt ((Y : ℝ) / s₀) * ‖ξ‖ := by
   sorry

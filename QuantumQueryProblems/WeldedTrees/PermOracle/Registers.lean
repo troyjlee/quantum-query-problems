@@ -17,6 +17,16 @@ finite type `κ`, register `j` holding a permutation of `Fin (s j)` (`PermReg s`
   workspace fixed) lies in `K`. Level bookkeeping: `supportedAt_extendsProjPAt_self`,
   `supportedAt_extendsProjPAt_ne` ([WT26, Observation 2.7] for `Π_{⪰I,P_j}`),
   `supportedAt_onWorkspace`, `supportedAt_permQueryC`.
+* Joint levels, for record counts summed over a set `B` of registers (such as all edge classes):
+  `jointLevelLE s B t` is spanned by the product completion states `⨂_j |T_{D_j}⟩` with
+  `∑_{j ∈ B} |D_j| ≤ t`. `supported_productState_uniform` (the initial state has joint level `0`),
+  `supportedOn_prodIso_joint` (joint level `≤ t` becomes `≤ t` records in `B` together),
+  `supportedAt_of_joint`, `supported_extendsProjC` (simultaneous, workspace-controlled extension
+  projectors raise the joint level by the number of constraints in `B`), and
+  `supported_permQueryC_joint`. Sharp counts such as `|L| ≤ 2q`, `|C| ≤ q` of [WT26,
+  Observation 3.7] come from writing the whole five-call oracle as a sum of workspace operators
+  times extension projectors with at most two label constraints and one edge constraint (WT2);
+  counting the five calls one by one would give `3q` and `2q`.
 * Coherent control: a query instruction `Instr s` is `none` (no query) or a register `j`, a
   direction and a point. For `q : Aux → Instr s` (the instruction is read from the workspace
   register `Aux`), `permQueryC` is the standard query, and `cpQueryC`, `exactQueryC` are the
@@ -144,6 +154,61 @@ theorem supportedAt_onWorkspace (U : EuclideanSpace ℂ W →ₗ[ℂ] EuclideanS
     {K : Submodule ℂ (EuclideanSpace ℂ (Equiv.Perm (Fin (s j))))}
     {ψ : EuclideanSpace ℂ (W × PermReg s)} (hψ : SupportedAt s W j K ψ) :
     SupportedAt s W j K (WorkspaceKnowledge.onWorkspace (PermReg s) U ψ) := by
+  sorry
+
+variable (s) in
+/-- The product completion state `⨂_j |T_{D_j}⟩`. -/
+def tensorT (D : DbReg s) : EuclideanSpace ℂ (PermReg s) :=
+  WithLp.toLp 2 fun π => ∏ j, ConsistentState.vector (D j) (π j)
+
+variable (s) in
+/-- The joint level space of a set `B` of registers: the span of the product completion states
+`⨂_j |T_{D_j}⟩` with at most `t` records in the registers of `B` together,
+`∑_{j ∈ B} |D_j| ≤ t` (the registers outside `B` are unconstrained). Total record counts over
+several registers, such as `|C| = ∑_b |C_b|` in [WT26, Observation 3.7], are bounded through it. -/
+def jointLevelLE (B : Finset κ) (t : ℕ) : Submodule ℂ (EuclideanSpace ℂ (PermReg s)) :=
+  Submodule.span ℂ {v | ∃ D : DbReg s, ∑ j ∈ B, (D j).size ≤ t ∧ v = tensorT s D}
+
+omit [Fintype W] [DecidableEq κ] in
+/-- The initial state `φ ⊗ ⨂_j |T_⊥⟩` has joint level `0` for every set of registers. -/
+theorem supported_productState_uniform (B : Finset κ) (φ : EuclideanSpace ℂ W) :
+    WorkspaceKnowledge.Supported (jointLevelLE s B 0)
+      (WorkspaceKnowledge.productState φ (uniformP s)) := by
+  sorry
+
+/-- [WT26, (13)] for a set `B` of registers under `I_P`: joint level at most `t` becomes at most
+`t` records in the registers of `B` together. -/
+theorem supportedOn_prodIso_joint (B : Finset κ) {t : ℕ} {ψ : EuclideanSpace ℂ (W × PermReg s)}
+    (hψ : WorkspaceKnowledge.Supported (jointLevelLE s B t) ψ) :
+    SupportedOn (fun p => ∑ j ∈ B, (p.2 j).size ≤ t) (prodIso s W ψ) := by
+  sorry
+
+omit [Fintype W] in
+/-- A joint level bound for `B` bounds the level of each register of `B`. -/
+theorem supportedAt_of_joint {B : Finset κ} {j : κ} (hj : j ∈ B) {t : ℕ}
+    {ψ : EuclideanSpace ℂ (W × PermReg s)}
+    (hψ : WorkspaceKnowledge.Supported (jointLevelLE s B t) ψ) :
+    SupportedAt s W j (levelLE (s j) t) ψ := by
+  sorry
+
+variable (s W) in
+/-- `Π_{⪰D(a)}` controlled by the workspace: in the workspace sector `a`, the projector onto the
+permutation registers extending the databases `D a` simultaneously (`π_j ⪰ (D a)_j` for all
+`j`). -/
+def extendsProjC (D : W → DbReg s) :
+    EuclideanSpace ℂ (W × PermReg s) →L[ℂ] EuclideanSpace ℂ (W × PermReg s) :=
+  diagProj fun p => ∀ j, PermutationExtensions.Extends (D p.1 j) (p.2 j)
+
+/-- [WT26, Observation 2.7] for several registers jointly: if the constraints `D a` put at most
+`r` records into the registers of `B` (in every workspace sector), `Π_{⪰D}` raises the joint
+level of `B` by at most `r`. Together with workspace operators
+(`WorkspaceKnowledge.supported_onWorkspace`) and sums, this gives sharp record counts for an
+oracle that is a sum of assignment-projector terms, such as the five-call welded trees oracle of
+[WT26, Observation 3.7]. -/
+theorem supported_extendsProjC (B : Finset κ) {t r : ℕ} (D : W → DbReg s)
+    (hD : ∀ a, ∑ j ∈ B, (D a j).size ≤ r) {ψ : EuclideanSpace ℂ (W × PermReg s)}
+    (hψ : WorkspaceKnowledge.Supported (jointLevelLE s B t) ψ) :
+    WorkspaceKnowledge.Supported (jointLevelLE s B (t + r)) (extendsProjC s W D ψ) := by
   sorry
 
 end Iso
@@ -291,6 +356,14 @@ queried register can change). -/
 theorem supportedAt_permQueryC (t : κ → ℕ) {ψ : EuclideanSpace ℂ ((Aux × Bits w) × PermReg s)}
     (hψ : ∀ j, SupportedAt s (Aux × Bits w) j (levelLE (s j) (t j)) ψ) (j : κ) :
     SupportedAt s (Aux × Bits w) j (levelLE (s j) (t j + 1)) (permQueryC s Aux encode q ψ) := by
+  sorry
+
+/-- A controlled standard query raises the joint level of every set `B` of registers by at most
+one (in each workspace sector it queries one register at one point). -/
+theorem supported_permQueryC_joint (B : Finset κ) {t : ℕ}
+    {ψ : EuclideanSpace ℂ ((Aux × Bits w) × PermReg s)}
+    (hψ : WorkspaceKnowledge.Supported (jointLevelLE s B t) ψ) :
+    WorkspaceKnowledge.Supported (jointLevelLE s B (t + 1)) (permQueryC s Aux encode q ψ) := by
   sorry
 
 /-- **[WT26, Lemma 2.8]**, exact intertwining with several registers and coherent control:
