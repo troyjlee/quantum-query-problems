@@ -84,10 +84,51 @@ sends `x + 1` to `π_label(x) + 1`; `σ_b` is `π_b` transported along `edgeEqui
 def toInput (π : PermReg (regSize n ℓ)) : WTInput n ℓ :=
   (labelPermOf (π none), fun b => (edgeEquiv n ℓ b).permCongr (π (some b)))
 
+/-- `labelPermOf π` sends the label `x + 1` to `π(x) + 1`. -/
+theorem labelPermOf_succ (π : Equiv.Perm (Fin (labelMax n))) (x : Fin (labelMax n)) :
+    (labelPermOf π).1 x.succ = (π x).succ := by
+  simp [labelPermOf]
+
+/-- `labelPermOf` is injective. -/
+theorem labelPermOf_injective : Function.Injective (labelPermOf (n := n)) := by
+  intro π π' h
+  ext x
+  have hx := congrArg (fun σ : LabelPerm n => σ.1 x.succ) h
+  simp only [labelPermOf_succ] at hx
+  exact congrArg Fin.val (Fin.succ_injective _ hx)
+
+/-- `labelPermOf` is surjective: a permutation of `[0, M]` fixing `0` is `decomposeFin.symm (0, π)`
+for the permutation `π` it induces on the nonzero labels. -/
+theorem labelPermOf_surjective : Function.Surjective (labelPermOf (n := n)) := by
+  intro σ
+  obtain ⟨⟨a, π⟩, h⟩ := Equiv.Perm.decomposeFin.symm.surjective σ.1
+  have ha : a = 0 := by
+    have h0 := congrArg (fun τ : Equiv.Perm (Label n) => τ 0) h
+    simp only [Equiv.Perm.decomposeFin_symm_apply_zero] at h0
+    rw [h0, σ.2]
+  subst ha
+  refine ⟨π, Subtype.ext (Equiv.ext fun l => ?_)⟩
+  cases l using Fin.cases with
+  | zero => rw [(labelPermOf π).2, σ.2]
+  | succ x =>
+    rw [labelPermOf_succ, ← h, Equiv.Perm.decomposeFin_symm_apply_succ, Equiv.swap_self,
+      Equiv.refl_apply]
+
 /-- **The register states are the inputs**: `toInput` is a bijection onto
 `S_M^{(0)} × S_edge` (so the uniform register state is `D_prod`). -/
 theorem toInput_bijective : Function.Bijective (toInput (n := n) (ℓ := ℓ)) := by
-  sorry
+  refine ⟨fun π π' h => ?_, fun σ => ?_⟩
+  · simp only [toInput, Prod.mk.injEq] at h
+    obtain ⟨h1, h2⟩ := h
+    funext j
+    cases j with
+    | none => exact labelPermOf_injective h1
+    | some b => exact (edgeEquiv n ℓ b).permCongr.injective (congrFun h2 b)
+  · obtain ⟨p, hp⟩ := labelPermOf_surjective σ.1
+    refine ⟨fun j => match j with
+      | none => p
+      | some b => (edgeEquiv n ℓ b).permCongr.symm (σ.2 b), ?_⟩
+    simp only [toInput, hp, Equiv.apply_symm_apply]
 
 /-! ### Bit encodings -/
 

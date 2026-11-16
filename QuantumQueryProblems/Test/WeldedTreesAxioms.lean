@@ -10,7 +10,8 @@ every CI run:
     lake env lean --trust=0 QuantumQueryProblems/Test/WeldedTreesAxioms.lean
 
 Every declaration of the model modules, of the WT7 modules and of the P2–P4 modules
-(`Operator`, `PermOracle/*`) under `QuantumQueryProblems/WeldedTrees/` may depend only on
+(`Operator`, `PermOracle/*`) and of the WT2 modules (`Compressed/*`) under
+`QuantumQueryProblems/WeldedTrees/` may depend only on
 `propext`, `Classical.choice` and
 `Quot.sound`, transitively. Any other axiom fails the check, including `sorryAx`,
 `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no declaration also
@@ -30,7 +31,10 @@ of `D_prod` and `D_sing` with disagreement at most `4n/2^n`, and Lemma 4.13. Mil
 Lemmas 2.1–2.4, the database interface and level spaces, Observation 2.5, Proposition 2.6,
 Observation 2.7, (13), (18), Lemma 2.8 with (15) for one register and for coherently controlled
 queries on several registers, the product isometry (41) and its split at one register, joint
-record levels, (46) and Lemma 3.11.
+record levels, (46) and Lemma 3.11. Milestone WT2 adds the compressed welded trees oracles: the
+register transport, `Nb_C`, the recording operators and `cpWT` (Definition 3.4), Observation 3.5,
+the exact oracle `cpWT^` (Definition 3.6) with Observation 3.7 (intertwining and the sharp record
+bounds `|L| ≤ 2q`, `|C| ≤ q`), and Lemma 3.8 with explicit local terms, constants and locality.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -49,7 +53,11 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.PermOracle.Database,
     QuantumQueryProblems.WeldedTrees.PermOracle.Single,
     QuantumQueryProblems.WeldedTrees.PermOracle.Registers,
-    QuantumQueryProblems.WeldedTrees.PermOracle.AssignmentTest]
+    QuantumQueryProblems.WeldedTrees.PermOracle.AssignmentTest,
+    QuantumQueryProblems.WeldedTrees.Compressed.Basic,
+    QuantumQueryProblems.WeldedTrees.Compressed.Ordinary,
+    QuantumQueryProblems.WeldedTrees.Compressed.Exact,
+    QuantumQueryProblems.WeldedTrees.Compressed.Bridge]
   pins [
     QuantumQueryProblems.WeldedTrees.wordOracleMap_involutive,
     QuantumQueryProblems.WeldedTrees.wordOracleMat_mem_unitaryGroup,
@@ -95,4 +103,23 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.PermOracle.norm_exactQueryC_sub_le,
     QuantumQueryProblems.WeldedTrees.PermOracle.norm_compressAt_sub_le,
     QuantumQueryProblems.WeldedTrees.PermOracle.norm_assignProj_iso_sub_le,
-    QuantumQueryProblems.WeldedTrees.PermOracle.lemma_3_11]
+    QuantumQueryProblems.WeldedTrees.PermOracle.lemma_3_11,
+    QuantumQueryProblems.WeldedTrees.Compressed.toInput_bijective,
+    QuantumQueryProblems.WeldedTrees.Compressed.nbC_ofPermutation,
+    QuantumQueryProblems.WeldedTrees.Compressed.cpWT_cpWT,
+    QuantumQueryProblems.WeldedTrees.Compressed.norm_cpWT,
+    QuantumQueryProblems.WeldedTrees.Compressed.supportedOn_cpWT,
+    QuantumQueryProblems.WeldedTrees.Compressed.stdCircuit_zEmb,
+    QuantumQueryProblems.WeldedTrees.Compressed.exactWT_prodIso,
+    QuantumQueryProblems.WeldedTrees.Compressed.isSelfAdjoint_exactWT,
+    QuantumQueryProblems.WeldedTrees.Compressed.norm_exactWT_le,
+    QuantumQueryProblems.WeldedTrees.Compressed.exactRun_eq,
+    QuantumQueryProblems.WeldedTrees.Compressed.stdRun_apply,
+    QuantumQueryProblems.WeldedTrees.Compressed.exactRun_supportedOn,
+    QuantumQueryProblems.WeldedTrees.Compressed.isSelfAdjoint_Tdiff,
+    QuantumQueryProblems.WeldedTrees.Compressed.Tdiff_src,
+    QuantumQueryProblems.WeldedTrees.Compressed.norm_Tdiff_le,
+    QuantumQueryProblems.WeldedTrees.Compressed.bridge_identity,
+    QuantumQueryProblems.WeldedTrees.Compressed.lemma_3_8,
+    QuantumQueryProblems.WeldedTrees.Compressed.Tdiff_inner_eq_zero,
+    QuantumQueryProblems.WeldedTrees.Compressed.Tdiff_inner_congr]

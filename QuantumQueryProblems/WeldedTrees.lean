@@ -58,8 +58,7 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
 * The compressed welded trees oracles (`Compressed/`): the label and edge registers and databases,
   the oracle with its permutations in registers (`Basic`); the ordinary compressed oracle `cpWT` of
   Definition 3.4 (`Ordinary`); the five-call oracle, Observation 3.5, the exact oracle `cpWT^` of
-  Definition 3.6 and Observation 3.7 (`Exact`); Lemma 3.8 (`Bridge`). Statements only (milestone
-  WT2, under review).
+  Definition 3.6 and Observation 3.7 (`Exact`); Lemma 3.8 (`Bridge`); milestone WT2.
 * The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/Main`): Theorem 4.1 and Theorem 1.1,
   constant success and the worst case. Statements only (milestone WT0); the proofs come in later
   milestones.
