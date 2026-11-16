@@ -9,8 +9,9 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/WeldedTreesAxioms.lean
 
-Every declaration of the model modules and of the WT7 modules under
-`QuantumQueryProblems/WeldedTrees/` may depend only on `propext`, `Classical.choice` and
+Every declaration of the model modules, of the WT7 modules and of the P2–P4 modules
+(`Operator`, `PermOracle/*`) under `QuantumQueryProblems/WeldedTrees/` may depend only on
+`propext`, `Classical.choice` and
 `Quot.sound`, transitively. Any other axiom fails the check, including `sorryAx`,
 `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no declaration also
 fails, as does a missing pin. (`WeldedTrees/Lower/Main.lean`, the endpoints of [WT26]
@@ -24,7 +25,12 @@ permuted classes are large (Observation 3.3) and the weld classes have order `N`
 event has positive probability, `D_sing` is uniform on it, and every input in its support is a
 valid labelled welded trees instance. Milestone WT7 adds the generic hybrid argument along a
 coupling, the generic sequential coupling of a random bijection with a uniform one, the coupling
-of `D_prod` and `D_sing` with disagreement at most `4n/2^n`, and Lemma 4.13.
+of `D_prod` and `D_sing` with disagreement at most `4n/2^n`, and Lemma 4.13. Milestones P2–P4
+(on top of Kim's compressed permutation oracle, audited in `KimOracleAxioms.lean`) add [WT26]
+Lemmas 2.1–2.4, the database interface and level spaces, Observation 2.5, Proposition 2.6,
+Observation 2.7, (13), (18), Lemma 2.8 with (15) for one register and for coherently controlled
+queries on several registers, the product isometry (41) and its split at one register, joint
+record levels, (46) and Lemma 3.11.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -38,7 +44,12 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Paths,
     QuantumQueryProblems.WeldedTrees.WordHybrid,
     QuantumQueryProblems.WeldedTrees.SeqCoupling,
-    QuantumQueryProblems.WeldedTrees.Lower.SingleCycle]
+    QuantumQueryProblems.WeldedTrees.Lower.SingleCycle,
+    QuantumQueryProblems.WeldedTrees.Operator,
+    QuantumQueryProblems.WeldedTrees.PermOracle.Database,
+    QuantumQueryProblems.WeldedTrees.PermOracle.Single,
+    QuantumQueryProblems.WeldedTrees.PermOracle.Registers,
+    QuantumQueryProblems.WeldedTrees.PermOracle.AssignmentTest]
   pins [
     QuantumQueryProblems.WeldedTrees.wordOracleMap_involutive,
     QuantumQueryProblems.WeldedTrees.wordOracleMat_mem_unitaryGroup,
@@ -58,4 +69,30 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.SeqCoupling.exists_seqKernel,
     QuantumQueryProblems.WeldedTrees.SeqCoupling.seqBound_le,
     QuantumQueryProblems.WeldedTrees.exists_coupling_Dprod_Dsing,
-    QuantumQueryProblems.WeldedTrees.lemma_4_13]
+    QuantumQueryProblems.WeldedTrees.lemma_4_13,
+    QuantumQueryProblems.WeldedTrees.Operator.norm_sum_orthogonal_blocks,
+    QuantumQueryProblems.WeldedTrees.Operator.norm_starProjection_map_sub_le,
+    QuantumQueryProblems.WeldedTrees.Operator.norm_commutator_sum_le,
+    QuantumQueryProblems.WeldedTrees.Operator.polar_comparison,
+    QuantumQueryProblems.WeldedTrees.PermOracle.lookup_set,
+    QuantumQueryProblems.WeldedTrees.PermOracle.card_completions,
+    QuantumQueryProblems.WeldedTrees.PermOracle.levelLE_eq_span,
+    QuantumQueryProblems.WeldedTrees.PermOracle.supported_extendsProjP,
+    QuantumQueryProblems.WeldedTrees.PermOracle.pC_single_set,
+    QuantumQueryProblems.WeldedTrees.PermOracle.norm_compression_sub_le,
+    QuantumQueryProblems.WeldedTrees.PermOracle.isBanded_cpQuery,
+    QuantumQueryProblems.WeldedTrees.PermOracle.supported_permQuery_succ,
+    QuantumQueryProblems.WeldedTrees.PermOracle.supportedOn_iso_of_level,
+    QuantumQueryProblems.WeldedTrees.PermOracle.norm_cpQuery_iso_sub_le,
+    QuantumQueryProblems.WeldedTrees.PermOracle.exactCpQuery_iso,
+    QuantumQueryProblems.WeldedTrees.PermOracle.norm_exactCpQuery_sub_le,
+    QuantumQueryProblems.WeldedTrees.PermOracle.norm_prodMap,
+    QuantumQueryProblems.WeldedTrees.PermOracle.supportedOn_prodIso_joint,
+    QuantumQueryProblems.WeldedTrees.PermOracle.supported_extendsProjC,
+    QuantumQueryProblems.WeldedTrees.PermOracle.prodIso_split,
+    QuantumQueryProblems.WeldedTrees.PermOracle.supported_permQueryC_joint,
+    QuantumQueryProblems.WeldedTrees.PermOracle.exactQueryC_prodIso,
+    QuantumQueryProblems.WeldedTrees.PermOracle.norm_exactQueryC_sub_le,
+    QuantumQueryProblems.WeldedTrees.PermOracle.norm_compressAt_sub_le,
+    QuantumQueryProblems.WeldedTrees.PermOracle.norm_assignProj_iso_sub_le,
+    QuantumQueryProblems.WeldedTrees.PermOracle.lemma_3_11]
