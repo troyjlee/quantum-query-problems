@@ -287,10 +287,10 @@ Written 2026-11-18 in `QuantumQueryProblems/MinimumCut/` (target `MinimumCut`, i
 build) and restated in `QuantumQueryProblems/Test/MinimumCutEndpoints.lean`. Every result of
 substance is `sorry`; the definitions are complete. Decisions fixed by these statements:
 
-- **Placement (deviation, needs approval).** The counting bounds (`Lower/Counting.lean`) and the
-  local-encoding adversary transfer (`Lower/Transfer.lean`) are generic but live in this
+- **Placement (deviation, approved 2026-11-18).** The counting bounds (`Lower/Counting.lean`) and
+  the local-encoding adversary transfer (`Lower/Transfer.lean`) are generic but live in this
   repository for now, with no dependency on the minimum-cut files, so that one loop covers the
-  whole lower bound. Moving them upstream is a file move with the next library PR.
+  whole lower bound. Moving them upstream is a file move with a later library PR.
 - **Graphs and readings.** `WGraph V`: symmetric, loopless, nonnegative `ℚ` weights. Oracle
   readings use the vertex type `Fin n`. A weight is read in one query through an arbitrary
   `code : ℚ → C` to a finite alphabet; every lower bound holds for every `C` and `code`.
