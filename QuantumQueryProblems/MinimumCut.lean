@@ -1,0 +1,25 @@
+import QuantumQueryProblems.MinimumCut.Basic
+import QuantumQueryProblems.MinimumCut.Oracle
+import QuantumQueryProblems.MinimumCut.Lower.Counting
+import QuantumQueryProblems.MinimumCut.Lower.Transfer
+import QuantumQueryProblems.MinimumCut.Lower.HardGraph
+import QuantumQueryProblems.MinimumCut.Lower.CutClassification
+import QuantumQueryProblems.MinimumCut.Lower.OrderedArray
+import QuantumQueryProblems.MinimumCut.Lower.Main
+
+/-!
+# Minimum cut
+
+Quantum query bounds for the minimum cut of a weighted graph, after Simon Apers and Troy Lee,
+*Quantum complexity of minimum cut* [AL]. The plan is `docs/minimum-cut/FORMALIZATION_PLAN.md`.
+
+* The shared layer (`QuantumQueryProblems.MinimumCut`): weighted graphs, shores, cut weights,
+  the minimum cut value, and the three outputs (value, shore, edges of an approximate minimum
+  cut) (`Basic`); the adjacency matrix and adjacency array readings, neighbour tables and the
+  ordered adjacency array (`Oracle`).
+* The lower bound (`QuantumQueryProblems.MinimumCut.Lower`): exact counting and support recovery
+  (Theorem 27, Lemma 28) with explicit adversary matrices (`Counting`); adversary bounds through
+  readings that query one bit at a time (`Transfer`); the hard graphs `G_M` of Section 6.2
+  (`HardGraph`), their cuts and Lemma 30 (`CutClassification`); one query to `M` per query to
+  `G_M` (`OrderedArray`); and Theorem 29 and Corollary 31 (`Main`).
+-/
