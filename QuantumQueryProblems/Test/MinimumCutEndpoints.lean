@@ -1,0 +1,245 @@
+import QuantumQueryProblems.MinimumCut
+
+/-!
+# Endpoint statements of the minimum-cut lower bounds
+
+Compiled by the default build (target `QuantumQueryProblemsChecks`), and run directly on
+every CI run:
+
+    lake env lean --trust=0 QuantumQueryProblems/Test/MinimumCutEndpoints.lean
+
+The endpoints of [AL, Theorem 27, Lemma 28, Theorem 29 and Corollary 31] are restated here in
+full, with every hypothesis and constant written out and the promises expanded, and each
+restatement is proved by the theorem it restates. A change that weakens an endpoint, or changes
+what it says, breaks this file.
+
+Every bound holds for every finite workspace `W`, every algorithm `A` on it and every query count
+`q`; the hard family (`hardGraph`, with block size `blockSize n`) is fixed before the algorithm.
+`ComputesWithErrorOn A q read f (1/3)` says that after `q` queries to the library's value oracle
+on the input `read x`, `A` announces `f x` with probability at least `2/3`, for every promise
+input `x`; `SolvesWithErrorOn A q read Good (1/3)` says that `A` announces an output `o` with
+`Good x o` with probability at least `2/3`. Weights are read through an arbitrary code
+`code : ℚ → C` into a finite alphabet, one query per weight.
+-/
+
+open Finset QuantumQueryComplexity QuantumQueryProblems.MinimumCut
+  QuantumQueryProblems.MinimumCut.Lower
+
+/-! ## Theorem 27 and Lemma 28 -/
+
+/-- **Theorem 27**: deciding `|x| = k + 1` versus `|x| = k − 1` on `N` bits, `1 ≤ k`,
+`2k + 1 ≤ N`, takes `√(Nk)/102` queries. -/
+example {U : Type} [Fintype U] [DecidableEq U] {k : ℕ} (hk : 1 ≤ k)
+    (hN : 2 * k + 1 ≤ Fintype.card U) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg U Bool Bool W) (q : ℕ)
+    (hA : ComputesWithErrorOn A q
+      (fun x : {x : U → Bool // (univ.filter fun u => x u = true).card = k + 1 ∨
+        (univ.filter fun u => x u = true).card = k - 1} => x.1)
+      (fun x => decide ((univ.filter fun u => x.1 u = true).card = k + 1)) (1 / 3)) :
+    √((Fintype.card U : ℝ) * k) / 102 ≤ q :=
+  theorem_27 hk hN A q hA
+
+/-- **Lemma 28**: outputting the support of an input of weight `k` on `N` bits, `1 ≤ k ≤ N/2`,
+takes `√(Nk)/278` queries. -/
+example {U : Type} [Fintype U] [DecidableEq U] {k : ℕ} (hk : 1 ≤ k)
+    (hkN : 2 * k ≤ Fintype.card U) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg U Bool (Finset U) W) (q : ℕ)
+    (hA : ComputesWithErrorOn A q
+      (fun x : {x : U → Bool // (univ.filter fun u => x u = true).card = k} => x.1)
+      (fun x => univ.filter fun u => x.1 u = true) (1 / 3)) :
+    √((Fintype.card U : ℝ) * k) / 278 ≤ q :=
+  lemma_28 hk hkN A q hA
+
+/-! ## The hard family -/
+
+/-- The block size is the least multiple of `4` that is at least `n`. -/
+example (n : ℕ) : n ≤ blockSize n ∧ blockSize n < n + 4 ∧ 4 ∣ blockSize n :=
+  blockSize_spec n
+
+/-- **The hard family of Theorem 29**: `7b` vertices with `7n ≤ 7b < 7n + 28`, at least `6n²`
+edges, weights `0`, `1` or `τ`. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) :
+    7 * n ≤ 7 * blockSize n ∧ 7 * blockSize n < 7 * n + 28 ∧
+      (∀ M, 6 * n ^ 2 ≤ (hardGraph (blockSize n) τ M).edges.card) ∧
+      ∀ M u v, hardW (blockSize n) τ M u v = 0 ∨ hardW (blockSize n) τ M u v = 1 ∨
+        hardW (blockSize n) τ M u v = τ :=
+  theorem_29_family hτ hτn
+
+/-! ## Theorem 29: ordered adjacency arrays -/
+
+/-- **Theorem 29, part 1**: the minimum cut value, `n√(nτ)/250` queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
+    (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (ArrayQuery (7 * blockSize n)) (ArrayAnswer (7 * blockSize n) C) ℚ W) (q : ℕ)
+    (hA : ComputesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        orderedRead code (hardGraph (blockSize n) τ M.1))
+      (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 250 ≤ q :=
+  theorem_29_value hτ hτn code A q hA
+
+/-- **Theorem 29, part 2**: a minimum-cut shore, `n√(nτ)/250` queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
+    (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (ArrayQuery (7 * blockSize n)) (ArrayAnswer (7 * blockSize n) C)
+      (Finset (Fin (7 * blockSize n))) W) (q : ℕ)
+    (hA : SolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        orderedRead code (hardGraph (blockSize n) τ M.1))
+      (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 250 ≤ q :=
+  theorem_29_shore hτ hτn code A q hA
+
+/-- **Theorem 29, part 3**: the edges of an `α`-approximate minimum cut, `α ≥ 1`, `nτ ≥ 16α`,
+`n√(nτ/α)/1000` queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α) (hαn : 16 * α ≤ n * τ)
+    {C : Type} [Fintype C] [DecidableEq C] (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (ArrayQuery (7 * blockSize n)) (ArrayAnswer (7 * blockSize n) C)
+      (Finset (Sym2 (Fin (7 * blockSize n)))) W) (q : ℕ)
+    (hA : SolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = ⌊(blockSize n * τ : ℝ) / (4 * α)⌋₊ - 1} =>
+        orderedRead code (hardGraph (blockSize n) τ M.1))
+      (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
+    (n : ℝ) * √(n * τ / α) / 1000 ≤ q :=
+  theorem_29_edges hτ hτn hα hαn code A q hA
+
+/-- **Theorem 29, part 1**, query complexity of the value function. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
+    (code : ℚ → C) :
+    (n : ℝ) * √(n * τ) / 250 ≤
+      qQueryOn
+        (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+          hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+          orderedRead code (hardGraph (blockSize n) τ M.1))
+        (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) :=
+  theorem_29_value_qQuery hτ hτn code
+
+/-! ## Corollary 31: adjacency arrays, for every valid neighbour table -/
+
+/-- **Corollary 31, part 1, adjacency arrays.** -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
+    (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (ArrayQuery (7 * blockSize n)) (ArrayAnswer (7 * blockSize n) C) ℚ W) (q : ℕ)
+    (hA : ∀ nb : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} →
+          NbrTable (7 * blockSize n),
+      (∀ M, IsNbrTable (hardGraph (blockSize n) τ M.1) (nb M)) →
+      ComputesWithErrorOn A q (fun M => arrayRead code (hardGraph (blockSize n) τ M.1) (nb M))
+        (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 250 ≤ q :=
+  corollary_31_array_value hτ hτn code A q hA
+
+/-- **Corollary 31, part 2, adjacency arrays.** -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
+    (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (ArrayQuery (7 * blockSize n)) (ArrayAnswer (7 * blockSize n) C)
+      (Finset (Fin (7 * blockSize n))) W) (q : ℕ)
+    (hA : ∀ nb : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} →
+          NbrTable (7 * blockSize n),
+      (∀ M, IsNbrTable (hardGraph (blockSize n) τ M.1) (nb M)) →
+      SolvesWithErrorOn A q (fun M => arrayRead code (hardGraph (blockSize n) τ M.1) (nb M))
+        (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 250 ≤ q :=
+  corollary_31_array_shore hτ hτn code A q hA
+
+/-- **Corollary 31, part 3, adjacency arrays.** -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α) (hαn : 16 * α ≤ n * τ)
+    {C : Type} [Fintype C] [DecidableEq C] (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (ArrayQuery (7 * blockSize n)) (ArrayAnswer (7 * blockSize n) C)
+      (Finset (Sym2 (Fin (7 * blockSize n)))) W) (q : ℕ)
+    (hA : ∀ nb : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = ⌊(blockSize n * τ : ℝ) / (4 * α)⌋₊ - 1} → NbrTable (7 * blockSize n),
+      (∀ M, IsNbrTable (hardGraph (blockSize n) τ M.1) (nb M)) →
+      SolvesWithErrorOn A q (fun M => arrayRead code (hardGraph (blockSize n) τ M.1) (nb M))
+        (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
+    (n : ℝ) * √(n * τ / α) / 1000 ≤ q :=
+  corollary_31_array_edges hτ hτn hα hαn code A q hA
+
+/-! ## The adjacency matrix -/
+
+/-- **The value, adjacency matrix**: `n√(nτ)/250` queries, no `log n` loss. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
+    (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Pair (7 * blockSize n)) C ℚ W) (q : ℕ)
+    (hA : ComputesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        matrixRead code (hardGraph (blockSize n) τ M.1))
+      (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 250 ≤ q :=
+  matrix_value_lower hτ hτn code A q hA
+
+/-- **A shore, adjacency matrix**: `n√(nτ)/250` queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
+    (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Pair (7 * blockSize n)) C (Finset (Fin (7 * blockSize n))) W) (q : ℕ)
+    (hA : SolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        matrixRead code (hardGraph (blockSize n) τ M.1))
+      (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 250 ≤ q :=
+  matrix_shore_lower hτ hτn code A q hA
+
+/-- **Approximate cut edges, adjacency matrix**: `n√(nτ/α)/1000` queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α) (hαn : 16 * α ≤ n * τ)
+    {C : Type} [Fintype C] [DecidableEq C] (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Pair (7 * blockSize n)) C (Finset (Sym2 (Fin (7 * blockSize n)))) W) (q : ℕ)
+    (hA : SolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = ⌊(blockSize n * τ : ℝ) / (4 * α)⌋₊ - 1} =>
+        matrixRead code (hardGraph (blockSize n) τ M.1))
+      (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
+    (n : ℝ) * √(n * τ / α) / 1000 ≤ q :=
+  matrix_edges_lower hτ hτn hα hαn code A q hA
+
+/-- **The value, adjacency matrix, query complexity**, when the code tells `0` from `τ`. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
+    (code : ℚ → C) (hcode : code 0 ≠ code τ) :
+    (n : ℝ) * √(n * τ) / 250 ≤
+      qQueryOn
+        (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+          hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+          matrixRead code (hardGraph (blockSize n) τ M.1))
+        (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) :=
+  matrix_value_qQuery hτ hτn code hcode
+
+/-- **Corollary 31, part 1, adjacency matrix, as stated**: `n√(nτ)/(250 L(n))` queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
+    (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Pair (7 * blockSize n)) C ℚ W) (q : ℕ)
+    (hA : ComputesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        matrixRead code (hardGraph (blockSize n) τ M.1))
+      (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / (250 * (1 + Real.log (n + 1))) ≤ q :=
+  corollary_31_matrix_value hτ hτn code A q hA
+
+/-- **Corollary 31, part 2, adjacency matrix, as stated.** -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
+    (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Pair (7 * blockSize n)) C (Finset (Fin (7 * blockSize n))) W) (q : ℕ)
+    (hA : SolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        matrixRead code (hardGraph (blockSize n) τ M.1))
+      (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / (250 * (1 + Real.log (n + 1))) ≤ q :=
+  corollary_31_matrix_shore hτ hτn code A q hA
+
+/-- **Corollary 31, part 3, adjacency matrix, as stated.** -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α) (hαn : 16 * α ≤ n * τ)
+    {C : Type} [Fintype C] [DecidableEq C] (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Pair (7 * blockSize n)) C (Finset (Sym2 (Fin (7 * blockSize n)))) W) (q : ℕ)
+    (hA : SolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = ⌊(blockSize n * τ : ℝ) / (4 * α)⌋₊ - 1} =>
+        matrixRead code (hardGraph (blockSize n) τ M.1))
+      (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
+    (n : ℝ) * √(n * τ / α) / (1000 * (1 + Real.log (n + 1))) ≤ q :=
+  corollary_31_matrix_edges hτ hτn hα hαn code A q hA

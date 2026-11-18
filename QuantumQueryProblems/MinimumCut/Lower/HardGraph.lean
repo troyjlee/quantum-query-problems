@@ -1,0 +1,146 @@
+import QuantumQueryProblems.MinimumCut.Oracle
+import Mathlib.Data.Nat.Choose.Basic
+
+set_option linter.style.header false
+set_option linter.unusedSectionVars false
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
+
+/-!
+# The hard graphs of the lower bound
+
+[AL, Section 6.2, proof of Theorem 29]. Fix a block size `b` (the paper's `n`), a weight
+`τ ∈ ℕ`, and a Boolean matrix `M : Fin b × Fin b → Bool`, with `|M|` ones. The graph `G_M`
+(`hardGraph b τ M`) has `7b` vertices in seven blocks `L, R, K, X, Y, A, B` of size `b`. The base
+graph `G₀` has weight-`τ` cliques on `L ∪ X ∪ Y`, on `R ∪ A ∪ B` and on `K`, and a weight-`τ`
+matching between `R` and `K` (here `rᵢ kᵢ` for `2i < b`, which is `b/2` edges for even `b`).
+For each `M(i, j) = 1`, the weight-`τ` edges `xᵢ yⱼ` and `aⱼ bᵢ` are replaced by the weight-`1`
+edges `xᵢ aⱼ` and `yⱼ bᵢ`.
+
+The vertex set is `Fin (7b)` with the paper's labels, shifted to start at `0`: `xᵢ = 4i`,
+`yᵢ = 4i + 1`, `aᵢ = 4i + 2`, `bᵢ = 4i + 3` for `i < b`, then `L = [4b, 5b)`, `R = [5b, 6b)` and
+`K = [6b, 7b)` (`vtx`; `blk` and `idx` decode a label). The ordered adjacency array is with
+respect to these labels.
+
+The swaps preserve every degree (`deg_hardGraph_eq`), so the degrees are public, and the number
+of edges, `2 binom(3b, 2) + binom(b, 2) + b/2 = Θ(b²)` (`card_edges_hardGraph`). Every weight is
+`0`, `1` or `τ` (`hardW_mem`).
+
+## Main definitions
+
+* `Block`, `vtx b P i`, `blk v`, `idx v`.
+* `blockW`, `hardW b τ M`, `hardGraph b τ M`.
+-/
+
+namespace QuantumQueryProblems.MinimumCut.Lower
+
+open Finset
+
+/-- The seven blocks of the hard graph. -/
+inductive Block
+  | X | Y | A | B | L | R | K
+  deriving DecidableEq, Repr
+
+variable {b : ℕ}
+
+/-- **The vertex `i` of block `P`**, labelled as in [AL, proof of Theorem 29] (from `0`):
+`xᵢ = 4i`, `yᵢ = 4i + 1`, `aᵢ = 4i + 2`, `bᵢ = 4i + 3`, `L = [4b, 5b)`, `R = [5b, 6b)`,
+`K = [6b, 7b)`. -/
+def vtx (b : ℕ) : Block → Fin b → Fin (7 * b)
+  | .X, i => ⟨4 * i, by have := i.isLt; omega⟩
+  | .Y, i => ⟨4 * i + 1, by have := i.isLt; omega⟩
+  | .A, i => ⟨4 * i + 2, by have := i.isLt; omega⟩
+  | .B, i => ⟨4 * i + 3, by have := i.isLt; omega⟩
+  | .L, i => ⟨4 * b + i, by have := i.isLt; omega⟩
+  | .R, i => ⟨5 * b + i, by have := i.isLt; omega⟩
+  | .K, i => ⟨6 * b + i, by have := i.isLt; omega⟩
+
+/-- The block of a label. -/
+def blk (v : Fin (7 * b)) : Block :=
+  if (v : ℕ) < 4 * b then
+    match (v : ℕ) % 4 with
+    | 0 => .X
+    | 1 => .Y
+    | 2 => .A
+    | _ => .B
+  else if (v : ℕ) < 5 * b then .L
+  else if (v : ℕ) < 6 * b then .R
+  else .K
+
+/-- The index of a label within its block. -/
+def idx (v : Fin (7 * b)) : Fin b :=
+  if h : (v : ℕ) < 4 * b then ⟨v / 4, by omega⟩
+  else if h' : (v : ℕ) < 5 * b then ⟨v - 4 * b, by omega⟩
+  else if h'' : (v : ℕ) < 6 * b then ⟨v - 5 * b, by omega⟩
+  else ⟨v - 6 * b, by have := v.isLt; omega⟩
+
+theorem blk_vtx (P : Block) (i : Fin b) : blk (vtx b P i) = P := by
+  sorry
+
+theorem idx_vtx (P : Block) (i : Fin b) : idx (vtx b P i) = i := by
+  sorry
+
+theorem vtx_blk_idx (v : Fin (7 * b)) : vtx b (blk v) (idx v) = v := by
+  sorry
+
+/-- **The weight between two distinct vertices**, by blocks and indices: `τ` inside a block, between
+`L` and `X ∪ Y` and between `R` and `A ∪ B`; `xᵢ yⱼ` and `aⱼ bᵢ` weigh `τ` if `M(i, j) = 0`;
+`xᵢ aⱼ` and `yⱼ bᵢ` weigh `1` if `M(i, j) = 1`; `rᵢ kᵢ` weighs `τ` for `2i < b`; all other pairs
+weigh `0`. -/
+def blockW (b τ : ℕ) (M : Fin b × Fin b → Bool) : Block → Fin b → Block → Fin b → ℚ
+  | .X, _, .X, _ | .Y, _, .Y, _ | .A, _, .A, _ | .B, _, .B, _ => τ
+  | .L, _, .L, _ | .R, _, .R, _ | .K, _, .K, _ => τ
+  | .L, _, .X, _ | .X, _, .L, _ | .L, _, .Y, _ | .Y, _, .L, _ => τ
+  | .R, _, .A, _ | .A, _, .R, _ | .R, _, .B, _ | .B, _, .R, _ => τ
+  | .X, i, .Y, j | .Y, j, .X, i => if M (i, j) then 0 else τ
+  | .A, j, .B, i | .B, i, .A, j => if M (i, j) then 0 else τ
+  | .X, i, .A, j | .A, j, .X, i => if M (i, j) then 1 else 0
+  | .Y, j, .B, i | .B, i, .Y, j => if M (i, j) then 1 else 0
+  | .R, i, .K, j | .K, j, .R, i => if i = j ∧ 2 * (i : ℕ) < b then τ else 0
+  | _, _, _, _ => 0
+
+theorem blockW_symm (b τ : ℕ) (M : Fin b × Fin b → Bool) (P : Block) (i : Fin b) (Q : Block)
+    (j : Fin b) : blockW b τ M P i Q j = blockW b τ M Q j P i := by
+  cases P <;> cases Q <;> rfl
+
+theorem blockW_nonneg (b τ : ℕ) (M : Fin b × Fin b → Bool) (P : Block) (i : Fin b) (Q : Block)
+    (j : Fin b) : 0 ≤ blockW b τ M P i Q j := by
+  cases P <;> cases Q <;> simp only [blockW] <;> (try split_ifs) <;> norm_num
+
+/-- **The weights of `G_M`**: `0` on the diagonal, `blockW` between distinct vertices. -/
+def hardW (b τ : ℕ) (M : Fin b × Fin b → Bool) (u v : Fin (7 * b)) : ℚ :=
+  if u = v then 0 else blockW b τ M (blk u) (idx u) (blk v) (idx v)
+
+/-- **The hard graph `G_M`** [AL, proof of Theorem 29]. -/
+def hardGraph (b τ : ℕ) (M : Fin b × Fin b → Bool) : WGraph (Fin (7 * b)) where
+  w := hardW b τ M
+  symm u v := by
+    unfold hardW
+    by_cases h : u = v
+    · simp [h]
+    · simp only [h, Ne.symm h, ↓reduceIte, blockW_symm]
+  loopless v := by simp [hardW]
+  nonneg u v := by
+    unfold hardW
+    split_ifs
+    · exact le_rfl
+    · exact blockW_nonneg _ _ _ _ _ _ _
+
+/-- **Weights in `{1, τ}`** [AL, Theorem 29]: every weight of `G_M` is `0`, `1` or `τ`. -/
+theorem hardW_mem (b τ : ℕ) (M : Fin b × Fin b → Bool) (u v : Fin (7 * b)) :
+    hardW b τ M u v = 0 ∨ hardW b τ M u v = 1 ∨ hardW b τ M u v = τ := by
+  sorry
+
+/-- **The degrees are public**: the swaps preserve the degree of every vertex, so it does not
+depend on `M` (for `τ ≥ 1`). -/
+theorem deg_hardGraph_eq {τ : ℕ} (hτ : 1 ≤ τ) (M M' : Fin b × Fin b → Bool) (v : Fin (7 * b)) :
+    (hardGraph b τ M).deg v = (hardGraph b τ M').deg v := by
+  sorry
+
+/-- **The number of edges** [AL, Theorem 29: `m ∈ Ω(n²)`]: for `τ ≥ 1` and even `b`, `G_M` has
+`2 binom(3b, 2) + binom(b, 2) + b/2` edges. -/
+theorem card_edges_hardGraph {τ : ℕ} (hτ : 1 ≤ τ) (hb : 2 ∣ b) (M : Fin b × Fin b → Bool) :
+    (hardGraph b τ M).edges.card = 2 * (3 * b).choose 2 + b.choose 2 + b / 2 := by
+  sorry
+
+end QuantumQueryProblems.MinimumCut.Lower
