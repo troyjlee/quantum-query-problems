@@ -1,0 +1,97 @@
+import QuantumQueryComplexity.Test.AxiomSupport
+import QuantumQueryProblems.MinimumCut
+
+/-!
+# Axiom audit: minimum cut
+
+Compiled by the default build (target `QuantumQueryProblemsChecks`), and run directly on
+every CI run:
+
+    lake env lean --trust=0 QuantumQueryProblems/Test/MinimumCutAxioms.lean
+
+Every declaration of the eight modules under `QuantumQueryProblems/MinimumCut/` may depend only on
+`propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check,
+including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no
+declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.MinimumCut` only
+imports these modules and declares nothing.)
+
+The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pins are the results
+of [AL] formalized so far: weighted graphs, cuts and the three outputs (Section 2.1); the adjacency
+matrix, adjacency array and ordered adjacency array readings and the uniqueness of the sorted
+table (Sections 2.3 and 6.1); Theorem 27 (exact counting) and Lemma 28 (support recovery) with
+their adversary matrices; the transfer of adversary bounds through readings that query one bit at
+a time; the hard graphs `G_M` (labels, weights, public degrees, number of edges), their special
+cuts, Lemma 30 and the minimum and approximate minimum cuts under the promises; the locality of
+the ordered adjacency array and of the adjacency matrix of `G_M`; and the endpoints: Theorem 29
+(value, shore, approximate cut edges, the family, the query-complexity form) and Corollary 31
+(adjacency arrays; the adjacency matrix directly and in the paper's form with `log n`).
+-/
+
+open QuantumQueryComplexity.AxiomAudit
+
+#audit_axioms_of_modules [
+    QuantumQueryProblems.MinimumCut.Basic,
+    QuantumQueryProblems.MinimumCut.Oracle,
+    QuantumQueryProblems.MinimumCut.Lower.Counting,
+    QuantumQueryProblems.MinimumCut.Lower.Transfer,
+    QuantumQueryProblems.MinimumCut.Lower.HardGraph,
+    QuantumQueryProblems.MinimumCut.Lower.CutClassification,
+    QuantumQueryProblems.MinimumCut.Lower.OrderedArray,
+    QuantumQueryProblems.MinimumCut.Lower.Main]
+  pins [
+    QuantumQueryProblems.MinimumCut.cutWeight_eq_sum_cutEdges,
+    QuantumQueryProblems.MinimumCut.cutWeight_compl,
+    QuantumQueryProblems.MinimumCut.cutEdges_compl,
+    QuantumQueryProblems.MinimumCut.minCut_le,
+    QuantumQueryProblems.MinimumCut.exists_isMinShore,
+    QuantumQueryProblems.MinimumCut.isMinShore_iff,
+    QuantumQueryProblems.MinimumCut.isMinShore_compl,
+    QuantumQueryProblems.MinimumCut.IsMinShore.isApproxMinShore,
+    QuantumQueryProblems.MinimumCut.isSortedTable_sortedTable,
+    QuantumQueryProblems.MinimumCut.IsSortedTable.eq_sortedTable,
+    QuantumQueryProblems.MinimumCut.Lower.countGamma_norm_ge,
+    QuantumQueryProblems.MinimumCut.Lower.countGamma_mask_le,
+    QuantumQueryProblems.MinimumCut.Lower.theorem_27,
+    QuantumQueryProblems.MinimumCut.Lower.isAdvMatrixOn_johnsonGamma,
+    QuantumQueryProblems.MinimumCut.Lower.johnsonGamma_norm_ge,
+    QuantumQueryProblems.MinimumCut.Lower.johnsonGamma_mask_le,
+    QuantumQueryProblems.MinimumCut.Lower.lemma_28,
+    QuantumQueryProblems.MinimumCut.Lower.rectDOn_of_isLocal,
+    QuantumQueryProblems.MinimumCut.Lower.advDOn_of_isLocal,
+    QuantumQueryProblems.MinimumCut.Lower.le_of_computes_rect_local,
+    QuantumQueryProblems.MinimumCut.Lower.le_of_computes_local,
+    QuantumQueryProblems.MinimumCut.Lower.computesWithErrorOn_postcomp_of_solves,
+    QuantumQueryProblems.MinimumCut.Lower.vtx_blk_idx,
+    QuantumQueryProblems.MinimumCut.Lower.hardW_mem,
+    QuantumQueryProblems.MinimumCut.Lower.deg_hardGraph_eq,
+    QuantumQueryProblems.MinimumCut.Lower.card_edges_hardGraph,
+    QuantumQueryProblems.MinimumCut.Lower.cutWeight_shoreLXY,
+    QuantumQueryProblems.MinimumCut.Lower.cutWeight_shoreK,
+    QuantumQueryProblems.MinimumCut.Lower.cutWeight_shoreLXYK,
+    QuantumQueryProblems.MinimumCut.Lower.edgeDecode_cutEdges_shoreLXY,
+    QuantumQueryProblems.MinimumCut.Lower.lemma_30,
+    QuantumQueryProblems.MinimumCut.Lower.isMinShore_iff_of_hw_succ,
+    QuantumQueryProblems.MinimumCut.Lower.minCut_of_hw_succ,
+    QuantumQueryProblems.MinimumCut.Lower.isMinShore_iff_of_hw_pred,
+    QuantumQueryProblems.MinimumCut.Lower.minCut_of_hw_pred,
+    QuantumQueryProblems.MinimumCut.Lower.isApproxMinShore_iff_of_hw,
+    QuantumQueryProblems.MinimumCut.Lower.isLocal_orderedRead,
+    QuantumQueryProblems.MinimumCut.Lower.isLocal_matrixRead,
+    QuantumQueryProblems.MinimumCut.Lower.value_lower_of_isLocal,
+    QuantumQueryProblems.MinimumCut.Lower.shore_lower_of_isLocal,
+    QuantumQueryProblems.MinimumCut.Lower.edges_lower_of_isLocal,
+    QuantumQueryProblems.MinimumCut.Lower.theorem_29_family,
+    QuantumQueryProblems.MinimumCut.Lower.theorem_29_value,
+    QuantumQueryProblems.MinimumCut.Lower.theorem_29_shore,
+    QuantumQueryProblems.MinimumCut.Lower.theorem_29_edges,
+    QuantumQueryProblems.MinimumCut.Lower.theorem_29_value_qQuery,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_array_value,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_array_shore,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_array_edges,
+    QuantumQueryProblems.MinimumCut.Lower.matrix_value_lower,
+    QuantumQueryProblems.MinimumCut.Lower.matrix_shore_lower,
+    QuantumQueryProblems.MinimumCut.Lower.matrix_edges_lower,
+    QuantumQueryProblems.MinimumCut.Lower.matrix_value_qQuery,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_value,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_shore,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_edges]

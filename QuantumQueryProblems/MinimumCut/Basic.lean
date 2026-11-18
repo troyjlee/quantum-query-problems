@@ -127,15 +127,42 @@ variable (G : WGraph V)
 `w(Δ(S)) = ∑_{e ∈ Δ(S)} w(e)`. -/
 theorem cutWeight_eq_sum_cutEdges (S : Finset V) :
     cutWeight G S = ∑ e ∈ cutEdges G S, G.wPair e := by
-  sorry
+  classical
+  unfold cutWeight cutEdges
+  rw [← Finset.sum_product']
+  refine Finset.sum_bij_ne_zero (fun p _ _ => s(p.1, p.2)) ?_ ?_ ?_ ?_
+  · rintro ⟨u, v⟩ hp hne
+    rw [Finset.mem_product] at hp
+    simp only [WGraph.edges, Finset.mem_filter, Finset.mem_univ, true_and, WGraph.wPair_mk]
+    exact ⟨lt_of_le_of_ne (G.nonneg u v) (Ne.symm hne), u, hp.1, v, hp.2, rfl⟩
+  · rintro ⟨a, b⟩ ha _ ⟨c, d⟩ hc _ h
+    rw [Finset.mem_product] at ha hc
+    simp only [Sym2.eq_iff] at h
+    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rfl
+    · exact absurd ha.1 (Finset.mem_compl.1 hc.2)
+  · intro e he _
+    simp only [WGraph.edges, Finset.mem_filter, Finset.mem_univ, true_and] at he
+    obtain ⟨_, u, hu, v, hv, rfl⟩ := he
+    exact ⟨(u, v), Finset.mem_product.2 ⟨hu, hv⟩, by simp_all [ne_of_gt], rfl⟩
+  · intro p _ _
+    rfl
 
 /-- `S` and `Sᶜ` have the same cut weight. -/
 theorem cutWeight_compl (S : Finset V) : cutWeight G Sᶜ = cutWeight G S := by
-  sorry
+  unfold cutWeight
+  rw [compl_compl, Finset.sum_comm]
+  exact Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => G.symm v u
 
 /-- `S` and `Sᶜ` have the same cut. -/
 theorem cutEdges_compl (S : Finset V) : cutEdges G Sᶜ = cutEdges G S := by
-  sorry
+  ext e
+  simp only [cutEdges, Finset.mem_filter, compl_compl]
+  constructor
+  · rintro ⟨he, u, hu, v, hv, rfl⟩
+    exact ⟨he, v, hv, u, hu, Sym2.eq_swap⟩
+  · rintro ⟨he, u, hu, v, hv, rfl⟩
+    exact ⟨he, v, hv, u, hu, Sym2.eq_swap⟩
 
 /-- Cut weights are nonnegative. -/
 theorem cutWeight_nonneg (S : Finset V) : 0 ≤ cutWeight G S :=
@@ -143,24 +170,53 @@ theorem cutWeight_nonneg (S : Finset V) : 0 ≤ cutWeight G S :=
 
 /-- `λ(G)` is at most the weight of every cut. -/
 theorem minCut_le {S : Finset V} (hS : IsShore S) : minCut G ≤ cutWeight G S := by
-  sorry
+  have hm : S ∈ univ.filter (IsShore (V := V)) := by simpa using hS
+  unfold minCut
+  rw [dite_eq_left ⟨S, hm⟩]
+  exact Finset.inf'_le _ hm
 
 /-- With at least two vertices some shore attains `λ(G)`. -/
 theorem exists_isMinShore (hV : 2 ≤ Fintype.card V) : ∃ S, IsMinShore G S := by
-  sorry
+  obtain ⟨a, b, hab⟩ := Fintype.exists_pair_of_one_lt_card hV
+  have hne : (univ.filter (IsShore (V := V))).Nonempty := by
+    refine ⟨{a}, ?_⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨Finset.singleton_nonempty a, b, by simp [Ne.symm hab]⟩
+  obtain ⟨S, hS, hSe⟩ := Finset.exists_mem_eq_inf' hne (cutWeight G)
+  refine ⟨S, (Finset.mem_filter.1 hS).2, fun T hT => ?_⟩
+  rw [← hSe]
+  exact Finset.inf'_le _ (by simpa using hT)
 
 /-- A minimum-cut shore is a shore of weight `λ(G)`. -/
 theorem isMinShore_iff (S : Finset V) :
     IsMinShore G S ↔ IsShore S ∧ cutWeight G S = minCut G := by
-  sorry
+  constructor
+  · intro hS
+    refine ⟨hS.1, le_antisymm ?_ (minCut_le G hS.1)⟩
+    have hm : S ∈ univ.filter (IsShore (V := V)) := by simpa using hS.1
+    have hne : (univ.filter (IsShore (V := V))).Nonempty := ⟨S, hm⟩
+    obtain ⟨T, hT, hTe⟩ := Finset.exists_mem_eq_inf' hne (cutWeight G)
+    unfold minCut
+    rw [dite_eq_left hne, hTe]
+    exact hS.2 T (Finset.mem_filter.1 hT).2
+  · rintro ⟨hS, he⟩
+    exact ⟨hS, fun T hT => he ▸ minCut_le G hT⟩
 
 /-- The complement of a minimum-cut shore is a minimum-cut shore. -/
 theorem isMinShore_compl {S : Finset V} (hS : IsMinShore G S) : IsMinShore G Sᶜ := by
-  sorry
+  refine ⟨⟨hS.1.2, by simpa using hS.1.1⟩, fun T hT => ?_⟩
+  rw [cutWeight_compl]
+  exact hS.2 T hT
 
 /-- For `α ≥ 1`, a minimum-cut shore is `α`-approximate. -/
 theorem IsMinShore.isApproxMinShore {S : Finset V} (hS : IsMinShore G S) {α : ℝ} (hα : 1 ≤ α) :
     IsApproxMinShore G α S := by
-  sorry
+  obtain ⟨hS1, he⟩ := (isMinShore_iff G S).1 hS
+  refine ⟨hS1, ?_⟩
+  rw [he]
+  have hm : (0 : ℝ) ≤ minCut G := by
+    rw [← he]
+    exact_mod_cast cutWeight_nonneg G S
+  exact le_mul_of_one_le_left hm hα
 
 end QuantumQueryProblems.MinimumCut
