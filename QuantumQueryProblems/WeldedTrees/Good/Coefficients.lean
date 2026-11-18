@@ -9,6 +9,12 @@ import QuantumQueryProblems.WeldedTrees.Good.Space
 `4 m |B| / N ≤ 1/2`, i.e. `8 m |B| ≤ 2^n` (`N = 2^n`). The parameter range is that of the
 endpoints: `16 ≤ n`, `2 ≤ ℓ ≤ n − 4`.
 
+Since `|V_bd| = 9 · 2^{n − ℓ − 1}` in this range, (56) needs `36 m ≤ 2^ℓ`: it is the smallness
+condition `m ε_ℓ = O(1)` of (49), so these lemmas say something only for `ℓ` large compared with
+`log m` (e.g. `n = 25`, `ℓ = 12` allows `m ≤ 24 = 2(6 + 6)`, the record budget of one query; for
+`ℓ = 2` they are vacuous). The later milestones discharge (56) and the lifting condition at
+`m ≤ 2(6q + 6)`, also for enlarged boundaries.
+
 **Lemma 4.3** (free-vertex estimates). Fix the fixed data `W^fix_u` of a vertex `u` (as that of a
 reference assignment `ϕ₀`) and the assignment outside the component of `u` (`FixedEv`; by
 independence of the components this is the paper's conditioning on `W^fix_u` alone), and suppose

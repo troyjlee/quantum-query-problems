@@ -287,8 +287,9 @@ theorem isDbOf_iff_isIso {H : AbsForest n m} {H' : AbsForest n m'} {ϕ : Fin m �
   sorry
 
 /-- **[WT26, Observation 4.2]**: on vectors supported on valid assignments and invariant under
-`Aut(H)`, the map to databases multiplies the squared norm by `|Aut(H)|`; so
-`|γϕ⟩/√|Aut(H)| ↦ |I_ϕ⟩` is an isometry on invariant vectors. -/
+`Aut(H)`, the map to databases multiplies the squared norm by `|Aut(H)|`. So on that subspace
+`dbMap / √|Aut(H)|` is an isometry, sending the normalized orbit sum
+`(1/√|Aut(H)|) ∑_{γ ∈ Aut(H)} |ϕ ∘ γ⟩` to `|I_ϕ⟩`. -/
 theorem observation_4_2 (H : AbsForest n m) (ξ : EuclideanSpace ℂ ((Fin m → Pt n) × X))
     (hsupp : ∀ p, ξ p ≠ 0 → Valid ℓ H p.1)
     (hinv : ∀ γ ∈ aut H, ∀ ϕ x, ξ (ϕ ∘ γ, x) = ξ (ϕ, x)) :
