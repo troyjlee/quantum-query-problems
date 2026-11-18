@@ -45,9 +45,12 @@ any function of `W^fix_a` and the outside (`weldDecomp_orthogonal`); and it is u
 support of `μ` (`weldDecomp_unique`). Values are vectors (`ℂ^X`).
 
 **Lemma 4.5** (bounded lifting). For `ξ ∈ S` orthogonal to `ker(Π^{inj}|_S)`,
-`‖(1 − Π^{inj}) ξ‖² ≤ 32 (n + 1) m³/N ‖ξ‖²` (`lemma_4_5`; summing the coincidence bounds (59)
-`O((n + 1) m_i / N)` and (60) `O(1/N)` over the pairs by (58)). If `64 (n + 1) m³ ≤ N`, every
-`η ∈ Π^{inj} S` has a unique preimage `ξ ∈ S ∩ ker(Π^{inj}|_S)^⊥`, and `‖ξ‖² ≤ 2 ‖η‖²`
+`‖(1 − Π^{inj}) ξ‖² ≤ 32 (n + 1) m³/N ‖ξ‖²` (`lemma_4_5`). The paper sums its coincidence bounds
+(59) `O((n + 1) m_i / N)` and (60) `O(1/N)` over the pairs by (58). The Lean proof uses weaker
+per-pair factors, which suffice for the stated bound: `32 (n + 1) m / N` for a pair in one
+component (the total size `m` in place of `m_i`) and `32 m / N` for a pair across components, so
+each of the at most `m²` ordered pairs costs at most `32 (n + 1) m / N`. If `64 (n + 1) m³ ≤ N`,
+every `η ∈ Π^{inj} S` has a unique preimage `ξ ∈ S ∩ ker(Π^{inj}|_S)^⊥`, and `‖ξ‖² ≤ 2 ‖η‖²`
 (`lemma_4_5_lift`). These hold for every element of the coefficient space, not only for
 generators, and for every algorithm register `X`.
 
@@ -58,10 +61,11 @@ towards `u`, fixed parents in `V_weld`); total mass, point masses (`4/N`), survi
 leaves. Lemma 4.4: a coefficient function is split into functions of single fixed data by a linear
 right inverse of `(h_u) ↦ ∑_u h_u(W_u)` acting only on the component (so the other components'
 coefficient spaces are kept), then split by the vertex of the tree component closest to the root
-and corrected by fiber averages with subtree weights, by induction on the depth. Lemma 4.5: each
-ordered pair costs at most `32 (n + 1) m / N` (Cauchy–Schwarz over at most `m` orthogonal terms of
-the Lemma 4.4 decomposition); in a pair across components the part where `a` is fixed is split by
-the value of `ϕ a` and decomposed in the component of `b`.
+and corrected by fiber averages with subtree weights, by induction on the depth. Lemma 4.5: a
+pair in one component costs at most `32 (n + 1) m / N` (Cauchy–Schwarz over at most `m` orthogonal
+terms of the Lemma 4.4 decomposition, `l45_pair_same`); a pair across components costs at most
+`32 m / N` (`l45_pair_diff`: the part where `a` is fixed is split by the value of `ϕ a` and
+decomposed in the component of `b`).
 -/
 
 noncomputable section

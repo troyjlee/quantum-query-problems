@@ -53,6 +53,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.WordOracle,
     QuantumQueryProblems.WeldedTrees.Basic,
     QuantumQueryProblems.WeldedTrees.Graph,
+    QuantumQueryProblems.WeldedTrees.Heap,
     QuantumQueryProblems.WeldedTrees.Oracle,
     QuantumQueryProblems.WeldedTrees.Distributions,
     QuantumQueryProblems.WeldedTrees.Paths,

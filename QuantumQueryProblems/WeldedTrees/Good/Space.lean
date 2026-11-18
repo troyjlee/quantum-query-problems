@@ -38,9 +38,11 @@ represented by the vector `(ϕ, x) ↦ √(μ(ϕ)) f(ϕ)(x)` of `ℓ²(assignmen
 **Databases of assignments** [WT26, Observation 4.2]. `dbMap ℓ H X` sends `|ϕ, x⟩` to `|x, I_ϕ⟩`
 for valid `ϕ` (positive reference weight and injective, `Valid`) and to `0` otherwise. Two valid
 assignments give the same database exactly when they differ by an isomorphism of forests
-(`isDbOf_iff_isIso`), so on vectors invariant under `Aut(H)` (`aut`), `dbMap` multiplies norms by
-`√|Aut(H)|` (`observation_4_2`). Renaming by an automorphism maps the coefficient spaces to
-each other (`rename_mem_coefSub`), and the good space is the span of the images
+(`isDbOf_iff_isIso`), so on vectors supported on valid assignments and invariant under `Aut(H)`
+(`aut`), `dbMap` multiplies norms by `√|Aut(H)|` (`observation_4_2`; without the support
+condition this fails, since `dbMap` vanishes on invalid assignments). Renaming by an
+automorphism maps the coefficient spaces to each other (`rename_mem_coefSub`), and the good space
+is the span of the images
 `dbMap(coefSub ℓ H B F X)` over the forests with at most `t` records and all boundary patterns
 (`goodSpaceW_eq_iSup`, the description of `G_B(t)` by coefficient functions in
 [WT26, Section 4.1]). The databases represented by non-isomorphic forests are disjoint, and the
@@ -936,30 +938,6 @@ private theorem cross_exists_ptVert_of_slot {x : Pt n} {α : Color}
   · rename_i v hv
     exact ⟨v, hv⟩
 
-private theorem cross_loc_lt (v : SVert n) : v.loc < treeSize n := by
-  have := v.isLt
-  unfold SVert.loc
-  split_ifs with h
-  · exact h
-  · unfold SVert.InT1 at h
-    omega
-
-private theorem cross_depth_le (v : SVert n) : v.depth ≤ n := by
-  have h := cross_loc_lt v
-  have h2 : v.loc + 1 < 2 ^ (n + 1) := by
-    have := Nat.one_le_two_pow (n := n + 1)
-    unfold treeSize at h
-    omega
-  exact Nat.lt_succ_iff.mp (Nat.log_lt_of_lt_pow (by omega) h2)
-
-/-- A structural vertex lies in `T₁` exactly when its column is at most `n`. -/
-private theorem cross_inT1_iff_col_le (v : SVert n) : v.InT1 ↔ v.col ≤ n := by
-  have := cross_depth_le v
-  unfold SVert.col
-  split_ifs with h
-  · exact iff_of_true h this
-  · exact iff_of_false h (by omega)
-
 /-- An abstract edge of an assignment of positive weight has a nonzero kernel factor. -/
 private theorem cross_kappa_ne_zero {H : AbsForest n m} {ϕ : Fin m → Pt n}
     (hpos : 0 < refWeight ℓ H ϕ) {u v : Fin m} {α : Color} (huv : H.nb u α = some v) :
@@ -1070,10 +1048,10 @@ private theorem cross_not_hasCrossing {B : Finset (Pt n)} (hB : bdPts n ℓ ⊆ 
     exact hbd r hr c (har.symm.trans hac) h hcB
   simp only [treeComp, Finset.mem_filter, Finset.mem_univ, true_and] at hra hrc
   obtain ⟨s', hs', hs'1⟩ := cross_inT1_of_reachable hpos (hra.symm.trans hrc) ha
-    ((cross_inT1_iff_col_le s₁).2 (by omega))
+    ((SVert.InT1_iff_col s₁).2 (by omega))
   rw [hc, Option.some.injEq] at hs'
   subst hs'
-  have := (cross_inT1_iff_col_le s₂).1 hs'1
+  have := (SVert.InT1_iff_col s₂).1 hs'1
   omega
 
 /-- A canonical good vector vanishes at the databases with a crossing. -/

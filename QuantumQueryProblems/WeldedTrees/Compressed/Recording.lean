@@ -1,4 +1,5 @@
 import QuantumQueryProblems.WeldedTrees.Compressed.Bridge
+import QuantumQueryProblems.WeldedTrees.Heap
 import QuantumQueryProblems.WeldedTrees.Verifier
 import QuantumQueryProblems.WeldedTrees.PermOracle.AssignmentTest
 
@@ -194,301 +195,6 @@ def ShortStruct (ℓ q : ℕ) (πL : Equiv.Perm (Fin (labelMax n))) (p : List (C
 
 /-! ### The short branch: edge assignments and crossings -/
 
-/-- `treeSize n = 2 * 2^n - 1`, in a form usable by `omega`. -/
-private theorem wg_treeSize_eq (n : ℕ) : treeSize n = 2 * 2 ^ n - 1 := by
-  unfold treeSize; rw [pow_succ]; ring_nf
-
-/-- The heap index in `T₁`. -/
-private theorem wg_loc_of_InT1 {v : SVert n} (h : v.InT1) : v.loc = v := by
-  simp [SVert.loc, h]
-
-/-- The heap index in `T₂`. -/
-private theorem wg_loc_of_not_InT1 {v : SVert n} (h : ¬ v.InT1) : v.loc = v - treeSize n := by
-  simp [SVert.loc, h]
-
-/-- The heap index is below `treeSize n`. -/
-private theorem wg_loc_lt (v : SVert n) : v.loc < treeSize n := by
-  have := v.2
-  by_cases h : v.InT1
-  · rw [wg_loc_of_InT1 h]; exact h
-  · rw [wg_loc_of_not_InT1 h]; simp only [SVert.InT1] at h; omega
-
-/-- A vertex is determined by its tree and its heap index. -/
-private theorem wg_ext {v w : SVert n} (h1 : v.InT1 ↔ w.InT1) (h2 : v.loc = w.loc) : v = w := by
-  have hv := v.2
-  have hw := w.2
-  apply Fin.ext
-  by_cases hv1 : v.InT1
-  · have hw1 := h1.1 hv1
-    rw [wg_loc_of_InT1 hv1, wg_loc_of_InT1 hw1] at h2
-    exact h2
-  · have hw1 : ¬ w.InT1 := fun h => hv1 (h1.2 h)
-    rw [wg_loc_of_not_InT1 hv1, wg_loc_of_not_InT1 hw1] at h2
-    simp only [SVert.InT1] at hv1 hw1
-    omega
-
-/-- `atLoc` stays in the same tree and has the requested heap index. -/
-private theorem wg_atLoc (v : SVert n) {u : ℕ} (hu : u < treeSize n) :
-    ((v.atLoc u).InT1 ↔ v.InT1) ∧ (v.atLoc u).loc = u := by
-  by_cases h : v.InT1
-  · have e : v.atLoc u = ⟨u, by omega⟩ := by simp [SVert.atLoc, hu, h]
-    have h' : (v.atLoc u).InT1 := by rw [e]; exact hu
-    refine ⟨iff_of_true h' h, ?_⟩
-    rw [wg_loc_of_InT1 h', e]
-  · have e : v.atLoc u = ⟨treeSize n + u, by omega⟩ := by simp [SVert.atLoc, hu, h]
-    have h' : ¬ (v.atLoc u).InT1 := by rw [e]; simp [SVert.InT1]
-    refine ⟨iff_of_false h' h, ?_⟩
-    rw [wg_loc_of_not_InT1 h', e]
-    simp
-
-/-- `swapSide` flips the tree. -/
-private theorem wg_swapSide_InT1 (v : SVert n) : v.swapSide.InT1 ↔ ¬ v.InT1 := by
-  have := v.2
-  by_cases h : v.InT1
-  · have e : v.swapSide = ⟨v + treeSize n, by unfold SVert.InT1 at h; omega⟩ := by
-      simp [SVert.swapSide, h]
-    rw [e]; simp only [SVert.InT1] at h ⊢; omega
-  · have e : v.swapSide = ⟨v - treeSize n, by omega⟩ := by simp [SVert.swapSide, h]
-    rw [e]; simp only [SVert.InT1] at h ⊢; omega
-
-/-- `swapSide` keeps the heap index. -/
-private theorem wg_swapSide_loc (v : SVert n) : v.swapSide.loc = v.loc := by
-  have := v.2
-  by_cases h : v.InT1
-  · have e : v.swapSide = ⟨v + treeSize n, by unfold SVert.InT1 at h; omega⟩ := by
-      simp [SVert.swapSide, h]
-    have h' : ¬ v.swapSide.InT1 := by rw [wg_swapSide_InT1]; exact not_not.2 h
-    rw [wg_loc_of_not_InT1 h', wg_loc_of_InT1 h, e]
-    simp
-  · have e : v.swapSide = ⟨v - treeSize n, by omega⟩ := by simp [SVert.swapSide, h]
-    have h' : v.swapSide.InT1 := by rw [wg_swapSide_InT1]; exact h
-    rw [wg_loc_of_InT1 h', wg_loc_of_not_InT1 h, e]
-
-/-- `swapSide` is an involution. -/
-private theorem wg_swapSide_swapSide (v : SVert n) : v.swapSide.swapSide = v :=
-  wg_ext (by rw [wg_swapSide_InT1, wg_swapSide_InT1, not_not])
-    (by rw [wg_swapSide_loc, wg_swapSide_loc])
-
-/-- `swapSide` keeps leaves. -/
-private theorem wg_swapSide_IsLeaf (v : SVert n) : v.swapSide.IsLeaf ↔ v.IsLeaf := by
-  simp only [SVert.IsLeaf, SVert.depth, wg_swapSide_loc]
-
-/-- `swapSide` keeps the parent color. -/
-private theorem wg_swapSide_parentColor (v : SVert n) :
-    v.swapSide.parentColor = v.parentColor := by
-  simp only [SVert.parentColor, wg_swapSide_loc]
-
-/-- A vertex is not a leaf iff both of its children are in range. -/
-private theorem wg_not_leaf_iff (v : SVert n) : ¬ v.IsLeaf ↔ 2 * v.loc + 2 < treeSize n := by
-  have hl := wg_loc_lt v
-  have ht := wg_treeSize_eq n
-  have h2 : 2 ^ (n + 1) = 2 * 2 ^ n := by rw [pow_succ]; ring
-  have hle : v.depth < n + 1 := by
-    unfold SVert.depth
-    exact Nat.log_lt_of_lt_pow (by omega) (by omega)
-  unfold SVert.IsLeaf
-  constructor
-  · intro h
-    have hd : v.depth < n := by omega
-    unfold SVert.depth at hd
-    have := Nat.lt_pow_of_log_lt (by norm_num) hd
-    omega
-  · intro h hd
-    have : Nat.log 2 (v.loc + 1) < n := by
-      apply Nat.log_lt_of_lt_pow (by omega)
-      omega
-    unfold SVert.depth at hd
-    omega
-
-/-- The recursion of `locColor` at a left child. -/
-private theorem wg_locColor_left (u : ℕ) : locColor (2 * u + 1) = locColor u + 1 := by
-  rw [locColor.eq_2]
-  have h1 : 2 * u / 2 = u := by omega
-  have h2 : 2 * u % 2 = 0 := by omega
-  rw [h1, h2]
-  simp
-
-/-- The recursion of `locColor` at a right child. -/
-private theorem wg_locColor_right (u : ℕ) : locColor (2 * u + 2) = locColor u + 2 := by
-  rw [locColor.eq_2]
-  have h1 : (2 * u + 1) / 2 = u := by omega
-  have h2 : (2 * u + 1) % 2 = 1 := by omega
-  rw [h1, h2]
-  simp
-
-/-- Arithmetic of the three colors. -/
-private theorem wg_color_facts (x : Color) :
-    x + 1 ≠ x ∧ x + 2 ≠ x ∧ x + 1 ≠ x + 2 := by
-  revert x; decide
-
-/-- The children of a non-leaf: same tree, heap index `2 loc + 1 + [right]`. -/
-private theorem wg_child {v : SVert n} (hl : ¬ v.IsLeaf) (r : Bool) :
-    ((v.child r).InT1 ↔ v.InT1) ∧ (v.child r).loc = 2 * v.loc + 1 + (if r then 1 else 0) := by
-  have h := (wg_not_leaf_iff v).1 hl
-  exact wg_atLoc v (by split_ifs <;> omega)
-
-/-- The parent of a vertex: same tree, heap index `(loc − 1) / 2`. -/
-private theorem wg_parent?_some {u v : SVert n} (hp : u.parent? = some v) :
-    u.loc ≠ 0 ∧ (v.InT1 ↔ u.InT1) ∧ v.loc = (u.loc - 1) / 2 := by
-  unfold SVert.parent? at hp
-  split_ifs at hp with h
-  have e := Option.some.inj hp
-  subst e
-  have hl := wg_loc_lt u
-  exact ⟨h, wg_atLoc u (by omega)⟩
-
-/-- Characterization of the parent. -/
-private theorem wg_parent?_of {u v : SVert n} (h0 : u.loc ≠ 0) (h1 : v.InT1 ↔ u.InT1)
-    (h2 : v.loc = (u.loc - 1) / 2) : u.parent? = some v := by
-  unfold SVert.parent?
-  have hl := wg_loc_lt u
-  have ha := wg_atLoc u (u := (u.loc - 1) / 2) (by omega)
-  simp only [h0, ↓reduceIte, Option.some.injEq]
-  exact wg_ext (ha.1.trans h1.symm) (ha.2.trans h2.symm)
-
-/-- **The child lemma**: the parent `v` of `u` is not a leaf, and its child of the parent color
-of `u` is `u`. -/
-private theorem wg_parent_some {u v : SVert n} (hp : u.parent? = some v) :
-    ¬ v.IsLeaf ∧ v.child (decide (u.parentColor = v.parentColor + 2)) = u := by
-  obtain ⟨h0, h1, h2⟩ := wg_parent?_some hp
-  have hl := wg_loc_lt u
-  have ht := wg_treeSize_eq n
-  have hvl : ¬ v.IsLeaf := by
-    rw [wg_not_leaf_iff]
-    omega
-  obtain ⟨-, -, c3⟩ := wg_color_facts v.parentColor
-  refine ⟨hvl, ?_⟩
-  rcases Nat.even_or_odd (u.loc - 1) with ⟨k, hk⟩ | ⟨k, hk⟩
-  · have hu : u.loc = 2 * v.loc + 1 := by omega
-    have hc : u.parentColor = v.parentColor + 1 := by
-      simp only [SVert.parentColor, hu, wg_locColor_left]
-    rw [hc]
-    have hch := wg_child hvl false
-    simp only [c3, decide_false]
-    exact wg_ext (hch.1.trans h1) (by rw [hch.2, hu]; simp)
-  · have hu : u.loc = 2 * v.loc + 2 := by omega
-    have hc : u.parentColor = v.parentColor + 2 := by
-      simp only [SVert.parentColor, hu, wg_locColor_right]
-    rw [hc]
-    have hch := wg_child hvl true
-    simp only [decide_true]
-    exact wg_ext (hch.1.trans h1) (by rw [hch.2, hu]; simp)
-
-/-- The parent of a child of a non-leaf is that vertex. -/
-private theorem wg_child_parent? {v : SVert n} (hl : ¬ v.IsLeaf) (r : Bool) :
-    (v.child r).parent? = some v := by
-  obtain ⟨h1, hloc⟩ := wg_child hl r
-  exact wg_parent?_of (by rw [hloc]; omega) h1.symm (by rw [hloc]; split_ifs <;> omega)
-
-/-- A non-root vertex has a parent. -/
-private theorem wg_exists_parent {u : SVert n} (h : ¬ u.IsRoot) : ∃ p, u.parent? = some p := by
-  unfold SVert.IsRoot at h
-  unfold SVert.parent?
-  simp [h]
-
-/-- A vertex with a parent is not a root. -/
-private theorem wg_not_isRoot_of_parent? {u v : SVert n} (hp : u.parent? = some v) :
-    ¬ u.IsRoot :=
-  (wg_parent?_some hp).1
-
-/-- A vertex without a parent is a root. -/
-private theorem wg_isRoot_of_parent?_none {u : SVert n} (hp : u.parent? = none) : u.IsRoot := by
-  by_contra h
-  obtain ⟨p, hp'⟩ := wg_exists_parent h
-  rw [hp] at hp'
-  cases hp'
-
-/-- Every vertex has depth at most `n`. -/
-private theorem wg_depth_le (v : SVert n) : v.depth ≤ n := by
-  have h := wg_loc_lt v
-  have h2 : v.loc + 1 < 2 ^ (n + 1) := by
-    have := Nat.one_le_two_pow (n := n + 1)
-    unfold treeSize at h
-    omega
-  exact Nat.lt_succ_iff.mp (Nat.log_lt_of_lt_pow (by omega) h2)
-
-/-- The parent is one level up. -/
-private theorem wg_depth_parent {u v : SVert n} (hp : u.parent? = some v) :
-    v.depth + 1 = u.depth := by
-  obtain ⟨h0, -, h2⟩ := wg_parent?_some hp
-  unfold SVert.depth
-  rw [h2]
-  have e : (u.loc - 1) / 2 + 1 = (u.loc + 1) / 2 := by omega
-  rw [e, Nat.log_div_base]
-  have : 1 ≤ Nat.log 2 (u.loc + 1) := Nat.le_log_of_pow_le (by norm_num) (by omega)
-  omega
-
-/-- The trees are determined by the columns: `T₁` is columns `[0, n]`, `T₂` columns
-`[n + 1, 2n + 1]`. -/
-private theorem wg_InT1_iff_col (v : SVert n) : v.InT1 ↔ v.col ≤ n := by
-  have := wg_depth_le v
-  by_cases h : v.InT1
-  · simp only [h, SVert.col, ↓reduceIte, true_iff]
-    exact this
-  · simp only [h, SVert.col, ↓reduceIte, false_iff]
-    omega
-
-/-- **Columns along a tree edge**: the parent is one column closer to the root of its tree. -/
-private theorem wg_col_parent {u v : SVert n} (hp : u.parent? = some v) :
-    (v.InT1 ↔ u.InT1) ∧ (u.InT1 → v.col + 1 = u.col) ∧ (¬ u.InT1 → v.col = u.col + 1) := by
-  obtain ⟨-, h1, -⟩ := wg_parent?_some hp
-  have hd := wg_depth_parent hp
-  have hdu := wg_depth_le u
-  refine ⟨h1, fun hu => ?_, fun hu => ?_⟩
-  · have hv := h1.2 hu
-    simp only [SVert.col, hu, hv, ↓reduceIte]
-    omega
-  · have hv : ¬ v.InT1 := fun h => hu (h1.1 h)
-    simp only [SVert.col, hu, hv, ↓reduceIte]
-    omega
-
-/-- The columns of the leaves: `n` in `T₁`, `n + 1` in `T₂`. -/
-private theorem wg_col_leaf {v : SVert n} (hl : v.IsLeaf) :
-    (v.InT1 → v.col = n) ∧ (¬ v.InT1 → v.col = n + 1) := by
-  unfold SVert.IsLeaf at hl
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · simp only [SVert.col, h, ↓reduceIte, hl]
-  · simp only [SVert.col, h, ↓reduceIte, hl]
-    omega
-
-/-- The roots are the entrance and the exit. -/
-private theorem wg_eq_of_isRoot {v : SVert n} (h : v.IsRoot) :
-    v = SVert.entrance ∨ v = SVert.exit := by
-  unfold SVert.IsRoot at h
-  have hv := v.2
-  by_cases h1 : v.InT1
-  · rw [wg_loc_of_InT1 h1] at h
-    left
-    exact Fin.ext h
-  · rw [wg_loc_of_not_InT1 h1] at h
-    simp only [SVert.InT1] at h1
-    right
-    apply Fin.ext
-    simp only [SVert.exit]
-    omega
-
-/-- The entrance is in column `0`. -/
-private theorem wg_col_entrance : (SVert.entrance : SVert n).col = 0 := by
-  have := one_le_treeSize n
-  have h1 : (SVert.entrance : SVert n).InT1 := by
-    simp only [SVert.InT1, SVert.entrance]
-    omega
-  have h2 : (SVert.entrance : SVert n).loc = 0 := by rw [wg_loc_of_InT1 h1]; rfl
-  unfold SVert.col SVert.depth
-  simp only [h1, ↓reduceIte, h2]
-  simp
-
-/-- The exit is in column `2n + 1`. -/
-private theorem wg_col_exit : (SVert.exit : SVert n).col = 2 * n + 1 := by
-  have h1 : ¬ (SVert.exit : SVert n).InT1 := by
-    simp [SVert.InT1, SVert.exit]
-  have h2 : (SVert.exit : SVert n).loc = 0 := by
-    rw [wg_loc_of_not_InT1 h1]
-    simp [SVert.exit]
-  unfold SVert.col SVert.depth
-  simp only [h1, ↓reduceIte, h2]
-  simp
-
 /-- A tree class determined by a tail: its members are non-root vertices of the column and the
 parent color of the tail, and the class color is that parent color. -/
 private theorem wg_tailClass_some {v : SVert n} {b : EdgeClass ℓ}
@@ -535,7 +241,7 @@ private theorem wg_permApplyInv_mem (σe : EdgePerm n ℓ) {b : EdgeClass ℓ} {
 /-- The members of a tree class lie in the tree of the tail (the column fixes the tree). -/
 private theorem wg_InT1_of_tailClass {v w : SVert n} {b : EdgeClass ℓ}
     (h : tailClass n ℓ v = some b) (hw : w ∈ edgeSet n ℓ b) : w.InT1 ↔ v.InT1 := by
-  rw [wg_InT1_iff_col, wg_InT1_iff_col, ((wg_tailClass_some h).2.2 w hw).1]
+  rw [SVert.InT1_iff_col, SVert.InT1_iff_col, ((wg_tailClass_some h).2.2 w hw).1]
 
 /-- **Columns along a step** (C1): `Nb_σ(v, α)` is `v` itself only at a root (for the missing
 color), and otherwise it lies in an adjacent column. -/
@@ -546,13 +252,13 @@ theorem col_nbSV (σe : EdgePerm n ℓ) (v : SVert n) (α : Color) :
   · cases hp : v.parent? with
     | none =>
       left
-      exact ⟨by simp [nbSV, hα, hp], wg_isRoot_of_parent?_none hp⟩
+      exact ⟨by simp [nbSV, hα, hp], SVert.isRoot_of_parent?_none hp⟩
     | some p =>
       cases ht : tailClass n ℓ v with
       | none =>
         have e : nbSV σe v α = p := by simp [nbSV, hα, hp, ht]
         rw [e]
-        obtain ⟨-, h2, h3⟩ := wg_col_parent hp
+        obtain ⟨-, h2, h3⟩ := SVert.col_parent hp
         by_cases h1 : v.InT1
         · exact Or.inr (Or.inl (h2 h1))
         · exact Or.inr (Or.inr (h3 h1))
@@ -560,11 +266,11 @@ theorem col_nbSV (σe : EdgePerm n ℓ) (v : SVert n) (α : Color) :
         obtain ⟨hv, -, hall⟩ := wg_tailClass_some ht
         have hw := wg_permApply_mem σe hv
         obtain ⟨hwc, -, hwr⟩ := hall _ hw
-        obtain ⟨q, hq⟩ := wg_exists_parent hwr
+        obtain ⟨q, hq⟩ := SVert.exists_parent hwr
         have e : nbSV σe v α = q := by simp [nbSV, hα, hp, ht, hq]
         rw [e]
         have hT := wg_InT1_of_tailClass ht hw
-        obtain ⟨-, h2, h3⟩ := wg_col_parent hq
+        obtain ⟨-, h2, h3⟩ := SVert.col_parent hq
         by_cases h1 : v.InT1
         · exact Or.inr (Or.inl ((h2 (hT.2 h1)).trans hwc))
         · exact Or.inr (Or.inr ((h3 (fun h => h1 (hT.1 h))).trans (by rw [hwc])))
@@ -575,19 +281,19 @@ theorem col_nbSV (σe : EdgePerm n ℓ) (v : SVert n) (α : Color) :
         obtain ⟨hw1, hwl, -⟩ := wg_mem_weld.1 (wg_permApply_mem σe hv)
         have e : nbSV σe v α = (permApply σe (.inr α) v).swapSide := by
           simp [nbSV, hα, hl, h1]
-        rw [e, (wg_col_leaf ((wg_swapSide_IsLeaf _).2 hwl)).2
-          (by rw [wg_swapSide_InT1, not_not]; exact hw1), (wg_col_leaf hl).1 h1]
+        rw [e, (SVert.col_leaf ((SVert.swapSide_IsLeaf _).2 hwl)).2
+          (by rw [SVert.swapSide_InT1, not_not]; exact hw1), (SVert.col_leaf hl).1 h1]
         exact Or.inr rfl
       · have hv : v.swapSide ∈ edgeSet n ℓ (.inr α) :=
-          wg_mem_weld.2 ⟨(wg_swapSide_InT1 v).2 h1, (wg_swapSide_IsLeaf v).2 hl,
-            by rw [wg_swapSide_parentColor]; exact Ne.symm hα⟩
+          wg_mem_weld.2 ⟨(SVert.swapSide_InT1 v).2 h1, (SVert.swapSide_IsLeaf v).2 hl,
+            by rw [SVert.swapSide_parentColor]; exact Ne.symm hα⟩
         obtain ⟨hw1, hwl, -⟩ := wg_mem_weld.1 (wg_permApplyInv_mem σe hv)
         have e : nbSV σe v α = permApplyInv σe (.inr α) v.swapSide := by
           simp [nbSV, hα, hl, h1]
-        rw [e, (wg_col_leaf hwl).1 hw1, (wg_col_leaf hl).2 h1]
+        rw [e, (SVert.col_leaf hwl).1 hw1, (SVert.col_leaf hl).2 h1]
         exact Or.inl rfl
-    · have hu := wg_child_parent? hl (decide (α = v.parentColor + 2))
-      obtain ⟨hT, h2, h3⟩ := wg_col_parent hu
+    · have hu := SVert.child_parent? hl (decide (α = v.parentColor + 2))
+      obtain ⟨hT, h2, h3⟩ := SVert.col_parent hu
       cases ht : tailClass n ℓ (v.child (decide (α = v.parentColor + 2))) with
       | none =>
         have e : nbSV σe v α = v.child (decide (α = v.parentColor + 2)) := by
@@ -724,11 +430,11 @@ theorem stepAsg_holdsP (π : PermReg (regSize n ℓ)) {a t : SVert n} {α : Colo
         obtain ⟨hv, -, hall⟩ := wg_tailClass_some htc
         have hw := wg_permApply_mem (toInput π).2 hv
         obtain ⟨-, hwχ, hwr⟩ := hall _ hw
-        obtain ⟨q, hq⟩ := wg_exists_parent hwr
+        obtain ⟨q, hq⟩ := SVert.exists_parent hwr
         have e : nbSV (toInput π).2 a a.parentColor = q := by simp [nbSV, hp, htc, hq]
         rw [e] at ht
         subst ht
-        have hch := (wg_parent_some hq).2
+        have hch := (SVert.child_of_parent? hq).2
         rw [hwχ] at hch
         have hs' : mkAsg b false a (permApply (toInput π).2 b a) = some asg := by
           simpa [stepAsg, hp, htc, hch] using hs
@@ -742,7 +448,7 @@ theorem stepAsg_holdsP (π : PermReg (regSize n ℓ)) {a t : SVert n} {α : Colo
         apply wg_holdsP_fwd π hu hv
         have e : nbSV (toInput π).2 a α = (permApply (toInput π).2 (.inr α) a).swapSide := by
           simp [nbSV, hα, hl, h1]
-        rw [← ht, e, wg_swapSide_swapSide]
+        rw [← ht, e, SVert.swapSide_swapSide]
       · have hs' : mkAsg (.inr α) true a.swapSide t = some asg := by
           simpa [stepAsg, hα, hl, h1] using hs
         obtain ⟨hu, hv, rfl⟩ := wg_mkAsg_eq_some hs'
@@ -784,9 +490,9 @@ theorem exists_stepAsg_recEdge (σe : EdgePerm n ℓ) {a t : SVert n} {α : Colo
         have e : nbSV σe a a.parentColor = p := by simp [nbSV, hp, htc]
         rw [e] at ht
         subst ht
-        have hcol := wg_tailClass_none htc (wg_not_isRoot_of_parent? hp)
-        obtain ⟨-, h2, h3⟩ := wg_col_parent hp
-        have hT := wg_InT1_iff_col a
+        have hcol := wg_tailClass_none htc (SVert.not_isRoot_of_parent? hp)
+        obtain ⟨-, h2, h3⟩ := SVert.col_parent hp
+        have hT := SVert.InT1_iff_col a
         by_cases h1 : a.InT1
         · have := h2 h1
           have := hT.1 h1
@@ -798,11 +504,11 @@ theorem exists_stepAsg_recEdge (σe : EdgePerm n ℓ) {a t : SVert n} {α : Colo
         obtain ⟨hv, hcc, hall⟩ := wg_tailClass_some htc
         have hw := wg_permApply_mem σe hv
         obtain ⟨-, hwχ, hwr⟩ := hall _ hw
-        obtain ⟨q, hq⟩ := wg_exists_parent hwr
+        obtain ⟨q, hq⟩ := SVert.exists_parent hwr
         have e : nbSV σe a a.parentColor = q := by simp [nbSV, hp, htc, hq]
         rw [e] at ht
         subst ht
-        have hch := (wg_parent_some hq).2
+        have hch := (SVert.child_of_parent? hq).2
         rw [hwχ] at hch
         refine ⟨⟨b, false, (edgeEquiv n ℓ b).symm ⟨a, hv⟩, (edgeEquiv n ℓ b).symm ⟨_, hw⟩⟩, ?_,
           fun D hD => Or.inl ?_⟩
@@ -817,7 +523,7 @@ theorem exists_stepAsg_recEdge (σe : EdgePerm n ℓ) {a t : SVert n} {α : Colo
           simp [nbSV, hα, hl, h1]
         have hw := wg_permApply_mem σe hv
         have hts : t.swapSide = permApply σe (.inr α) a := by
-          rw [← ht, e, wg_swapSide_swapSide]
+          rw [← ht, e, SVert.swapSide_swapSide]
         rw [← hts] at hw
         refine ⟨⟨.inr α, false, (edgeEquiv n ℓ _).symm ⟨a, hv⟩,
           (edgeEquiv n ℓ _).symm ⟨_, hw⟩⟩, ?_, fun D hD => Or.inl ?_⟩
@@ -825,10 +531,10 @@ theorem exists_stepAsg_recEdge (σe : EdgePerm n ℓ) {a t : SVert n} {α : Colo
           simp [stepAsg, hα, hl, h1]
         · have := wg_recEdge_fwd hv hw hD
           rwa [show classColor (.inr α : EdgeClass ℓ) = α from rfl,
-            wg_edgeHead_weld (wg_mem_weld.1 hw).2.2, wg_swapSide_swapSide] at this
+            wg_edgeHead_weld (wg_mem_weld.1 hw).2.2, SVert.swapSide_swapSide] at this
       · have hv : a.swapSide ∈ edgeSet n ℓ (.inr α) :=
-          wg_mem_weld.2 ⟨(wg_swapSide_InT1 a).2 h1, (wg_swapSide_IsLeaf a).2 hl,
-            by rw [wg_swapSide_parentColor]; exact Ne.symm hα⟩
+          wg_mem_weld.2 ⟨(SVert.swapSide_InT1 a).2 h1, (SVert.swapSide_IsLeaf a).2 hl,
+            by rw [SVert.swapSide_parentColor]; exact Ne.symm hα⟩
         have e : nbSV σe a α = permApplyInv σe (.inr α) a.swapSide := by
           simp [nbSV, hα, hl, h1]
         have hw : t ∈ edgeSet n ℓ (.inr α) := by
@@ -840,20 +546,20 @@ theorem exists_stepAsg_recEdge (σe : EdgePerm n ℓ) {a t : SVert n} {α : Colo
           simp [stepAsg, hα, hl, h1]
         · have := wg_recEdge_inv hv hw hD
           rwa [show classColor (.inr α : EdgeClass ℓ) = α from rfl,
-            wg_edgeHead_weld (wg_mem_weld.1 hv).2.2, wg_swapSide_swapSide] at this
+            wg_edgeHead_weld (wg_mem_weld.1 hv).2.2, SVert.swapSide_swapSide] at this
     · obtain ⟨u, hu⟩ : ∃ u, u = a.child (decide (α = a.parentColor + 2)) := ⟨_, rfl⟩
       have hup : u.parent? = some a := by
         rw [hu]
-        exact wg_child_parent? hl _
+        exact SVert.child_parent? hl _
       cases htc : tailClass n ℓ u with
       | none =>
         exfalso
         have e : nbSV σe a α = u := by simp [nbSV, hα, hl, ← hu, htc]
         rw [e] at ht
         subst ht
-        have hcol := wg_tailClass_none htc (wg_not_isRoot_of_parent? hup)
-        obtain ⟨-, h2, h3⟩ := wg_col_parent hup
-        have hT := wg_InT1_iff_col u
+        have hcol := wg_tailClass_none htc (SVert.not_isRoot_of_parent? hup)
+        obtain ⟨-, h2, h3⟩ := SVert.col_parent hup
+        have hT := SVert.InT1_iff_col u
         by_cases h1 : u.InT1
         · have := h2 h1
           have := hT.1 h1
@@ -1076,14 +782,14 @@ theorem exists_crossing_window (hn : 2 ≤ n) (hℓn : ℓ + 1 ≤ n) {q : ℕ}
     simp at hTb
   -- and it is not the entrance, so it is the exit
   have hvm : v p.length = SVert.exit := by
-    rcases wg_eq_of_isRoot hroot with h | h
+    rcases SVert.eq_of_isRoot hroot with h | h
     · exfalso
       have := hvinj p.length 0 le_rfl (Nat.zero_le _) (h.trans hv0.symm)
       omega
     · exact h
   obtain ⟨i, j, hij, hjm, hci, hcj, hw⟩ := exists_col_window (fun k => (v k).col)
     (m := p.length) (lo := n - ℓ - 1) (hi := n + ℓ + 1) (by omega)
-    (by simp only [hv0, wg_col_entrance]; omega) (by simp only [hvm, wg_col_exit]; omega)
+    (by simp only [hv0, SVert.col_entrance]; omega) (by simp only [hvm, SVert.col_exit]; omega)
     (fun k hk => by rw [← hvs k hk]; exact col_nbSV_le _ _ _)
   refine ⟨v, i, j, hij, hci, hcj, fun k hik hkj => ?_⟩
   have hk1 := hw k hik (by omega)

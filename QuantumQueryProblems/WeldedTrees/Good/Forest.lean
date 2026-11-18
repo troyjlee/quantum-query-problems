@@ -49,10 +49,12 @@ the tree component of `u` removed (for Lemma 4.3).
 
 **Facts used in the proofs.** A slot determines its point and color (`slot_inj`,
 `classColor_of_slot`), and both sides of every permuted edge are slots when `ℓ + 2 ≤ n`
-(`exists_slot`). `κ` is symmetric, its row sums are at most one (`sum_kappa_le_one`) and equal to
-one at the points of `V_mid ∪ V_bd` off `V_bd` (`sum_kappa_eq_one`); a class has at most `2 |E_b|`
-slots (`card_slot_le`), the classes at the weld have at least `N/4` edges
-(`card_edgeSet_of_weldPts`), slots lie in `V_mid ∪ V_bd` (`mem_regionPts_of_slot`), and a non-weld
+(`exists_slot`). `κ` is symmetric and its row sums are at most one (`sum_kappa_le_one`). In the
+endpoint range `16 ≤ n`, `2 ≤ ℓ ≤ n − 4`, the row sums equal one at the points of `V_mid ∪ V_bd`
+off `V_bd` (`sum_kappa_eq_one`; this fails for small `n`: at `n = ℓ = 2` the color-`1` row of
+point `0` is zero) and the classes at the weld have at least `N/4` edges
+(`card_edgeSet_of_weldPts`). A class has at most `2 |E_b|` slots (`card_slot_le`), slots lie in
+`V_mid ∪ V_bd` (`mem_regionPts_of_slot`), and a non-weld
 kernel step stays in one tree (`inT1_iff_of_kappa_ne_zero`). `compWeight ℓ H B F U` is the weight
 of a union `U` of components; `condDist` is the normalized product of the weights of `U` and its
 complement (`condDist_eq_compWeight`). The fixed data is local to the component
@@ -119,245 +121,6 @@ def kappa (ℓ : ℕ) (α : Color) (x y : Pt n) : ℝ :=
   | some s, some s' =>
     if s.1 = s'.1 ∧ s.2.1 ≠ s'.2.1 then ((edgeSet n ℓ s.1).card : ℝ)⁻¹ else 0
   | _, _ => 0
-
-/-! #### Structural facts about `SVert` (private copies of the `Recording.lean` helpers) -/
-
-/-- `treeSize n = 2 * 2^n - 1`, in a form usable by `omega`. -/
-private theorem slot_treeSize_eq (n : ℕ) : treeSize n = 2 * 2 ^ n - 1 := by
-  unfold treeSize; rw [pow_succ]; ring_nf
-
-/-- The heap index in `T₁`. -/
-private theorem slot_loc_of_InT1 {v : SVert n} (h : v.InT1) : v.loc = v := by
-  simp [SVert.loc, h]
-
-/-- The heap index in `T₂`. -/
-private theorem slot_loc_of_not_InT1 {v : SVert n} (h : ¬ v.InT1) : v.loc = v - treeSize n := by
-  simp [SVert.loc, h]
-
-/-- The heap index is below `treeSize n`. -/
-private theorem slot_loc_lt (v : SVert n) : v.loc < treeSize n := by
-  have := v.2
-  by_cases h : v.InT1
-  · rw [slot_loc_of_InT1 h]; exact h
-  · rw [slot_loc_of_not_InT1 h]; simp only [SVert.InT1] at h; omega
-
-/-- A vertex is determined by its tree and its heap index. -/
-private theorem slot_ext {v w : SVert n} (h1 : v.InT1 ↔ w.InT1) (h2 : v.loc = w.loc) : v = w := by
-  have hv := v.2
-  have hw := w.2
-  apply Fin.ext
-  by_cases hv1 : v.InT1
-  · have hw1 := h1.1 hv1
-    rw [slot_loc_of_InT1 hv1, slot_loc_of_InT1 hw1] at h2
-    exact h2
-  · have hw1 : ¬ w.InT1 := fun h => hv1 (h1.2 h)
-    rw [slot_loc_of_not_InT1 hv1, slot_loc_of_not_InT1 hw1] at h2
-    simp only [SVert.InT1] at hv1 hw1
-    omega
-
-/-- `atLoc` stays in the same tree and has the requested heap index. -/
-private theorem slot_atLoc (v : SVert n) {u : ℕ} (hu : u < treeSize n) :
-    ((v.atLoc u).InT1 ↔ v.InT1) ∧ (v.atLoc u).loc = u := by
-  by_cases h : v.InT1
-  · have e : v.atLoc u = ⟨u, by omega⟩ := by simp [SVert.atLoc, hu, h]
-    have h' : (v.atLoc u).InT1 := by rw [e]; exact hu
-    refine ⟨iff_of_true h' h, ?_⟩
-    rw [slot_loc_of_InT1 h', e]
-  · have e : v.atLoc u = ⟨treeSize n + u, by omega⟩ := by simp [SVert.atLoc, hu, h]
-    have h' : ¬ (v.atLoc u).InT1 := by rw [e]; simp [SVert.InT1]
-    refine ⟨iff_of_false h' h, ?_⟩
-    rw [slot_loc_of_not_InT1 h', e]
-    simp
-
-/-- `swapSide` flips the tree. -/
-private theorem slot_swapSide_InT1 (v : SVert n) : v.swapSide.InT1 ↔ ¬ v.InT1 := by
-  have := v.2
-  by_cases h : v.InT1
-  · have e : v.swapSide = ⟨v + treeSize n, by unfold SVert.InT1 at h; omega⟩ := by
-      simp [SVert.swapSide, h]
-    rw [e]; simp only [SVert.InT1] at h ⊢; omega
-  · have e : v.swapSide = ⟨v - treeSize n, by omega⟩ := by simp [SVert.swapSide, h]
-    rw [e]; simp only [SVert.InT1] at h ⊢; omega
-
-/-- `swapSide` keeps the heap index. -/
-private theorem slot_swapSide_loc (v : SVert n) : v.swapSide.loc = v.loc := by
-  have := v.2
-  by_cases h : v.InT1
-  · have e : v.swapSide = ⟨v + treeSize n, by unfold SVert.InT1 at h; omega⟩ := by
-      simp [SVert.swapSide, h]
-    have h' : ¬ v.swapSide.InT1 := by rw [slot_swapSide_InT1]; exact not_not.2 h
-    rw [slot_loc_of_not_InT1 h', slot_loc_of_InT1 h, e]
-    simp
-  · have e : v.swapSide = ⟨v - treeSize n, by omega⟩ := by simp [SVert.swapSide, h]
-    have h' : v.swapSide.InT1 := by rw [slot_swapSide_InT1]; exact h
-    rw [slot_loc_of_InT1 h', slot_loc_of_not_InT1 h, e]
-
-/-- `swapSide` is an involution. -/
-private theorem slot_swapSide_swapSide (v : SVert n) : v.swapSide.swapSide = v :=
-  slot_ext (by rw [slot_swapSide_InT1, slot_swapSide_InT1, not_not])
-    (by rw [slot_swapSide_loc, slot_swapSide_loc])
-
-/-- `swapSide` keeps the depth. -/
-private theorem slot_swapSide_depth (v : SVert n) : v.swapSide.depth = v.depth := by
-  simp only [SVert.depth, slot_swapSide_loc]
-
-/-- `swapSide` keeps the parent color. -/
-private theorem slot_swapSide_parentColor (v : SVert n) :
-    v.swapSide.parentColor = v.parentColor := by
-  simp only [SVert.parentColor, slot_swapSide_loc]
-
-/-- A vertex is not a leaf iff both of its children are in range. -/
-private theorem slot_not_leaf_iff (v : SVert n) : ¬ v.IsLeaf ↔ 2 * v.loc + 2 < treeSize n := by
-  have hl := slot_loc_lt v
-  have ht := slot_treeSize_eq n
-  have h2 : 2 ^ (n + 1) = 2 * 2 ^ n := by rw [pow_succ]; ring
-  have hle : v.depth < n + 1 := by
-    unfold SVert.depth
-    exact Nat.log_lt_of_lt_pow (by omega) (by omega)
-  unfold SVert.IsLeaf
-  constructor
-  · intro h
-    have hd : v.depth < n := by omega
-    unfold SVert.depth at hd
-    have := Nat.lt_pow_of_log_lt (by norm_num) hd
-    omega
-  · intro h hd
-    have : Nat.log 2 (v.loc + 1) < n := by
-      apply Nat.log_lt_of_lt_pow (by omega)
-      omega
-    unfold SVert.depth at hd
-    omega
-
-/-- The recursion of `locColor` at a left child. -/
-private theorem slot_locColor_left (u : ℕ) : locColor (2 * u + 1) = locColor u + 1 := by
-  rw [locColor.eq_2]
-  have h1 : 2 * u / 2 = u := by omega
-  have h2 : 2 * u % 2 = 0 := by omega
-  rw [h1, h2]
-  simp
-
-/-- The recursion of `locColor` at a right child. -/
-private theorem slot_locColor_right (u : ℕ) : locColor (2 * u + 2) = locColor u + 2 := by
-  rw [locColor.eq_2]
-  have h1 : (2 * u + 1) / 2 = u := by omega
-  have h2 : (2 * u + 1) % 2 = 1 := by omega
-  rw [h1, h2]
-  simp
-
-/-- Arithmetic of the three colors. -/
-private theorem slot_color_facts (x : Color) :
-    x + 1 ≠ x ∧ x + 2 ≠ x ∧ x + 1 ≠ x + 2 := by
-  revert x; decide
-
-/-- The children of a non-leaf: same tree, heap index `2 loc + 1 + [right]`. -/
-private theorem slot_child {v : SVert n} (hl : ¬ v.IsLeaf) (r : Bool) :
-    ((v.child r).InT1 ↔ v.InT1) ∧ (v.child r).loc = 2 * v.loc + 1 + (if r then 1 else 0) := by
-  have h := (slot_not_leaf_iff v).1 hl
-  exact slot_atLoc v (by split_ifs <;> omega)
-
-/-- The parent of a vertex: same tree, heap index `(loc − 1) / 2`. -/
-private theorem slot_parent?_some {u v : SVert n} (hp : u.parent? = some v) :
-    u.loc ≠ 0 ∧ (v.InT1 ↔ u.InT1) ∧ v.loc = (u.loc - 1) / 2 := by
-  unfold SVert.parent? at hp
-  split_ifs at hp with h
-  have e := Option.some.inj hp
-  subst e
-  have hl := slot_loc_lt u
-  exact ⟨h, slot_atLoc u (by omega)⟩
-
-/-- Characterization of the parent. -/
-private theorem slot_parent?_of {u v : SVert n} (h0 : u.loc ≠ 0) (h1 : v.InT1 ↔ u.InT1)
-    (h2 : v.loc = (u.loc - 1) / 2) : u.parent? = some v := by
-  unfold SVert.parent?
-  have hl := slot_loc_lt u
-  have ha := slot_atLoc u (u := (u.loc - 1) / 2) (by omega)
-  simp only [h0, ↓reduceIte, Option.some.injEq]
-  exact slot_ext (ha.1.trans h1.symm) (ha.2.trans h2.symm)
-
-/-- The parent `v` of `u` is not a leaf, and its child of the parent color of `u` is `u`. -/
-private theorem slot_parent_some {u v : SVert n} (hp : u.parent? = some v) :
-    ¬ v.IsLeaf ∧ v.child (decide (u.parentColor = v.parentColor + 2)) = u := by
-  obtain ⟨h0, h1, h2⟩ := slot_parent?_some hp
-  have hl := slot_loc_lt u
-  have ht := slot_treeSize_eq n
-  have hvl : ¬ v.IsLeaf := by
-    rw [slot_not_leaf_iff]
-    omega
-  obtain ⟨-, -, c3⟩ := slot_color_facts v.parentColor
-  refine ⟨hvl, ?_⟩
-  rcases Nat.even_or_odd (u.loc - 1) with ⟨k, hk⟩ | ⟨k, hk⟩
-  · have hu : u.loc = 2 * v.loc + 1 := by omega
-    have hc : u.parentColor = v.parentColor + 1 := by
-      simp only [SVert.parentColor, hu, slot_locColor_left]
-    rw [hc]
-    have hch := slot_child hvl false
-    simp only [c3, decide_false]
-    exact slot_ext (hch.1.trans h1) (by rw [hch.2, hu]; simp)
-  · have hu : u.loc = 2 * v.loc + 2 := by omega
-    have hc : u.parentColor = v.parentColor + 2 := by
-      simp only [SVert.parentColor, hu, slot_locColor_right]
-    rw [hc]
-    have hch := slot_child hvl true
-    simp only [decide_true]
-    exact slot_ext (hch.1.trans h1) (by rw [hch.2, hu]; simp)
-
-/-- A non-root vertex has a parent. -/
-private theorem slot_exists_parent {u : SVert n} (h : ¬ u.IsRoot) : ∃ p, u.parent? = some p := by
-  unfold SVert.IsRoot at h
-  unfold SVert.parent?
-  simp [h]
-
-/-- Every vertex has depth at most `n`. -/
-private theorem slot_depth_le (v : SVert n) : v.depth ≤ n := by
-  have h := slot_loc_lt v
-  have h2 : v.loc + 1 < 2 ^ (n + 1) := by
-    have := Nat.one_le_two_pow (n := n + 1)
-    unfold treeSize at h
-    omega
-  exact Nat.lt_succ_iff.mp (Nat.log_lt_of_lt_pow (by omega) h2)
-
-/-- The parent is one level up. -/
-private theorem slot_depth_parent {u v : SVert n} (hp : u.parent? = some v) :
-    v.depth + 1 = u.depth := by
-  obtain ⟨h0, -, h2⟩ := slot_parent?_some hp
-  unfold SVert.depth
-  rw [h2]
-  have e : (u.loc - 1) / 2 + 1 = (u.loc + 1) / 2 := by omega
-  rw [e, Nat.log_div_base]
-  have : 1 ≤ Nat.log 2 (u.loc + 1) := Nat.le_log_of_pow_le (by norm_num) (by omega)
-  omega
-
-/-- `T₁` is columns `[0, n]`, `T₂` columns `[n + 1, 2n + 1]`. -/
-private theorem slot_InT1_iff_col (v : SVert n) : v.InT1 ↔ v.col ≤ n := by
-  have := slot_depth_le v
-  by_cases h : v.InT1
-  · simp only [h, SVert.col, ↓reduceIte, true_iff]
-    exact this
-  · simp only [h, SVert.col, ↓reduceIte, false_iff]
-    omega
-
-/-- Columns along a tree edge: the parent is one column closer to the root of its tree. -/
-private theorem slot_col_parent {u v : SVert n} (hp : u.parent? = some v) :
-    (v.InT1 ↔ u.InT1) ∧ (u.InT1 → v.col + 1 = u.col) ∧ (¬ u.InT1 → v.col = u.col + 1) := by
-  obtain ⟨-, h1, -⟩ := slot_parent?_some hp
-  have hd := slot_depth_parent hp
-  have hdu := slot_depth_le u
-  refine ⟨h1, fun hu => ?_, fun hu => ?_⟩
-  · have hv := h1.2 hu
-    simp only [SVert.col, hu, hv, ↓reduceIte]
-    omega
-  · have hv : ¬ v.InT1 := fun h => hu (h1.1 h)
-    simp only [SVert.col, hu, hv, ↓reduceIte]
-    omega
-
-/-- The columns of the leaves: `n` in `T₁`, `n + 1` in `T₂`. -/
-private theorem slot_col_leaf {v : SVert n} (hl : v.IsLeaf) :
-    (v.InT1 → v.col = n) ∧ (¬ v.InT1 → v.col = n + 1) := by
-  unfold SVert.IsLeaf at hl
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · simp only [SVert.col, h, ↓reduceIte, hl]
-  · simp only [SVert.col, h, ↓reduceIte, hl]
-    omega
 
 /-! #### Points and slots -/
 
@@ -613,36 +376,30 @@ theorem card_slot_le (α : Color) (b : EdgeClass ℓ) :
 
 /-! #### Where slots lie -/
 
-/-- The parent of a child of a non-leaf is that vertex. -/
-private theorem slot_child_parent? {v : SVert n} (hl : ¬ v.IsLeaf) (r : Bool) :
-    (v.child r).parent? = some v := by
-  obtain ⟨h1, hloc⟩ := slot_child hl r
-  exact slot_parent?_of (by rw [hloc]; omega) h1.symm (by rw [hloc]; split_ifs <;> omega)
-
 /-- The child of color `α ≠ χ(v)` has parent color `α`. -/
 private theorem slot_child_parentColor {v : SVert n} (hl : ¬ v.IsLeaf) {α : Color}
     (hα : α ≠ v.parentColor) : (v.child (decide (α = v.parentColor + 2))).parentColor = α := by
-  have hloc := (slot_child hl (decide (α = v.parentColor + 2))).2
+  have hloc := (SVert.child_spec hl (decide (α = v.parentColor + 2))).2
   change locColor (v.child (decide (α = v.parentColor + 2))).loc = α
   rw [hloc]
   by_cases hr : α = v.parentColor + 2
-  · simp only [hr, decide_true, ↓reduceIte, slot_locColor_right]
+  · simp only [hr, decide_true, ↓reduceIte, locColor_right]
     rfl
-  · simp only [hr, decide_false, Bool.false_eq_true, ↓reduceIte, add_zero, slot_locColor_left]
+  · simp only [hr, decide_false, Bool.false_eq_true, ↓reduceIte, add_zero, locColor_left]
     have key : ∀ a x : Color, a ≠ x → a ≠ x + 2 → x + 1 = a := by decide
     exact key α v.parentColor hα hr
 
 /-- A child and its parent have different parent colors. -/
 private theorem slot_parentColor_ne_of_parent? {u v : SVert n} (hp : u.parent? = some v) :
     u.parentColor ≠ v.parentColor := by
-  obtain ⟨h0, -, h2⟩ := slot_parent?_some hp
-  obtain ⟨c1, c2, -⟩ := slot_color_facts v.parentColor
+  obtain ⟨h0, -, h2⟩ := SVert.parent?_spec hp
+  obtain ⟨c1, c2, -⟩ := color_add_ne v.parentColor
   rcases Nat.even_or_odd (u.loc - 1) with ⟨k, hk⟩ | ⟨k, hk⟩
   · have hu : u.loc = 2 * v.loc + 1 := by omega
-    simp only [SVert.parentColor, hu, slot_locColor_left]
+    simp only [SVert.parentColor, hu, locColor_left]
     exact c1
   · have hu : u.loc = 2 * v.loc + 2 := by omega
-    simp only [SVert.parentColor, hu, slot_locColor_right]
+    simp only [SVert.parentColor, hu, locColor_right]
     exact c2
 
 /-- A vertex in a column strictly between `0` and `2n + 1` is not a root. -/
@@ -711,7 +468,7 @@ private theorem slot_tree_vert {x : Pt n} {α : Color} {k : Fin (2 * ℓ + 1)} {
   · simp only [Bool.false_eq_true, ↓reduceIte] at hvt
     exact Or.inl hvt
   · simp only [↓reduceIte] at hvt
-    obtain ⟨p, hp⟩ := slot_exists_parent hr
+    obtain ⟨p, hp⟩ := SVert.exists_parent hr
     unfold edgeHead at hvt
     rw [ite_eq_left hα, hp] at hvt
     rw [hvt]
@@ -730,16 +487,16 @@ private theorem slot_weld_vert {x : Pt n} {α α' : Color} {h : Bool}
   cases h
   · simp only [Bool.false_eq_true, ↓reduceIte] at hvt
     subst hvt
-    exact ⟨hmem.2.1, Or.inl ((slot_col_leaf hmem.2.1).1 hmem.1)⟩
+    exact ⟨hmem.2.1, Or.inl ((SVert.col_leaf hmem.2.1).1 hmem.1)⟩
   · simp only [↓reduceIte] at hvt
     unfold edgeHead at hvt
     rw [ite_eq_right hα] at hvt
     subst hvt
     have hl : t.swapSide.IsLeaf := by
       unfold SVert.IsLeaf
-      rw [slot_swapSide_depth]
+      rw [SVert.swapSide_depth]
       exact hmem.2.1
-    exact ⟨hl, Or.inr ((slot_col_leaf hl).2 (by rw [slot_swapSide_InT1, not_not]; exact hmem.1))⟩
+    exact ⟨hl, Or.inr ((SVert.col_leaf hl).2 (by rw [SVert.swapSide_InT1, not_not]; exact hmem.1))⟩
 
 /-- **Slots lie in `V_mid ∪ V_bd`.** -/
 theorem mem_regionPts_of_slot {x : Pt n} {α : Color} (hs : slot (ℓ := ℓ) x α ≠ none) :
@@ -752,7 +509,7 @@ theorem mem_regionPts_of_slot {x : Pt n} {α : Color} (hs : slot (ℓ := ℓ) x 
   · obtain ⟨t, -, -, h1, h2, -, hvt⟩ := slot_tree_vert hs' hv
     rcases hvt with rfl | hp
     · omega
-    · obtain ⟨-, h3, h4⟩ := slot_col_parent hp
+    · obtain ⟨-, h3, h4⟩ := SVert.col_parent hp
       by_cases hT : t.InT1
       · have := h3 hT
         omega
@@ -773,10 +530,10 @@ theorem inT1_iff_of_kappa_ne_zero {α : Color} {x y : Pt n} (hk : kappa ℓ α x
           (u.InT1 ↔ (k : ℕ) + (n - ℓ) ≤ n) := by
       intro z h e u hz hu
       obtain ⟨t, -, hk, -, -, -, hut⟩ := slot_tree_vert hz hu
-      rw [hk, ← slot_InT1_iff_col]
+      rw [hk, ← SVert.InT1_iff_col]
       rcases hut with rfl | hp
       · exact Iff.rfl
-      · exact (slot_col_parent hp).1
+      · exact (SVert.col_parent hp).1
     rw [key x h e v hx hv, key y (!h) e' w hy hw']
   · refine absurd ⟨?_, ?_⟩ hw
     · obtain ⟨-, hc⟩ := slot_weld_vert hx hv
@@ -799,7 +556,7 @@ theorem card_edgeSet_of_weldPts (hn : 16 ≤ n) (_hℓ2 : 2 ≤ ℓ) (_hℓn : �
   obtain ⟨v, hv, hcol⟩ := hx
   rcases b with ⟨k, α'⟩ | α'
   · obtain ⟨t, -, hk, -, -, hα', hvt⟩ := slot_tree_vert hs hv
-    have hdv := slot_depth_le v
+    have hdv := SVert.depth_le v
     have hleaf : v.IsLeaf := by
       unfold SVert.IsLeaf
       by_cases hT : v.InT1
@@ -810,7 +567,7 @@ theorem card_edgeSet_of_weldPts (hn : 16 ≤ n) (_hℓ2 : 2 ≤ ℓ) (_hℓn : �
     obtain rfl : v = t := by
       rcases hvt with h1 | h1
       · exact h1
-      · exact absurd hleaf (slot_parent_some h1).1
+      · exact absurd hleaf (SVert.child_of_parent? h1).1
     have hsub : (Finset.univ.filter fun w : SVert n =>
         decide w.InT1 = decide v.InT1 ∧ w.depth = n ∧ w.parentColor = α') ⊆
           edgeSet n ℓ (.inl (k, α')) := by
@@ -841,7 +598,7 @@ theorem exists_ptVert_of_val_ne_zero (hn : 2 ≤ n) {v : SVert n} (hv : (v : ℕ
     ∃ x : Pt n, ptVert x = some v := by
   have h1 : 2 ^ (n + 2) ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have h2 : 2 ^ (n + 2) = 4 * 2 ^ n := by rw [pow_add]; ring
-  have h3 := slot_treeSize_eq n
+  have h3 := treeSize_eq_two_mul_pow n
   have h4 := v.isLt
   have h5 : labelMax n = 2 ^ (2 * n) := rfl
   refine ⟨⟨v - 1, by omega⟩, ?_⟩
@@ -857,7 +614,7 @@ private theorem slot_val_ne_zero_of_not_isRoot {v : SVert n} (hr : ¬ v.IsRoot) 
     unfold SVert.InT1
     have := one_le_treeSize n
     omega
-  exact hr (by unfold SVert.IsRoot; rw [slot_loc_of_InT1 hT, h0])
+  exact hr (by unfold SVert.IsRoot; rw [SVert.loc_of_InT1 hT, h0])
 
 /-- **Every side of every permuted edge is a slot**, when no permuted edge touches the entrance
 (`ℓ + 2 ≤ n`): the tail (`h = false`) and the head (`h = true`) of the edge `e` of class `b` are
@@ -889,17 +646,17 @@ theorem exists_slot (hℓ : ℓ + 2 ≤ n) (b : EdgeClass ℓ) (h : Bool)
     · refine ⟨t, slot_val_ne_zero_of_not_isRoot hr, ?_, hb⟩
       unfold edgeAt
       rw [ite_eq_left hχ.symm, ite_eq_right hr]
-    · obtain ⟨p, hp⟩ := slot_exists_parent hr
-      obtain ⟨hpl, hpc⟩ := slot_parent_some hp
+    · obtain ⟨p, hp⟩ := SVert.exists_parent hr
+      obtain ⟨hpl, hpc⟩ := SVert.child_of_parent? hp
       refine ⟨p, fun h0 => ?_, ?_, hb⟩
       · have hT : p.InT1 := by
           unfold SVert.InT1
           have := one_le_treeSize n
           omega
         have hpd : p.col = 0 := by
-          have hl0 : p.loc = 0 := by rw [slot_loc_of_InT1 hT, h0]
+          have hl0 : p.loc = 0 := by rw [SVert.loc_of_InT1 hT, h0]
           simp [SVert.col, hT, SVert.depth, hl0]
-        obtain ⟨h1, h2, -⟩ := slot_col_parent hp
+        obtain ⟨h1, h2, -⟩ := SVert.col_parent hp
         have := h2 (h1.1 hT)
         omega
       · unfold edgeAt
@@ -919,18 +676,18 @@ theorem exists_slot (hℓ : ℓ + 2 ≤ n) (b : EdgeClass ℓ) (h : Bool)
         omega
       · unfold edgeAt
         rw [ite_eq_right (Ne.symm hχ), ite_eq_left hl, ite_eq_left hT]
-    · have hT' : ¬ t.swapSide.InT1 := by rw [slot_swapSide_InT1, not_not]; exact hT
+    · have hT' : ¬ t.swapSide.InT1 := by rw [SVert.swapSide_InT1, not_not]; exact hT
       have hl' : t.swapSide.IsLeaf := by
         unfold SVert.IsLeaf
-        rw [slot_swapSide_depth]
+        rw [SVert.swapSide_depth]
         exact hl
       refine ⟨t.swapSide, fun h0 => hT' ?_, ?_, hb⟩
       · unfold SVert.InT1
         have := one_le_treeSize n
         omega
       · unfold edgeAt
-        rw [slot_swapSide_parentColor, ite_eq_right (Ne.symm hχ), ite_eq_left hl',
-          ite_eq_right hT', slot_swapSide_swapSide]
+        rw [SVert.swapSide_parentColor, ite_eq_right (Ne.symm hχ), ite_eq_left hl',
+          ite_eq_right hT', SVert.swapSide_swapSide]
 
 /-- Every color gives a slot at a point strictly inside the middle columns. -/
 private theorem slot_exists_of_col (hℓ : ℓ ≤ n) {x : Pt n} {v : SVert n}
@@ -963,27 +720,27 @@ private theorem slot_exists_of_col (hℓ : ℓ ≤ n) {x : Pt n} {v : SVert n}
         · unfold edgeAt
           rw [ite_eq_right hα, ite_eq_left hl, ite_eq_right hT]
         · unfold edgeClassAt
-          rw [slot_swapSide_parentColor, ite_eq_right hα]
+          rw [SVert.swapSide_parentColor, ite_eq_right hα]
         · simp only [edgeSet, Finset.mem_filter, Finset.mem_univ, true_and]
-          refine ⟨by rw [slot_swapSide_InT1]; exact hT, ?_, ?_⟩
+          refine ⟨by rw [SVert.swapSide_InT1]; exact hT, ?_, ?_⟩
           · unfold SVert.IsLeaf
-            rw [slot_swapSide_depth]
+            rw [SVert.swapSide_depth]
             exact hl
-          · rw [slot_swapSide_parentColor]
+          · rw [SVert.swapSide_parentColor]
             exact Ne.symm hα
-    · have hcp := slot_child_parent? hl (decide (α = v.parentColor + 2))
+    · have hcp := SVert.child_parent? hl (decide (α = v.parentColor + 2))
       have hχ := slot_child_parentColor hl hα
-      obtain ⟨hTT, hc1, hc2⟩ := slot_col_parent hcp
+      obtain ⟨hTT, hc1, hc2⟩ := SVert.col_parent hcp
       have hcr : ¬ (v.child (decide (α = v.parentColor + 2))).IsRoot := by
         intro hr'
         unfold SVert.IsRoot at hr'
-        rw [(slot_child hl _).2] at hr'
+        rw [(SVert.child_spec hl _).2] at hr'
         omega
       have hcol : n - ℓ ≤ (v.child (decide (α = v.parentColor + 2))).col ∧
           (v.child (decide (α = v.parentColor + 2))).col ≤ n + ℓ := by
         by_cases hT : (v.child (decide (α = v.parentColor + 2))).InT1
         · have := hc1 hT
-          have := (slot_InT1_iff_col _).1 hT
+          have := (SVert.InT1_iff_col _).1 hT
           omega
         · have := hc2 hT
           omega
