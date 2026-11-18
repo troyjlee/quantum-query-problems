@@ -75,7 +75,7 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   components and fixed data, and the reference distributions (`Forest`); descriptions, canonical
   good vectors, the good space and its projector, `Π_Cross Π^{good}_t = 0`, Observation 4.2 and the
   description by coefficient functions (`Space`); Lemmas 4.3–4.5 with explicit constants
-  (`Coefficients`). Statements only (milestone WT4, under review).
+  (`Coefficients`); milestone WT4.
 * The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/Main`): Theorem 4.1 and Theorem 1.1,
   constant success and the worst case. Statements only (milestone WT0); the proofs come in later
   milestones.

@@ -10,8 +10,8 @@ every CI run:
     lake env lean --trust=0 QuantumQueryProblems/Test/WeldedTreesAxioms.lean
 
 Every declaration of the model modules, of the WT7 modules and of the P2–P4 modules
-(`Operator`, `PermOracle/*`), of the WT2 modules (`Compressed/*`) and of the WT3 modules
-(`PostQuery`, `Verifier`, `Compressed/Recording`) under
+(`Operator`, `PermOracle/*`), of the WT2 modules (`Compressed/*`), of the WT3 modules
+(`PostQuery`, `Verifier`, `Compressed/Recording`) and of the WT4 modules (`Good/*`) under
 `QuantumQueryProblems/WeldedTrees/` may depend only on
 `propext`, `Classical.choice` and
 `Quot.sound`, transitively. Any other axiom fails the check, including `sorryAx`,
@@ -39,7 +39,12 @@ bounds `|L| ≤ 2q`, `|C| ≤ q`), and Lemma 3.8 with explicit local terms, cons
 Milestone WT3 adds classical post-queries as an algorithm, loop erasure, the one-sided guarantee of
 Algorithm 3.9, the verifiers and the color recovery as algorithms with `7q + 3` queries, the
 purification over `D_prod`, the recorded crossing of an accepted short output, Theorem 3.12 and
-the long-output bound.
+the long-output bound. Milestone WT4 adds the good space of [WT26] Section 4.1: the structure of
+the kernel `κ` (slots, row sums, large classes at the weld), the product form of the conditional
+reference distribution, the empty start, monotonicity, compatibility with the size projectors and
+algorithm steps, (53) `Π_Cross Π^{good}_t = 0`, the database facts and Observation 4.2, renaming,
+the description of the good space by coefficient functions, and Lemmas 4.3–4.5 with explicit
+constants.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -65,7 +70,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Compressed.Bridge,
     QuantumQueryProblems.WeldedTrees.PostQuery,
     QuantumQueryProblems.WeldedTrees.Verifier,
-    QuantumQueryProblems.WeldedTrees.Compressed.Recording]
+    QuantumQueryProblems.WeldedTrees.Compressed.Recording,
+    QuantumQueryProblems.WeldedTrees.Good.Forest,
+    QuantumQueryProblems.WeldedTrees.Good.Space,
+    QuantumQueryProblems.WeldedTrees.Good.Coefficients]
   pins [
     QuantumQueryProblems.WeldedTrees.wordOracleMap_involutive,
     QuantumQueryProblems.WeldedTrees.wordOracleMat_mem_unitaryGroup,
@@ -144,4 +152,35 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Compressed.hasCrossing_of_holdsD,
     QuantumQueryProblems.WeldedTrees.Compressed.short_le,
     QuantumQueryProblems.WeldedTrees.Compressed.theorem_3_12,
-    QuantumQueryProblems.WeldedTrees.Compressed.longAccept_le]
+    QuantumQueryProblems.WeldedTrees.Compressed.longAccept_le,
+    QuantumQueryProblems.WeldedTrees.Good.AbsForest.card_le_two_mul_records,
+    QuantumQueryProblems.WeldedTrees.Good.slot_inj,
+    QuantumQueryProblems.WeldedTrees.Good.exists_slot,
+    QuantumQueryProblems.WeldedTrees.Good.sum_kappa_eq_one,
+    QuantumQueryProblems.WeldedTrees.Good.card_edgeSet_of_weldPts,
+    QuantumQueryProblems.WeldedTrees.Good.condDist_eq_compWeight,
+    QuantumQueryProblems.WeldedTrees.Good.fixedData_congr,
+    QuantumQueryProblems.WeldedTrees.Good.empty_mem_goodSpace,
+    QuantumQueryProblems.WeldedTrees.Good.goodSpace_mono,
+    QuantumQueryProblems.WeldedTrees.Good.goodVec_supportedOn,
+    QuantumQueryProblems.WeldedTrees.Good.goodProjW_slice,
+    QuantumQueryProblems.WeldedTrees.Good.goodProjW_comm_size,
+    QuantumQueryProblems.WeldedTrees.Good.diagProj_size_comp_goodProjW,
+    QuantumQueryProblems.WeldedTrees.Good.algStep_mem_goodSpaceW,
+    QuantumQueryProblems.WeldedTrees.Good.crossProj_comp_goodProjW,
+    QuantumQueryProblems.WeldedTrees.Good.existsUnique_isDbOf,
+    QuantumQueryProblems.WeldedTrees.Good.totalSize_of_isDbOf,
+    QuantumQueryProblems.WeldedTrees.Good.isDbOf_iff_isIso,
+    QuantumQueryProblems.WeldedTrees.Good.observation_4_2,
+    QuantumQueryProblems.WeldedTrees.Good.diagProj_shape_mem_goodSpaceW,
+    QuantumQueryProblems.WeldedTrees.Good.rename_mem_coefSub,
+    QuantumQueryProblems.WeldedTrees.Good.goodSpaceW_eq_iSup,
+    QuantumQueryProblems.WeldedTrees.Good.fixedEv_iff,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_3_point,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_3_coin_one,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_3_coin,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_4,
+    QuantumQueryProblems.WeldedTrees.Good.weldDecomp_orthogonal,
+    QuantumQueryProblems.WeldedTrees.Good.weldDecomp_unique,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_5,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_5_lift]
