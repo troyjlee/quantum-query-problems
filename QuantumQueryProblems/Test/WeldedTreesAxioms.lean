@@ -10,7 +10,8 @@ every CI run:
     lake env lean --trust=0 QuantumQueryProblems/Test/WeldedTreesAxioms.lean
 
 Every declaration of the model modules, of the WT7 modules and of the P2–P4 modules
-(`Operator`, `PermOracle/*`) and of the WT2 modules (`Compressed/*`) under
+(`Operator`, `PermOracle/*`), of the WT2 modules (`Compressed/*`) and of the WT3 modules
+(`PostQuery`, `Verifier`, `Compressed/Recording`) under
 `QuantumQueryProblems/WeldedTrees/` may depend only on
 `propext`, `Classical.choice` and
 `Quot.sound`, transitively. Any other axiom fails the check, including `sorryAx`,
@@ -35,6 +36,10 @@ record levels, (46) and Lemma 3.11. Milestone WT2 adds the compressed welded tre
 register transport, `Nb_C`, the recording operators and `cpWT` (Definition 3.4), Observation 3.5,
 the exact oracle `cpWT^` (Definition 3.6) with Observation 3.7 (intertwining and the sharp record
 bounds `|L| ≤ 2q`, `|C| ≤ q`), and Lemma 3.8 with explicit local terms, constants and locality.
+Milestone WT3 adds classical post-queries as an algorithm, loop erasure, the one-sided guarantee of
+Algorithm 3.9, the verifiers and the color recovery as algorithms with `7q + 3` queries, the
+purification over `D_prod`, the recorded crossing of an accepted short output, Theorem 3.12 and
+the long-output bound.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -57,7 +62,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Compressed.Basic,
     QuantumQueryProblems.WeldedTrees.Compressed.Ordinary,
     QuantumQueryProblems.WeldedTrees.Compressed.Exact,
-    QuantumQueryProblems.WeldedTrees.Compressed.Bridge]
+    QuantumQueryProblems.WeldedTrees.Compressed.Bridge,
+    QuantumQueryProblems.WeldedTrees.PostQuery,
+    QuantumQueryProblems.WeldedTrees.Verifier,
+    QuantumQueryProblems.WeldedTrees.Compressed.Recording]
   pins [
     QuantumQueryProblems.WeldedTrees.wordOracleMap_involutive,
     QuantumQueryProblems.WeldedTrees.wordOracleMat_mem_unitaryGroup,
@@ -122,4 +130,18 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Compressed.bridge_identity,
     QuantumQueryProblems.WeldedTrees.Compressed.lemma_3_8,
     QuantumQueryProblems.WeldedTrees.Compressed.Tdiff_inner_eq_zero,
-    QuantumQueryProblems.WeldedTrees.Compressed.Tdiff_inner_congr]
+    QuantumQueryProblems.WeldedTrees.Compressed.Tdiff_inner_congr,
+    QuantumQueryProblems.WeldedTrees.exists_postQuery,
+    QuantumQueryProblems.WeldedTrees.isWalk_loopEraseL,
+    QuantumQueryProblems.WeldedTrees.isColoredWalk_loopErase,
+    QuantumQueryProblems.WeldedTrees.verAccept_of_isColoredWalk,
+    QuantumQueryProblems.WeldedTrees.longAccept_of_isWalk,
+    QuantumQueryProblems.WeldedTrees.exists_verifier,
+    QuantumQueryProblems.WeldedTrees.exists_longVerifier,
+    QuantumQueryProblems.WeldedTrees.exists_colorRecovery,
+    QuantumQueryProblems.WeldedTrees.Compressed.avgWordSuccessProb_Dprod,
+    QuantumQueryProblems.WeldedTrees.Compressed.holdsP_of_shortAccept,
+    QuantumQueryProblems.WeldedTrees.Compressed.hasCrossing_of_holdsD,
+    QuantumQueryProblems.WeldedTrees.Compressed.short_le,
+    QuantumQueryProblems.WeldedTrees.Compressed.theorem_3_12,
+    QuantumQueryProblems.WeldedTrees.Compressed.longAccept_le]

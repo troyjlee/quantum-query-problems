@@ -62,12 +62,12 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   the oracle with its permutations in registers (`Basic`); the ordinary compressed oracle `cpWT` of
   Definition 3.4 (`Ordinary`); the five-call oracle, Observation 3.5, the exact oracle `cpWT^` of
   Definition 3.6 and Observation 3.7 (`Exact`); Lemma 3.8 (`Bridge`); milestone WT2.
-* Path verification and the recording bridge (milestone WT3, statements only, under review):
+* Path verification and the recording bridge:
   classical queries after an algorithm, as an algorithm (`PostQuery`, generic); loop erasure,
   the verifier of Algorithm 3.9 with its one-sided guarantee, the verifiers and the color recovery
   for label-only outputs as algorithms with `7q + 3` queries (`Verifier`); the recorded graph,
   crossings, Algorithm 3.10 and Theorem 3.12, and the relaxed long-output bound
-  (`Compressed/Recording`).
+  (`Compressed/Recording`); milestone WT3.
 * The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/Main`): Theorem 4.1 and Theorem 1.1,
   constant success and the worst case. Statements only (milestone WT0); the proofs come in later
   milestones.
