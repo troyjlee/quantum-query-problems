@@ -19,6 +19,9 @@ import QuantumQueryProblems.WeldedTrees.Compressed.Bridge
 import QuantumQueryProblems.WeldedTrees.PostQuery
 import QuantumQueryProblems.WeldedTrees.Verifier
 import QuantumQueryProblems.WeldedTrees.Compressed.Recording
+import QuantumQueryProblems.WeldedTrees.Good.Forest
+import QuantumQueryProblems.WeldedTrees.Good.Space
+import QuantumQueryProblems.WeldedTrees.Good.Coefficients
 import QuantumQueryProblems.WeldedTrees.Lower.Main
 
 /-!
@@ -68,6 +71,11 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   for label-only outputs as algorithms with `7q + 3` queries (`Verifier`); the recorded graph,
   crossings, Algorithm 3.10 and Theorem 3.12, and the relaxed long-output bound
   (`Compressed/Recording`); milestone WT3.
+* The good space (`Good/`): abstract colored forests with partial labels, their placements, tree
+  components and fixed data, and the reference distributions (`Forest`); descriptions, canonical
+  good vectors, the good space and its projector, `Π_Cross Π^{good}_t = 0`, Observation 4.2 and the
+  description by coefficient functions (`Space`); Lemmas 4.3–4.5 with explicit constants
+  (`Coefficients`). Statements only (milestone WT4, under review).
 * The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/Main`): Theorem 4.1 and Theorem 1.1,
   constant success and the worst case. Statements only (milestone WT0); the proofs come in later
   milestones.
