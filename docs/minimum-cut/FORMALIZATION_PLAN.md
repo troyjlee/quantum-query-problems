@@ -1,9 +1,9 @@
 # Minimum cut quantum query formalization plan
 
-Prepared 2026-11-18. Status (2026-11-18): the lower-bound statements (MC0 shared layer,
-MC1, MC2) are written with `sorry` for review; see
-[Lower-bound statements](#lower-bound-statements-for-review) for the decisions they fix.
-No proofs of substance yet, and no upper-bound work.
+Prepared 2026-11-18. Status (2026-11-18): the lower bounds (MC0 shared layer, MC1, MC2) are
+proved: Theorem 27, Lemma 28, Lemma 30, Theorem 29 and Corollary 31, with the statements approved
+at `043f81e` (see [Lower-bound statements](#lower-bound-statements-for-review) for the decisions
+they fix, and [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md)). No upper-bound work yet.
 
 Formalize the query upper bounds of Theorem 19 and Proposition 14, and the lower
 bounds of Theorem 29 and Corollary 31, in Simon Apers and Troy Lee, *Quantum
@@ -284,8 +284,9 @@ The hard family and constants are chosen before the algorithm and its workspace.
 ### Lower-bound statements for review
 
 Written 2026-11-18 in `QuantumQueryProblems/MinimumCut/` (target `MinimumCut`, in the default
-build) and restated in `QuantumQueryProblems/Test/MinimumCutEndpoints.lean`. Every result of
-substance is `sorry`; the definitions are complete. Decisions fixed by these statements:
+build) and restated in `QuantumQueryProblems/Test/MinimumCutEndpoints.lean`; approved by the user
+at `043f81e` and proved in loop MC-LOWER without changing them. Decisions fixed by these
+statements:
 
 - **Placement (deviation, approved 2026-11-18).** The counting bounds (`Lower/Counting.lean`) and
   the local-encoding adversary transfer (`Lower/Transfer.lean`) are generic but live in this
@@ -315,8 +316,8 @@ substance is `sorry`; the definitions are complete. Decisions fixed by these sta
   `L(n) = 1 + ln(n + 1)` (`corollary_31_matrix_*`).
 - **Not yet stated.** The paper's XOR and modular-addition oracles. The library has Boolean XOR
   and `Z_q` simulations only; the array oracle `Z_n × (Z_2)^M` needs a general additive-oracle
-  simulation upstream (two native queries per query). The axiom driver and examples come with
-  the proofs.
+  simulation upstream (two native queries per query). The axiom audit is
+  `Test/MinimumCutAxioms.lean`.
 
 ## Upper bound milestones
 

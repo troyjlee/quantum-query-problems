@@ -109,11 +109,67 @@ def orderedRead (code : ℚ → C) (G : WGraph (Fin n)) : ArrayQuery n → Array
 
 /-- The sorted table is sorted and valid. -/
 theorem isSortedTable_sortedTable (G : WGraph (Fin n)) : IsSortedTable G (sortedTable G) := by
-  sorry
+  refine ⟨⟨fun v i => ?_, fun v i u hu => ?_, fun v i j u hi hj => ?_, fun v u hu => ?_⟩,
+    fun v i j u u' hij hi hj => ?_⟩
+  · unfold sortedTable
+    split_ifs with h
+    · simpa [WGraph.deg] using h
+    · simpa [WGraph.deg] using h
+  · unfold sortedTable at hu
+    split_ifs at hu with h
+    cases hu
+    exact Finset.orderEmbOfFin_mem _ _ _
+  · unfold sortedTable at hi hj
+    split_ifs at hi hj with h1 h2
+    cases hi
+    have h := (Option.some.inj hj).symm
+    have := ((G.nbrs v).orderEmbOfFin rfl).injective h
+    exact Fin.ext (Fin.mk.inj_iff.mp this)
+  · have hu' : u ∈ Set.range ((G.nbrs v).orderEmbOfFin rfl) := by
+      rw [Finset.range_orderEmbOfFin]
+      exact hu
+    obtain ⟨k, hk⟩ := hu'
+    have hkn : (k : ℕ) < n := by
+      have h := card_le_univ (G.nbrs v)
+      rw [Fintype.card_fin] at h
+      exact lt_of_lt_of_le k.2 h
+    refine ⟨⟨k, hkn⟩, ?_⟩
+    unfold sortedTable
+    rw [dite_eq_left k.2]
+    exact congrArg some hk
+  · unfold sortedTable at hi hj
+    split_ifs at hi hj with h1 h2
+    cases hi
+    cases hj
+    exact ((G.nbrs v).orderEmbOfFin rfl).strictMono (Fin.mk_lt_mk.2 hij)
 
 /-- A sorted table is the sorted table: the ordered adjacency array of `G` is unique. -/
 theorem IsSortedTable.eq_sortedTable {G : WGraph (Fin n)} {nb : NbrTable n}
     (h : IsSortedTable G nb) : nb = sortedTable G := by
-  sorry
+  obtain ⟨hT, hsort⟩ := h
+  funext v i
+  by_cases hi : (i : ℕ) < (G.nbrs v).card
+  · have hdn : (G.nbrs v).card ≤ n := by
+      have h := card_le_univ (G.nbrs v)
+      rwa [Fintype.card_fin] at h
+    have hsome : ∀ j : Fin (G.nbrs v).card,
+        (nb v ⟨j, lt_of_lt_of_le j.2 hdn⟩).isSome := fun j => (hT.isSome_iff v _).2 j.2
+    let f : Fin (G.nbrs v).card → Fin n := fun j =>
+      (nb v ⟨j, lt_of_lt_of_le j.2 hdn⟩).get (hsome j)
+    have hf : ∀ j : Fin (G.nbrs v).card, nb v ⟨j, lt_of_lt_of_le j.2 hdn⟩ = some (f j) :=
+      fun j => by simp [f]
+    have hfs : ∀ j, f j ∈ G.nbrs v := fun j => hT.mem_nbrs v _ _ (hf j)
+    have hmono : StrictMono f := fun j k hjk => hsort v _ _ _ _ hjk (hf j) (hf k)
+    have hfe := Finset.orderEmbOfFin_unique rfl hfs hmono
+    have := hf ⟨i, hi⟩
+    unfold sortedTable
+    rw [dite_eq_left hi, ← congrFun hfe ⟨i, hi⟩]
+    exact this
+  · have h1 : nb v i = none := by
+      rw [← Option.not_isSome_iff_eq_none, hT.isSome_iff]
+      exact hi
+    unfold sortedTable
+    rw [dite_eq_right hi]
+    exact h1
 
 end QuantumQueryProblems.MinimumCut
