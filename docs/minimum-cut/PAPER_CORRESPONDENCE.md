@@ -95,7 +95,8 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 | Theorem 29.3, the edges of an `α`-approximate minimum cut, `Ω(n^{3/2} √τ)` for constant `α` | `theorem_29_edges` (`n√(nτ/α)/1000`, `α ≥ 1`, `16α ≤ nτ`) | Change of statement (`α` need not be constant); explicit constant |
 | Corollary 31, adjacency arrays | `corollary_31_array_value`, `corollary_31_array_shore`, `corollary_31_array_edges` | Explicit constant |
 | Corollary 31, adjacency matrix, `Ω(n^{3/2} √τ / log n)` | `matrix_value_lower`, `matrix_shore_lower`, `matrix_edges_lower`, `matrix_value_qQuery` (without `log n`); `corollary_31_matrix_value`, `corollary_31_matrix_shore`, `corollary_31_matrix_edges` (explicit forms of the paper's `/log n`, `L(n) = 1 + ln(n + 1)`) | Change of proof (no `log n` loss); explicit constant |
-| §2.3, the paper's array oracle on the valid slots | `ArraySlot`, `slotRead`, `orderedSlotRead`; `isLocal_orderedSlotRead` | As in the paper (answers in any finite abelian group, any encoding) |
+| §2.3, the paper's array oracle on the valid slots | `ArraySlot`, `slotRead`, `orderedSlotRead` | Change of statement (generalization: answers in any finite abelian group `H`, any encoding `enc`, any public degrees `d`; see below) |
+| §6.2, one query to `M` per query of the paper's array oracle | `isLocal_orderedSlotRead` | Change of proof (see below) |
 | Theorem 29, the paper's array oracle | `theorem_29_value_add`, `theorem_29_shore_add` (`n√(nτ)/500`), `theorem_29_edges_add` (`n√(nτ/α)/2000`), `theorem_29_value_qQuery_add` | Explicit constant; change of proof (two-query simulation; see below) |
 | Corollary 31, adjacency arrays, the paper's array oracle | `corollary_31_array_value_add`, `corollary_31_array_shore_add`, `corollary_31_array_edges_add` | Explicit constant; change of proof |
 | Corollary 31, adjacency matrix, the paper's XOR oracle | `matrix_value_lower_add`, `matrix_shore_lower_add`, `matrix_edges_lower_add`, `matrix_value_qQuery_add` (without `log n`); `corollary_31_matrix_value_add`, `corollary_31_matrix_shore_add`, `corollary_31_matrix_edges_add` (`/(500 L(n))`, `/(2000 L(n))`) | Change of proof (no `log n` loss; two-query simulation); explicit constant |
@@ -108,11 +109,12 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 - **Oracles.** In `Main`, one query returns a whole weight (matrix) or a neighbour with its
   weight (array) in the library's value oracle; `PaperOracles` restates every endpoint for the
   paper's additive oracles (see the model). Every per-algorithm bound holds for every code and
-  every finite alphabet or group. The query-complexity forms need the reading to determine the
-  graph, since otherwise no algorithm succeeds and the complexity is `sInf ∅ = 0`:
-  `matrix_value_qQuery` assumes `code 0 ≠ code τ` (and `matrix_value_qQuery_add` assumes
-  `bin 0 ≠ bin τ`); `theorem_29_value_qQuery_add` assumes that the encoding names the neighbour
-  and that the public degrees `d` cover the true ones.
+  every finite alphabet or group. The query-complexity forms assume that the reading determines
+  the graph: `matrix_value_qQuery` assumes `code 0 ≠ code τ` (and `matrix_value_qQuery_add`
+  assumes `bin 0 ≠ bin τ`); `theorem_29_value_qQuery_add` assumes that the encoding names the
+  neighbour and that the public degrees `d` cover the true ones. That suffices, though it is not
+  necessary, for some algorithm to succeed; when none succeeds, as for a constant code, the
+  complexity is `sInf ∅ = 0`.
 - **Degree queries.** The paper's array model also has degree queries; its lower bound grants the
   degrees to the algorithm, which here are a public function `d` (the degrees of `G_M` do not
   depend on `M`, `deg_hardGraph_eq`). The bounds for the paper's array oracle hold for every
