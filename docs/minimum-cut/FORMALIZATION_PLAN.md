@@ -440,8 +440,9 @@ Acceptance: all of Lemma 18 except cut sparsification, together with Proposition
 
 ### U3 A constant accuracy quantum sparsifier
 
-Status (2026-11-19): milestones 1 and 3 (first part) of the companion plan are proved (cut
-projections and the canonical forest packing, `Upper/Sparsifier/`), and its milestone 4 is U2's
+Status (2026-11-19): milestones 1, 2 and 3 (first part) of the companion plan are proved (cut
+projections, one sampling round and the canonical forest packing, `Upper/Sparsifier/`), and its
+milestone 4 is U2's
 bounded enumeration; see [the companion plan's status](CUT_SPARSIFIER_PLAN.md#status).
 
 The only required accuracy is `ε₀=1/100`. Prove an unconditional theorem producing

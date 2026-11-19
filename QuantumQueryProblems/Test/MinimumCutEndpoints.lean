@@ -12,8 +12,10 @@ The endpoints of [AL, Theorem 27, Lemma 28, Theorem 29 and Corollary 31] are res
 full, with every hypothesis and constant written out and the promises expanded, and each
 restatement is proved by the theorem it restates. A change that weakens an endpoint, or changes
 what it says, breaks this file. A further section restates the same endpoints for the paper's
-additive oracles; the last two restate the upper-bound results so far: Lemma 2, the structural
-lemma, and bounded enumeration (Theorem 11), Proposition 14 and the subroutines of Lemma 18.
+additive oracles; the remaining sections restate the upper-bound results so far: Lemma 2, the
+structural lemma; bounded enumeration (Theorem 11), Proposition 14 and the subroutines of Lemma
+18; and, for the cut sparsifier, cut projections, the canonical forest packing and one sampling
+round.
 
 Every lower bound holds for every finite workspace `W`, every algorithm `A` on it and every query
 count `q`, in the native value oracle or (`PaperOracles`) the paper's additive oracles; the
@@ -820,3 +822,105 @@ example (ends : ι → Sym2 V) (l : List ι) {k : ℕ} (hk : 0 < k) (j : ℕ) :
   ⟨card_cutProjections_packing_le ends l hk j, fun _ hS => crossing_resid_eq_empty ends l hS⟩
 
 end Sparsifier
+
+/-! ## The cut sparsifier: one sampling round
+
+Milestone 2 of `docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`. A coin table `c : ι → Bool` is uniform
+(one independent fair coin per slot), and `coinProb p` is the fraction of tables satisfying `p`.
+A round sets `B` aside and deletes every other slot on tails and doubles it on heads. The
+definitions are pinned by their unfoldings; in the restatements `Spans` is expanded. -/
+
+section SparsifierSampling
+
+open QuantumQueryProblems.MinimumCut.Upper.Sparsifier
+
+variable {V ι : Type} [Fintype V] [DecidableEq V] [Fintype ι] [DecidableEq ι]
+
+example (b : Bool) : coinSign b = if b then 1 else -1 := rfl
+
+open Classical in
+example (p : (ι → Bool) → Prop) :
+    coinProb p = ((Finset.univ.filter p).card : ℝ) / Fintype.card (ι → Bool) := rfl
+
+example (A : Finset ℝ) (a : ℝ) :
+    predIn A a = (insert 0 (A.filter (· < a))).max' (Finset.insert_nonempty _ _) := rfl
+
+example (B : Finset ι) (c : ι → Bool) (i : ι) :
+    roundMult B c i = if i ∈ B then 1 else if c i then 2 else 0 := rfl
+
+example (ends : ι → Sym2 V) (w : ι → ℝ) (S : Finset V) :
+    slotCut ends w S = ∑ i ∈ crossing ends S Finset.univ, w i := rfl
+
+/-- **Hoeffding for fair signs**: `P(|Σ_{i∈P} ±1| ≥ t) ≤ 2 exp(−t²/(2m))` for `|P| ≤ m`. -/
+example (P : Finset ι) {m t : ℝ} (hm : 0 < m) (hP : (P.card : ℝ) ≤ m) (ht : 0 ≤ t) :
+    coinProb (fun c : ι → Bool => t ≤ |∑ i ∈ P, if c i then (1 : ℝ) else -1|) ≤
+      2 * Real.exp (-(t ^ 2) / (2 * m)) :=
+  coinProb_sign_tail_le P hm hP ht
+
+/-- **One round with unit weights**: the note's tail `Σ_{1 ≤ j ≤ |E|/k} 2k nʲ e^{−η²jk/4}`. -/
+example (ends : ι → Sym2 V) {k : ℕ} (hk : 0 < k) (Fs : Fin k → Finset ι)
+    (hdisj : Pairwise fun i j => Disjoint (Fs i) (Fs j))
+    (hcard : ∀ i, (Fs i).card ≤ Fintype.card V - 1) {E R : Finset ι} (hFE : ∀ i, Fs i ⊆ E)
+    (hRE : R ⊆ E)
+    (hR : ∀ e ∈ R, ∀ i, ∀ u v, ends e = s(u, v) → (slotGraph ends (Fs i)).Reachable u v)
+    {η : ℝ} (hη : 0 ≤ η) :
+    coinProb (fun c : ι → Bool => ∃ S : Finset V,
+        η * (crossing ends S E).card <
+          |∑ i ∈ crossing ends S R, if c i then (1 : ℝ) else -1|) ≤
+      ∑ j ∈ Finset.Icc 1 (E.card / k),
+        2 * k * (Fintype.card V : ℝ) ^ j * Real.exp (-(η ^ 2 * j * k / 4)) :=
+  coinProb_round_unit_le ends hk Fs hdisj hcard hFE hRE hR hη
+
+/-- **Weights by thresholds**: `Σ_{i∈D} x_i w_i = Σ_ℓ (a_ℓ − a_{ℓ−1}) Σ_{i∈D, w_i ≥ a_ℓ} x_i`. -/
+example (A : Finset ℝ) (hA : ∀ a ∈ A, 0 < a) (D : Finset ι) (w x : ι → ℝ)
+    (hw : ∀ i ∈ D, w i = 0 ∨ w i ∈ A) :
+    ∑ i ∈ D, x i * w i = ∑ a ∈ A, (a - predIn A a) * ∑ i ∈ D.filter (fun i => a ≤ w i), x i :=
+  sum_mul_eq_sum_gap A hA D w x hw
+
+/-- **One weighted round, shell form**: every positive slot outside `B` is joined in each `F_j`
+through slots at least as heavy; failure probability `≤ N Σ_{1 ≤ j ≤ N/k} 2k nʲ e^{−η²jk/4}`. -/
+example (ends : ι → Sym2 V) {k : ℕ} (hk : 0 < k) (Fs : Fin k → Finset ι)
+    (hdisj : Pairwise fun i j => Disjoint (Fs i) (Fs j))
+    (hcard : ∀ i, (Fs i).card ≤ Fintype.card V - 1) (B : Finset ι) (w : ι → ℝ)
+    (hw : ∀ i, 0 ≤ w i)
+    (hspan : ∀ i ∉ B, 0 < w i → ∀ j, ∀ u v, ends i = s(u, v) →
+      (slotGraph ends ((Fs j).filter fun f => w i ≤ w f)).Reachable u v)
+    {η : ℝ} (hη : 0 ≤ η) :
+    coinProb (fun c : ι → Bool => ∃ S : Finset V,
+        η * ∑ i ∈ crossing ends S Finset.univ, w i <
+          |∑ i ∈ crossing ends S Finset.univ, roundMult B c i * w i -
+            ∑ i ∈ crossing ends S Finset.univ, w i|) ≤
+      Fintype.card ι * ∑ j ∈ Finset.Icc 1 (Fintype.card ι / k),
+        2 * k * (Fintype.card V : ℝ) ^ j * Real.exp (-(η ^ 2 * j * k / 4)) :=
+  halfSample_allCuts_shell ends hk Fs hdisj hcard B w hw hspan hη
+
+/-- **One weighted round** (the note's lemma): for `k ≥ 4 η⁻² ln(4 n N² / ρ)`, every cut weight
+is preserved within `1 ± η` with probability at least `1 − ρ`. -/
+example (ends : ι → Sym2 V) {k : ℕ} (Fs : Fin k → Finset ι)
+    (hdisj : Pairwise fun i j => Disjoint (Fs i) (Fs j))
+    (hcard : ∀ i, (Fs i).card ≤ Fintype.card V - 1) (B : Finset ι) (w : ι → ℝ)
+    (hw : ∀ i, 0 ≤ w i)
+    (hspan : ∀ i ∉ B, 0 < w i → ∀ j, ∀ u v, ends i = s(u, v) →
+      (slotGraph ends ((Fs j).filter fun f => w i ≤ w f)).Reachable u v)
+    {η ρ : ℝ} (hη : 0 < η) (hρ : 0 < ρ) (hρ1 : ρ ≤ 1)
+    (hkρ : 4 / η ^ 2 * Real.log (4 * Fintype.card V * Fintype.card ι ^ 2 / ρ) ≤ k) :
+    coinProb (fun c : ι → Bool => ∃ S : Finset V,
+        η * ∑ i ∈ crossing ends S Finset.univ, w i <
+          |∑ i ∈ crossing ends S Finset.univ, roundMult B c i * w i -
+            ∑ i ∈ crossing ends S Finset.univ, w i|) ≤ ρ :=
+  halfSample_allCuts ends Fs hdisj hcard B w hw hspan hη hρ hρ1 hkρ
+
+/-- **One round of the algorithm**: the canonical packing of a priority list in decreasing weight
+order is set aside; for `k ≥ 4 η⁻² ln(4 n N² / ρ)` every cut weight is preserved within `1 ± η`
+with probability at least `1 − ρ`. -/
+example (ends : ι → Sym2 V) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (l : List ι) (hnd : l.Nodup)
+    (hsort : l.Pairwise fun i i' => w i' ≤ w i) (hl : ∀ i, 0 < w i → i ∈ l) {k : ℕ}
+    {η ρ : ℝ} (hη : 0 < η) (hρ : 0 < ρ) (hρ1 : ρ ≤ 1)
+    (hkρ : 4 / η ^ 2 * Real.log (4 * Fintype.card V * Fintype.card ι ^ 2 / ρ) ≤ k) :
+    coinProb (fun c : ι → Bool => ∃ S : Finset V,
+        η * ∑ i ∈ crossing ends S Finset.univ, w i <
+          |∑ i ∈ crossing ends S Finset.univ, roundMult (packing ends l k) c i * w i -
+            ∑ i ∈ crossing ends S Finset.univ, w i|) ≤ ρ :=
+  halfSample_allCuts_packing ends w hw l hnd hsort hl hη hρ hρ1 hkρ
+
+end SparsifierSampling
