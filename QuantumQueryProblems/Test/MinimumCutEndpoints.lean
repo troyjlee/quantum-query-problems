@@ -1,7 +1,7 @@
 import QuantumQueryProblems.MinimumCut
 
 /-!
-# Endpoint statements of the minimum-cut lower bounds
+# Endpoint statements of the minimum-cut bounds
 
 Compiled by the default build (target `QuantumQueryProblemsChecks`), and run directly on
 every CI run:
@@ -12,7 +12,8 @@ The endpoints of [AL, Theorem 27, Lemma 28, Theorem 29 and Corollary 31] are res
 full, with every hypothesis and constant written out and the promises expanded, and each
 restatement is proved by the theorem it restates. A change that weakens an endpoint, or changes
 what it says, breaks this file. A further section restates the same endpoints for the paper's
-additive oracles, and the last one restates Lemma 2, the structural lemma of the upper bound.
+additive oracles; the last two restate the upper-bound results so far: Lemma 2, the structural
+lemma, and bounded enumeration (Theorem 11), Proposition 14 and the subroutines of Lemma 18.
 
 Every bound holds for every finite workspace `W`, every algorithm `A` on it and every query count
 `q`; the hard family (`hardGraph`, with block size `blockSize n`) is fixed before the algorithm.
@@ -523,3 +524,199 @@ example (G : WGraph V) (η : ℝ) (S : Finset V) (hS : S ∈ nearCuts G η) :
   Upper.respects_atoms_nearCuts G η hS
 
 end Lemma2
+
+/-! ## Bounded enumeration, Proposition 14 and the subroutines of Lemma 18 [AL, Sections 2.4–4]
+
+Each upper bound gives one algorithm `A` on a finite workspace `W`, chosen before the input, with
+a fixed number of queries and error at most `1/16` (or `2^{-s}`) on every input `x` of an
+arbitrary finite promise family `X`: `ComputesWithErrorOn A q read f ε` says that after `q`
+queries to the value oracle on `read x`, `A` announces `f x` with probability at least `1 − ε`.
+The graphs `G x` on `Fin n` are read through `matrixRead code` or through `arrayRead code` with a
+valid neighbour table, and the algorithm knows a decoder `dec` of the weights. The outputs are
+pinned first by their unfoldings. -/
+
+section Upper2
+
+variable {V : Type} [Fintype V] [DecidableEq V]
+
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    (mark : ι → σ → Bool) (t : ℕ) (x : ι → σ) :
+    Upper.enumUpTo mark t x =
+      if (univ.filter fun i => mark i (x i)).card ≤ t then
+        some ((univ.filter fun i => mark i (x i)).image fun i => (i, x i))
+      else none := rfl
+
+example (G : WGraph V) (P : Finpartition (univ : Finset V)) (M : ℕ) :
+    learnContraction G P M =
+      if (crossingEdges G P).card ≤ M then
+        some ((crossingEdges G P).image fun e => (e, G.wPair e))
+      else none := rfl
+
+example (G : WGraph V) :
+    maxWeight G = if h : G.edges.Nonempty then G.edges.sup' h G.wPair else 0 := rfl
+
+example (G : WGraph V) :
+    minWeight G = if h : G.edges.Nonempty then G.edges.inf' h G.wPair else 0 := rfl
+
+example {n : ℕ} (G : WGraph (Fin n)) :
+    starMin G = if h : (univ : Finset (Fin n)).Nonempty then
+      some (ofLex (univ.inf' h fun v => toLex (cutWeight G {v}, v))) else none := rfl
+
+example {n : ℕ} {C : Type} [DecidableEq C] (code : ℚ → C) (mark : Fin n → Fin n → C → Bool)
+    (t : ℕ) (G : WGraph (Fin n)) :
+    arcEnum code mark t G =
+      if (univ.filter fun p : Fin n × Fin n =>
+          0 < G.w p.1 p.2 ∧ mark p.1 p.2 (code (G.w p.1 p.2)) = true).card ≤ t then
+        some ((univ.filter fun p : Fin n × Fin n =>
+          0 < G.w p.1 p.2 ∧ mark p.1 p.2 (code (G.w p.1 p.2)) = true).image
+            fun p => (p.1, p.2, code (G.w p.1 p.2)))
+      else none := rfl
+
+/-- **Theorem 11, bounded enumeration**: for any reading `read : X → ι → σ`, the marked positions
+of the reading with their letters, or `none` beyond `t` of them, with error `1/16` and
+`⌊8192 (1 + 8 √(N (t + 1)))⌋` queries, `N = |ι|`. -/
+example {X ι σ : Type} [Fintype X] [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    (read : X → ι → σ) (mark : ι → σ → Bool) (t : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg ι σ (Option (Finset (ι × σ))) W),
+      ComputesWithErrorOn A
+        ⌊8192 * (1 + 8 * Real.sqrt ((Fintype.card ι : ℝ) * ((t : ℝ) + 1)))⌋₊ read
+        (fun x => Upper.enumUpTo mark t (read x)) (1 / 16) :=
+  Upper.exists_enum_alg read mark t
+
+/-- **Theorem 11 at error `2^{-s}`**, with `4s` times the queries. -/
+example {X ι σ : Type} [Fintype X] [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    (read : X → ι → σ) (mark : ι → σ → Bool) (t : ℕ) {s : ℕ} (hs : 1 ≤ s) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg ι σ (Option (Finset (ι × σ))) W),
+      ComputesWithErrorOn A
+        (4 * s * ⌊8192 * (1 + 8 * Real.sqrt ((Fintype.card ι : ℝ) * ((t : ℝ) + 1)))⌋₊) read
+        (fun x => Upper.enumUpTo mark t (read x)) ((1 / 2) ^ s) :=
+  Upper.theorem_11 read mark t hs
+
+/-- **Amplification**: error `1/16` with `q` queries gives error `2^{-s}` with `4sq` queries, for
+any output type. -/
+example {X ι σ O : Type} [Fintype X] [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    [DecidableEq O] [Nonempty O] {read : X → ι → σ} {f : X → O} {q : ℕ}
+    (h : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ O W),
+      ComputesWithErrorOn A q read f (1 / 16)) {s : ℕ} (hs : 1 ≤ s) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ O W),
+      ComputesWithErrorOn A (4 * s * q) read f ((1 / 2) ^ s) :=
+  Upper.exists_alg_amplify h hs
+
+/-- **A minimum cut has at most `(n − 1)τ` edges** when the edge-weight ratio is at most `τ`. -/
+example {G : WGraph V} {S : Finset V} (hS : IsMinShore G S) {τ : ℝ} (hτ : 0 ≤ τ)
+    (hratio : ∀ u v u' v', 0 < G.w u v → 0 < G.w u' v' → (G.w u v : ℝ) ≤ τ * G.w u' v') :
+    ((cutEdges G S).card : ℝ) ≤ ((Fintype.card V : ℝ) - 1) * τ :=
+  Upper.card_cutEdges_le hS hτ hratio
+
+variable {n : ℕ} {C : Type} [Fintype C] [DecidableEq C] {X : Type} [Fintype X]
+
+/-- **Proposition 14, adjacency matrix**: the edges of a given minimum cut, edge-weight ratio at
+most `τ ≥ 1`, with error `1/16` and `⌊57344 n√(nτ)⌋` matrix queries. -/
+example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v)
+    (S : Finset (Fin n)) {τ : ℝ} (hτ : 1 ≤ τ) (hmin : ∀ x, IsMinShore (G x) S)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Pair n) C (Finset (Sym2 (Fin n))) W),
+      ComputesWithErrorOn A ⌊57344 * (n : ℝ) * Real.sqrt (n * τ)⌋₊
+        (fun x => matrixRead code (G x)) (fun x => cutEdges (G x) S) (1 / 16) :=
+  Upper.proposition_14_matrix G code dec hdec S hτ hmin hratio
+
+/-- **Proposition 14, adjacency array**: the same with `m` edges, for every valid neighbour
+order, with `⌊286720 √(mnτ)⌋` array queries. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v)
+    (S : Finset (Fin n)) {τ : ℝ} (hτ : 1 ≤ τ) (m : ℕ) (hnb : ∀ x, IsNbrTable (G x) (nb x))
+    (hm : ∀ x, (G x).edges.card = m) (hmin : ∀ x, IsMinShore (G x) S)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (Finset (Sym2 (Fin n))) W),
+      ComputesWithErrorOn A ⌊286720 * Real.sqrt (m * n * τ)⌋₊
+        (fun x => arrayRead code (G x) (nb x)) (fun x => cutEdges (G x) S) (1 / 16) :=
+  Upper.proposition_14_array G nb code dec hdec S hτ m hnb hm hmin hratio
+
+/-- **LearnContraction, adjacency matrix**: the crossing edges of a public partition with their
+weights, or `none` beyond `M` of them, with `⌊8192 (1 + 8 √(C(n,2) (M + 1)))⌋` queries. -/
+example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v)
+    (P : Finpartition (univ : Finset (Fin n))) (M : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Pair n) C (Option (Finset (Sym2 (Fin n) × ℚ))) W),
+      ComputesWithErrorOn A
+        ⌊8192 * (1 + 8 * Real.sqrt (((n.choose 2 : ℕ) : ℝ) * ((M : ℝ) + 1)))⌋₊
+        (fun x => matrixRead code (G x)) (fun x => learnContraction (G x) P M) (1 / 16) :=
+  Upper.learnContraction_matrix G code dec hdec P M
+
+/-- **LearnContraction, adjacency array**: with `m` edges, for every valid neighbour order, with
+`⌊8192 (1 + 8 (√(n (2m + 1)) + √((2m + 1)(2M + 1))))⌋` queries. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v)
+    (P : Finpartition (univ : Finset (Fin n))) (M m : ℕ) (hnb : ∀ x, IsNbrTable (G x) (nb x))
+    (hm : ∀ x, (G x).edges.card = m) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (Option (Finset (Sym2 (Fin n) × ℚ))) W),
+      ComputesWithErrorOn A
+        ⌊8192 * (1 + 8 * (Real.sqrt ((n : ℝ) * (2 * m + 1))
+          + Real.sqrt ((2 * (m : ℝ) + 1) * (((2 * M : ℕ) : ℝ) + 1))))⌋₊
+        (fun x => arrayRead code (G x) (nb x)) (fun x => learnContraction (G x) P M) (1 / 16) :=
+  Upper.learnContraction_array G nb code dec hdec P M m hnb hm
+
+/-- **Marked arcs, adjacency array**: with `m` edges, for every valid neighbour order. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C)
+    (mark : Fin n → Fin n → C → Bool) (t m : ℕ) (hnb : ∀ x, IsNbrTable (G x) (nb x))
+    (hm : ∀ x, (G x).edges.card = m) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (Option (Finset (Fin n × Fin n × C))) W),
+      ComputesWithErrorOn A
+        ⌊8192 * (1 + 8 * (Real.sqrt ((n : ℝ) * (2 * m + 1))
+          + Real.sqrt ((2 * (m : ℝ) + 1) * ((t : ℝ) + 1))))⌋₊
+        (fun x => arrayRead code (G x) (nb x)) (fun x => arcEnum code mark t (G x)) (1 / 16) :=
+  Upper.exists_arcEnum_alg G nb code mark t m hnb hm
+
+/-- **FindMaxWeight and the smallest positive weight, adjacency matrix**:
+`⌊8192 (1 + 24 √C(n,2))⌋` queries each. -/
+example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) :
+    (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Pair n) C ℚ W),
+      ComputesWithErrorOn A ⌊8192 * (1 + 24 * Real.sqrt (n.choose 2))⌋₊
+        (fun x => matrixRead code (G x)) (fun x => maxWeight (G x)) (1 / 16)) ∧
+    (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Pair n) C ℚ W),
+      ComputesWithErrorOn A ⌊8192 * (1 + 24 * Real.sqrt (n.choose 2))⌋₊
+        (fun x => matrixRead code (G x)) (fun x => minWeight (G x)) (1 / 16)) :=
+  ⟨Upper.findMaxWeight_matrix G code dec hdec, Upper.findMinWeight_matrix G code dec hdec⟩
+
+/-- **FindMaxWeight and the smallest positive weight, adjacency array**: for every valid neighbour
+order, `⌊8192 (1 + 24 n)⌋` queries each. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) :
+    (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) ℚ W),
+      ComputesWithErrorOn A ⌊8192 * (1 + 24 * (n : ℝ))⌋₊
+        (fun x => arrayRead code (G x) (nb x)) (fun x => maxWeight (G x)) (1 / 16)) ∧
+    (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) ℚ W),
+      ComputesWithErrorOn A ⌊8192 * (1 + 24 * (n : ℝ))⌋₊
+        (fun x => arrayRead code (G x) (nb x)) (fun x => minWeight (G x)) (1 / 16)) :=
+  ⟨Upper.findMaxWeight_array G nb code dec hdec hnb,
+    Upper.findMinWeight_array G nb code dec hdec hnb⟩
+
+/-- **FindMinStar, adjacency matrix**: the least weighted degree with the least vertex attaining
+it, with `⌊8192 (1 + 48 (n − 1) √n)⌋` queries. -/
+example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Pair n) C (Option (ℚ × Fin n)) W),
+      ComputesWithErrorOn A ⌊8192 * (1 + 48 * ((n : ℝ) - 1) * Real.sqrt n)⌋₊
+        (fun x => matrixRead code (G x)) (fun x => starMin (G x)) (1 / 16) :=
+  Upper.findMinStar_matrix G code dec hdec
+
+/-- `starMin` returns `d_min = min_v w(Δ({v}))` and a vertex attaining it. -/
+example (G : WGraph (Fin n)) (hn : 0 < n) :
+    ∃ v, starMin G = some (minStar G, v) ∧ cutWeight G {v} = minStar G :=
+  starMin_spec G hn
+
+end Upper2

@@ -9,6 +9,9 @@ import QuantumQueryProblems.MinimumCut.Lower.OrderedArray
 import QuantumQueryProblems.MinimumCut.Lower.Main
 import QuantumQueryProblems.MinimumCut.Lower.PaperOracles
 import QuantumQueryProblems.MinimumCut.Upper.NearCuts
+import QuantumQueryProblems.MinimumCut.Upper.Enumeration
+import QuantumQueryProblems.MinimumCut.Upper.LearnMatrix
+import QuantumQueryProblems.MinimumCut.Upper.LearnArray
 
 /-!
 # Minimum cut
@@ -29,5 +32,8 @@ Quantum query bounds for the minimum cut of a weighted graph, after Simon Apers 
   `G_M` (`OrderedArray`); Theorem 29 and Corollary 31 (`Main`); and the same bounds for the
   paper's oracles, which add the answer into the answer register (`PaperOracles`).
 * The upper bound (`QuantumQueryProblems.MinimumCut.Upper`), in progress: Lemma 2, the weight of
-  the contraction of the near-minimum non-star cuts, with Claims 15 and 16 (`NearCuts`).
+  the contraction of the near-minimum non-star cuts, with Claims 15 and 16 (`NearCuts`); bounded
+  enumeration (Theorem 11) from the library's prediction-tree dual (`Enumeration`); Proposition 14
+  and the subroutines of Lemma 18 other than the sparsifier, in the adjacency matrix
+  (`LearnMatrix`) and the adjacency array (`LearnArray`).
 -/

@@ -6,8 +6,12 @@ complexity of minimum cut* [AL]. The lower bounds of Section 6 are complete: The
 Theorem 29 (value, shore and approximate cut edges in the ordered adjacency array model) and
 Corollary 31 (adjacency arrays and the adjacency matrix), for the library's native value oracle
 and for the paper's additive oracles (Section 2.3). Of the upper bounds (Theorem 19,
-Proposition 14), Lemma 2 (the weight of the contraction of the near-minimum non-star cuts, with
-Claims 15 and 16) is proved; the rest is not formalized yet; see
+Proposition 14), the following are proved: Lemma 2 (the weight of the contraction of the
+near-minimum non-star cuts, with Claims 15 and 16); bounded enumeration (Theorem 11);
+Proposition 14 in both models; and the subroutines of Lemma 18 other than the sparsifier
+(LearnContraction, FindMaxWeight and the smallest positive weight in both models, FindMinStar in
+the adjacency matrix). FindMinStar in the adjacency array, the sparsifier (Theorem 13),
+Theorem 17 and Theorem 19 are not formalized yet; see
 [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
 
 The counting bounds (Theorem 27, Lemma 28) and the transfer of adversary bounds through local
@@ -35,8 +39,11 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 [`Lower/OrderedArray`](../../QuantumQueryProblems/MinimumCut/Lower/OrderedArray.lean),
 [`Lower/Main`](../../QuantumQueryProblems/MinimumCut/Lower/Main.lean) and
 [`Lower/PaperOracles`](../../QuantumQueryProblems/MinimumCut/Lower/PaperOracles.lean)); names
-prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (module
-[`Upper/NearCuts`](../../QuantumQueryProblems/MinimumCut/Upper/NearCuts.lean)).
+prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
+[`Upper/NearCuts`](../../QuantumQueryProblems/MinimumCut/Upper/NearCuts.lean),
+[`Upper/Enumeration`](../../QuantumQueryProblems/MinimumCut/Upper/Enumeration.lean),
+[`Upper/LearnMatrix`](../../QuantumQueryProblems/MinimumCut/Upper/LearnMatrix.lean) and
+[`Upper/LearnArray`](../../QuantumQueryProblems/MinimumCut/Upper/LearnArray.lean)).
 
 ## The model
 
@@ -110,6 +117,13 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (module
 | Claim 15, `\|T\| ≤ n/r − 1` for a sequence of splits into pieces of size `≥ r` | `Upper.claim_15` (`(k + 1) r ≤ n` for positive integer `r ≤ n/2`); `Upper.AL.BigSplit`, `Upper.AL.Good`, `Upper.AL.good_step`, `Upper.AL.good_card` (`\|K\| · r ≤ n` for real `r > 0`, the form the proof of Lemma 2 uses), `Upper.AL.exists_maximal_K` | Change of proof (see below) |
 | Claim 16, small vertices are saturated | `Upper.ALW.small_side_satW` | As in the paper |
 | Lemma 2, `w(E(G')) ≤ 68τn/(1 − ε)²` | `Upper.lemma_2`; `Upper.ALW.ALW_count` (real weights); `Upper.card_crossingEdges_atoms_nearCuts_le` (at most as many crossing edges when every edge weighs at least `1`) | Change of statement (`τ` bounds every pair; see below) |
+| Theorem 11 [BBHT98], bounded enumeration, `Õ(√(tN))` at success `9/10` | `Upper.enumUpTo`; `Upper.hasDual_enumUpTo` (dual of cost `8√(N(t+1))`); `Upper.exists_enum_alg` (`⌊8192(1 + 8√(N(t+1)))⌋` queries, error `1/16`); `Upper.theorem_11` (error `2^{-s}`, `4s` times the queries); `Upper.exists_alg_amplify` | Change of statement (stronger; see below) |
+| Theorem 12 [DH96], minimum finding | the library's maximum-finding and composition duals (`hasDual_maxMap`, `HasDual.max'`, cost `24√q`), made into algorithms by `Upper.exists_alg_of_hasDualOn` | Change of proof (see below) |
+| Proposition 14, adjacency matrix, `O(n^{3/2}√τ)` queries, success `3/4` | `Upper.proposition_14_matrix` (`⌊57344 n√(nτ)⌋`, error `1/16`); `Upper.card_cutEdges_le` | Change of proof (no normalization; see below) |
+| Proposition 14, adjacency array, `O(√(mnτ))` queries | `Upper.proposition_14_array` (`⌊286720 √(mnτ)⌋`, error `1/16`); `Upper.exists_arcEnum_alg` | Change of proof (see below) |
+| Algorithm 4 and Lemma 18, LearnContraction | `learnContraction`; `Upper.learnContraction_matrix` (`⌊8192(1 + 8√(binom(n,2)(M+1)))⌋`), `Upper.learnContraction_array` (`⌊8192(1 + 8(√(n(2m+1)) + √((2m+1)(2M+1))))⌋`) | Change of statement (the cap; see below) |
+| Algorithm 5 and Lemma 18, FindMaxWeight; the smallest weight in the proof of Theorem 19 | `maxWeight`, `minWeight`; `Upper.findMaxWeight_matrix`, `Upper.findMinWeight_matrix` (`⌊8192(1 + 24√binom(n,2))⌋`); `Upper.findMaxWeight_array`, `Upper.findMinWeight_array` (`⌊8192(1 + 24n)⌋`) | Explicit constant (matrix); change of statement (array; see below) |
+| Algorithm 1 and Lemma 18, FindMinStar | `starMin`, `starMin_spec`; `Upper.findMinStar_matrix` (`⌊8192(1 + 48(n − 1)√n)⌋`). The adjacency array version (dyadic degree buckets) is not formalized yet. | Explicit constant (matrix) |
 
 ## Changes of statement
 
@@ -143,6 +157,30 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (module
   agree for `τ ≥ 0`. For `τ < 0` the printed hypothesis holds vacuously on an edgeless graph,
   where the printed bound fails as soon as `n > 0`: four vertices, `τ = −1` and `ε = 0` would
   give `0 ≤ −272`.
+- **Upper bounds on finite promise families.** Each upper bound is stated for an arbitrary finite
+  family `X` of inputs (graphs `G x` on `Fin n`, with valid neighbour tables and a public number
+  `m` of edges in the array model). It gives one algorithm on a finite workspace with a fixed
+  number of queries and error at most `1/16` on every `x ∈ X`. The budget depends only on `n`,
+  `m`, `τ` and the caps, not on `X`, the alphabet or the code, so taking `X` to be all graphs with
+  weights in the range of the code gives one algorithm for all of them. The algorithm knows a
+  decoder `dec` with `dec (code w) = w` for every weight of every input.
+- **Theorem 11, stronger.** The marked positions are returned with their letters, the marking is
+  any predicate of position and letter, and the cost at constant error has no logarithmic
+  factor: `⌊8192(1 + 8√(N(t+1)))⌋` queries at error `1/16` against the paper's `Õ(√(tN))` at
+  success `9/10`; error `2^{-s}` costs `4s` times as much. Every `t`, including `t = 0` and
+  `t ≥ N`, is allowed. Proposition 14 needs the bound without the logarithm.
+- **The cap of LearnContraction.** Algorithm 4 returns `G' = Contract(G, P)` when `G'` has at most
+  `M` edges. Lemma 18 enumerates the edges of `G` whose endpoints lie in different blocks, so the
+  cap has to count those (`crossingEdges`; see "Contractions"), and the marked entries are the
+  crossing edges of positive weight, not all edges of `G`. `learnContraction` returns the crossing
+  edges with their weights, or `none` beyond `M` of them; `G'` follows without queries.
+- **Extreme weights in the adjacency array.** Maximum finding runs over all `n²` neighbour slots,
+  `⌊8192(1 + 24n)⌋` queries, where Lemma 18 claims `Õ(√m)` (over `m` numbers whose positions the
+  algorithm does not know without the degrees). This is `O(√(mn))` when `m ≥ n/2`; when
+  `m < n/2` some vertex is isolated and the minimum cut is `0`, which the final algorithm can
+  detect without the extremes.
+- **The output of FindMinStar.** `starMin` returns `d_min` with the least vertex attaining it, a
+  function of the graph; the paper allows any minimizer.
 - **Lemma 28 for `k ≤ N/2`.** The paper states it for every `k`; it fails at `k = N`, where the
   support is known without queries. The range `k ≤ N/2` is the one Theorem 29 uses.
 - **The hard graph.** The vertex set is `Fin (7b)` with the paper's labels shifted to start at
@@ -199,6 +237,25 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (module
   threshold, are handled first: then every crossing edge has weight `0`. The proof was first
   formalized for real weights in a separate project and is ported here (`Upper.ALW.RWGraph`,
   transferred to `WGraph` by `Upper.toRW`).
+- **Bounded enumeration by a prediction tree.** The paper repeats quantum search with a
+  decreasing schedule and boosts each search by `Θ(log N)` repetitions. Here the classical scan
+  that reads the positions in order, predicts every letter to be unmarked and stops at the
+  `(t + 1)`-st marked letter (`Upper.scanTree`) has `N` visits and at most `t + 1`
+  mispredictions, so the library's prediction-tree dual (`PredTree.hasDual_eval_layered'`) gives
+  `enumUpTo` an adversary dual of cost `8√(N(t+1))`, and the library's uniform extraction an
+  algorithm with `⌊8192(1 + c)⌋` queries at error `1/16`. Plurality amplification, run on the
+  finite range of the output, gives error `2^{-s}`. In the adjacency array two scans run as two
+  layers: the `n` degrees, predicted `0` and stopped beyond `2m` nonzero ones, and then the at most
+  `2m` slots `(v, i)` with `i < deg v`.
+- **Proposition 14 without normalization.** The paper first finds the extreme weights to
+  normalize them. The count `|Δ(S)| ≤ (n − 1)τ` holds for the ratio `τ` directly
+  (`Upper.card_cutEdges_le`): every cut edge weighs at least the lightest one, `a`, and
+  `w(Δ(S)) ≤ w(Δ({v})) ≤ (n − 1)τa`. Bounded enumeration with cap `⌊(n − 1)τ⌋` (matrix) or
+  `2⌊(n − 1)τ⌋` marked arcs (array, each cut edge seen from both endpoints) returns the cut.
+- **Minimum finding and composition.** FindMinStar and the extreme weights use the library's
+  adversary duals for maximum finding (cost `24√q`, over any finite linear order) and for
+  composition with shared inputs (`HasDual.max'`). A weighted degree is a function of `n − 1`
+  matrix entries (dual cost `2(n − 1)`), so the minimum star has a dual of cost `48(n − 1)√n`.
 
 ## Constants
 
@@ -214,10 +271,17 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (module
 - The paper's oracles: the native constants doubled, `n√(nτ)/500` and `n√(nτ/α)/2000` (and
   divided by `L(n)` in the explicit matrix forms).
 - Lemma 2: the paper's `68`, from `(1 + ε)(α + 2)/(αβ) ≤ 68/(1 − ε)²` at `α = β = (1 − ε)/4`.
+- Uniform extraction: a dual of cost `c` gives `⌊8192(1 + c)⌋` queries at error `1/16` (the
+  library's constant `8192`).
+- Proposition 14, matrix: with `N = binom(n,2) ≤ n²/2` and `t = ⌊(n − 1)τ⌋`, `t + 1 ≤ nτ`, so
+  `8√(N(t + 1)) ≤ 6n√(nτ)`; with `1 ≤ n√(nτ)`, `8192(1 + 8√(N(t + 1))) ≤ 57344 n√(nτ)`.
+- Proposition 14, array (`m ≥ 1`; with `m = 0` there is no edge and no query): with
+  `t = 2⌊(n − 1)τ⌋`, `n(2m + 1) ≤ 3mn` and `(2m + 1)(t + 1) ≤ 6mnτ`, and `8(√3 + √6) ≤ 34`,
+  `8192(1 + 8(√(n(2m + 1)) + √((2m + 1)(t + 1)))) ≤ 286720 √(mnτ)`.
 
 ## Checks
 
-- `Test/MinimumCutAxioms.lean`: every declaration of the eleven modules under
+- `Test/MinimumCutAxioms.lean`: every declaration of the fourteen modules under
   `QuantumQueryProblems/MinimumCut/` depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins of the results above.
 - `Test/MinimumCutEndpoints.lean`: the endpoints restated in full (promises expanded), each
