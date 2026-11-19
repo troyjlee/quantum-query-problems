@@ -14,6 +14,7 @@ import QuantumQueryProblems.MinimumCut.Upper.LearnMatrix
 import QuantumQueryProblems.MinimumCut.Upper.LearnArray
 import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Projection
 import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Packing
+import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Sampling
 
 /-!
 # Minimum cut
@@ -38,6 +39,7 @@ Quantum query bounds for the minimum cut of a weighted graph, after Simon Apers 
   enumeration (Theorem 11) from the library's prediction-tree dual (`Enumeration`); Proposition 14
   and the subroutines of Lemma 18 other than the sparsifier, in the adjacency matrix
   (`LearnMatrix`) and the adjacency array (`LearnArray`), FindMinStar in the adjacency matrix
-  only; and, for the cut sparsifier of the plan's milestone U3, cut projections and the canonical
-  forest packing (`Sparsifier.Projection`, `Sparsifier.Packing`).
+  only; and, for the cut sparsifier of the plan's milestone U3, cut projections, the canonical
+  forest packing and one sampling round (`Sparsifier.Projection`, `Sparsifier.Packing`,
+  `Sparsifier.Sampling`).
 -/

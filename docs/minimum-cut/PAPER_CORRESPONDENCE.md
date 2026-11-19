@@ -14,8 +14,9 @@ the adjacency matrix). FindMinStar in the adjacency array, the sparsifier (Theor
 Theorem 17 and Theorem 19 are not formalized yet; see
 [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). For the sparsifier, which replaces Theorem 13 by
 the forest-packing proof of [`CUT_SPARSIFIER_PLAN.md`](CUT_SPARSIFIER_PLAN.md), the cut-counting
-step and the canonical forest packing are proved (`Upper.Sparsifier.Projection`,
-`Upper.Sparsifier.Packing`); they are not used by any endpoint yet.
+step, the canonical forest packing and one sampling round are proved
+(`Upper.Sparsifier.Projection`, `Upper.Sparsifier.Packing`, `Upper.Sparsifier.Sampling`); they are
+not used by any endpoint yet.
 
 The counting bounds (Theorem 27, Lemma 28) and the transfer of adversary bounds through local
 readings are general. They live in this repository for now (`Lower/Counting.lean`,
@@ -48,8 +49,9 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
 [`Upper/LearnMatrix`](../../QuantumQueryProblems/MinimumCut/Upper/LearnMatrix.lean) and
 [`Upper/LearnArray`](../../QuantumQueryProblems/MinimumCut/Upper/LearnArray.lean)); names
 prefixed `Upper.Sparsifier.` are in modules
-[`Upper/Sparsifier/Projection`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Projection.lean)
-and [`Upper/Sparsifier/Packing`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Packing.lean).
+[`Upper/Sparsifier/Projection`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Projection.lean),
+[`Upper/Sparsifier/Packing`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Packing.lean)
+and [`Upper/Sparsifier/Sampling`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Sampling.lean).
 
 ## The model
 
