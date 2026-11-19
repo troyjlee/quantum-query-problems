@@ -2,6 +2,24 @@
 
 Formalize the forest-packing proof in `~/TEX/MINCUT/QUANTUM/quantum-cut-sparsification.tex`. The deliverables are a finite-workspace quantum algorithm for general accuracy and its specialization at $\epsilon=1/100$ for milestone U3. In the copy of *Quantum complexity of minimum cut* beside the TeX file, bounded enumeration is Theorem 11 and sparsification is Theorem 13. The note cites a version with different numbering. [Minimum-cut project plan](FORMALIZATION_PLAN.md#u3-a-constant-accuracy-quantum-sparsifier)
 
+## Status
+
+Status (2026-11-19). Milestone 1 and the deterministic part of milestone 3 are proved, in this
+repository rather than upstream (they depend only on Mathlib and can move unchanged):
+[`Upper/Sparsifier/Projection.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Projection.lean)
+(`card_cutProjections_le`: at most `k nʲ` projections for cuts with `jk ≤ d < (j+1)k`;
+`crossing_eq_empty_of_card_lt`: none below `k`) and
+[`Upper/Sparsifier/Packing.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Packing.lean)
+(Kruskal's forest of a priority list, the packing of `k` forests: disjoint, at most `k(n−1)`
+slots, every residual slot spanned by every forest, the packing of a prefix is the packing cut to
+the prefix, `packing_threshold_reachable`, `card_cutProjections_packing_le`). Slots carry
+unordered endpoint pairs; weights enter only through the priority order, whose weight-`≥ t` slots
+form a prefix. Milestone 4 is done by U2: bounded enumeration with records and overflow is
+`Upper.enumUpTo` with `Upper.exists_enum_alg` and `Upper.theorem_11`
+(`Upper/Enumeration.lean`). Remaining: milestone 2 (one sampling round), the insertion and
+filtering lemmas of milestone 3 (needed by milestone 5), milestones 5 and 6, and the oracle
+adapters.
+
 ## The theorem to pin
 
 Fix public $n\ge2$, $0<\epsilon\le1$, $0<\delta<1/2$, and a finite weight alphabet with a known decoder. Start with $N$ indexed slots. A slot is blank or gives a positive edge with its endpoints and weight code. Valid tables have no loops and contain each unordered edge at most once. Use nonnegative real weights in the sampling lemma and the project's exact rational weights in the graph-oracle adapters. Quantifying over finite alphabets covers every fixed-point precision. The budgets must be independent of the precision and weight ratio.

@@ -12,7 +12,10 @@ Proposition 14 in both models; and the subroutines of Lemma 18 other than the sp
 (LearnContraction, FindMaxWeight and the smallest positive weight in both models, FindMinStar in
 the adjacency matrix). FindMinStar in the adjacency array, the sparsifier (Theorem 13),
 Theorem 17 and Theorem 19 are not formalized yet; see
-[`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
+[`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). For the sparsifier, which replaces Theorem 13 by
+the forest-packing proof of [`CUT_SPARSIFIER_PLAN.md`](CUT_SPARSIFIER_PLAN.md), the cut-counting
+step and the canonical forest packing are proved (`Upper.Sparsifier.Projection`,
+`Upper.Sparsifier.Packing`); they are not used by any endpoint yet.
 
 The counting bounds (Theorem 27, Lemma 28) and the transfer of adversary bounds through local
 readings are general. They live in this repository for now (`Lower/Counting.lean`,
@@ -43,7 +46,10 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
 [`Upper/NearCuts`](../../QuantumQueryProblems/MinimumCut/Upper/NearCuts.lean),
 [`Upper/Enumeration`](../../QuantumQueryProblems/MinimumCut/Upper/Enumeration.lean),
 [`Upper/LearnMatrix`](../../QuantumQueryProblems/MinimumCut/Upper/LearnMatrix.lean) and
-[`Upper/LearnArray`](../../QuantumQueryProblems/MinimumCut/Upper/LearnArray.lean)).
+[`Upper/LearnArray`](../../QuantumQueryProblems/MinimumCut/Upper/LearnArray.lean)); names
+prefixed `Upper.Sparsifier.` are in modules
+[`Upper/Sparsifier/Projection`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Projection.lean)
+and [`Upper/Sparsifier/Packing`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Packing.lean).
 
 ## The model
 
@@ -288,7 +294,7 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
 
 ## Checks
 
-- `Test/MinimumCutAxioms.lean`: every declaration of the fourteen modules under
+- `Test/MinimumCutAxioms.lean`: every declaration of the sixteen modules under
   `QuantumQueryProblems/MinimumCut/` depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins of the results above.
 - `Test/MinimumCutEndpoints.lean`: the endpoints restated in full (promises expanded), each

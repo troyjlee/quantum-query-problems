@@ -9,7 +9,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/MinimumCutAxioms.lean
 
-Every declaration of the fourteen modules under `QuantumQueryProblems/MinimumCut/` may depend only
+Every declaration of the sixteen modules under `QuantumQueryProblems/MinimumCut/` may depend only
 on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check,
 including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no
 declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.MinimumCut` only
@@ -32,7 +32,8 @@ query (`PaperOracles`). For the upper bound: atoms and contractions (Sections 2.
 amplification (`Upper.Enumeration`); and Proposition 14 and the subroutines of Lemma 18 other than
 the sparsifier, in the adjacency matrix (LearnContraction, the extreme weights, FindMinStar;
 `Upper.LearnMatrix`) and the adjacency array (LearnContraction, the extreme weights;
-`Upper.LearnArray`).
+`Upper.LearnArray`); and, for the cut sparsifier, cut projections and the canonical forest packing
+(`Upper.Sparsifier.Projection`, `Upper.Sparsifier.Packing`).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -51,7 +52,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.NearCuts,
     QuantumQueryProblems.MinimumCut.Upper.Enumeration,
     QuantumQueryProblems.MinimumCut.Upper.LearnMatrix,
-    QuantumQueryProblems.MinimumCut.Upper.LearnArray]
+    QuantumQueryProblems.MinimumCut.Upper.LearnArray,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Projection,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Packing]
   pins [
     QuantumQueryProblems.MinimumCut.cutWeight_eq_sum_cutEdges,
     QuantumQueryProblems.MinimumCut.cutWeight_compl,
@@ -154,4 +157,20 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.proposition_14_array,
     QuantumQueryProblems.MinimumCut.Upper.learnContraction_array,
     QuantumQueryProblems.MinimumCut.Upper.findMaxWeight_array,
-    QuantumQueryProblems.MinimumCut.Upper.findMinWeight_array]
+    QuantumQueryProblems.MinimumCut.Upper.findMinWeight_array,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.crosses_eq_of_reachable,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.crossing_eq_of_spans,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.crossing_nonempty_of_spans,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.crossing_eq_empty_of_card_lt,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.card_cutProjections_le,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.card_kruskal_le,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.spans_kruskal,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.kruskal_append_inter,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.disjoint_forest,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.card_packing_le,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.spans_forest_of_notMem_packing,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.forest_take,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.packing_take,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.packing_threshold_reachable,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.crossing_resid_eq_empty,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.card_cutProjections_packing_le]
