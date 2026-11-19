@@ -23,6 +23,7 @@ import QuantumQueryProblems.WeldedTrees.Compressed.Recording
 import QuantumQueryProblems.WeldedTrees.Good.Forest
 import QuantumQueryProblems.WeldedTrees.Good.Space
 import QuantumQueryProblems.WeldedTrees.Good.Coefficients
+import QuantumQueryProblems.WeldedTrees.Good.Preservation
 import QuantumQueryProblems.WeldedTrees.Lower.Main
 
 /-!
@@ -79,6 +80,10 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   good vectors, the good space and its projector, `Π_Cross Π^{good}_t = 0`, Observation 4.2 and the
   description by coefficient functions (`Space`); Lemmas 4.3–4.5 with explicit constants
   (`Coefficients`); milestone WT4.
+* Ordinary compressed queries preserve goodness (`Good/Preservation`): the small-parameter
+  assumptions (49) with an explicit constant and their consequences at every record count up to
+  `6q + 6`; Lemmas 4.6–4.8 for the four recording operators and Theorem 4.9 for `cpWT`, with
+  explicit constants. Statements only (milestone WT5, under review).
 * The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/Main`): Theorem 4.1 and Theorem 1.1,
   constant success and the worst case. Statements only (milestone WT0); the proofs come in later
   milestones.
