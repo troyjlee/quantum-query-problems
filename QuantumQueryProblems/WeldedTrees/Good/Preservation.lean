@@ -29,7 +29,9 @@ hold for every finite workspace `W`. Each recording operator is a self-adjoint i
   `m = 2(t + 1)` vertices and `B = V_bd`, `8 · 2(t + 1) · |V_bd| ≤ N`; and the lifting condition
   of Lemma 4.5 for `m = 2(t + 1)`, `64 (n + 1) (2(t + 1))³ ≤ N`. It is antitone in `t`
   (`StepSmall.mono`), and `Eq49 n ℓ q` gives it at every record count `t ≤ 6q + 6`
-  (`stepSmall_of_eq49`), i.e. at every step of the query (`t + 6 ≤ 6q + 6` for `t ≤ 6q`).
+  (`stepSmall_of_eq49`), i.e. at every step of the query (`t + 6 ≤ 6q + 6` for `t ≤ 6q`), and one
+  record ahead of every input record count `t ≤ 6q + 6`, as Lemmas 4.6 and 4.7 assume
+  (`stepSmall_succ_of_eq49`).
 * `etaStep n ℓ t = η^{step}_t = √(ε_ℓ + n (t + 1)/N)` [WT26, (61)].
 
 ## Main statements
@@ -85,6 +87,13 @@ theorem StepSmall.mono {t t' : ℕ} (h : StepSmall n ℓ t') (ht : t ≤ t') : S
 record count `t ≤ 6q + 6`. -/
 theorem stepSmall_of_eq49 {q t : ℕ} (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n - 4)
     (h49 : Eq49 n ℓ q) (ht : t ≤ 6 * q + 6) : StepSmall n ℓ t := by
+  sorry
+
+/-- **(49) covers the factor lemmas at every input record count `t ≤ 6q + 6`**: Lemmas 4.6 and 4.7
+assume the small-parameter assumptions one record ahead, and (49) gives them there too (for
+`q = 0` through the room in (49), since `t + 2 ≤ 7 (q + 1)` fails at `t = 6`). -/
+theorem stepSmall_succ_of_eq49 {q t : ℕ} (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n - 4)
+    (h49 : Eq49 n ℓ q) (ht : t ≤ 6 * q + 6) : StepSmall n ℓ (t + 1) := by
   sorry
 
 /-- **The one-step error** `η^{step}_t = √(ε_ℓ + n (t + 1)/N)` [WT26, (61)]. -/
