@@ -48,15 +48,22 @@ for a small class, `64 t' |E_b| ≤ N`, (56) holds for `B_b`: `16 t' |B_b| ≤ 1
 `ε_i = 8 m_i |R|/N` (Lemma 4.3, `8/N` per point), the coefficient projectors satisfy
 `‖P_i − P'_i‖ ≤ 4 √ε_i`; over the forest `‖P − P'‖² ≤ ∑_i 16 ε_i ≤ 256 t |R|/N`; Lemma 2.2 with
 the lifting constant `√2` of Lemma 4.5 and Observation 4.2 give `16 √2 √(t |R|/N)`, below
-`128 √(t |R|/N)`. Proposition 4.12: Theorem 4.9 gives `40000 η_t`; Lemma 3.8 gives `30/N ≤ η_t`;
-Lemma 4.7, twice, gives `16 √((t + 6)/M) ≤ η_t`; for the commutator, call `b` small if
-`64 t' |E_b| ≤ N` (`t' ≤ t + 7` the record count at which the terms are truncated): then
-`V_class(b) ∩ V_weld = ∅` (classes at the weld have `|E_b| ≥ N/4`, `card_edgeSet_of_weldPts`,
-`card_edgeSet_weld`), `|V_class(b)| ≤ 2 |E_b|`, and `‖T_b‖ ‖Π^{good}_{t'} − Π^{good}_{t'}(B_b)‖ ≤
-(16/√|E_b|) · 128 √(2 t' |E_b|/N) ≤ 2897 √(t'/N)`; for a large class `‖T_b‖ ≤ 16/√|E_b| ≤
-128 √(t'/N)`. With `6 (ℓ + 1) ≤ 6n` classes, Lemma 2.3 gives
-`‖[Π^{good}_{t'}, ∑_b T_b]‖ ≤ 2 · 2897 √(6n t'/N) ≤ 40200 η_t` (`t' ≤ t + 7 ≤ 8 (t + 1)`), and
-the total is below `82000 η_t ≤ 10⁵ η_t`.
+`128 √(t |R|/N)`. The two coefficient spaces are compared inside the sector of a fixed `B`-pattern
+`F`: a `(B ∪ R)`-pattern sector is cut down to its intersection with it (on a joint cell both
+densities are the same reference weight over constant event masses), the pattern sectors are summed
+before bounded lifting and before passing to automorphism-invariant vectors (Observation 4.2).
+Proposition 4.12: Theorem 4.9 gives `40000 η_t`; Lemma 3.8 gives `30/N ≤ η_t`. The local terms are
+truncated at `r = t + 4` records (`pC^{inv}_{lab}` raises `t` to `t + 1`, the `T_b` to `r`, the
+second `pC^{inv}_{lab}` to `r + 1 ≤ t + 6`): `T = ∑_b Π_{≤r} T_b Π_{≤r}` has `‖T‖ ≤ 4` (Lemma 2.1,
+`‖T_b‖ ≤ 16/√|E_b| ≤ 4`), so Lemma 4.7 at `t` and at `r` gives
+`8 ‖T‖ (√(t/M) + √(r/M)) ≤ 64 √((t + 4)/M) ≤ η_t`. For the commutator, call `b` small if
+`64 r |E_b| ≤ N`: then `V_class(b) ∩ V_weld = ∅` (classes at the weld have `|E_b| ≥ N/4`,
+`card_edgeSet_of_weldPts`, `card_edgeSet_weld`, and `r ≥ 4`), `|V_class(b)| ≤ 2 |E_b|`, and
+`‖T_b‖ ‖Π^{good}_r − Π^{good}_r(B_b)‖ ≤ (16/√|E_b|) · 128 √(2 r |E_b|/N) ≤ 2897 √(r/N)`; for a large
+class `‖T_b‖ ≤ 16/√|E_b| ≤ 128 √(r/N)`. With `6 (ℓ + 1) ≤ 6n` classes, Lemma 2.3 gives
+`‖[Π^{good}_r, T]‖ ≤ 2 · 2897 √(6n r/N) ≤ 28400 η_t` (`r ≤ 4 (t + 1)`), and the total is below
+`(40000 + 28400 + 1 + 1) η_t < 10⁵ η_t`. `ExactSmall` leaves margin up to `t + 7` records, so the
+paper's truncation at `t + 6` also fits.
 -/
 
 noncomputable section
@@ -73,8 +80,9 @@ variable {n ℓ : ℕ}
 /-! ### Enlarged boundaries -/
 
 /-- **The boundary for the class `b`** [WT26, Section 4.3]: `B_b = V_bd ∪ V_class(b)`, with
-`V_class(b)` the tails and heads of the edges of `E_b` (`Compressed.classPts`). It is an admissible
-boundary set when `V_class(b) ∩ V_weld = ∅`. -/
+`V_class(b)` the tails and heads of the edges of `E_b` (`Compressed.classPts`). In the endpoint
+range `2 ≤ ℓ ≤ n − 4` it is an admissible boundary set exactly when `V_class(b) ∩ V_weld = ∅` (for
+`ℓ = 1`, `V_bd` meets `V_weld`). -/
 def classBd (n ℓ : ℕ) (b : EdgeClass ℓ) : Finset (Pt n) :=
   bdPts n ℓ ∪ classPts (n := n) b
 
