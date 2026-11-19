@@ -11,7 +11,8 @@ every CI run:
 The endpoints of [AL, Theorem 27, Lemma 28, Theorem 29 and Corollary 31] are restated here in
 full, with every hypothesis and constant written out and the promises expanded, and each
 restatement is proved by the theorem it restates. A change that weakens an endpoint, or changes
-what it says, breaks this file.
+what it says, breaks this file. The last section restates the same endpoints for the paper's
+additive oracles.
 
 Every bound holds for every finite workspace `W`, every algorithm `A` on it and every query count
 `q`; the hard family (`hardGraph`, with block size `blockSize n`) is fixed before the algorithm.
@@ -243,3 +244,208 @@ example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α
       (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
     (n : ℝ) * √(n * τ / α) / (1000 * (1 + Real.log (n + 1))) ≤ q :=
   corollary_31_matrix_edges hτ hτn hα hαn code A q hA
+
+/-! ## The paper's additive oracles [AL, Section 2.3]
+
+The paper's oracles add the answer into the answer register (XOR of the weight for the matrix;
+`x + σ(f_v(i)) mod N` and `b ⊕ w` for the array on the valid slots). They are the library's
+additive oracle over a finite abelian group `H`: `AddComputesWithErrorOn A q read f (1/3)` and
+`AddSolvesWithErrorOn A q read Good (1/3)` are the success criteria above for an algorithm whose
+`q` queries are additive, and `addQQueryOn` is the corresponding query complexity. Array slots are
+the pairs `(v, i)` with `i < d v` for a public degree function `d`; the slot `(v, i)` answers
+`enc u (w(v, u))` for the `i`-th smallest neighbour `u` of `v`, and `0` past the last one. -/
+
+section PaperOracles
+
+variable {H : Type} [AddCommGroup H] [Fintype H] [DecidableEq H] {W : Type} [Fintype W]
+  [DecidableEq W]
+
+/-- **Each ordered-array slot of `G_M` reads at most one entry of `M`**, for every encoding and
+every degree function. -/
+example {b τ : ℕ} (hb : 0 < b) (hτ : 1 ≤ τ) (enc : Fin (7 * b) → ℚ → H)
+    (d : Fin (7 * b) → ℕ) :
+    ∀ s : {p : Fin (7 * b) × Fin (7 * b) // (p.2 : ℕ) < d p.1}, ∃ u : Fin b × Fin b,
+      ∃ g : Bool → H, ∀ M : Fin b × Fin b → Bool,
+        orderedSlotRead enc (hardGraph b τ M) d s = g (M u) :=
+  isLocal_orderedSlotRead hb hτ enc d
+
+/-- **Theorem 29, part 1, the paper's array oracle**: `n√(nτ)/500` additive queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n)
+    (enc : Fin (7 * blockSize n) → ℚ → H) (d : Fin (7 * blockSize n) → ℕ)
+    (A : QAlg {p : Fin (7 * blockSize n) × Fin (7 * blockSize n) // (p.2 : ℕ) < d p.1}
+      H ℚ W) (q : ℕ)
+    (hA : AddComputesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
+      (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 500 ≤ q :=
+  theorem_29_value_add hτ hτn enc d A q hA
+
+/-- **Theorem 29, part 2, the paper's array oracle**: `n√(nτ)/500` additive queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n)
+    (enc : Fin (7 * blockSize n) → ℚ → H) (d : Fin (7 * blockSize n) → ℕ)
+    (A : QAlg {p : Fin (7 * blockSize n) × Fin (7 * blockSize n) // (p.2 : ℕ) < d p.1}
+      H (Finset (Fin (7 * blockSize n))) W) (q : ℕ)
+    (hA : AddSolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
+      (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 500 ≤ q :=
+  theorem_29_shore_add hτ hτn enc d A q hA
+
+/-- **Theorem 29, part 3, the paper's array oracle**: `n√(nτ/α)/2000` additive queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α) (hαn : 16 * α ≤ n * τ)
+    (enc : Fin (7 * blockSize n) → ℚ → H) (d : Fin (7 * blockSize n) → ℕ)
+    (A : QAlg {p : Fin (7 * blockSize n) × Fin (7 * blockSize n) // (p.2 : ℕ) < d p.1}
+      H (Finset (Sym2 (Fin (7 * blockSize n)))) W) (q : ℕ)
+    (hA : AddSolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = ⌊(blockSize n * τ : ℝ) / (4 * α)⌋₊ - 1} =>
+        orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
+      (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
+    (n : ℝ) * √(n * τ / α) / 2000 ≤ q :=
+  theorem_29_edges_add hτ hτn hα hαn enc d A q hA
+
+/-- **Theorem 29, part 1, the paper's array oracle, query complexity**, when the encoding names
+the neighbour and the slots cover the degrees. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n)
+    (enc : Fin (7 * blockSize n) → ℚ → H) (henc : ∀ u u' w w', enc u w = enc u' w' → u = u')
+    (d : Fin (7 * blockSize n) → ℕ) (hd : ∀ M v, (hardGraph (blockSize n) τ M).deg v ≤ d v) :
+    (n : ℝ) * √(n * τ) / 500 ≤
+      addQQueryOn
+        (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+          hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+          orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
+        (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) :=
+  theorem_29_value_qQuery_add hτ hτn enc henc d hd
+
+/-- **Corollary 31, part 1, the paper's array oracle**: the same bound for every valid
+neighbour table. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n)
+    (enc : Fin (7 * blockSize n) → ℚ → H) (d : Fin (7 * blockSize n) → ℕ)
+    (A : QAlg {p : Fin (7 * blockSize n) × Fin (7 * blockSize n) // (p.2 : ℕ) < d p.1}
+      H ℚ W) (q : ℕ)
+    (hA : ∀ nb : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} →
+        NbrTable (7 * blockSize n),
+      (∀ M, IsNbrTable (hardGraph (blockSize n) τ M.1) (nb M)) →
+      AddComputesWithErrorOn A q
+        (fun M => slotRead enc (hardGraph (blockSize n) τ M.1) (nb M) d)
+        (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 500 ≤ q :=
+  corollary_31_array_value_add hτ hτn enc d A q hA
+
+/-- **Corollary 31, part 2, the paper's array oracle**: the same bound for every valid
+neighbour table. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n)
+    (enc : Fin (7 * blockSize n) → ℚ → H) (d : Fin (7 * blockSize n) → ℕ)
+    (A : QAlg {p : Fin (7 * blockSize n) × Fin (7 * blockSize n) // (p.2 : ℕ) < d p.1}
+      H (Finset (Fin (7 * blockSize n))) W) (q : ℕ)
+    (hA : ∀ nb : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} →
+        NbrTable (7 * blockSize n),
+      (∀ M, IsNbrTable (hardGraph (blockSize n) τ M.1) (nb M)) →
+      AddSolvesWithErrorOn A q
+        (fun M => slotRead enc (hardGraph (blockSize n) τ M.1) (nb M) d)
+        (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 500 ≤ q :=
+  corollary_31_array_shore_add hτ hτn enc d A q hA
+
+/-- **Corollary 31, part 3, the paper's array oracle**: the same bound for every valid
+neighbour table. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α) (hαn : 16 * α ≤ n * τ)
+    (enc : Fin (7 * blockSize n) → ℚ → H) (d : Fin (7 * blockSize n) → ℕ)
+    (A : QAlg {p : Fin (7 * blockSize n) × Fin (7 * blockSize n) // (p.2 : ℕ) < d p.1}
+      H (Finset (Sym2 (Fin (7 * blockSize n)))) W) (q : ℕ)
+    (hA : ∀ nb : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = ⌊(blockSize n * τ : ℝ) / (4 * α)⌋₊ - 1} → NbrTable (7 * blockSize n),
+      (∀ M, IsNbrTable (hardGraph (blockSize n) τ M.1) (nb M)) →
+      AddSolvesWithErrorOn A q
+        (fun M => slotRead enc (hardGraph (blockSize n) τ M.1) (nb M) d)
+        (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
+    (n : ℝ) * √(n * τ / α) / 2000 ≤ q :=
+  corollary_31_array_edges_add hτ hτn hα hαn enc d A q hA
+
+/-- **The value, the paper's matrix oracle**: `n√(nτ)/500` additive queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) (bin : ℚ → H)
+    (A : QAlg (Pair (7 * blockSize n)) H ℚ W) (q : ℕ)
+    (hA : AddComputesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        matrixRead bin (hardGraph (blockSize n) τ M.1))
+      (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 500 ≤ q :=
+  matrix_value_lower_add hτ hτn bin A q hA
+
+/-- **A shore, the paper's matrix oracle**: `n√(nτ)/500` additive queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) (bin : ℚ → H)
+    (A : QAlg (Pair (7 * blockSize n)) H (Finset (Fin (7 * blockSize n))) W) (q : ℕ)
+    (hA : AddSolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        matrixRead bin (hardGraph (blockSize n) τ M.1))
+      (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 500 ≤ q :=
+  matrix_shore_lower_add hτ hτn bin A q hA
+
+/-- **Approximate cut edges, the paper's matrix oracle**: `n√(nτ/α)/2000` additive queries. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α) (hαn : 16 * α ≤ n * τ)
+    (bin : ℚ → H)
+    (A : QAlg (Pair (7 * blockSize n)) H (Finset (Sym2 (Fin (7 * blockSize n)))) W) (q : ℕ)
+    (hA : AddSolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = ⌊(blockSize n * τ : ℝ) / (4 * α)⌋₊ - 1} =>
+        matrixRead bin (hardGraph (blockSize n) τ M.1))
+      (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
+    (n : ℝ) * √(n * τ / α) / 2000 ≤ q :=
+  matrix_edges_lower_add hτ hτn hα hαn bin A q hA
+
+/-- **The value, the paper's matrix oracle, query complexity**, when the encoding tells `0` from
+`τ`. -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) (bin : ℚ → H)
+    (hbin : bin 0 ≠ bin τ) :
+    (n : ℝ) * √(n * τ) / 500 ≤
+      addQQueryOn
+        (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+          hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+          matrixRead bin (hardGraph (blockSize n) τ M.1))
+        (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) :=
+  matrix_value_qQuery_add hτ hτn bin hbin
+
+/-- **Corollary 31, part 1, the paper's matrix oracle, explicit.** -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) (bin : ℚ → H)
+    (A : QAlg (Pair (7 * blockSize n)) H ℚ W) (q : ℕ)
+    (hA : AddComputesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        matrixRead bin (hardGraph (blockSize n) τ M.1))
+      (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / (500 * (1 + Real.log (n + 1))) ≤ q :=
+  corollary_31_matrix_value_add hτ hτn bin A q hA
+
+/-- **Corollary 31, part 2, the paper's matrix oracle, explicit.** -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) (bin : ℚ → H)
+    (A : QAlg (Pair (7 * blockSize n)) H (Finset (Fin (7 * blockSize n))) W) (q : ℕ)
+    (hA : AddSolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = blockSize n * τ / 4 + 1 ∨ hw M = blockSize n * τ / 4 - 1} =>
+        matrixRead bin (hardGraph (blockSize n) τ M.1))
+      (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / (500 * (1 + Real.log (n + 1))) ≤ q :=
+  corollary_31_matrix_shore_add hτ hτn bin A q hA
+
+/-- **Corollary 31, part 3, the paper's matrix oracle, explicit.** -/
+example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α) (hαn : 16 * α ≤ n * τ)
+    (bin : ℚ → H)
+    (A : QAlg (Pair (7 * blockSize n)) H (Finset (Sym2 (Fin (7 * blockSize n)))) W) (q : ℕ)
+    (hA : AddSolvesWithErrorOn A q
+      (fun M : {M : Fin (blockSize n) × Fin (blockSize n) → Bool //
+        hw M = ⌊(blockSize n * τ : ℝ) / (4 * α)⌋₊ - 1} =>
+        matrixRead bin (hardGraph (blockSize n) τ M.1))
+      (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
+    (n : ℝ) * √(n * τ / α) / (2000 * (1 + Real.log (n + 1))) ≤ q :=
+  corollary_31_matrix_edges_add hτ hτn hα hαn bin A q hA
+
+end PaperOracles

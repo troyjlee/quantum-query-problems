@@ -372,7 +372,9 @@ private lemma mem_nbrs_XA {b τ : ℕ} (M : Fin b × Fin b → Bool) (i j : Fin 
   rw [hardW_XA]
   cases M (i, j) <;> simp
 
-private lemma eq_of_orderedRead {b τ : ℕ} {code : ℚ → C} {M M' : Fin b × Fin b → Bool}
+/-- **The ordered adjacency array reading determines `M`**: `M (i, j)` is whether `A_j` is a
+neighbour of `X_i`, which the sorted table records. -/
+theorem eq_of_orderedRead {b τ : ℕ} {code : ℚ → C} {M M' : Fin b × Fin b → Bool}
     (h : orderedRead code (hardGraph b τ M) = orderedRead code (hardGraph b τ M')) : M = M' := by
   have hs := sortedTable_eq_of_orderedRead h
   funext ⟨i, j⟩
