@@ -11,7 +11,7 @@ every CI run:
 
 Every declaration of the model modules, of the WT7 modules and of the P2–P4 modules
 (`Operator`, `PermOracle/*`), of the WT2 modules (`Compressed/*`), of the WT3 modules
-(`PostQuery`, `Verifier`, `Compressed/Recording`) and of the WT4 modules (`Good/*`) under
+(`PostQuery`, `Verifier`, `Compressed/Recording`) and of the WT4 and WT5 modules (`Good/*`) under
 `QuantumQueryProblems/WeldedTrees/` may depend only on
 `propext`, `Classical.choice` and
 `Quot.sound`, transitively. Any other axiom fails the check, including `sorryAx`,
@@ -44,7 +44,9 @@ the kernel `κ` (slots, row sums, large classes at the weld), the product form o
 reference distribution, the empty start, monotonicity, compatibility with the size projectors and
 algorithm steps, (53) `Π_Cross Π^{good}_t = 0`, the database facts and Observation 4.2, renaming,
 the description of the good space by coefficient functions, and Lemmas 4.3–4.5 with explicit
-constants.
+constants. Milestone WT5 adds [WT26] Section 4.2: the small-parameter assumptions (49) and their
+consequences, the coefficient representation of good vectors, the insertion and deletion estimates
+(63), the block estimate (64), Lemmas 4.6–4.8 and Theorem 4.9 with explicit constants.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -74,7 +76,14 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Compressed.Recording,
     QuantumQueryProblems.WeldedTrees.Good.Forest,
     QuantumQueryProblems.WeldedTrees.Good.Space,
-    QuantumQueryProblems.WeldedTrees.Good.Coefficients]
+    QuantumQueryProblems.WeldedTrees.Good.Coefficients,
+    QuantumQueryProblems.WeldedTrees.Good.Sectors,
+    QuantumQueryProblems.WeldedTrees.Good.Transfer,
+    QuantumQueryProblems.WeldedTrees.Good.EdgeBlock,
+    QuantumQueryProblems.WeldedTrees.Good.LabelOps,
+    QuantumQueryProblems.WeldedTrees.Good.EdgeInsert,
+    QuantumQueryProblems.WeldedTrees.Good.EdgeDelete,
+    QuantumQueryProblems.WeldedTrees.Good.Preservation]
   pins [
     QuantumQueryProblems.WeldedTrees.wordOracleMap_involutive,
     QuantumQueryProblems.WeldedTrees.wordOracleMat_mem_unitaryGroup,
@@ -184,4 +193,30 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Good.weldDecomp_orthogonal,
     QuantumQueryProblems.WeldedTrees.Good.weldDecomp_unique,
     QuantumQueryProblems.WeldedTrees.Good.lemma_4_5,
-    QuantumQueryProblems.WeldedTrees.Good.lemma_4_5_lift]
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_5_lift,
+    QuantumQueryProblems.WeldedTrees.Good.approx_of_sectors,
+    QuantumQueryProblems.WeldedTrees.Good.diagProj_mem_goodSpaceW_of_const,
+    QuantumQueryProblems.WeldedTrees.Good.pinned_outside_mid,
+    QuantumQueryProblems.WeldedTrees.Good.edgeAbsent_const,
+    QuantumQueryProblems.WeldedTrees.Good.relabel_mem_goodSpace,
+    QuantumQueryProblems.WeldedTrees.Good.addIso_mem_goodSpace,
+    QuantumQueryProblems.WeldedTrees.Good.removeIso_mem_goodSpace,
+    QuantumQueryProblems.WeldedTrees.Good.compressAt_single_of_lookup_eq_some,
+    QuantumQueryProblems.WeldedTrees.Good.norm_dbMap_sq_le,
+    QuantumQueryProblems.WeldedTrees.Good.exists_shape_decomp,
+    QuantumQueryProblems.WeldedTrees.Good.exists_coef_repr,
+    QuantumQueryProblems.WeldedTrees.Good.norm_edgeComp_goodProjW_le_of_estimates,
+    QuantumQueryProblems.WeldedTrees.Good.invLabelComp_approx_goodSpaceW,
+    QuantumQueryProblems.WeldedTrees.Good.forLabelComp_mem_goodSpaceW,
+    QuantumQueryProblems.WeldedTrees.Good.answerXor_mem_goodSpaceW,
+    QuantumQueryProblems.WeldedTrees.Good.edge_insert_estimate,
+    QuantumQueryProblems.WeldedTrees.Good.edge_delete_estimate,
+    QuantumQueryProblems.WeldedTrees.Good.StepSmall.mono,
+    QuantumQueryProblems.WeldedTrees.Good.stepSmall_of_eq49,
+    QuantumQueryProblems.WeldedTrees.Good.stepSmall_succ_of_eq49,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_6,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_7,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_8_forLabel,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_8_answer,
+    QuantumQueryProblems.WeldedTrees.Good.theorem_4_9,
+    QuantumQueryProblems.WeldedTrees.Good.theorem_4_9_of_eq49]

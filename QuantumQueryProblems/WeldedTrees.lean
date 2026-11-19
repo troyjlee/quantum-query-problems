@@ -23,6 +23,12 @@ import QuantumQueryProblems.WeldedTrees.Compressed.Recording
 import QuantumQueryProblems.WeldedTrees.Good.Forest
 import QuantumQueryProblems.WeldedTrees.Good.Space
 import QuantumQueryProblems.WeldedTrees.Good.Coefficients
+import QuantumQueryProblems.WeldedTrees.Good.Sectors
+import QuantumQueryProblems.WeldedTrees.Good.Transfer
+import QuantumQueryProblems.WeldedTrees.Good.EdgeBlock
+import QuantumQueryProblems.WeldedTrees.Good.LabelOps
+import QuantumQueryProblems.WeldedTrees.Good.EdgeInsert
+import QuantumQueryProblems.WeldedTrees.Good.EdgeDelete
 import QuantumQueryProblems.WeldedTrees.Good.Preservation
 import QuantumQueryProblems.WeldedTrees.Lower.Main
 
@@ -83,7 +89,11 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
 * Ordinary compressed queries preserve goodness (`Good/Preservation`): the small-parameter
   assumptions (49) with an explicit constant and their consequences at every record count up to
   `6q + 6`; Lemmas 4.6–4.8 for the four recording operators and Theorem 4.9 for `cpWT`, with
-  explicit constants. Statements only (milestone WT5, under review).
+  explicit constants (milestone WT5). Proof modules: sector reductions, databases of valid
+  assignments and good-vector transformations (`Good/Sectors`), the coefficient representation of
+  good vectors (`Good/Transfer`), the block form of `pC_edge` (`Good/EdgeBlock`), the label
+  compressions and the answer operator (`Good/LabelOps`), and the insertion and deletion estimates
+  (63) of Lemma 4.6 (`Good/EdgeInsert`, `Good/EdgeDelete`).
 * The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/Main`): Theorem 4.1 and Theorem 1.1,
   constant success and the worst case. Statements only (milestone WT0); the proofs come in later
   milestones.
