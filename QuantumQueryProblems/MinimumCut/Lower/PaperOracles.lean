@@ -21,10 +21,10 @@ here `τ` is the weight of the hard graphs). Both are the library's additive ora
 `enc u w = (ZMod.finEquiv N u, bin w)` (`Oracle.lean`). The hard graphs have
 `N = 7 * blockSize n` vertices.
 
-The per-algorithm bounds below hold for every finite abelian group `H` and every encoding; for an
-encoding that loses the graph, no algorithm meets their hypothesis. The two query-complexity
-forms assume that the reading determines the graph (`henc` and `hd` for arrays, `hbin` for
-matrices); without that, `addQQueryOn` can be `sInf ∅ = 0`.
+The per-algorithm bounds below hold for every finite abelian group `H` and every encoding. The
+two query-complexity forms assume that the reading determines the graph (`henc` and `hd` for
+arrays, `hbin` for matrices). That suffices, though it is not necessary, for some algorithm to
+succeed; when none succeeds, as for a constant encoding, `addQQueryOn` is `sInf ∅ = 0`.
 
 The library simulates one additive query by two native queries with the same output distribution
 (`QuantumQueryComplexity.AddComputesWithErrorOn.simAddAlg`,
