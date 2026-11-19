@@ -17,7 +17,10 @@ the forest-packing proof of [`CUT_SPARSIFIER_PLAN.md`](CUT_SPARSIFIER_PLAN.md), 
 step, the canonical forest packing, one sampling round, insertion and filtering, and the quantum
 algorithm that learns the packing are proved (`Upper.Sparsifier.Projection`,
 `Upper.Sparsifier.Packing`, `Upper.Sparsifier.Sampling`, `Upper.Sparsifier.Filter`,
-`Upper.Sparsifier.LearnPacking`); they are not used by any endpoint yet.
+`Upper.Sparsifier.LearnPacking`). `learnPacking` builds on the exact recovery of
+`Upper.Sparsifier.Filter` and on bounded enumeration (Theorem 11), and halves the slots by
+independent coins instead of the note's fixed-size subsets (see Changes of proof). The composed
+sparsifier and the Theorem 13 endpoint built from it are pending.
 
 The counting bounds (Theorem 27, Lemma 28) and the transfer of adversary bounds through local
 readings are general. They live in this repository for now (`Lower/Counting.lean`,
@@ -139,6 +142,7 @@ and [`Upper/Sparsifier/LearnPacking`](../../QuantumQueryProblems/MinimumCut/Uppe
 | Algorithm 4 and Lemma 18, LearnContraction | `learnContraction`; `Upper.learnContraction_matrix` (`⌊8192(1 + 8√(binom(n,2)(M+1)))⌋`), `Upper.learnContraction_array` (`⌊8192(1 + 8(√(n(2m+1)) + √((2m+1)(2M+1))))⌋`) | Change of statement (the cap; see below) |
 | Algorithm 5 and Lemma 18, FindMaxWeight; the smallest weight in the proof of Theorem 19 | `maxWeight`, `minWeight`; `Upper.findMaxWeight_matrix`, `Upper.findMinWeight_matrix` (`⌊8192(1 + 24√binom(n,2))⌋`); `Upper.findMaxWeight_array`, `Upper.findMinWeight_array` (`⌊8192(1 + 24n)⌋`) | Explicit constant (matrix); change of statement (array; see below) |
 | Algorithm 1 and Lemma 18, FindMinStar | `starMin`, `starMin_spec`, `starMin_least`; `Upper.findMinStar_matrix` (`⌊8192(1 + 48(n − 1)√n)⌋`). The adjacency array version (dyadic degree buckets) is not formalized yet. | Explicit constant (matrix) |
+| Theorem 13, the sparsifier, by the note's forest packing: its Lemma `lem:packing`, learning the canonical packing in `Õ(√(Nr))` queries, `r = k(n − 1)` | `Upper.Sparsifier.canon`, `Upper.Sparsifier.recs`; `Upper.Sparsifier.learnPacking` (error `2^{−t}`, `packBudget N n k t` queries), `Upper.Sparsifier.packBudget_le` (`Õ(t√(Nr))` for `N, r ≥ 1`). The composed sparsifier and the Theorem 13 endpoint are not formalized yet. | Change of proof (independent coins; see below) |
 
 ## Changes of statement
 
@@ -274,6 +278,20 @@ and [`Upper/Sparsifier/LearnPacking`](../../QuantumQueryProblems/MinimumCut/Uppe
   adversary duals for maximum finding (cost `24√q`, over any finite linear order) and for
   composition with shared inputs (`HasDual.max'`). A weighted degree is a function of `n − 1`
   matrix entries (dual cost `2(n − 1)`), so the minimum star has a dual of cost `48(n − 1)√n`.
+- **The packing lemma with independent coins.** The note's `lem:packing` halves the current slot
+  set by a uniformly random subset of `⌊M/2⌋` slots and bounds the expected number of marks by
+  conditioning on `T ∪ {e}`. Here a table of coins `c : Fin b × ι → Bool` fixes all halvings at
+  once: level `ℓ` keeps the slots whose first `ℓ` coins are heads (`Upper.Sparsifier.lvl`).
+  Toggling one slot's level-`ℓ` coin pairs "marked at level `ℓ`" with "in the packing of level
+  `ℓ + 1`", by the filter identity (`Upper.Sparsifier.canonOn_insert`), so the expected number of
+  marks per level is at most `r = k(n − 1)` and Markov bounds overflow
+  (`Upper.Sparsifier.coinProb_marks_gt_le`). Each level's packing is rebuilt from the packing of
+  the level below and the marks (`Upper.Sparsifier.canonOn_recover`). The constants change with
+  the argument: `b = ⌊log₂ 64N⌋ + 1` levels (the note: `⌈log₂ 2N⌉`), caps `min(N, 64br)` (the
+  note: `min(M, 8br)`), per-call error `2^{−s}` with `s = ⌊log₂ 64b⌋ + 1` (the note: `1/(8b)`),
+  so an attempt errs with probability at most `3/64` (the note: `1/4`), and `4t` attempts with a
+  plurality vote give error `2^{−t}`. The note's rounds that compose these packings into the
+  sparsifier, and the Theorem 13 endpoint, are pending.
 
 ## Constants
 
@@ -299,7 +317,7 @@ and [`Upper/Sparsifier/LearnPacking`](../../QuantumQueryProblems/MinimumCut/Uppe
 
 ## Checks
 
-- `Test/MinimumCutAxioms.lean`: every declaration of the sixteen modules under
+- `Test/MinimumCutAxioms.lean`: every declaration of the nineteen modules under
   `QuantumQueryProblems/MinimumCut/` depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins of the results above.
 - `Test/MinimumCutEndpoints.lean`: the endpoints restated in full (promises expanded), each

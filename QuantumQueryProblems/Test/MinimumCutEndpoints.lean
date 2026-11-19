@@ -1031,7 +1031,8 @@ example (b : ℕ) :
     coinProb (fun c : Fin b × ι → Bool => (lvl c b).Nonempty) ≤ (Fintype.card ι : ℝ) / 2 ^ b :=
   coinProb_lvl_nonempty_le b
 
-/-- **The budget is `Õ(t √(N r))`.** -/
+/-- **The budget** is `Õ(t √(N r))` for `N, r ≥ 1`, `r = k (n − 1)`; at `N = 0` or `r = 0` it
+stays positive (`packBudget 0 n k t = 917504 t`). -/
 example (N n k t : ℕ) :
     (packBudget N n k t : ℝ) ≤ 16 * t * packLevels N * packAmp (packLevels N) *
       (8192 * (1 + 8 * Real.sqrt (N * (64 * packLevels N * (k * (n - 1) : ℕ) + 1)))) :=
