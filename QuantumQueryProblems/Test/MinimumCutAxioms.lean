@@ -9,26 +9,30 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/MinimumCutAxioms.lean
 
-Every declaration of the eleven modules under `QuantumQueryProblems/MinimumCut/` may depend only on
-`propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check,
+Every declaration of the fourteen modules under `QuantumQueryProblems/MinimumCut/` may depend only
+on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check,
 including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no
 declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.MinimumCut` only
 imports these modules and declares nothing.)
 
-The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pins are the results
-of [AL] formalized so far: weighted graphs, cuts and the three outputs (Section 2.1); the adjacency
-matrix, adjacency array and ordered adjacency array readings and the uniqueness of the sorted
-table (Sections 2.3 and 6.1); Theorem 27 (exact counting) and Lemma 28 (support recovery) with
-their adversary matrices; the transfer of adversary bounds through readings that query one bit at
-a time; the hard graphs `G_M` (labels, weights, public degrees, number of edges), their special
-cuts, Lemma 30 and the minimum and approximate minimum cuts under the promises; the locality of
-the ordered adjacency array and of the adjacency matrix of `G_M`; and the endpoints: Theorem 29
-(value, shore, approximate cut edges, the family, the query-complexity form) and Corollary 31
-(adjacency arrays; the adjacency matrix directly and in explicit form with `log n`); and the same
-endpoints for the paper's additive oracles (Section 2.3), through the library's two-query
-simulation of an additive query (`PaperOracles`). For the upper bound: atoms and contractions
-(Sections 2.1 and 2.2) and Lemma 2, the weight of the contraction of the near-minimum non-star
-cuts, with Claims 15 and 16 (`Upper.NearCuts`).
+The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pins are the results of
+[AL] formalized so far: weighted graphs, cuts and the three outputs (Section 2.1); the adjacency
+matrix, adjacency array and ordered adjacency array readings and the uniqueness of the sorted table
+(Sections 2.3 and 6.1); Theorem 27 (exact counting) and Lemma 28 (support recovery) with their
+adversary matrices; the transfer of adversary bounds through readings that query one bit at a time;
+the hard graphs `G_M` (labels, weights, public degrees, number of edges), their special cuts, Lemma
+30 and the minimum and approximate minimum cuts under the promises; the locality of the ordered
+adjacency array and of the adjacency matrix of `G_M`; and the endpoints: Theorem 29 (value, shore,
+approximate cut edges, the family, the query-complexity form) and Corollary 31 (adjacency arrays;
+the adjacency matrix directly and in explicit form with `log n`); and the same endpoints for the
+paper's additive oracles (Section 2.3), through the library's two-query simulation of an additive
+query (`PaperOracles`). For the upper bound: atoms and contractions (Sections 2.1 and 2.2) and Lemma
+2, the weight of the contraction of the near-minimum non-star cuts, with Claims 15 and 16
+(`Upper.NearCuts`); bounded enumeration (Theorem 11) from the prediction-tree dual, with plurality
+amplification (`Upper.Enumeration`); and Proposition 14 and the subroutines of Lemma 18 other than
+the sparsifier, in the adjacency matrix (LearnContraction, the extreme weights, FindMinStar;
+`Upper.LearnMatrix`) and the adjacency array (LearnContraction, the extreme weights;
+`Upper.LearnArray`).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -44,7 +48,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Lower.OrderedArray,
     QuantumQueryProblems.MinimumCut.Lower.Main,
     QuantumQueryProblems.MinimumCut.Lower.PaperOracles,
-    QuantumQueryProblems.MinimumCut.Upper.NearCuts]
+    QuantumQueryProblems.MinimumCut.Upper.NearCuts,
+    QuantumQueryProblems.MinimumCut.Upper.Enumeration,
+    QuantumQueryProblems.MinimumCut.Upper.LearnMatrix,
+    QuantumQueryProblems.MinimumCut.Upper.LearnArray]
   pins [
     QuantumQueryProblems.MinimumCut.cutWeight_eq_sum_cutEdges,
     QuantumQueryProblems.MinimumCut.cutWeight_compl,
@@ -126,4 +133,24 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.ALW.ALW_count,
     QuantumQueryProblems.MinimumCut.Upper.respects_atoms_nearCuts,
     QuantumQueryProblems.MinimumCut.Upper.lemma_2,
-    QuantumQueryProblems.MinimumCut.Upper.card_crossingEdges_atoms_nearCuts_le]
+    QuantumQueryProblems.MinimumCut.Upper.card_crossingEdges_atoms_nearCuts_le,
+    QuantumQueryProblems.MinimumCut.Upper.scanTree_eval,
+    QuantumQueryProblems.MinimumCut.Upper.scanTree_visits_le,
+    QuantumQueryProblems.MinimumCut.Upper.scanTree_unpreds_le,
+    QuantumQueryProblems.MinimumCut.Upper.hasDual_enumUpTo,
+    QuantumQueryProblems.MinimumCut.Upper.exists_alg_of_hasDualOn,
+    QuantumQueryProblems.MinimumCut.Upper.exists_enum_alg,
+    QuantumQueryProblems.MinimumCut.Upper.exists_alg_amplify,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_11,
+    QuantumQueryProblems.MinimumCut.starMin_spec,
+    QuantumQueryProblems.MinimumCut.Upper.card_cutEdges_le,
+    QuantumQueryProblems.MinimumCut.Upper.proposition_14_matrix,
+    QuantumQueryProblems.MinimumCut.Upper.learnContraction_matrix,
+    QuantumQueryProblems.MinimumCut.Upper.findMaxWeight_matrix,
+    QuantumQueryProblems.MinimumCut.Upper.findMinWeight_matrix,
+    QuantumQueryProblems.MinimumCut.Upper.findMinStar_matrix,
+    QuantumQueryProblems.MinimumCut.Upper.exists_arcEnum_alg,
+    QuantumQueryProblems.MinimumCut.Upper.proposition_14_array,
+    QuantumQueryProblems.MinimumCut.Upper.learnContraction_array,
+    QuantumQueryProblems.MinimumCut.Upper.findMaxWeight_array,
+    QuantumQueryProblems.MinimumCut.Upper.findMinWeight_array]
