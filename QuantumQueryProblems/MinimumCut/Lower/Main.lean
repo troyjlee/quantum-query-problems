@@ -523,7 +523,8 @@ theorem corollary_31_array_edges (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (h�
 /-! ## The adjacency matrix -/
 
 /-- **The value in the adjacency matrix model**: computing the minimum cut value of the hard
-graphs takes `n√(nτ)/250` queries, without the paper's `log n` loss. -/
+graphs takes `n√(nτ)/250` queries, without the `log n` of Corollary 31 (the paper's Theorem 3
+states this log-free order for the value). -/
 theorem matrix_value_lower (hτ : 1 ≤ τ) (hτn : τ < n) (code : ℚ → C)
     (A : QAlg (Pair (7 * blockSize n)) C ℚ W) (q : ℕ)
     (hA : ComputesWithErrorOn A q
@@ -576,8 +577,9 @@ theorem matrix_value_qQuery (hτ : 1 ≤ τ) (hτn : τ < n) (code : ℚ → C)
     fun q W _ _ A hA => matrix_value_lower hτ hτn code A q hA
   rw [Subtype.ext (eq_of_matrixRead hcode h)]
 
-/-- **Corollary 31, part 1, adjacency matrix, as stated** [AL]: `n√(nτ)/(250 L(n))` queries, with
-`L(n) = 1 + ln(n + 1)`; implied by `matrix_value_lower`. -/
+/-- **Corollary 31, part 1, adjacency matrix, explicit** [AL]: `n√(nτ)/(250 L(n))` queries, with
+`L(n) = 1 + ln(n + 1)`, which gives the paper's `Ω(n^{3/2}√τ / log n)` (the constant and `L` are
+this formalization's); implied by `matrix_value_lower`. -/
 theorem corollary_31_matrix_value (hτ : 1 ≤ τ) (hτn : τ < n) (code : ℚ → C)
     (A : QAlg (Pair (7 * blockSize n)) C ℚ W) (q : ℕ)
     (hA : ComputesWithErrorOn A q
@@ -588,8 +590,8 @@ theorem corollary_31_matrix_value (hτ : 1 ≤ τ) (hτn : τ < n) (code : ℚ �
   have hL : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
   exact div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith)
 
-/-- **Corollary 31, part 2, adjacency matrix, as stated** [AL]: `n√(nτ)/(250 L(n))` queries;
-implied by `matrix_shore_lower`. -/
+/-- **Corollary 31, part 2, adjacency matrix, explicit** [AL]: `n√(nτ)/(250 L(n))` queries, which
+gives the paper's `Ω(n^{3/2}√τ / log n)`; implied by `matrix_shore_lower`. -/
 theorem corollary_31_matrix_shore (hτ : 1 ≤ τ) (hτn : τ < n) (code : ℚ → C)
     (A : QAlg (Pair (7 * blockSize n)) C (Finset (Fin (7 * blockSize n))) W) (q : ℕ)
     (hA : SolvesWithErrorOn A q
@@ -600,8 +602,9 @@ theorem corollary_31_matrix_shore (hτ : 1 ≤ τ) (hτn : τ < n) (code : ℚ �
   have hL : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
   exact div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith)
 
-/-- **Corollary 31, part 3, adjacency matrix, as stated** [AL]: `n√(nτ/α)/(1000 L(n))` queries;
-implied by `matrix_edges_lower`. -/
+/-- **Corollary 31, part 3, adjacency matrix, explicit** [AL]: `n√(nτ/α)/(1000 L(n))` queries for
+every `α ≥ 1` with `16α ≤ nτ`, which gives the paper's `Ω(n^{3/2}√τ / log n)` for each constant
+`α > 1`; implied by `matrix_edges_lower`. -/
 theorem corollary_31_matrix_edges (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α)
     (hαn : 16 * α ≤ n * τ) (code : ℚ → C)
     (A : QAlg (Pair (7 * blockSize n)) C (Finset (Sym2 (Fin (7 * blockSize n)))) W) (q : ℕ)
