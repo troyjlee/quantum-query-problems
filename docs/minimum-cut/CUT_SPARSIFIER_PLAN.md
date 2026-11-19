@@ -8,7 +8,7 @@ Status (2026-11-19). Milestone 1 and the deterministic part of milestone 3 are p
 repository rather than upstream (they depend only on Mathlib and can move unchanged):
 [`Upper/Sparsifier/Projection.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Projection.lean)
 (`card_cutProjections_le`: at most `k nʲ` projections for cuts with `jk ≤ d < (j+1)k`;
-`crossing_eq_empty_of_card_lt`: none below `k`) and
+`crossing_eq_empty_of_card_lt`: every cut with `d < k` has empty projection) and
 [`Upper/Sparsifier/Packing.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Packing.lean)
 (Kruskal's forest of a priority list, the packing of `k` forests: disjoint, at most `k(n−1)`
 slots, every residual slot spanned by every forest, the packing of a prefix is the packing cut to
@@ -67,7 +67,7 @@ Write $B(S)$ for the canonical packing union. Prove that rejection by one forest
 
 **4. Derive bounded enumeration from the pinned prediction-tree theorem.** For a public slot-to-query map and record predicate, scan the $N$ positions. At each node label the answer `none` or `some record`, predict `none`, and stop with `overflow` at the $(q+1)$st marked record. The deterministic function returns the entire marked set with its records when the cap holds. On every input there are at most $N$ visits and $q+1$ incorrect predictions. `PredTree.hasDual_eval_layered'` and `qQueryOn_le_of_hasDualOn_uniform` therefore give error $1/16$ within $8192(1+8\sqrt{N(q+1)})$ queries for $N>0$. Query the original position and apply the public recoding in the node label. Use `exists_computes_qQueryOn_of_det`, padding and `amplify_plurality` for a fixed budget at error $\beta$. Cover $N=0$, $q=0$ and $q\ge N$.
 
-This implements the note's bounded enumeration primitive with the library's prediction-tree quantum algorithm. The reduction from the two tree bounds to the displayed quantum bound was typechecked against the pinned dependency. Constructing the record-enumeration tree and proving its two bounds remain implementation tasks. [Prediction-tree bound](https://github.com/troyjlee/quantum-query-complexity/blob/0214083a7c0f6909190971b63be2a733a49263a0/QuantumQueryComplexity/PredictionTree.lean#L593) · [Quantum extraction](https://github.com/troyjlee/quantum-query-complexity/blob/0214083a7c0f6909190971b63be2a733a49263a0/QuantumQueryComplexity/Quantum/UniformHasDual.lean#L32)
+This implements the note's bounded enumeration primitive with the library's prediction-tree quantum algorithm. The reduction from the two tree bounds to the displayed quantum bound was typechecked against the pinned dependency. U2 built the tree and proved both bounds: the tree is `Upper.enumTree` (a scan by `Upper.scanTree`), the bounds are `Upper.scanTree_visits_le` and `Upper.scanTree_unpreds_le`, and the amplified algorithm is `Upper.theorem_11` (`Upper/Enumeration.lean`). [Prediction-tree bound](https://github.com/troyjlee/quantum-query-complexity/blob/0214083a7c0f6909190971b63be2a733a49263a0/QuantumQueryComplexity/PredictionTree.lean#L593) · [Quantum extraction](https://github.com/troyjlee/quantum-query-complexity/blob/0214083a7c0f6909190971b63be2a733a49263a0/QuantumQueryComplexity/Quantum/UniformHasDual.lean#L32)
 
 **5. Prove the recursive half-sample filter.** Given an independent half-sample $T$, mark each outside edge $e$ satisfying $e\in B(B(T)\cup\{e\})$. Toggling its coin pairs the event “outside and marked” with “inside and in $B(T)$”. Summation gives $\mathbb E[|\mathrm{marks}(T)|]=\mathbb E[|B(T)|]\le r$.
 

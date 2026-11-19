@@ -30,7 +30,9 @@ Let `F₁, …, F_k` be pairwise disjoint sets of slots inside an active set `E`
   crossings determine `P(S)` (`crossing_eq_of_spans`): the indicator of `S` xor that of `T` is
   constant along every path of `F_i` when `S` and `T` agree on the crossings of `F_i`
   (`crosses_eq_of_reachable`). A projection is thus named by the index `i` and a word of length
-  `j` over the `|F_i| + 1 ≤ n` symbols `Option F_i`, which lists the crossings of `F_i`.
+  `j` over the `|F_i| + 1` symbols `Option F_i`, which lists the crossings of `F_i`; there are
+  at most `n` symbols when `n > 0`. With no vertices there are no slots, every projection is
+  empty, and only `j = 0` has cuts, so the bound `k` is checked directly.
 
 ## Main definitions
 
