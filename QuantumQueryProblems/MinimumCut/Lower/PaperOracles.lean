@@ -56,14 +56,120 @@ open QuantumQueryComplexity
 variable {H : Type} [AddCommGroup H] [Fintype H] [DecidableEq H]
 variable {W : Type} [Fintype W] [DecidableEq W]
 
+/-- The answer of a filled ordered-array slot over the alphabet `Fin N → H`: the code of the
+weight evaluated at the neighbour; `0` otherwise. -/
+private def slotAnswer {N : ℕ} : ArrayAnswer N (Fin N → H) → H
+  | .inr (some (u, c)) => c u
+  | _ => 0
+
 /-- **The paper's ordered array reading of `G_M` is local**: each slot reads at most one entry
 of `M`, for every encoding `enc` and every degree function `d`. -/
 theorem isLocal_orderedSlotRead {b τ : ℕ} (hb : 0 < b) (hτ : 1 ≤ τ)
     (enc : Fin (7 * b) → ℚ → H) (d : Fin (7 * b) → ℕ) :
     IsLocal fun M : Fin b × Fin b → Bool => orderedSlotRead enc (hardGraph b τ M) d := by
-  sorry
+  rintro ⟨⟨v, i⟩, hi⟩
+  obtain ⟨u, g, hg⟩ := isLocal_orderedRead (C := Fin (7 * b) → H) hb hτ
+    (fun w u => enc u w) (.inr (v, i))
+  refine ⟨u, fun c => slotAnswer (g c), fun M => ?_⟩
+  have hgM := hg M
+  simp only at hgM ⊢
+  rw [← hgM]
+  simp only [orderedSlotRead, slotRead, orderedRead, arrayRead]
+  cases sortedTable (hardGraph b τ M) v i <;> rfl
 
 variable {n τ : ℕ}
+
+/-! ## Native bounds for the slot readings -/
+
+private lemma value_mono {n b τ : ℕ} (h : n ≤ b) :
+    (n : ℝ) * √(n * τ) / 250 ≤ (b : ℝ) * √(b * τ) / 250 := by
+  have h' : (n : ℝ) ≤ b := by exact_mod_cast h
+  gcongr
+
+private lemma edges_mono {n b τ : ℕ} {α : ℝ} (hα : 0 < α) (h : n ≤ b) :
+    (n : ℝ) * √(n * τ / α) / 1000 ≤ (b : ℝ) * √(b * τ / α) / 1000 := by
+  have h' : (n : ℝ) ≤ b := by exact_mod_cast h
+  gcongr
+
+/-- The value with the native oracle on the ordered slot reading: `n√(nτ)/250`. -/
+private lemma slot_value (hτ : 1 ≤ τ) (hτn : τ < n) (enc : Fin (7 * blockSize n) → ℚ → H)
+    (d : Fin (7 * blockSize n) → ℕ) (A : QAlg (ArraySlot (7 * blockSize n) d) H ℚ W) (q : ℕ)
+    (hA : ComputesWithErrorOn A q
+      (fun M : CountPromise (blockSize n) τ =>
+        orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
+      (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 250 ≤ q := by
+  obtain ⟨h1, -, h3⟩ := blockSize_spec n
+  exact (value_mono h1).trans (value_lower_of_isLocal
+    (enc := fun M => orderedSlotRead enc (hardGraph (blockSize n) τ M) d) h3 hτ (by omega)
+    (isLocal_orderedSlotRead (by omega) hτ enc d) A q hA)
+
+/-- A minimum-cut shore with the native oracle on the ordered slot reading: `n√(nτ)/250`. -/
+private lemma slot_shore (hτ : 1 ≤ τ) (hτn : τ < n) (enc : Fin (7 * blockSize n) → ℚ → H)
+    (d : Fin (7 * blockSize n) → ℕ)
+    (A : QAlg (ArraySlot (7 * blockSize n) d) H (Finset (Fin (7 * blockSize n))) W) (q : ℕ)
+    (hA : SolvesWithErrorOn A q
+      (fun M : CountPromise (blockSize n) τ =>
+        orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
+      (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
+    (n : ℝ) * √(n * τ) / 250 ≤ q := by
+  obtain ⟨h1, -, h3⟩ := blockSize_spec n
+  exact (value_mono h1).trans (shore_lower_of_isLocal
+    (enc := fun M => orderedSlotRead enc (hardGraph (blockSize n) τ M) d) h3 hτ (by omega)
+    (isLocal_orderedSlotRead (by omega) hτ enc d) A q hA)
+
+/-- Approximate cut edges with the native oracle on the ordered slot reading: `n√(nτ/α)/1000`. -/
+private lemma slot_edges (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α)
+    (hαn : 16 * α ≤ n * τ) (enc : Fin (7 * blockSize n) → ℚ → H) (d : Fin (7 * blockSize n) → ℕ)
+    (A : QAlg (ArraySlot (7 * blockSize n) d) H (Finset (Sym2 (Fin (7 * blockSize n)))) W)
+    (q : ℕ)
+    (hA : SolvesWithErrorOn A q
+      (fun M : ApproxPromise (blockSize n) τ α =>
+        orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
+      (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
+    (n : ℝ) * √(n * τ / α) / 1000 ≤ q := by
+  obtain ⟨h1, -, h3⟩ := blockSize_spec n
+  have hnb : (n : ℝ) * τ ≤ blockSize n * τ :=
+    mul_le_mul_of_nonneg_right (by exact_mod_cast h1) (Nat.cast_nonneg τ)
+  exact (edges_mono (by linarith) h1).trans (edges_lower_of_isLocal
+    (enc := fun M => orderedSlotRead enc (hardGraph (blockSize n) τ M) d) h3 hτ (by omega) hα
+    (hαn.trans hnb) (isLocal_orderedSlotRead (by omega) hτ enc d) A q hA)
+
+/-- Equal ordered slot readings of two hard graphs have equal sorted tables, when the encoding
+names the neighbour and the slots cover the degrees (which do not depend on `M`). -/
+private lemma sortedTable_eq_of_orderedSlotRead {b : ℕ} (hτ : 1 ≤ τ) {enc : Fin (7 * b) → ℚ → H}
+    (henc : ∀ u u' w w', enc u w = enc u' w' → u = u') {d : Fin (7 * b) → ℕ}
+    {M M' : Fin b × Fin b → Bool} (hd : ∀ v, (hardGraph b τ M).deg v ≤ d v)
+    (h : orderedSlotRead enc (hardGraph b τ M) d = orderedSlotRead enc (hardGraph b τ M') d) :
+    sortedTable (hardGraph b τ M) = sortedTable (hardGraph b τ M') := by
+  funext v i
+  have hdeg : ((hardGraph b τ M).nbrs v).card = ((hardGraph b τ M').nbrs v).card :=
+    deg_hardGraph_eq hτ M M' v
+  by_cases hi : (i : ℕ) < ((hardGraph b τ M).nbrs v).card
+  · have hi' : (i : ℕ) < ((hardGraph b τ M').nbrs v).card := hdeg ▸ hi
+    have h1 := congrFun h ⟨(v, i), lt_of_lt_of_le hi (hd v)⟩
+    simp only [orderedSlotRead, slotRead, sortedTable] at h1 ⊢
+    rw [dite_eq_left hi, dite_eq_left hi'] at h1 ⊢
+    exact congrArg some (henc _ _ _ _ h1)
+  · have hi' : ¬ (i : ℕ) < ((hardGraph b τ M').nbrs v).card := hdeg ▸ hi
+    simp only [sortedTable]
+    rw [dite_eq_right hi, dite_eq_right hi']
+
+/-- **The ordered slot reading determines `M`**, when the encoding names the neighbour and the
+slots cover the degrees. -/
+private lemma eq_of_orderedSlotRead {b : ℕ} (hτ : 1 ≤ τ) {enc : Fin (7 * b) → ℚ → H}
+    (henc : ∀ u u' w w', enc u w = enc u' w' → u = u') {d : Fin (7 * b) → ℕ}
+    {M M' : Fin b × Fin b → Bool} (hd : ∀ v, (hardGraph b τ M).deg v ≤ d v)
+    (h : orderedSlotRead enc (hardGraph b τ M) d = orderedSlotRead enc (hardGraph b τ M') d) :
+    M = M' := by
+  have hs := sortedTable_eq_of_orderedSlotRead hτ henc hd h
+  refine eq_of_orderedRead (code := fun _ : ℚ => ()) (τ := τ) ?_
+  funext x
+  rcases x with v | ⟨v, i⟩
+  · simp only [orderedRead, arrayRead]
+    rw [show degAnswer (hardGraph b τ M) v = degAnswer (hardGraph b τ M') v from
+      Fin.ext (deg_hardGraph_eq hτ M M' v)]
+  · simp only [orderedRead, arrayRead, hs]
 
 /-! ## Theorem 29: the paper's array oracle on the ordered adjacency array -/
 
@@ -77,7 +183,9 @@ theorem theorem_29_value_add (hτ : 1 ≤ τ) (hτn : τ < n) (enc : Fin (7 * bl
         orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
       (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
     (n : ℝ) * √(n * τ) / 500 ≤ q := by
-  sorry
+  have h := slot_value hτ hτn enc d _ _ hA.simAddAlg
+  push_cast at h
+  linarith
 
 /-- **Theorem 29, part 2, the paper's array oracle** [AL]: for `1 ≤ τ < n`, returning a
 minimum-cut shore (either orientation) of the hard graphs with error at most `1/3` takes
@@ -90,7 +198,9 @@ theorem theorem_29_shore_add (hτ : 1 ≤ τ) (hτn : τ < n) (enc : Fin (7 * bl
         orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
       (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
     (n : ℝ) * √(n * τ) / 500 ≤ q := by
-  sorry
+  have h := slot_shore hτ hτn enc d _ _ hA.simAddAlg
+  push_cast at h
+  linarith
 
 /-- **Theorem 29, part 3, the paper's array oracle** [AL]: for `1 ≤ τ < n`, `α ≥ 1` and
 `nτ ≥ 16α`, listing the edges of an `α`-approximate minimum cut of the hard graphs
@@ -104,7 +214,9 @@ theorem theorem_29_edges_add (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 
         orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
       (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
     (n : ℝ) * √(n * τ / α) / 2000 ≤ q := by
-  sorry
+  have h := slot_edges hτ hτn hα hαn enc d _ _ hA.simAddAlg
+  push_cast at h
+  linarith
 
 /-- **Theorem 29, part 1, the paper's array oracle, query complexity**: the additive
 `Q_{1/3} ≥ n√(nτ)/500` for the minimum cut value of the hard graphs, when the encoding names the
@@ -117,7 +229,23 @@ theorem theorem_29_value_qQuery_add (hτ : 1 ≤ τ) (hτn : τ < n)
         (fun M : CountPromise (blockSize n) τ =>
           orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
         (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) := by
-  sorry
+  have h1 : (n : ℝ) * √(n * τ) / 250 ≤ (qQueryOn
+      (fun M : CountPromise (blockSize n) τ =>
+        orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
+      (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) : ℝ) := by
+    refine le_qQueryOn_real (queryCounts_nonempty (fun M M' h => ?_) (by norm_num))
+      fun q W _ _ A hA => slot_value hτ hτn enc d A q hA
+    rw [Subtype.ext (eq_of_orderedSlotRead (by omega) henc (hd M.1) h)]
+  have h2 : (qQueryOn
+      (fun M : CountPromise (blockSize n) τ =>
+        orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
+      (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) : ℝ) ≤
+      2 * (addQQueryOn
+        (fun M : CountPromise (blockSize n) τ =>
+          orderedSlotRead enc (hardGraph (blockSize n) τ M.1) d)
+        (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) : ℝ) := by
+    exact_mod_cast qQueryOn_le_two_mul_addQQueryOn
+  linarith
 
 /-! ## Corollary 31: the paper's array oracle on every valid neighbour table -/
 
@@ -132,7 +260,7 @@ theorem corollary_31_array_value_add (hτ : 1 ≤ τ) (hτn : τ < n)
         (fun M => slotRead enc (hardGraph (blockSize n) τ M.1) (nb M) d)
         (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
     (n : ℝ) * √(n * τ) / 500 ≤ q := by
-  sorry
+  exact theorem_29_value_add hτ hτn enc d A q (hA _ fun M => (isSortedTable_sortedTable _).1)
 
 /-- **Corollary 31, part 2, the paper's array oracle** [AL]: returning a minimum-cut shore of the
 hard graphs for every valid neighbour table takes `n√(nτ)/500` additive queries. -/
@@ -145,7 +273,7 @@ theorem corollary_31_array_shore_add (hτ : 1 ≤ τ) (hτn : τ < n)
         (fun M => slotRead enc (hardGraph (blockSize n) τ M.1) (nb M) d)
         (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
     (n : ℝ) * √(n * τ) / 500 ≤ q := by
-  sorry
+  exact theorem_29_shore_add hτ hτn enc d A q (hA _ fun M => (isSortedTable_sortedTable _).1)
 
 /-- **Corollary 31, part 3, the paper's array oracle** [AL]: for `α ≥ 1` and `nτ ≥ 16α`, listing
 the edges of an `α`-approximate minimum cut of the hard graphs for every valid neighbour table
@@ -160,7 +288,8 @@ theorem corollary_31_array_edges_add (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ}
         (fun M => slotRead enc (hardGraph (blockSize n) τ M.1) (nb M) d)
         (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
     (n : ℝ) * √(n * τ / α) / 2000 ≤ q := by
-  sorry
+  exact theorem_29_edges_add hτ hτn hα hαn enc d A q
+    (hA _ fun M => (isSortedTable_sortedTable _).1)
 
 /-! ## The paper's adjacency matrix oracle -/
 
@@ -173,7 +302,9 @@ theorem matrix_value_lower_add (hτ : 1 ≤ τ) (hτn : τ < n) (bin : ℚ → H
       (fun M : CountPromise (blockSize n) τ => matrixRead bin (hardGraph (blockSize n) τ M.1))
       (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
     (n : ℝ) * √(n * τ) / 500 ≤ q := by
-  sorry
+  have h := matrix_value_lower hτ hτn bin _ _ hA.simAddAlg
+  push_cast at h
+  linarith
 
 /-- **A shore with the paper's matrix oracle**: returning a minimum-cut shore of the hard graphs
 takes `n√(nτ)/500` additive queries. -/
@@ -183,7 +314,9 @@ theorem matrix_shore_lower_add (hτ : 1 ≤ τ) (hτn : τ < n) (bin : ℚ → H
       (fun M : CountPromise (blockSize n) τ => matrixRead bin (hardGraph (blockSize n) τ M.1))
       (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
     (n : ℝ) * √(n * τ) / 500 ≤ q := by
-  sorry
+  have h := matrix_shore_lower hτ hτn bin _ _ hA.simAddAlg
+  push_cast at h
+  linarith
 
 /-- **Approximate cut edges with the paper's matrix oracle**: for `α ≥ 1` and `nτ ≥ 16α`, listing
 the edges of an `α`-approximate minimum cut of the hard graphs takes `n√(nτ/α)/2000` additive
@@ -195,7 +328,9 @@ theorem matrix_edges_lower_add (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα 
       (fun M : ApproxPromise (blockSize n) τ α => matrixRead bin (hardGraph (blockSize n) τ M.1))
       (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
     (n : ℝ) * √(n * τ / α) / 2000 ≤ q := by
-  sorry
+  have h := matrix_edges_lower hτ hτn hα hαn bin _ _ hA.simAddAlg
+  push_cast at h
+  linarith
 
 /-- **The value with the paper's matrix oracle, query complexity**: the additive
 `Q_{1/3} ≥ n√(nτ)/500` when the encoding tells weight `0` from weight `τ`. -/
@@ -205,7 +340,18 @@ theorem matrix_value_qQuery_add (hτ : 1 ≤ τ) (hτn : τ < n) (bin : ℚ → 
       addQQueryOn
         (fun M : CountPromise (blockSize n) τ => matrixRead bin (hardGraph (blockSize n) τ M.1))
         (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) := by
-  sorry
+  have h1 : (n : ℝ) * √(n * τ) / 250 ≤ (qQueryOn
+      (fun M : CountPromise (blockSize n) τ => matrixRead bin (hardGraph (blockSize n) τ M.1))
+      (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) : ℝ) :=
+    matrix_value_qQuery hτ hτn bin hbin
+  have h2 : (qQueryOn
+      (fun M : CountPromise (blockSize n) τ => matrixRead bin (hardGraph (blockSize n) τ M.1))
+      (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) : ℝ) ≤
+      2 * (addQQueryOn
+        (fun M : CountPromise (blockSize n) τ => matrixRead bin (hardGraph (blockSize n) τ M.1))
+        (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) : ℝ) := by
+    exact_mod_cast qQueryOn_le_two_mul_addQQueryOn
+  linarith
 
 /-- **Corollary 31, part 1, the paper's matrix oracle, explicit** [AL]: `n√(nτ)/(500 L(n))`
 additive queries, with `L(n) = 1 + ln(n + 1)`, which gives the paper's `Ω(n^{3/2}√τ / log n)`
@@ -216,7 +362,9 @@ theorem corollary_31_matrix_value_add (hτ : 1 ≤ τ) (hτn : τ < n) (bin : �
       (fun M : CountPromise (blockSize n) τ => matrixRead bin (hardGraph (blockSize n) τ M.1))
       (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3)) :
     (n : ℝ) * √(n * τ) / (500 * (1 + Real.log (n + 1))) ≤ q := by
-  sorry
+  refine le_trans ?_ (matrix_value_lower_add hτ hτn bin A q hA)
+  have hL : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+  exact div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith)
 
 /-- **Corollary 31, part 2, the paper's matrix oracle, explicit** [AL]: `n√(nτ)/(500 L(n))`
 additive queries, which gives the paper's `Ω(n^{3/2}√τ / log n)`; implied by
@@ -227,7 +375,9 @@ theorem corollary_31_matrix_shore_add (hτ : 1 ≤ τ) (hτn : τ < n) (bin : �
       (fun M : CountPromise (blockSize n) τ => matrixRead bin (hardGraph (blockSize n) τ M.1))
       (fun M S => IsMinShore (hardGraph (blockSize n) τ M.1) S) (1 / 3)) :
     (n : ℝ) * √(n * τ) / (500 * (1 + Real.log (n + 1))) ≤ q := by
-  sorry
+  refine le_trans ?_ (matrix_shore_lower_add hτ hτn bin A q hA)
+  have hL : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+  exact div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith)
 
 /-- **Corollary 31, part 3, the paper's matrix oracle, explicit** [AL]: `n√(nτ/α)/(2000 L(n))`
 additive queries for every `α ≥ 1` with `16α ≤ nτ`, which gives the paper's
@@ -239,6 +389,8 @@ theorem corollary_31_matrix_edges_add (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ
       (fun M : ApproxPromise (blockSize n) τ α => matrixRead bin (hardGraph (blockSize n) τ M.1))
       (fun M E => IsApproxCutEdges (hardGraph (blockSize n) τ M.1) α E) (1 / 3)) :
     (n : ℝ) * √(n * τ / α) / (2000 * (1 + Real.log (n + 1))) ≤ q := by
-  sorry
+  refine le_trans ?_ (matrix_edges_lower_add hτ hτn hα hαn bin A q hA)
+  have hL : 0 ≤ Real.log (n + 1) := Real.log_nonneg (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+  exact div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith)
 
 end QuantumQueryProblems.MinimumCut.Lower

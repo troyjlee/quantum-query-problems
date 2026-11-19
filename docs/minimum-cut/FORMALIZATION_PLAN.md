@@ -3,7 +3,10 @@
 Prepared 2026-11-18. Status (2026-11-18): the lower bounds (MC0 shared layer, MC1, MC2) are
 proved: Theorem 27, Lemma 28, Lemma 30, Theorem 29 and Corollary 31, with the statements approved
 at `043f81e` (see [Lower-bound statements](#lower-bound-statements-for-review) for the decisions
-they fix, and [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md)). No upper-bound work yet.
+they fix, and [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md)). Status (2026-11-19): the
+same endpoints are proved for the paper's XOR and modular-addition oracles (`Lower/PaperOracles.lean`,
+statements approved at `d736018`), through the library's additive oracle and its two-query
+simulation (library `0214083`). No upper-bound work yet.
 
 Formalize the query upper bounds of Theorem 19 and Proposition 14, and the lower
 bounds of Theorem 29 and Corollary 31, in Simon Apers and Troy Lee, *Quantum
@@ -314,9 +317,12 @@ statements:
   derivations give about `/166` and `/642`.
 - **Matrix model.** The direct bound without `log n` (`matrix_*_lower`) and the paper's form with
   `L(n) = 1 + ln(n + 1)` (`corollary_31_matrix_*`).
-- **Not yet stated.** The paper's XOR and modular-addition oracles. The library has Boolean XOR
-  and `Z_q` simulations only; the array oracle `Z_n × (Z_2)^M` needs a general additive-oracle
-  simulation upstream (two native queries per query). The axiom audit is
+- **The paper's oracles** (done 2026-11-19, `Lower/PaperOracles.lean`). The library's additive
+  oracle over any finite abelian group (`addOracleMat`, library `0214083`) is the paper's XOR
+  matrix oracle on `matrixRead bin` and its array oracle on the slot readings
+  `orderedSlotRead enc G d` / `slotRead enc G nb d` (valid slots `(v, i)`, `i < d v`). One
+  additive query is simulated by two native ones (`simAddAlg`), so every endpoint holds with the
+  constants doubled: `n√(nτ)/500` and `n√(nτ/α)/2000`. The axiom audit is
   `Test/MinimumCutAxioms.lean`.
 
 ## Upper bound milestones

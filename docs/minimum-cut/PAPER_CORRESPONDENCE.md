@@ -4,7 +4,8 @@ This document maps the `MinimumCut` library target to Simon Apers and Troy Lee, 
 complexity of minimum cut* [AL]. The lower bounds of Section 6 are complete: Theorem 27
 (exact counting), Lemma 28 (support recovery), Lemma 30 (the cuts of the hard graphs),
 Theorem 29 (value, shore and approximate cut edges in the ordered adjacency array model) and
-Corollary 31 (adjacency arrays and the adjacency matrix). The upper bounds (Theorem 19,
+Corollary 31 (adjacency arrays and the adjacency matrix), for the library's native value oracle
+and for the paper's additive oracles (Section 2.3). The upper bounds (Theorem 19,
 Proposition 14) are not formalized yet; see [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
 
 The counting bounds (Theorem 27, Lemma 28) and the transfer of adversary bounds through local
@@ -28,8 +29,9 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 [`Lower/Transfer`](../../QuantumQueryProblems/MinimumCut/Lower/Transfer.lean),
 [`Lower/HardGraph`](../../QuantumQueryProblems/MinimumCut/Lower/HardGraph.lean),
 [`Lower/CutClassification`](../../QuantumQueryProblems/MinimumCut/Lower/CutClassification.lean),
-[`Lower/OrderedArray`](../../QuantumQueryProblems/MinimumCut/Lower/OrderedArray.lean) and
-[`Lower/Main`](../../QuantumQueryProblems/MinimumCut/Lower/Main.lean)).
+[`Lower/OrderedArray`](../../QuantumQueryProblems/MinimumCut/Lower/OrderedArray.lean),
+[`Lower/Main`](../../QuantumQueryProblems/MinimumCut/Lower/Main.lean) and
+[`Lower/PaperOracles`](../../QuantumQueryProblems/MinimumCut/Lower/PaperOracles.lean)).
 
 ## The model
 
@@ -50,9 +52,19 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
   `f` in `q` queries with error `1/3` when `ComputesWithErrorOn A q read f (1/3)`; the endpoints
   hold for every finite workspace, every algorithm and every query count, and the
   query-complexity forms bound `boundedErrorQQueryOn`.
-- Not covered: the paper's oracles that add the answer into a register (XOR for matrices,
-  addition modulo `n` for arrays). The library simulates Boolean XOR and `Z_q` oracles only; the
-  array oracle `Z_n × (Z_2)^m` needs a general additive-oracle simulation upstream.
+- The paper's oracles add the answer into the answer register: the matrix oracle XORs the
+  weight, `|{u, v}⟩|b⟩ ↦ |{u, v}⟩|b ⊕ w(u, v)⟩`, and the array oracle acts on the valid slots
+  `(v, i)`, `i < deg v`, by `|(v, i)⟩|x⟩|b⟩ ↦ |(v, i)⟩|x + σ(f_v(i)) mod N⟩|b ⊕ w(v, f_v(i))⟩`
+  (`N` vertices, `σ` a bijection onto `{0, …, N − 1}`; the paper calls it `τ`). Both are the
+  library's additive oracle over a finite abelian group `H` (`addOracleMat`,
+  `AddComputesWithErrorOn`, `AddSolvesWithErrorOn`, `addQQueryOn`): on `matrixRead bin` with
+  `H = (Z_2)^M`, and on the slot readings `orderedSlotRead enc G d` / `slotRead enc G nb d`
+  (`ArraySlot n d`: the pairs `(v, i)` with `i < d v`, for public degrees `d`) with
+  `H = Z_N × (Z_2)^M`, `enc u w = (σ u, bin w)`. The library simulates one additive query by two
+  native ones with the same output distribution (`simAddAlg`), so every native bound holds for the
+  paper's oracles with the constant doubled. The library's model is at least as strong as the
+  paper's: its index and answer registers have an idle state and a blank state that the oracle
+  fixes, and an algorithm of the paper's model uses neither.
 
 ## The correspondence
 
@@ -83,17 +95,28 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 | Theorem 29.3, the edges of an `α`-approximate minimum cut, `Ω(n^{3/2} √τ)` for constant `α` | `theorem_29_edges` (`n√(nτ/α)/1000`, `α ≥ 1`, `16α ≤ nτ`) | Change of statement (`α` need not be constant); explicit constant |
 | Corollary 31, adjacency arrays | `corollary_31_array_value`, `corollary_31_array_shore`, `corollary_31_array_edges` | Explicit constant |
 | Corollary 31, adjacency matrix, `Ω(n^{3/2} √τ / log n)` | `matrix_value_lower`, `matrix_shore_lower`, `matrix_edges_lower`, `matrix_value_qQuery` (without `log n`); `corollary_31_matrix_value`, `corollary_31_matrix_shore`, `corollary_31_matrix_edges` (explicit forms of the paper's `/log n`, `L(n) = 1 + ln(n + 1)`) | Change of proof (no `log n` loss); explicit constant |
+| §2.3, the paper's array oracle on the valid slots | `ArraySlot`, `slotRead`, `orderedSlotRead`; `isLocal_orderedSlotRead` | As in the paper (answers in any finite abelian group, any encoding) |
+| Theorem 29, the paper's array oracle | `theorem_29_value_add`, `theorem_29_shore_add` (`n√(nτ)/500`), `theorem_29_edges_add` (`n√(nτ/α)/2000`), `theorem_29_value_qQuery_add` | Explicit constant; change of proof (two-query simulation; see below) |
+| Corollary 31, adjacency arrays, the paper's array oracle | `corollary_31_array_value_add`, `corollary_31_array_shore_add`, `corollary_31_array_edges_add` | Explicit constant; change of proof |
+| Corollary 31, adjacency matrix, the paper's XOR oracle | `matrix_value_lower_add`, `matrix_shore_lower_add`, `matrix_edges_lower_add`, `matrix_value_qQuery_add` (without `log n`); `corollary_31_matrix_value_add`, `corollary_31_matrix_shore_add`, `corollary_31_matrix_edges_add` (`/(500 L(n))`, `/(2000 L(n))`) | Change of proof (no `log n` loss; two-query simulation); explicit constant |
 
 ## Changes of statement
 
 - **Rational weights.** The paper's weights are real numbers given in binary fixed point. Here
   they are rationals, which contain every fixed-point weight exactly; the oracles read a weight
   through an arbitrary code, so the encoding is left open.
-- **Oracles.** One query returns a whole weight (matrix) or a neighbour with its weight (array)
-  in the library's value oracle; the paper's XOR and modular-addition oracles are not covered
-  (see the model). Every bound holds for every code and every finite alphabet; for the
-  query-complexity form in the matrix model, `matrix_value_qQuery` assumes `code 0 ≠ code τ`, so
-  that the matrix determines `M` and the value is a function of the reading.
+- **Oracles.** In `Main`, one query returns a whole weight (matrix) or a neighbour with its
+  weight (array) in the library's value oracle; `PaperOracles` restates every endpoint for the
+  paper's additive oracles (see the model). Every per-algorithm bound holds for every code and
+  every finite alphabet or group. The query-complexity forms need the reading to determine the
+  graph, since otherwise no algorithm succeeds and the complexity is `sInf ∅ = 0`:
+  `matrix_value_qQuery` assumes `code 0 ≠ code τ` (and `matrix_value_qQuery_add` assumes
+  `bin 0 ≠ bin τ`); `theorem_29_value_qQuery_add` assumes that the encoding names the neighbour
+  and that the public degrees `d` cover the true ones.
+- **Degree queries.** The paper's array model also has degree queries; its lower bound grants the
+  degrees to the algorithm, which here are a public function `d` (the degrees of `G_M` do not
+  depend on `M`, `deg_hardGraph_eq`). The bounds for the paper's array oracle hold for every
+  `d`.
 - **Lemma 28 for `k ≤ N/2`.** The paper states it for every `k`; it fails at `k = N`, where the
   support is known without queries. The range `k ≤ N/2` is the one Theorem 29 uses.
 - **The hard graph.** The vertex set is `Fin (7b)` with the paper's labels shifted to start at
@@ -132,6 +155,11 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 - **The adjacency matrix directly.** Every matrix query of `G_M` reads at most one entry of `M`
   as well (`isLocal_matrixRead`), so the matrix bounds hold without the paper's binary search and
   its `log n` loss (`matrix_*_lower`); the paper's form follows (`corollary_31_matrix_*`).
+- **The paper's oracles by simulation.** An additive algorithm with `q` queries gives a native one
+  with `2q` queries and the same output distribution (the library's `simAddAlg`: query, add the
+  answer into the answer register, query again to erase), so the native bounds apply at `2q`.
+  The ordered slot reading is local because each slot's answer is a function of the
+  ordered-array answer over the alphabet `Fin N → H` (`isLocal_orderedSlotRead`).
 
 ## Constants
 
@@ -144,10 +172,12 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
   `(7/1376) · √(k'(N−k')) ≥ (7/1376)√(3/32) b√(bτ/α) ≈ b√(bτ/α)/642`; stated as `b√(bτ/α)/1000`
   and `n√(nτ/α)/1000`.
 - Corollary 31 (matrix, explicit `/log n` form): the same constants divided by `L(n) = 1 + ln(n + 1) ≥ 1`.
+- The paper's oracles: the native constants doubled, `n√(nτ)/500` and `n√(nτ/α)/2000` (and
+  divided by `L(n)` in the explicit matrix forms).
 
 ## Checks
 
-- `Test/MinimumCutAxioms.lean`: every declaration of the eight modules under
+- `Test/MinimumCutAxioms.lean`: every declaration of the nine modules under
   `QuantumQueryProblems/MinimumCut/` depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins of the results above.
 - `Test/MinimumCutEndpoints.lean`: the endpoints restated in full (promises expanded), each

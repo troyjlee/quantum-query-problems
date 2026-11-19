@@ -9,7 +9,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/MinimumCutAxioms.lean
 
-Every declaration of the eight modules under `QuantumQueryProblems/MinimumCut/` may depend only on
+Every declaration of the nine modules under `QuantumQueryProblems/MinimumCut/` may depend only on
 `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check,
 including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no
 declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.MinimumCut` only
@@ -24,7 +24,9 @@ a time; the hard graphs `G_M` (labels, weights, public degrees, number of edges)
 cuts, Lemma 30 and the minimum and approximate minimum cuts under the promises; the locality of
 the ordered adjacency array and of the adjacency matrix of `G_M`; and the endpoints: Theorem 29
 (value, shore, approximate cut edges, the family, the query-complexity form) and Corollary 31
-(adjacency arrays; the adjacency matrix directly and in the paper's form with `log n`).
+(adjacency arrays; the adjacency matrix directly and in explicit form with `log n`); and the same
+endpoints for the paper's additive oracles (Section 2.3), through the library's two-query
+simulation of an additive query (`PaperOracles`).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -37,7 +39,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Lower.HardGraph,
     QuantumQueryProblems.MinimumCut.Lower.CutClassification,
     QuantumQueryProblems.MinimumCut.Lower.OrderedArray,
-    QuantumQueryProblems.MinimumCut.Lower.Main]
+    QuantumQueryProblems.MinimumCut.Lower.Main,
+    QuantumQueryProblems.MinimumCut.Lower.PaperOracles]
   pins [
     QuantumQueryProblems.MinimumCut.cutWeight_eq_sum_cutEdges,
     QuantumQueryProblems.MinimumCut.cutWeight_compl,
@@ -94,4 +97,20 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Lower.matrix_value_qQuery,
     QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_value,
     QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_shore,
-    QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_edges]
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_edges,
+    QuantumQueryProblems.MinimumCut.Lower.eq_of_orderedRead,
+    QuantumQueryProblems.MinimumCut.Lower.isLocal_orderedSlotRead,
+    QuantumQueryProblems.MinimumCut.Lower.theorem_29_value_add,
+    QuantumQueryProblems.MinimumCut.Lower.theorem_29_shore_add,
+    QuantumQueryProblems.MinimumCut.Lower.theorem_29_edges_add,
+    QuantumQueryProblems.MinimumCut.Lower.theorem_29_value_qQuery_add,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_array_value_add,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_array_shore_add,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_array_edges_add,
+    QuantumQueryProblems.MinimumCut.Lower.matrix_value_lower_add,
+    QuantumQueryProblems.MinimumCut.Lower.matrix_shore_lower_add,
+    QuantumQueryProblems.MinimumCut.Lower.matrix_edges_lower_add,
+    QuantumQueryProblems.MinimumCut.Lower.matrix_value_qQuery_add,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_value_add,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_shore_add,
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_edges_add]
