@@ -65,7 +65,7 @@ $$
   \sum_{\substack{e\in D\\w_e\ge a_i}} b_e .
 $$
 
-Apply it with $b_e=1$ and with the round's multipliers $b_e\in\{0,1,2\}$. This implements the integral in the note by telescoping finite sums. All thresholds use the same coin table.
+Apply it with $b_e=1$ and with the round's multipliers $b_e\in\{0,1,2\}$. This is the finite identity displayed in the note, a sum over consecutive weight gaps; `sum_mul_eq_sum_gap` formalizes it. All thresholds use the same coin table.
 
 **3. Define Kruskal once.** Sort by decreasing decoded weight, breaking ties by original slot ID. Prove by prefix induction that the greedy forest preserves the reachability of the processed prefix. An accepted edge joins different components. The pinned Mathlib provides `SimpleGraph.IsAcyclic.sup_edge_of_not_reachable` and `SimpleGraph.IsTree.card_edgeFinset`. Iterate greedy removal $k$ times to get disjointness, the bound $r=k(n-1)$, and the threshold connectivity required by milestone 2.
 

@@ -387,24 +387,15 @@ def roundMult (B : Finset ι) (c : ι → Bool) (i : ι) : ℝ :=
 def slotCut (w : ι → ℝ) (S : Finset V) : ℝ :=
   ∑ i ∈ crossing ends S univ, w i
 
-omit [Fintype ι] [DecidableEq ι] in
-private lemma slotGraph_mono_of_subset {F G : Finset ι} (h : F ⊆ G) :
-    slotGraph ends F ≤ slotGraph ends G :=
-  SimpleGraph.fromEdgeSet_mono fun _ ⟨i, hi, he⟩ => ⟨i, h hi, he⟩
-
-omit [Fintype ι] [DecidableEq ι] in
-private lemma spans_mono_of_subset {F G : Finset ι} {e : Sym2 V} (h : F ⊆ G)
-    (hF : Spans ends F e) : Spans ends G e :=
-  fun u v huv => (hF u v huv).mono (slotGraph_mono_of_subset ends h)
-
 omit [Fintype ι] in
 private lemma roundMult_sub_one (B : Finset ι) (c : ι → Bool) (i : ι) :
     roundMult B c i - 1 = if i ∈ B then 0 else coinSign (c i) := by
   unfold roundMult coinSign
   split_ifs <;> norm_num
 
-/-- If at every positive threshold the signs of the crossing residual slots sum to at most `η`
-times the number of crossing slots, then the weighted cut error is at most `η` times the cut. -/
+/-- If at every positive threshold the absolute value of the sum of the signs of the crossing
+residual slots is at most `η` times the number of crossing slots, then the weighted cut error is
+at most `η` times the cut. -/
 private lemma round_err_le (B : Finset ι) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) {η : ℝ}
     (c : ι → Bool) (S : Finset V)
     (hgood : ∀ a ∈ (univ.image w).filter (0 < ·),
@@ -514,7 +505,7 @@ theorem halfSample_allCuts_shell {k : ℕ} (hk : 0 < k) (Fs : Fin k → Finset �
       exact ⟨mem_univ _, hi.2.2⟩
     · intro e he j
       rw [mem_filter] at he
-      refine spans_mono_of_subset ends (fun f hf => ?_) (hspan e he.2.1 (ha0.trans_le he.2.2) j)
+      refine spans_mono (fun f hf => ?_) (hspan e he.2.1 (ha0.trans_le he.2.2) j)
       rw [mem_filter] at hf ⊢
       exact ⟨hf.1, he.2.2.trans hf.2⟩
     · apply sum_le_sum_of_subset_of_nonneg
@@ -629,7 +620,7 @@ theorem halfSample_allCuts_packing (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (l :
     have hiT : i ∈ l.take (s.length + 1) := by
       rw [htake]
       simp
-    refine spans_mono_of_subset ends (fun f hf => ?_)
+    refine spans_mono (fun f hf => ?_)
       (packing_threshold_reachable ends hnd (s.length + 1) hiT hiP j.isLt)
     rw [mem_inter, htake, List.mem_toFinset] at hf
     rw [mem_filter]
