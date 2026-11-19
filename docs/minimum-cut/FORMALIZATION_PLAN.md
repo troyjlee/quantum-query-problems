@@ -425,12 +425,17 @@ nontrivial density regime. Read all edges in regimes where that is cheaper.
 Its simultaneous guarantee must cover **every** cut, including zero cuts.
 Sparsifier weights may be reweighted rational values outside the input alphabet.
 
+Use the forest-packing and half-sampling proof for MC5 and MC6. Its Lean plan covers
+general `ε`, the weighted cut-counting argument, the quantum algorithm for learning the
+packing, and both oracle adapters. U3 follows by setting `ε=1/100`.
+[Cut sparsifier formalization plan](CUT_SPARSIFIER_PLAN.md)
+
 The [Apers-de Wolf journal treatment](https://homepages.cwi.nl/~rdewolf/publ/qc/21m1391018.pdf),
-Sections 3 and 5, supplies a useful starting route: quantum spanners and iterated
+Sections 3 and 5, supplies the earlier spectral route. Quantum spanners and iterated
 random sparsification already give an `Õ(√(mn)/ε²)` algorithm. At fixed `ε₀`,
 this suffices; their improved `1/ε` dependence is unnecessary here.
 
-Break this dependency into separately checked deliverables:
+That spectral route has four components.
 
 1. Weighted paths, shortest-path/spanner certificates, and a quantum spanner
    construction with the required query budget in each model.
@@ -459,7 +464,8 @@ must instantiate it with a checked construction, without a sparsifier axiom or a
 assumption equivalent to the desired query upper bound.
 
 Acceptance: the constant-accuracy algorithm and both query budgets are proved.
-The general `ε` dependence of Theorem 13 and its time bounds are optional work.
+The companion plan also targets the general `ε` query bound of Theorem 13. The
+minimum-cut application takes its constant-accuracy corollary.
 
 ### U4 Corrected template and final upper bounds
 
@@ -572,7 +578,7 @@ placing the whole sparsifier in one file.
 | MC2 | Hard graph, sorted arrays, all Theorem 29 outputs, and Corollary 31. | MC0, MC1 |
 | MC3 | Weighted contraction lemma with constant `68` and corrected cut-preservation inequalities. | MC0 |
 | MC4 | Enumeration, extrema wrappers, minimum stars, and contraction learning in both models. | MC0, existing search/composition |
-| MC5 | Quantum spanner construction and sampling preservation theorem. | MC0, MC4 primitives |
+| MC5 | Quantum construction of the canonical forest packing and weighted all-cuts sampling theorem. | MC0, bounded enumeration shared with MC4 |
 | MC6 | Unconditional constant-accuracy sparsifier with explicit query budgets. | MC5 |
 | MC7 | Compiled Theorem 19 and edge-output bounds, including normalization and error accounting. | MC3, MC4, MC6 |
 | MC8 | Public oracle-model corollaries, full checks, correspondence, and README integration. | MC2, MC7 |
