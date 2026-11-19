@@ -1,3 +1,4 @@
+import QuantumQueryProblems.Test.MinimumSTCutAxioms
 import QuantumQueryProblems.Test.TriangleAxioms
 import QuantumQueryProblems.Test.TriangleEndpoints
 
