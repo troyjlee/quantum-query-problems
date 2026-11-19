@@ -757,6 +757,8 @@ example (ends : ι → Sym2 V) (F : Finset ι) (i : ι) :
 
 example (ends : ι → Sym2 V) (l : List ι) : kruskal ends l = l.foldl (kruskalStep ends) ∅ := rfl
 
+example (ends : ι → Sym2 V) (l : List ι) : resid ends l 0 = l := rfl
+
 example (ends : ι → Sym2 V) (l : List ι) (j : ℕ) :
     resid ends l (j + 1) =
       (resid ends l j).filter fun i => decide (i ∉ kruskal ends (resid ends l j)) := rfl
