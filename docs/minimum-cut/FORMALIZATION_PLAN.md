@@ -382,15 +382,15 @@ assumption is needed for this milestone.
 Done 2026-11-19, except FindMinStar in the adjacency array model. Bounded enumeration is
 `Upper.enumUpTo` with `Upper.exists_enum_alg` (`⌊8192(1 + 8√(N(t+1)))⌋` queries at error `1/16`)
 and `Upper.theorem_11` (error `2^{-s}` at `4s` times the queries). It does not follow the schedule
-below: the classical scan that predicts every letter unmarked is a prediction tree with `N`
-visits and `t + 1` mispredictions, and the library's prediction-tree dual and uniform extraction
+below: the classical scan that predicts every letter unmarked is a prediction tree with at most
+`N` visits and at most `t + 1` mispredictions, and the library's prediction-tree dual and uniform extraction
 give the bound directly, already without a logarithm, which also covers the constant-success
 enumeration Proposition 14 needs. Proposition 14 is `Upper.proposition_14_matrix`
 (`⌊57344 n√(nτ)⌋`) and `Upper.proposition_14_array` (`⌊286720 √(mnτ)⌋`), without the paper's
 normalization (`Upper.card_cutEdges_le`). LearnContraction is `Upper.learnContraction_matrix` and
 `Upper.learnContraction_array`, with the cap on original crossing edges; the extreme weights are
-`Upper.findMaxWeight_*` and `Upper.findMinWeight_*` (the array versions read all `n²` slots,
-`O(n)` queries, enough when `m ≥ n/2`); FindMinStar is `Upper.findMinStar_matrix`. Every result
+`Upper.findMaxWeight_*` and `Upper.findMinWeight_*` (the array versions search over all `n²`
+slots, `O(n)` queries, enough when `m ≥ n/2`); FindMinStar is `Upper.findMinStar_matrix`. Every result
 is one algorithm with a fixed budget for an arbitrary finite promise family, and
 `Upper.exists_alg_amplify` lowers any error `1/16` to `2^{-s}`. **Remaining:** FindMinStar in the
 adjacency array with the dyadic degree buckets below. The buckets depend on the degrees, which the

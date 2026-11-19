@@ -23,7 +23,8 @@ neighbour slots `(v, i)` with `i < deg v`, predicting an unmarked answer. It giv
 and stops at the `(t + 1)`-st marked slot. On a valid
 input the degrees sum to `2m`, so the tree returns the marked arcs (`arcEnum`) whenever there are
 at most `t` of them. Its two layers cost `8 √(n (2m + 1))` and `8 √((2m + 1) (t + 1))`
-(`arrayBudget`). Predicting zero degrees keeps the first layer at `O(√(nm))` also when `m < n`.
+(`arrayBudget`). Predicting zero degrees keeps the first layer at `O(√(nm))` also when
+`1 ≤ m < n`. (With `m = 0` the first layer still costs `8 √n`; Proposition 14 then needs no query.)
 
 * **Proposition 14** (`proposition_14_array`): the edges of `Δ(S)` for a minimum-cut shore `S`,
   with at most `286720 √(mnτ)` queries; each cut edge is marked at both endpoints.

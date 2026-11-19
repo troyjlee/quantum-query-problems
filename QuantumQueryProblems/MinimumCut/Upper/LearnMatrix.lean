@@ -95,6 +95,26 @@ theorem starMin_spec {n : ℕ} (G : WGraph (Fin n)) (hn : 0 < n) :
   rw [starMin, dite_eq_left hne, hv, hmin]
   rfl
 
+/-- The vertex returned by `starMin` is the least vertex of least weighted degree. -/
+theorem starMin_least {n : ℕ} (G : WGraph (Fin n)) {d : ℚ} {v : Fin n}
+    (h : starMin G = some (d, v)) {u : Fin n} (hu : cutWeight G {u} = minStar G) : v ≤ u := by
+  have hne : (univ : Finset (Fin n)).Nonempty := ⟨u, mem_univ u⟩
+  obtain ⟨v', hv', -⟩ := starMin_spec G u.pos
+  rw [h] at hv'
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj hv')
+  have hdef : starMin G = some (ofLex (univ.inf' hne fun w => toLex (cutWeight G {w}, w))) := by
+    rw [starMin, dite_eq_left hne]
+  rw [h] at hdef
+  have heq : univ.inf' hne (fun w => toLex (cutWeight G {w}, w)) = toLex (minStar G, v) := by
+    rw [Option.some.inj hdef]
+    rfl
+  have hle : univ.inf' hne (fun w => toLex (cutWeight G {w}, w)) ≤ toLex (cutWeight G {u}, u) :=
+    inf'_le _ (mem_univ u)
+  rw [heq, hu] at hle
+  rcases Prod.Lex.toLex_le_toLex.1 hle with h1 | ⟨-, h2⟩
+  · exact absurd h1 (lt_irrefl _)
+  · exact h2
+
 namespace Upper
 
 /-! ## The size of a minimum cut -/

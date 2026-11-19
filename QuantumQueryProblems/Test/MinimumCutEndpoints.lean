@@ -15,8 +15,10 @@ what it says, breaks this file. A further section restates the same endpoints fo
 additive oracles; the last two restate the upper-bound results so far: Lemma 2, the structural
 lemma, and bounded enumeration (Theorem 11), Proposition 14 and the subroutines of Lemma 18.
 
-Every bound holds for every finite workspace `W`, every algorithm `A` on it and every query count
-`q`; the hard family (`hardGraph`, with block size `blockSize n`) is fixed before the algorithm.
+Every lower bound holds for every finite workspace `W`, every algorithm `A` on it and every query
+count `q`, in the native value oracle or (`PaperOracles`) the paper's additive oracles; the
+upper-bound section instead gives one algorithm, in the native value oracle. The hard family
+(`hardGraph`, with block size `blockSize n`) is fixed before the algorithm.
 `ComputesWithErrorOn A q read f (1/3)` says that after `q` queries to the library's value oracle
 on the input `read x`, `A` announces `f x` with probability at least `2/3`, for every promise
 input `x`; `SolvesWithErrorOn A q read Good (1/3)` says that `A` announces an output `o` with
@@ -718,5 +720,10 @@ example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
 example (G : WGraph (Fin n)) (hn : 0 < n) :
     ∃ v, starMin G = some (minStar G, v) ∧ cutWeight G {v} = minStar G :=
   starMin_spec G hn
+
+/-- The vertex returned by `starMin` is the least vertex of least weighted degree. -/
+example (G : WGraph (Fin n)) {d : ℚ} {v : Fin n} (h : starMin G = some (d, v)) {u : Fin n}
+    (hu : cutWeight G {u} = minStar G) : v ≤ u :=
+  starMin_least G h hu
 
 end Upper2

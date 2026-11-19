@@ -225,7 +225,7 @@ theorem enumTree_eval (mark : ι → σ → Bool) (t : ℕ) (x : ι → σ) :
     hlen, hset, enumUpTo]
 
 /-- **The adversary dual of bounded enumeration**: cost `8 √(N (t + 1))` with `N = |ι|`, from the
-scan tree with `N` visits and at most `t + 1` mispredictions. -/
+scan tree with at most `N` visits and at most `t + 1` mispredictions. -/
 theorem hasDual_enumUpTo (mark : ι → σ → Bool) (t : ℕ) :
     HasDual (enumUpTo mark t)
       (8 * Real.sqrt ((Fintype.card ι : ℝ) * ((t : ℝ) + 1))) := by
