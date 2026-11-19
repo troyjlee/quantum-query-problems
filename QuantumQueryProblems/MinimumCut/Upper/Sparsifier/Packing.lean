@@ -72,11 +72,13 @@ section Helpers
 
 variable {ends}
 
-private lemma slotGraph_mono {F G : Finset ι} (h : F ⊆ G) :
+/-- The slot graph is monotone in the set of slots. -/
+theorem slotGraph_mono {F G : Finset ι} (h : F ⊆ G) :
     slotGraph ends F ≤ slotGraph ends G :=
   SimpleGraph.fromEdgeSet_mono fun _ ⟨i, hi, he⟩ => ⟨i, h hi, he⟩
 
-private lemma spans_mono {F G : Finset ι} {e : Sym2 V} (h : F ⊆ G) (hF : Spans ends F e) :
+/-- Spanning is monotone in the set of slots. -/
+theorem spans_mono {F G : Finset ι} {e : Sym2 V} (h : F ⊆ G) (hF : Spans ends F e) :
     Spans ends G e :=
   fun u v huv => (hF u v huv).mono (slotGraph_mono h)
 
