@@ -47,8 +47,9 @@ def InsAdm {m : ℕ} (H : AbsForest n m) (α : Color) (ϕ : Fin m → Pt n) (x' 
 /-- **The insertion map at the vertex `a`** [WT26, proof of Lemma 4.6]: `|(ϕ, x'), x⟩ ↦
 |x, I_ϕ + (ϕ(a) —α— x')⟩` for a valid assignment `ϕ` of `H` and an admissible point `x'` on the
 other side of the `α`-class of `ϕ(a)`, and `0` otherwise. With `insCoef` it describes `J` on the
-databases of `H` (`edgeJ_dbMap_eq_insMap`); its fibers have at most `|Aut(H)|` elements
-(`norm_insMap_sq_le`). -/
+databases of `H` (`edgeJ_dbMap_eq_insMap`). When `a` is labelled and has no `α`-edge, its fibers
+have at most `|Aut(H)|` elements (`norm_insMap_sq_le`); without these hypotheses `setView` can
+overwrite an old endpoint of `a` and two columns can meet in one row. -/
 def insMap (ℓ : ℕ) {m : ℕ} (H : AbsForest n m) (a : Fin m) (α : Color) (X : Type) [Fintype X] :
     EuclideanSpace ℂ (((Fin m → Pt n) × Pt n) × X) →L[ℂ]
       EuclideanSpace ℂ (X × DbReg (regSize n ℓ)) :=
@@ -105,12 +106,6 @@ private theorem ins_edgeJEntry_ne_zero {x' x : QB n W} {D' D : DbReg (regSize n 
       exact ⟨rfl, l, α, rfl, b, inv, e, f, he, hl, hf, rfl⟩
     · exact absurd rfl h
 
-/-- The views of `setView` -/
-private theorem ins_regView_setView (D : DbReg (regSize n ℓ)) (b : EdgeClass ℓ) (inv : Bool)
-    (e f : Fin (regSize n ℓ (some b))) :
-    regView (setView D b inv e f) b inv = (regView D b inv).set e f := by
-  cases inv <;> simp [regView, setView]
-
 private theorem ins_setView_apply_ne (D : DbReg (regSize n ℓ)) (b : EdgeClass ℓ) (inv : Bool)
     (e f : Fin (regSize n ℓ (some b))) {j : Reg ℓ} (hj : j ≠ some b) :
     setView D b inv e f j = D j := by
@@ -143,7 +138,7 @@ theorem insExt_unique {l : Label n} {α : Color} {I J I' : DbReg (regSize n ℓ)
   rw [hi] at hl' hf' hJI
   rw [he] at hl' hJI
   have hv := congrArg (fun D => regView D b inv) hJI
-  simp only [ins_regView_setView] at hv
+  simp only [regView_setView] at hv
   have hff : f = f' := by
     have := congrArg (fun V => Database.lookup V e) hv
     simpa [lookup_set] using this
@@ -173,7 +168,7 @@ private theorem ins_setView_inj {I J : DbReg (regSize n ℓ)} {b : EdgeClass ℓ
     (hf' : f' ∉ (regView J b inv).image) (h : setView I b inv e f = setView J b inv e f') :
     I = J ∧ f = f' := by
   have hv := congrArg (fun D => regView D b inv) h
-  simp only [ins_regView_setView] at hv
+  simp only [regView_setView] at hv
   have hff : f = f' := by
     have := congrArg (fun V => Database.lookup V e) hv
     simpa [lookup_set] using this
@@ -519,7 +514,8 @@ private theorem ins_rel_fiber {H : AbsForest n m} {a : Fin m} {p : Pt n} (hlab :
   · rw [Finset.not_nonempty_iff_eq_empty.1 hne, Finset.card_empty]
     exact Nat.zero_le _
 
-/-- **The fibers of `insMap` have at most `|Aut(H)|` elements**: `‖insMap c‖² ≤ |Aut H| ‖c‖²`. -/
+/-- **The fibers of `insMap` have at most `|Aut(H)|` elements** when the queried vertex `a` is
+labelled and has no `α`-edge: `‖insMap c‖² ≤ |Aut H| ‖c‖²`. -/
 theorem norm_insMap_sq_le (H : AbsForest n m) {a : Fin m} {p : Pt n} (hlab : H.lab a = some p)
     {α : Color} (ha : H.nb a α = none) (c : EuclideanSpace ℂ (((Fin m → Pt n) × Pt n) × X)) :
     ‖insMap ℓ H a α X c‖ ^ 2 ≤ (aut H).card * ‖c‖ ^ 2 := by
@@ -686,24 +682,7 @@ variable {n ℓ : ℕ}
 variable {W : Type} [Fintype W] [DecidableEq W]
 variable {m : ℕ} {X : Type} [Fintype X]
 
-/-! ### Basic facts (graph geometry of a rooted component; copied from the private WT4 helpers) -/
-
-/-- `V_bd` is an admissible boundary set. -/
-private theorem insa_isBdSet_bdPts (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n - 4) :
-    IsBdSet n ℓ (bdPts n ℓ) := by
-  refine ⟨subset_rfl, fun x hx => ?_⟩
-  simp only [bdPts, colPts, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-    Finset.mem_singleton] at hx
-  obtain ⟨v, hv, hc⟩ := hx
-  refine Finset.mem_sdiff.2 ⟨?_, fun hw => ?_⟩
-  · simp only [regionPts, colPts, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Icc]
-    exact ⟨v, hv, by omega⟩
-  · simp only [weldPts, colPts, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton] at hw
-    obtain ⟨v', hv', hc'⟩ := hw
-    rw [hv] at hv'
-    obtain rfl := Option.some.inj hv'
-    omega
+/-! ### Basic facts (graph geometry of a rooted component) -/
 
 private theorem insa_condDist_nonneg {B : Finset (Pt n)} (H : AbsForest n m)
     (F : Finset (Fin m)) (ϕ : Fin m → Pt n) : 0 ≤ condDist ℓ H B F ϕ := by
@@ -716,184 +695,23 @@ private theorem insa_condDist_nonneg {B : Finset (Pt n)} (H : AbsForest n m)
     · exact Finset.prod_nonneg fun p _ => kappa_nonneg _ _ _
     · exact le_rfl
 
-private theorem insa_mem_comp_iff {H : AbsForest n m} {a v : Fin m} :
-    v ∈ H.comp a ↔ H.graph.Reachable a v := by
-  simp only [AbsForest.comp, Finset.mem_filter, Finset.mem_univ, true_and]
-
-private theorem insa_mem_desc_iff {H : AbsForest n m} {a v w : Fin m} :
-    w ∈ desc H a v ↔
-      H.graph.Reachable a w ∧ H.graph.dist a w = H.graph.dist a v + H.graph.dist v w := by
-  simp only [desc, Finset.mem_filter, Finset.mem_univ, true_and]
-
-private theorem insa_desc_subset_comp {H : AbsForest n m} {a v : Fin m} :
-    desc H a v ⊆ H.comp a := by
-  intro w hw
-  exact insa_mem_comp_iff.2 (insa_mem_desc_iff.1 hw).1
-
-private theorem insa_path_length {H : AbsForest n m} {u v : Fin m} {p : H.graph.Walk u v}
-    (hp : p.IsPath) : p.length = H.graph.dist u v := by
-  have hG : H.graph.IsAcyclic := H.acyclic
-  obtain ⟨q, hq, hql⟩ := p.reachable.exists_path_of_dist
-  have := (hG.subsingleton_path u v).elim ⟨p, hp⟩ ⟨q, hq⟩
-  rw [show p = q from congrArg Subtype.val this, hql]
-
-private theorem insa_dist_adj {H : AbsForest n m} {a z z' : Fin m} (hz : H.graph.Reachable a z)
-    (h : H.graph.Adj z z') :
-    H.graph.dist a z' = H.graph.dist a z + 1 ∨ H.graph.dist a z = H.graph.dist a z' + 1 := by
-  obtain ⟨P, hP, hPl⟩ := hz.exists_path_of_dist
-  by_cases hz' : z' ∈ P.support
-  · right
-    have h1 := insa_path_length (hP.takeUntil hz')
-    have h2 := insa_path_length (hP.dropUntil hz')
-    have h3 : H.graph.dist z' z = 1 := SimpleGraph.dist_eq_one_iff_adj.2 h.symm
-    have h4 := congrArg SimpleGraph.Walk.length (P.take_spec hz')
-    rw [SimpleGraph.Walk.length_append] at h4
-    omega
-  · left
-    have := insa_path_length (hP.concat hz' h)
-    rw [SimpleGraph.Walk.length_concat] at this
-    omega
-
-private theorem insa_isParent_unique {H : AbsForest n m} {a p p' v : Fin m}
-    (hp : IsParent H a p v) (hp' : IsParent H a p' v) : p = p' := by
-  have hG : H.graph.IsAcyclic := H.acyclic
-  have hrv : H.graph.Reachable a v :=
-    SimpleGraph.Reachable.of_dist_ne_zero (by have := hp.2; omega)
-  obtain ⟨P, hP, hPl⟩ := (hrv.trans hp.1.symm.reachable).exists_path_of_dist
-  obtain ⟨P', hP', hP'l⟩ := (hrv.trans hp'.1.symm.reachable).exists_path_of_dist
-  have hv : v ∉ P.support := by
-    intro hv
-    have := SimpleGraph.dist_le (P.takeUntil v hv)
-    have := P.length_takeUntil_le_length hv
-    have := hp.2
-    omega
-  have hv' : v ∉ P'.support := by
-    intro hv
-    have := SimpleGraph.dist_le (P'.takeUntil v hv)
-    have := P'.length_takeUntil_le_length hv
-    have := hp'.2
-    omega
-  have := (hG.subsingleton_path a v).elim ⟨_, hP.concat hv hp.1⟩ ⟨_, hP'.concat hv' hp'.1⟩
-  have h2 := congrArg (fun q : H.graph.Path a v => q.1.penultimate) this
-  simpa using h2
-
-private theorem insa_mem_desc_self {H : AbsForest n m} {a v : Fin m} (hv : v ∈ H.comp a) :
-    v ∈ desc H a v :=
-  insa_mem_desc_iff.2 ⟨insa_mem_comp_iff.1 hv, by simp⟩
-
-private theorem insa_root_not_mem_desc {H : AbsForest n m} {a v : Fin m} (hv : v ∈ H.comp a)
-    (hva : v ≠ a) : a ∉ desc H a v := by
-  intro h
-  rw [insa_mem_desc_iff, SimpleGraph.dist_self] at h
-  exact hva ((insa_mem_comp_iff.1 hv).dist_eq_zero_iff.1 (by omega)).symm
-
-/-- The only edge leaving the descendants of `v` is the edge to the parent of `v`. -/
-private theorem insa_eq_of_adj_desc {H : AbsForest n m} {a v z z' : Fin m} (hv : v ∈ H.comp a)
-    (hz' : z' ∈ desc H a v) (hz : z ∉ desc H a v) (h : H.graph.Adj z z') :
-    z' = v ∧ IsParent H a z v := by
-  have hrv : H.graph.Reachable a v := insa_mem_comp_iff.1 hv
-  have hz'' := insa_mem_desc_iff.1 hz'
-  have hrz : H.graph.Reachable a z := hz''.1.trans h.symm.reachable
-  have hvz' : H.graph.Reachable v z' := hrv.symm.trans hz''.1
-  rcases insa_dist_adj hz''.1 h.symm with h1 | h1
-  · exfalso
-    refine hz (insa_mem_desc_iff.2 ⟨hrz, le_antisymm (hrv.dist_triangle_left z) ?_⟩)
-    have h2 := hvz'.dist_triangle_left z
-    have h3 : H.graph.dist z' z = 1 := SimpleGraph.dist_eq_one_iff_adj.2 h.symm
-    omega
-  · have hpar : IsParent H a z z' := ⟨h, h1.symm⟩
-    by_cases hz'v : z' = v
-    · subst hz'v
-      exact ⟨rfl, hpar⟩
-    exfalso
-    obtain ⟨W, hW⟩ := hvz'.symm.exists_walk_length_eq_dist
-    cases W with
-    | nil => exact hz'v rfl
-    | cons hq W' =>
-      rename_i q
-      have h2 := SimpleGraph.dist_le W'
-      rw [SimpleGraph.Walk.length_cons] at hW
-      rw [SimpleGraph.dist_comm] at h2 hW
-      have hrq : H.graph.Reachable a q := hz''.1.trans hq.reachable
-      have h3 := hrv.dist_triangle_left q
-      have h4 := hrq.dist_triangle_left z'
-      have h5 : H.graph.dist q z' = 1 := SimpleGraph.dist_eq_one_iff_adj.2 hq.symm
-      have hq' : IsParent H a q z' := ⟨hq.symm, by omega⟩
-      have := insa_isParent_unique hpar hq'
-      subst this
-      exact hz (insa_mem_desc_iff.2 ⟨hrq, by omega⟩)
-
-private theorem insa_treeGraph_adj {H : AbsForest n m} {ψ : Fin m → Pt n} {z z' : Fin m}
-    (h : (treeGraph H ψ).Adj z z') :
-    H.graph.Adj z z' ∧ ¬ (ψ z ∈ weldPts n ∧ ψ z' ∈ weldPts n) := by
-  simp only [treeGraph, SimpleGraph.fromRel_adj] at h
-  obtain ⟨hne, ⟨α, h1, h2⟩ | ⟨α, h1, h2⟩⟩ := h
-  · exact ⟨by simp only [AbsForest.graph, SimpleGraph.fromRel_adj]; exact ⟨hne, Or.inl ⟨α, h1⟩⟩,
-      h2⟩
-  · exact ⟨by simp only [AbsForest.graph, SimpleGraph.fromRel_adj]; exact ⟨hne, Or.inr ⟨α, h1⟩⟩,
-      fun hw => h2 ⟨hw.2, hw.1⟩⟩
-
-private theorem insa_treeGraph_adj_of {H : AbsForest n m} {ψ : Fin m → Pt n} {z z' : Fin m}
-    (h : H.graph.Adj z z') (hw : ¬ (ψ z ∈ weldPts n ∧ ψ z' ∈ weldPts n)) :
-    (treeGraph H ψ).Adj z z' := by
-  simp only [AbsForest.graph, SimpleGraph.fromRel_adj] at h
-  simp only [treeGraph, SimpleGraph.fromRel_adj]
-  obtain ⟨hne, ⟨α, h1⟩ | ⟨α, h1⟩⟩ := h
-  · exact ⟨hne, Or.inl ⟨α, h1, hw⟩⟩
-  · exact ⟨hne, Or.inr ⟨α, h1, fun hw' => hw ⟨hw'.2, hw'.1⟩⟩⟩
-
-private theorem insa_reach_closed {G : SimpleGraph (Fin m)} {P : Fin m → Prop}
-    (hP : ∀ z z', P z → G.Adj z z' → P z') {u w : Fin m} (hu : P u) (h : G.Reachable u w) :
-    P w := by
-  obtain ⟨W⟩ := h
-  induction W with
-  | nil => exact hu
-  | cons h W ih => exact ih (hP _ _ hu h)
-
-private theorem insa_treeGraph_adj_desc_iff {H : AbsForest n m} {ψ : Fin m → Pt n}
-    {a p v z z' : Fin m} (hv : v ∈ H.comp a) (hp : IsParent H a p v)
-    (hw : ψ p ∈ weldPts n ∧ ψ v ∈ weldPts n) (h : (treeGraph H ψ).Adj z z') :
-    z ∈ desc H a v ↔ z' ∈ desc H a v := by
-  obtain ⟨hadj, hnw⟩ := insa_treeGraph_adj h
-  constructor
-  · intro hz
-    by_contra hz'
-    obtain ⟨h1, hpar⟩ := insa_eq_of_adj_desc hv hz hz' hadj.symm
-    have h2 := insa_isParent_unique hp hpar
-    subst h1 h2
-    exact hnw ⟨hw.2, hw.1⟩
-  · intro hz'
-    by_contra hz
-    obtain ⟨h1, hpar⟩ := insa_eq_of_adj_desc hv hz' hz hadj
-    have h2 := insa_isParent_unique hp hpar
-    subst h1 h2
-    exact hnw hw
-
-private theorem insa_mem_desc_iff_of_mem_treeComp {H : AbsForest n m} {ψ : Fin m → Pt n}
-    {a p v y z : Fin m} (hv : v ∈ H.comp a) (hp : IsParent H a p v)
-    (hw : ψ p ∈ weldPts n ∧ ψ v ∈ weldPts n) (hz : z ∈ treeComp H ψ y) :
-    z ∈ desc H a v ↔ y ∈ desc H a v := by
-  simp only [treeComp, Finset.mem_filter, Finset.mem_univ, true_and] at hz
-  exact insa_reach_closed (P := fun z => z ∈ desc H a v ↔ y ∈ desc H a v)
-    (fun z z' hz h => (insa_treeGraph_adj_desc_iff hv hp hw h).symm.trans hz) Iff.rfl hz
-
 /-- Across a weld at the parent edge of `w`, the root is not in the tree component of `w`. -/
 private theorem insa_root_not_mem_treeComp {H : AbsForest n m} {ϕ : Fin m → Pt n} {r w : Fin m}
     (hw : w ∈ H.comp r) (hwr : w ≠ r) (h : CrossesWeld H ϕ r w) : r ∉ treeComp H ϕ w := by
   obtain ⟨p, hp, hpw⟩ := h
   intro hr
-  exact insa_root_not_mem_desc hw hwr
-    ((insa_mem_desc_iff_of_mem_treeComp hw hp hpw hr).2 (insa_mem_desc_self hw))
+  exact root_not_mem_desc hw hwr
+    ((mem_desc_iff_of_mem_treeComp hw hp hpw hr).2 (mem_desc_self hw))
 
 /-- A vertex of the fixed set outside the tree component is across a weld. -/
-private theorem insa_weld_of_mem_fixSet {H : AbsForest n m} {ϕ : Fin m → Pt n} {u v : Fin m}
+theorem weld_of_mem_fixSet {H : AbsForest n m} {ϕ : Fin m → Pt n} {u v : Fin m}
     (hv : v ∈ fixSet H ϕ u) (hv' : v ∉ treeComp H ϕ u) : ϕ v ∈ weldPts n := by
   simp only [fixSet, Finset.mem_filter, Finset.mem_univ, true_and] at hv
   rcases hv with hv | ⟨w, hw, hwv⟩
   · exact absurd hv hv'
   · by_contra hn
     refine hv' ?_
-    have hadj := insa_treeGraph_adj_of (ψ := ϕ) hwv fun h => hn h.2
+    have hadj := treeGraph_adj_of (ψ := ϕ) hwv fun h => hn h.2
     simp only [treeComp, Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
     exact hw.trans hadj.reachable
 
@@ -902,13 +720,13 @@ private theorem insa_exists_weld {H : AbsForest n m} {ϕ : Fin m → Pt n} {u r 
     (hr : r ∈ H.comp u) (hr' : r ∉ treeComp H ϕ u) : ∃ y, ϕ y ∈ weldPts n := by
   by_contra hno
   simp only [not_exists] at hno
-  refine hr' (insa_reach_closed (G := H.graph) (P := fun z => z ∈ treeComp H ϕ u)
-    (fun z z' hz h => ?_) (mem_treeComp_self H ϕ u) (insa_mem_comp_iff.1 hr))
+  refine hr' (reachable_closed (G := H.graph) (P := fun z => z ∈ treeComp H ϕ u)
+    (fun z z' hz h => ?_) (mem_treeComp_self H ϕ u) (mem_comp_iff_reachable.1 hr))
   by_contra hz'
   have hf : z' ∈ fixSet H ϕ u := by
     simp only [fixSet, Finset.mem_filter, Finset.mem_univ, true_and]
     exact Or.inr ⟨z, hz, h⟩
-  exact hno z' (insa_weld_of_mem_fixSet hf hz')
+  exact hno z' (weld_of_mem_fixSet hf hz')
 
 /-- The tree component is symmetric. -/
 private theorem insa_mem_treeComp_comm {H : AbsForest n m} {ϕ : Fin m → Pt n} {u v : Fin m} :
@@ -920,47 +738,6 @@ private theorem insa_root_mem_fixSet (H : AbsForest n m) (ϕ : Fin m → Pt n) (
     u ∈ fixSet H ϕ u :=
   treeComp_subset_fixSet H ϕ u (mem_treeComp_self H ϕ u)
 
-private theorem insa_not_mem_comp {H : AbsForest n m} {a c z : Fin m} (hc : c ∉ H.comp a)
-    (hz : z ∈ H.comp a) : z ∉ H.comp c := by
-  intro hz'
-  have h1 : H.comp c = H.comp a := (comp_eq_of_mem hz').symm.trans (comp_eq_of_mem hz)
-  exact hc (h1 ▸ mem_comp_self H c)
-
-private theorem insa_outside_eq_iff {H : AbsForest n m} {c : Fin m} {ϕ ψ : Fin m → Pt n} :
-    outside H c ϕ = outside H c ψ ↔ ∀ w ∉ H.comp c, ϕ w = ψ w := by
-  constructor
-  · intro h w hw
-    have := congrFun h w
-    simp only [outside, ite_eq_right hw] at this
-    exact Option.some_injective _ this
-  · intro h
-    funext w
-    simp only [outside]
-    split_ifs with hw
-    · rfl
-    · rw [h w hw]
-
-/-- A function determined by the fixed data of `u` and the outside of the component of `c` is a
-function of them. -/
-private theorem insa_fixedFun_of_det {H : AbsForest n m} {c u : Fin m}
-    {f : (Fin m → Pt n) → EuclideanSpace ℂ X}
-    (h : ∀ ϕ ϕ', fixedData H ϕ u = fixedData H ϕ' u → outside H c ϕ = outside H c ϕ' →
-      f ϕ = f ϕ') : FixedFun H c u f := by
-  refine ⟨fun w o => if hx : ∃ ϕ, fixedData H ϕ u = w ∧ outside H c ϕ = o then f hx.choose
-    else 0, fun ϕ => ?_⟩
-  have hx : ∃ ϕ', fixedData H ϕ' u = fixedData H ϕ u ∧ outside H c ϕ' = outside H c ϕ :=
-    ⟨ϕ, rfl, rfl⟩
-  beta_reduce
-  rw [dite_eq_left hx]
-  exact (h _ _ hx.choose_spec.1 hx.choose_spec.2).symm
-
-private theorem insa_det_of_fixedFun {H : AbsForest n m} {c u : Fin m}
-    {f : (Fin m → Pt n) → EuclideanSpace ℂ X} (hf : FixedFun H c u f) {ϕ ϕ' : Fin m → Pt n}
-    (h1 : fixedData H ϕ u = fixedData H ϕ' u) (h2 : outside H c ϕ = outside H c ϕ') :
-    f ϕ = f ϕ' := by
-  obtain ⟨h, hh⟩ := hf
-  rw [hh, hh, h1, h2]
-
 /-- A function of the assignment on the component of `a` is a function of the outside of any
 other component. -/
 private theorem insa_exists_outside_fun {H : AbsForest n m} {a c : Fin m} (hc : c ∉ H.comp a)
@@ -971,20 +748,7 @@ private theorem insa_exists_outside_fun {H : AbsForest n m} {a c : Fin m} (hc : 
   beta_reduce
   rw [dite_eq_left hex]
   exact hθ _ _ fun z hz =>
-    (insa_outside_eq_iff.1 hex.choose_spec z (insa_not_mem_comp hc hz)).symm
-
-/-- Multiplication by a function of the assignment on the component of `a` keeps the coefficient
-space of every other component. -/
-private theorem insa_smul_mem_compCoef {H : AbsForest n m} {F : Finset (Fin m)} {a c : Fin m}
-    (hc : c ∉ H.comp a) (θ : (Fin m → Pt n) → ℂ)
-    (hθ : ∀ ϕ ϕ', (∀ z ∈ H.comp a, ϕ z = ϕ' z) → θ ϕ = θ ϕ')
-    {g : (Fin m → Pt n) → EuclideanSpace ℂ X} (hg : g ∈ compCoef H F c X) :
-    (fun ϕ => θ ϕ • g ϕ) ∈ compCoef H F c X := by
-  obtain ⟨θ', hθ'⟩ := insa_exists_outside_fun hc θ hθ
-  have : (fun ϕ => θ ϕ • g ϕ) = fun ϕ => θ' (outside H c ϕ) • g ϕ :=
-    funext fun ϕ => by rw [hθ' ϕ]
-  rw [this]
-  exact compCoef_smul_outside θ' hg
+    (outside_eq_iff.1 hex.choose_spec z (not_mem_comp_of_mem_comp hc hz)).symm
 
 /-! ### The `Q`-bound on the classes of `FixedEv` (Lemma 4.3) -/
 
@@ -998,7 +762,7 @@ private theorem insa_sum_le_of_fixedEv (H : AbsForest n m) (u : Fin m)
     fun ϕ => (fixedData H ϕ u, outside H u ϕ) with hkey
   have hiff : ∀ ϕ₀ ϕ, FixedEv H ϕ₀ u ϕ ↔ key ϕ = key ϕ₀ := by
     intro ϕ₀ ϕ
-    simp only [hkey, Prod.mk.injEq, FixedEv, insa_outside_eq_iff]
+    simp only [hkey, Prod.mk.injEq, FixedEv, outside_eq_iff]
   rw [← Finset.sum_fiberwise Finset.univ key a, ← Finset.sum_fiberwise Finset.univ key b]
   refine Finset.sum_le_sum fun k _ => ?_
   by_cases hk : ∃ ϕ₀, key ϕ₀ = k
@@ -1037,7 +801,7 @@ private theorem insa_class_point (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : �
   have hS0 : 0 ≤ S := (Finset.sum_nonneg fun x _ => hQ x).trans hS
   have hN : (0 : ℝ) ≤ 8 / 2 ^ n := by positivity
   by_cases hfix : r ∈ fixSet H ϕ₀ u
-  · have hw := insa_weld_of_mem_fixSet hfix hr'
+  · have hw := weld_of_mem_fixSet hfix hr'
     have e : ∑ ϕ, (if FixedEv H ϕ₀ u ϕ then condDist ℓ H (bdPts n ℓ) F ϕ * Q (ϕ r) else 0) =
         Q (ϕ₀ r) * M := by
       rw [hM, Finset.mul_sum]
@@ -1048,7 +812,7 @@ private theorem insa_class_point (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : �
     rw [e]
     calc Q (ϕ₀ r) * M ≤ c₀ * M := mul_le_mul_of_nonneg_right (hc _ hw) hM0
       _ ≤ (8 / 2 ^ n * S + c₀) * M := by nlinarith [mul_nonneg (mul_nonneg hN hS0) hM0]
-  · have hB := insa_isBdSet_bdPts (n := n) hℓ2 hℓn
+  · have hB := isBdSet_bdPts_of_range (n := n) hℓ2 hℓn
     have e : ∑ ϕ, (if FixedEv H ϕ₀ u ϕ then condDist ℓ H (bdPts n ℓ) F ϕ * Q (ϕ r) else 0) =
         ∑ x, Q x * ∑ ϕ, (if FixedEv H ϕ₀ u ϕ ∧ ϕ r = x then
           condDist ℓ H (bdPts n ℓ) F ϕ else 0) := by
@@ -1087,8 +851,8 @@ private theorem insa_class_bound (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : �
   have hcl : ∀ ϕ, FixedEv H ϕ₀ u ϕ → G ϕ = G ϕ₀ ∧ outside H r ϕ = outside H r ϕ₀ := by
     intro ϕ hϕ
     have ho : outside H r ϕ = outside H r ϕ₀ :=
-      insa_outside_eq_iff.2 fun w hw => hϕ.2 w (by rwa [hcu])
-    exact ⟨insa_det_of_fixedFun hG hϕ.1 ho, ho⟩
+      outside_eq_iff.2 fun w hw => hϕ.2 w (by rwa [hcu])
+    exact ⟨FixedFun.apply_eq hG hϕ.1 ho, ho⟩
   have e1 : ∑ ϕ, (if FixedEv H ϕ₀ u ϕ then
       condDist ℓ H (bdPts n ℓ) F ϕ * Q (ϕ r) (outside H r ϕ) * ‖G ϕ‖ ^ 2 else 0) =
       ‖G ϕ₀‖ ^ 2 * ∑ ϕ, (if FixedEv H ϕ₀ u ϕ then
@@ -1172,8 +936,8 @@ private theorem insa_split_nonempty (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn :
     simp only [hθdef, treeComp_congr (u := c₁) fun v hv => h v (hcc ▸ hv)]
   refine ⟨fun ϕ => θ ϕ • f ϕ, fun ϕ => (1 - θ ϕ) • f ϕ, ?_⟩
   have hR : RootFixed H F r fun ϕ => θ ϕ • f ϕ := by
-    refine ⟨insa_fixedFun_of_det fun ϕ ϕ' h1 h2 => ?_, fun ϕ hϕ => ?_, fun c hc =>
-      insa_smul_mem_compCoef hc θ hθ ((Submodule.mem_iInf _).1 hf c)⟩
+    refine ⟨fixedFun_of_det fun ϕ ϕ' h1 h2 => ?_, fun ϕ hϕ => ?_, fun c hc =>
+      smul_mem_compCoef hc θ hθ ((Submodule.mem_iInf _).1 hf c)⟩
     · by_cases hr : r ∈ treeComp H ϕ c₁
       · have hc' : c₁ ∈ treeComp H ϕ' r := by
           have := insa_mem_treeComp_comm.1 hr
@@ -1186,7 +950,7 @@ private theorem insa_split_nonempty (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn :
         have hW : fixedData H ϕ c₁ = fixedData H ϕ' c₁ := by
           rw [fixedData_eq_of_mem (insa_mem_treeComp_comm.1 hr), fixedData_eq_of_mem hc', h1]
         simp only [hθdef, ite_eq_left hr, ite_eq_left hr', hfg₀ ϕ, hfg₀ ϕ', hT,
-          insa_det_of_fixedFun hg₀ hW h2]
+          FixedFun.apply_eq hg₀ hW h2]
       · have hr' : r ∉ treeComp H ϕ' c₁ := by
           intro h
           refine hr (insa_mem_treeComp_comm.2 ?_)
@@ -1210,10 +974,10 @@ private theorem insa_split_nonempty (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn :
     congr 1
     by_cases hr : r ∈ treeComp H ϕ c₁ <;> simp [hθdef, hr]
   · intro Q S c₀ hQ hS hc
-    refine insa_class_bound hn hℓ2 hℓn H hm F hc₁ (insa_fixedFun_of_det fun ϕ ϕ' h1 h2 => ?_)
+    refine insa_class_bound hn hℓ2 hℓn H hm F hc₁ (fixedFun_of_det fun ϕ ϕ' h1 h2 => ?_)
       (fun ϕ₀ h0 => ?_) Q S c₀ hQ hS hc
     · have hT : treeComp H ϕ c₁ = treeComp H ϕ' c₁ := congrArg Prod.fst h1
-      simp only [hθdef, hfg₀ ϕ, hfg₀ ϕ', hT, insa_det_of_fixedFun hg₀ h1 h2]
+      simp only [hθdef, hfg₀ ϕ, hfg₀ ϕ', hT, FixedFun.apply_eq hg₀ h1 h2]
     · have hr : r ∉ treeComp H ϕ₀ c₁ := by
         intro hr
         simp [hθdef, hr] at h0
@@ -1419,7 +1183,7 @@ private theorem insa_sec_decomp {H : AbsForest n m} {B : Finset (Pt n)} {F : Fin
   set U := H.comp r with hU
   have hk : ∀ ϕ, f ∘ insa_pin U ϕ ∈ compCoef H F r X := fun ϕ =>
     compCoef_comp _ (fun χ v hv => insa_pin_of_mem hv) (fun χ ψ _ => by
-      rw [insa_outside_eq_iff]
+      rw [outside_eq_iff]
       intro w hw
       rw [insa_pin_of_not_mem hw, insa_pin_of_not_mem hw]) hf
   have hpin : ∀ ϕ ϕ', outside H r ϕ = outside H r ϕ' → insa_pin U ϕ = insa_pin U ϕ' := by
@@ -1427,18 +1191,18 @@ private theorem insa_sec_decomp {H : AbsForest n m} {B : Finset (Pt n)} {F : Fin
     funext χ v
     by_cases hv : v ∈ U
     · rw [insa_pin_of_mem hv, insa_pin_of_mem hv]
-    · rw [insa_pin_of_not_mem hv, insa_pin_of_not_mem hv, insa_outside_eq_iff.1 h v hv]
+    · rw [insa_pin_of_not_mem hv, insa_pin_of_not_mem hv, outside_eq_iff.1 h v hv]
   refine ⟨fun ϕ hϕ => ?_, fun w hw => ?_, fun w hw hwr ϕ hϕ => ?_, fun w hw hwr ϕ₀ => ?_⟩
   · have := (hL _ (hk ϕ)).1 _ (insa_condDist_pin_pos (r := r) hψ₀ hϕ)
     rwa [Function.comp_apply, insa_pin_pin_self] at this
   · have hcw : H.comp w = U := comp_eq_of_mem hw
-    refine insa_fixedFun_of_det fun ϕ ϕ' h1 h2 => ?_
+    refine fixedFun_of_det fun ϕ ϕ' h1 h2 => ?_
     beta_reduce
     rw [hpin ϕ ϕ' h2]
-    refine insa_det_of_fixedFun ((hL _ (hk ϕ')).2.1 w hw) ?_ ?_
+    refine FixedFun.apply_eq ((hL _ (hk ϕ')).2.1 w hw) ?_ ?_
     · exact (fixedData_congr fun v hv => insa_pin_of_mem (hcw ▸ hv)).trans
         (h1.trans (fixedData_congr fun v hv => insa_pin_of_mem (hcw ▸ hv)).symm)
-    · rw [insa_outside_eq_iff]
+    · rw [outside_eq_iff]
       intro v hv
       rw [insa_pin_of_not_mem hv, insa_pin_of_not_mem hv]
   · obtain ⟨p, hp, h1, h2⟩ := (hL _ (hk ϕ)).2.2.1 w hw hwr _ hϕ
@@ -1446,11 +1210,11 @@ private theorem insa_sec_decomp {H : AbsForest n m} {B : Finset (Pt n)} {F : Fin
     rw [insa_pin_of_mem hpU] at h1
     rw [insa_pin_of_mem hw] at h2
     exact ⟨p, hp, h1, h2⟩
-  · have hD : desc H r w \ {w} ⊆ U := fun v hv => insa_desc_subset_comp (Finset.mem_sdiff.1 hv).1
+  · have hD : desc H r w \ {w} ⊆ U := fun v hv => desc_subset_comp (Finset.mem_sdiff.1 hv).1
     refine (Finset.sum_congr rfl fun ϕ hϕ => ?_).trans
       (insa_fiber_reindex hψ₀ hD (L (f ∘ insa_pin U ϕ₀) w) ϕ₀ ((hL _ (hk ϕ₀)).2.2.2 w hw hwr _))
     beta_reduce
-    rw [hpin ϕ ϕ₀ (insa_outside_eq_iff.2 fun v hv =>
+    rw [hpin ϕ ϕ₀ (outside_eq_iff.2 fun v hv =>
       (Finset.mem_filter.1 hϕ).2 v fun hv' => hv (hD hv'))]
 
 /-- For `c ∉ U`, the section-wise transform of a function of `W^fix_u` (`u` in the component of
@@ -1462,15 +1226,15 @@ private theorem insa_sec_fixedFun {H : AbsForest n m} {r : Fin m}
     {k : (Fin m → Pt n) → EuclideanSpace ℂ X} (hk : FixedFun H c u k) :
     FixedFun H c u (fun ϕ => L (k ∘ insa_pin (H.comp r) ϕ) w (insa_pin (H.comp r) ψ₀ ϕ)) := by
   have hcu : H.comp u = H.comp c := comp_eq_of_mem hu
-  have hdisj : ∀ v ∈ H.comp c, v ∉ H.comp r := fun v hv hv' => insa_not_mem_comp hc hv' hv
-  refine insa_fixedFun_of_det fun ϕ ϕ' h1 h2 => ?_
-  have h2' := insa_outside_eq_iff.1 h2
+  have hdisj : ∀ v ∈ H.comp c, v ∉ H.comp r := fun v hv hv' => not_mem_comp_of_mem_comp hc hv' hv
+  refine fixedFun_of_det fun ϕ ϕ' h1 h2 => ?_
+  have h2' := outside_eq_iff.1 h2
   have e1 : k ∘ insa_pin (H.comp r) ϕ = k ∘ insa_pin (H.comp r) ϕ' := by
     funext χ
-    refine insa_det_of_fixedFun hk ?_ ?_
+    refine FixedFun.apply_eq hk ?_ ?_
     · exact (fixedData_congr fun v hv => insa_pin_of_not_mem (hdisj v (hcu ▸ hv))).trans
         (h1.trans (fixedData_congr fun v hv => insa_pin_of_not_mem (hdisj v (hcu ▸ hv))).symm)
-    · rw [insa_outside_eq_iff]
+    · rw [outside_eq_iff]
       intro v hv
       by_cases hvU : v ∈ H.comp r
       · rw [insa_pin_of_mem hvU, insa_pin_of_mem hvU]
@@ -1478,7 +1242,7 @@ private theorem insa_sec_fixedFun {H : AbsForest n m} {r : Fin m}
   have e2 : insa_pin (H.comp r) ψ₀ ϕ = insa_pin (H.comp r) ψ₀ ϕ' := by
     funext v
     by_cases hvU : v ∈ H.comp r
-    · rw [insa_pin_of_mem hvU, insa_pin_of_mem hvU, h2' v (insa_not_mem_comp hc hvU)]
+    · rw [insa_pin_of_mem hvU, insa_pin_of_mem hvU, h2' v (not_mem_comp_of_mem_comp hc hvU)]
     · rw [insa_pin_of_not_mem hvU, insa_pin_of_not_mem hvU]
   beta_reduce
   rw [e1, e2]
@@ -1493,7 +1257,7 @@ private theorem insa_sec_mem_compCoef {H : AbsForest n m} {F : Finset (Fin m)} {
     {f : (Fin m → Pt n) → EuclideanSpace ℂ X} (hf : f ∈ compCoef H F c X) :
     (fun ϕ => L (f ∘ insa_pin (H.comp r) ϕ) w (insa_pin (H.comp r) ψ₀ ϕ)) ∈
       compCoef H F c X := by
-  have hdisj : ∀ v ∈ H.comp c, v ∉ H.comp r := fun v hv hv' => insa_not_mem_comp hc hv' hv
+  have hdisj : ∀ v ∈ H.comp c, v ∉ H.comp r := fun v hv hv' => not_mem_comp_of_mem_comp hc hv' hv
   by_cases hne : (F ∩ H.comp c).Nonempty
   · obtain ⟨g, hg, hfg⟩ := (mem_compCoef_of_nonempty hne).1 hf
     have hc₁ : (F ∩ H.comp c).min' hne ∈ H.comp c :=
@@ -1538,7 +1302,7 @@ private theorem insa_sec_rootFixed {H : AbsForest n m} {F : Finset (Fin m)} {r :
     FixedFun H c c (fun ϕ => L (f ∘ insa_pin (H.comp r) ϕ) r (insa_pin (H.comp r) ψ₀ ϕ)) ∧
       ∀ ϕ, L (f ∘ insa_pin (H.comp r) ϕ) r (insa_pin (H.comp r) ψ₀ ϕ) ≠ 0 →
         F ∩ H.comp c ⊆ treeComp H ϕ c := by
-  have hdisj : ∀ v ∈ H.comp c, v ∉ H.comp r := fun v hv hv' => insa_not_mem_comp hc hv' hv
+  have hdisj : ∀ v ∈ H.comp c, v ∉ H.comp r := fun v hv hv' => not_mem_comp_of_mem_comp hc hv' hv
   refine ⟨insa_sec_fixedFun L ψ₀ r hc (mem_comp_self H c) hf.1, fun ϕ hϕ => ?_⟩
   have hne : f ∘ insa_pin (H.comp r) ϕ ≠ 0 := fun h => hϕ (by simp [h])
   obtain ⟨χ, hχ⟩ := Function.ne_iff.1 hne
@@ -2310,10 +2074,6 @@ theorem insb_edgeRecs_self {ϕ : Fin (m + 1) → Pt n} {b : EdgeClass ℓ} {inv 
       · exact Or.inr ⟨rfl, rfl⟩
       · exact Or.inl h
 
-private theorem insb_setView_none (I : DbReg (regSize n ℓ)) (b : EdgeClass ℓ) (inv : Bool)
-    (e f : Fin (regSize n ℓ (some b))) : setView I b inv e f none = I none := by
-  simp [setView]
-
 private theorem insb_setView_ne (I : DbReg (regSize n ℓ)) (b : EdgeClass ℓ) (inv : Bool)
     (e f : Fin (regSize n ℓ (some b))) {b' : EdgeClass ℓ} (hb : b' ≠ b) :
     setView I b inv e f (some b') = I (some b') := by
@@ -2346,7 +2106,7 @@ theorem insb_isDbOf_setView {ϕ : Fin (m + 1) → Pt n} {I : DbReg (regSize n �
     (hx : slot (ℓ := ℓ) (ϕ (Fin.last m)) α = some ⟨b, !inv, f⟩)
     (hl : (regView I b inv).lookup e = none) (hf : f ∉ (regView I b inv).image) :
     IsDbOf (insbLeaf H a α ha) ϕ (setView I b inv e f) := by
-  refine ⟨by rw [insb_setView_none, hI.1, insb_labRecs], fun b' => ?_⟩
+  refine ⟨by rw [setView_none, hI.1, insb_labRecs], fun b' => ?_⟩
   by_cases hb : b' = b
   · subst hb
     rw [insb_setView_edges I b' inv e f hl hf, hI.2, insb_edgeRecs_self hs hx]
@@ -2898,7 +2658,8 @@ private theorem insc_reachable_transfer {V : Type*} {G G' : SimpleGraph V} {S : 
     obtain ⟨hw, hr⟩ := ih hb
     exact ⟨hw, h'.reachable.trans hr⟩
 
-private theorem insc_treeGraph_le_graph (H : AbsForest n m) (ϕ : Fin m → Pt n) :
+/-- The tree graph is a subgraph of the forest. -/
+theorem treeGraph_le_graph (H : AbsForest n m) (ϕ : Fin m → Pt n) :
     treeGraph H ϕ ≤ H.graph := by
   intro u v ⟨hne, h⟩
   refine ⟨hne, ?_⟩
@@ -3064,7 +2825,7 @@ private theorem insc_treeComp_eq_of_not_mem {u : Fin m} (hu : u ∉ (inscJoin H 
     (S := ↑((inscJoin H ha hv hav).comp u)) ?_ (mem_comp_self _ u) hw).2
   intro x y hx hxy
   have hy : y ∈ (inscJoin H ha hv hav).comp u :=
-    mem_comp_of_adj hx (insc_treeGraph_le_graph _ ϕ hxy)
+    mem_comp_of_adj hx (treeGraph_le_graph _ ϕ hxy)
   refine ⟨hy, ?_⟩
   have hx' := insc_ne_of_not_mem_join ha hv hav hu hx
   have hy' := insc_ne_of_not_mem_join ha hv hav hu hy
@@ -3406,10 +3167,6 @@ private theorem insc_coef_mem_coefS {F : Finset (Fin m)} {f : (Fin m → Pt n) �
 
 end
 
-private theorem insc_refWeight_nonneg (H : AbsForest n m) (ϕ : Fin m → Pt n) :
-    0 ≤ refWeight ℓ H ϕ :=
-  Finset.prod_nonneg fun _ _ => kappa_nonneg _ _ _
-
 private theorem insc_real_aux {w κ Z Z' : ℝ} (h : Z' = 0 → w * κ = 0) :
     κ * (w / Z) = Z' / Z * (w * κ / Z') := by
   by_cases hZ' : Z' = 0
@@ -3457,7 +3214,7 @@ private theorem insc_condDist_join (B : Finset (Pt n)) (F : Finset (Fin m)) (ϕ 
   rw [← hw ϕ]
   refine (Finset.sum_eq_zero_iff_of_nonneg (fun ψ _ => ?_)).1 hZ' ϕ (Finset.mem_univ _)
   split_ifs
-  · exact insc_refWeight_nonneg _ ψ
+  · exact refWeight_nonneg _ ψ
   · exact le_refl 0
 
 /-- The square-root form of the normalization. -/
@@ -3471,7 +3228,7 @@ private theorem insc_sqrt_condDist_join (B : Finset (Pt n)) (F : Finset (Fin m))
       0 ≤ ∑ ψ, if bdSet B ψ = F then refWeight ℓ K ψ else (0 : ℝ) := fun K =>
     Finset.sum_nonneg fun ψ _ => by
       split_ifs
-      · exact insc_refWeight_nonneg _ ψ
+      · exact refWeight_nonneg _ ψ
       · exact le_refl 0
   rw [← Real.sqrt_mul (kappa_nonneg _ _ _), insc_condDist_join ha hv hav B F ϕ,
     Real.sqrt_mul (div_nonneg (hnn _) (hnn _)), mul_comm]
@@ -3531,7 +3288,7 @@ private theorem insc_insMap_eq_dbMap (B : Finset (Pt n)) (F : Finset (Fin m))
       have h1 := h.1
       rw [insc_join_refWeight ha hv hav] at h1
       by_contra h2
-      rw [le_antisymm (not_lt.1 h2) (insc_refWeight_nonneg H ϕ), zero_mul] at h1
+      rw [le_antisymm (not_lt.1 h2) (refWeight_nonneg H ϕ), zero_mul] at h1
       exact lt_irrefl _ h1
     rw [ite_eq_right fun h => hϕ h.1, zero_mul, ite_eq_right fun h => hV' h.1]
 
@@ -3854,18 +3611,6 @@ private theorem insd_kappa_le_of_mem_fixSet (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) 
     · -- the weld changes the tree; the tree path and the new edge do not
       exact iff_not_self (hT.symm.trans (hTw.trans hT'))
 
-/-- `V_bd` is an admissible boundary set. -/
-private theorem insd_isBdSet_bdPts (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n - 4) :
-    IsBdSet n ℓ (bdPts n ℓ) := by
-  refine ⟨subset_rfl, fun x hx => ?_⟩
-  simp only [bdPts, colPts, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-    Finset.mem_singleton] at hx
-  obtain ⟨v, hv, hc⟩ := hx
-  refine Finset.mem_sdiff.2 ⟨?_, fun hw => ?_⟩
-  · simp only [regionPts, colPts, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Icc]
-    exact ⟨v, hv, by omega⟩
-  · rcases insd_col_of_mem_weldPts hv hw with h | h <;> omega
-
 private theorem insd_condDist_nonneg (H : AbsForest n m) (F : Finset (Fin m))
     (ϕ : Fin m → Pt n) : 0 ≤ condDist ℓ H (bdPts n ℓ) F ϕ := by
   have hw : ∀ ψ : Fin m → Pt n, 0 ≤ refWeight ℓ H ψ := fun ψ =>
@@ -3940,7 +3685,7 @@ private theorem insd_class_bound (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : �
           exact Finset.sum_comm
       _ ≤ ∑ y, kappa ℓ α (ϕ₀ a) y * (8 / 2 ^ n * S₀) :=
           Finset.sum_le_sum fun y _ => mul_le_mul_of_nonneg_left
-            (lemma_4_3_point hn hℓ2 hℓn (insd_isBdSet_bdPts hℓ2 hℓn) H hm F ϕ₀ a hF hav hvf y)
+            (lemma_4_3_point hn hℓ2 hℓn (isBdSet_bdPts_of_range hℓ2 hℓn) H hm F ϕ₀ a hF hav hvf y)
             (kappa_nonneg _ _ _)
       _ = (∑ y, kappa ℓ α (ϕ₀ a) y) * (8 / 2 ^ n * S₀) := (Finset.sum_mul _ _ _).symm
       _ ≤ 1 * (8 / 2 ^ n * S₀) :=
@@ -4110,73 +3855,6 @@ theorem insKappaMax_le_of_weld (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ 
     rw [inv_eq_one_div, div_le_div_iff₀ hpos (by positivity)]
     linarith
 
-/-- The number of points in one column (copied from Codex's review probe). -/
-private theorem ins_column_card (hn : 2 ≤ n) {c : ℕ} (hc : 0 < c) (hcn : c ≤ 2 * n + 1) :
-    (colPts n {c}).card = 2 ^ min c (2 * n + 1 - c) := by
-  rw [← SVert.card_col c hcn]
-  have get (x : Pt n) (hx : x ∈ colPts n {c}) : ∃ v, ptVert x = some v ∧ v.col = c := by
-    simpa [colPts] using hx
-  apply Finset.card_bij (fun x hx => (get x hx).choose)
-  · intro x hx
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (get x hx).choose_spec.2⟩
-  · intro x hx y hy e
-    exact ptVert_inj ((get x hx).choose_spec.1.trans (congrArg some e)) (get y hy).choose_spec.1
-  · intro v hv
-    have hcol := (Finset.mem_filter.mp hv).2
-    have hpos : 0 < (v : ℕ) := by
-      by_contra! hz
-      have he : v = SVert.entrance := Fin.ext (show (v : ℕ) = 0 by omega)
-      rw [he, SVert.col_entrance] at hcol
-      omega
-    have hsize : (v : ℕ) < labelMax n := by
-      have h := v.isLt
-      have hp : 2 ^ (n + 2) ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by decide) (by omega)
-      have he : 2 ^ (n + 2) = 2 * 2 ^ (n + 1) := by rw [pow_succ]; ring
-      unfold treeSize at h
-      unfold labelMax
-      omega
-    let x : Pt n := ⟨v.val - 1, by omega⟩
-    have hx : ptVert x = some v := ptVert_eq_some_iff_val.mpr (by dsimp [x]; omega)
-    have hmem : x ∈ colPts n {c} := Finset.mem_filter.mpr
-      ⟨Finset.mem_univ _, v, hx, Finset.mem_singleton.mpr hcol⟩
-    exact ⟨x, hmem, Option.some.inj ((get x hmem).choose_spec.1.symm.trans hx)⟩
-
-/-- The points of a disjoint union of columns (copied from Codex's review probe). -/
-private theorem ins_col_insert_card (c : ℕ) (S : Finset ℕ) (hc : c ∉ S) :
-    (colPts n (insert c S)).card = (colPts n {c}).card + (colPts n S).card := by
-  have he : colPts n (insert c S) = colPts n {c} ∪ colPts n S := by
-    ext x
-    simp only [colPts, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton, Finset.mem_union]
-    aesop
-  rw [he]
-  apply Finset.card_union_of_disjoint
-  rw [Finset.disjoint_left]
-  intro x hx hx'
-  obtain ⟨u, hu, he⟩ := (Finset.mem_filter.mp hx).2
-  obtain ⟨v, hv, hvS⟩ := (Finset.mem_filter.mp hx').2
-  obtain rfl := Option.some.inj (hu.symm.trans hv)
-  exact hc ((Finset.mem_singleton.mp he) ▸ hvS)
-
-/-- **`|V_bd| = 9 · 2^{n − ℓ − 1}`** (Codex's `boundary_card`). -/
-private theorem ins_card_bdPts (hn : 16 ≤ n) (hl : 2 ≤ ℓ) (hu : ℓ ≤ n - 4) :
-    (bdPts n ℓ).card = 9 * 2 ^ (n - ℓ - 1) := by
-  unfold bdPts
-  rw [ins_col_insert_card _ _ (by simp; omega), ins_col_insert_card _ _ (by simp; omega),
-    ins_col_insert_card _ _ (by simp)]
-  rw [ins_column_card (by omega) (by omega) (by omega),
-    ins_column_card (by omega) (by omega) (by omega),
-    ins_column_card (by omega) (by omega) (by omega),
-    ins_column_card (by omega) (by omega) (by omega)]
-  rw [min_eq_left (by omega), min_eq_left (by omega), min_eq_right (by omega),
-    min_eq_right (by omega)]
-  have h1 : 2 ^ (n - ℓ) = 2 ^ (n - ℓ - 1) * 2 := by
-    conv_lhs => rw [show n - ℓ = (n - ℓ - 1) + 1 by omega, pow_succ]
-  have h2 : 2 ^ (2 * n + 1 - (n + ℓ)) = 2 ^ (n - ℓ) * 2 := by
-    rw [show 2 * n + 1 - (n + ℓ) = (n - ℓ) + 1 by omega, pow_succ]
-  rw [show 2 * n + 1 - (n + ℓ + 1) = n - ℓ by omega, h2, h1]
-  omega
-
 /-! #### Plumbing for the core estimate -/
 
 /-- Pythagoras for vectors with pairwise disjoint supports. -/
@@ -4209,14 +3887,6 @@ private theorem ins_condDist_nonneg (H : AbsForest n m) (B : Finset (Pt n)) (F :
     · exact le_rfl
   exact div_nonneg (h ϕ) (Finset.sum_nonneg fun ψ _ => h ψ)
 
-private theorem ins_insCoef_weightMap_apply (H : AbsForest n m) (a : Fin m) (α : Color)
-    (μ : (Fin m → Pt n) → ℝ) (h : (Fin m → Pt n) → EuclideanSpace ℂ X)
-    (q : ((Fin m → Pt n) × Pt n) × X) :
-    insCoef ℓ H a α X (weightMap μ X h) q =
-      ((if InsAdm H α q.1.1 q.1.2 then ((Real.sqrt (kappa ℓ α (q.1.1 a) q.1.2) : ℝ) : ℂ) else 0) *
-        ((Real.sqrt (μ q.1.1) : ℝ) : ℂ)) * h q.1.1 q.2 := by
-  simp [insCoef, weightMap, mul_assoc]
-
 private theorem ins_norm_sq_weightMap {μ : (Fin m → Pt n) → ℝ} (hμ : ∀ ϕ, 0 ≤ μ ϕ)
     (h : (Fin m → Pt n) → EuclideanSpace ℂ X) :
     ‖weightMap μ X h‖ ^ 2 = ∑ ϕ, μ ϕ * ‖h ϕ‖ ^ 2 := by
@@ -4235,7 +3905,7 @@ private theorem ins_norm_sq_diagProj_insCoef (H : AbsForest n m) (a : Fin m) (α
         kappa ℓ α (ϕ a) x' * (μ ϕ * ‖h ϕ‖ ^ 2) else 0 := by
   rw [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun ϕ _ => Finset.sum_congr rfl fun x' _ => ?_
-  simp only [diagProj_apply, ins_insCoef_weightMap_apply]
+  simp only [diagProj_apply, insc_insCoef_weightMap_apply]
   by_cases hc : P ϕ x' ∧ InsAdm H α ϕ x'
   · rw [ite_eq_left hc, EuclideanSpace.norm_sq_eq (h ϕ), Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun x _ => ?_
@@ -4419,7 +4089,7 @@ private theorem ins_core_arith (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ 
     congr 1
     omega
   have hB : ((bdPts n ℓ).card : ℝ) = 9 * 2 ^ (n - ℓ - 1) := by
-    rw [ins_card_bdPts hn hℓ2 hℓn]
+    rw [card_bdPts hn hℓ2 hℓn]
     push_cast
     ring
   have hm : (m : ℝ) ≤ 2 * t := by exact_mod_cast hm2
@@ -4552,7 +4222,7 @@ theorem ins_core (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n - 4) {t 
     exact insMap_join_mem_goodSpaceW hn hℓ2 hℓn H hH ha hvα hva F h2 h1
   · intro q hq
     have h0 : μ q.1.1 = 0 := by simp [hμ_def, condDist, hq]
-    simp [hc1, hc2, hc3, hc0, hζ_def, diagProj_apply, ins_insCoef_weightMap_apply, h0]
+    simp [hc1, hc2, hc3, hc0, hζ_def, diagProj_apply, insc_insCoef_weightMap_apply, h0]
   set hw : Fin m → (Fin m → Pt n) → EuclideanSpace ℂ X := fun v ϕ =>
     if ϕ a ∈ weldPts n ∧ ϕ v ∈ weldPts n then 0 else hv v ϕ with hhw
   set r : Fin m → (Fin m → Pt n) → EuclideanSpace ℂ X := fun v ϕ =>
@@ -4565,7 +4235,7 @@ theorem ins_core (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n - 4) {t 
   have hdecomp : insCoef ℓ H a α X ζ - (c1 + c2 + c3 + c0) = ug + ∑ v, uv v := by
     ext ⟨⟨ϕ, x'⟩, x⟩
     simp only [PiLp.sub_apply, PiLp.add_apply, WithLp.ofLp_sum, Finset.sum_apply, hc1, hc2, hc3,
-      hc0, hug_def, huv_def, hζ_def, diagProj_apply, ins_insCoef_weightMap_apply]
+      hc0, hug_def, huv_def, hζ_def, diagProj_apply, insc_insCoef_weightMap_apply]
     set K := (if InsAdm H α ϕ x' then ((Real.sqrt (kappa ℓ α (ϕ a) x') : ℝ) : ℂ) else 0) *
       ((Real.sqrt (μ ϕ) : ℝ) : ℂ) with hK
     have hKf : K * f ϕ x = K * fa ϕ x + K * g ϕ x := by

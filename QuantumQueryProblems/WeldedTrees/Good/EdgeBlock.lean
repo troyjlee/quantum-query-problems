@@ -345,19 +345,10 @@ private def op_eraseView (D : DbReg (regSize n ℓ)) (b : EdgeClass ℓ) (inv : 
   Function.update D (some b)
     (if inv then ((D (some b)).inverse.erase e).inverse else (D (some b)).erase e)
 
-private theorem op_regView_setView (D : DbReg (regSize n ℓ)) (b : EdgeClass ℓ) (inv : Bool)
-    (e f : Fin (regSize n ℓ (some b))) :
-    regView (setView D b inv e f) b inv = (regView D b inv).set e f := by
-  cases inv <;> simp [regView, setView]
-
 private theorem op_regView_eraseView (D : DbReg (regSize n ℓ)) (b : EdgeClass ℓ) (inv : Bool)
     (e : Fin (regSize n ℓ (some b))) :
     regView (op_eraseView D b inv e) b inv = (regView D b inv).erase e := by
   cases inv <;> simp [regView, op_eraseView]
-
-private theorem op_setView_none (D : DbReg (regSize n ℓ)) (b : EdgeClass ℓ) (inv : Bool)
-    (e f : Fin (regSize n ℓ (some b))) : setView D b inv e f none = D none := by
-  simp [setView]
 
 private theorem op_eraseView_none (D : DbReg (regSize n ℓ)) (b : EdgeClass ℓ) (inv : Bool)
     (e : Fin (regSize n ℓ (some b))) : op_eraseView D b inv e none = D none := by
@@ -492,7 +483,7 @@ private theorem op_setView_injective (D : DbReg (regSize n ℓ)) (b : EdgeClass 
     (e : Fin (regSize n ℓ (some b))) : Function.Injective (setView D b inv e) := by
   intro f₁ f₂ h
   have h' := congrArg (fun D' => (regView D' b inv).lookup e) h
-  simp only [op_regView_setView, lookup_set, ↓reduceIte, Option.some.injEq] at h'
+  simp only [regView_setView, lookup_set, ↓reduceIte, Option.some.injEq] at h'
   exact h'
 
 /-- A sum of distinct basis vectors at a coordinate. -/
@@ -574,9 +565,9 @@ private theorem op_edgePresentQ_setView {x : QB n W} {D : DbReg (regSize n ℓ)}
     (hq : queryOf x = some (l, α)) (he : edgeQ D l α = some ⟨some b, inv, e⟩)
     (f : Fin (regSize n ℓ (some b))) : EdgePresentQ (x, setView D b inv e f) := by
   refine ⟨l, α, hq, b, inv, e, f, ?_, ?_⟩
-  · rw [op_edgeQ_congr (op_setView_none D b inv e f)]
+  · rw [op_edgeQ_congr (setView_none D b inv e f)]
     exact he
-  · simp only [op_regView_setView, lookup_set, ↓reduceIte]
+  · simp only [regView_setView, lookup_set, ↓reduceIte]
 
 omit [Fintype W] [DecidableEq W] in
 /-- Deleting the queried edge gives a database of `H₀`. -/
@@ -1064,7 +1055,9 @@ variable {n ℓ : ℕ} {W : Type} [Fintype W] [DecidableEq W]
 `J†` maps `G(t + 1) ∩ H₁` into `G(t)`, both up to `ε`, then
 `‖(1 − Π^{good}_{t+1}) pC_edge Π^{good}_t‖ ≤ 12 √2 ε`. The proof is the block computation of
 [WT26, proof of Lemma 4.6]: `pC_edge` is the identity outside `H₀ ∪ H₁` and the block operator
-`[[0, V†], [V, 1 − V V†]]` on `H₀ ⊕ H₁` with `V = J (J†J)^{-1/2}`, and Lemma 2.4 compares `V` with
+`[[0, V†], [V, 1 − V V†]]` on `H₀ ⊕ H₁`; on the part of `H₀` with at most `t` records, which
+contains `G(t) ∩ H₀`, `V = J (J†J)^{-1/2}` with `1/2 ≤ J†J ≤ 1` (`op_exists_polar`; without the
+record cutoff `J†J` can be `1/s < 1/2` on a class of size `s`), and Lemma 2.4 compares `V` with
 `J`. -/
 theorem norm_edgeComp_goodProjW_le_of_estimates (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n - 4)
     {t : ℕ} (h8 : 8 * t ≤ 2 ^ (n - ℓ)) {ε : ℝ} (hε : 0 ≤ ε)

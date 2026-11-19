@@ -36,6 +36,10 @@ theorem isBdSet_bdPts (hn : 1 ≤ n) (hℓ2 : 2 ≤ ℓ) : IsBdSet n ℓ (bdPts 
   subst hw
   omega
 
+/-- `V_bd` is an admissible boundary set in the range `2 ≤ ℓ ≤ n − 4`. -/
+theorem isBdSet_bdPts_of_range (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n - 4) : IsBdSet n ℓ (bdPts n ℓ) :=
+  isBdSet_bdPts (by omega) hℓ2
+
 /-- A database represented by `H` is represented by every forest isomorphic to `H`. -/
 theorem shapeOf_of_isIso {H : AbsForest n m} {H' : AbsForest n m'} {γ : Fin m ≃ Fin m'}
     (hγ : IsIso H H' γ) {I : DbReg (regSize n ℓ)} (hI : ShapeOf ℓ H I) : ShapeOf ℓ H' I := by

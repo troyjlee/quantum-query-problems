@@ -2037,4 +2037,90 @@ theorem compressAt_single_of_lookup_eq_some (j : κ) (x : Fin (s j)) (z : X) (D 
 
 end
 
+section
+
+/-! ### Views of an edge register and the size of the standard boundary -/
+
+variable {n ℓ : ℕ}
+
+/-- Writing an entry through a view of an edge register sets that entry of the view. -/
+theorem regView_setView (D : DbReg (regSize n ℓ)) (b : EdgeClass ℓ) (inv : Bool)
+    (e f : Fin (regSize n ℓ (some b))) :
+    regView (setView D b inv e f) b inv = (regView D b inv).set e f := by
+  cases inv <;> simp [regView, setView]
+
+/-- Writing through a view of an edge register keeps the label register. -/
+theorem setView_none (D : DbReg (regSize n ℓ)) (b : EdgeClass ℓ) (inv : Bool)
+    (e f : Fin (regSize n ℓ (some b))) : setView D b inv e f none = D none := by
+  simp [setView]
+
+/-- The number of points in one column. -/
+theorem card_colPts_singleton (hn : 2 ≤ n) {c : ℕ} (hc : 0 < c) (hcn : c ≤ 2 * n + 1) :
+    (colPts n {c}).card = 2 ^ min c (2 * n + 1 - c) := by
+  rw [← SVert.card_col c hcn]
+  have get (x : Pt n) (hx : x ∈ colPts n {c}) : ∃ v, ptVert x = some v ∧ v.col = c := by
+    simpa [colPts] using hx
+  apply Finset.card_bij (fun x hx => (get x hx).choose)
+  · intro x hx
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (get x hx).choose_spec.2⟩
+  · intro x hx y hy e
+    exact ptVert_inj ((get x hx).choose_spec.1.trans (congrArg some e)) (get y hy).choose_spec.1
+  · intro v hv
+    have hcol := (Finset.mem_filter.mp hv).2
+    have hpos : 0 < (v : ℕ) := by
+      by_contra! hz
+      have he : v = SVert.entrance := Fin.ext (show (v : ℕ) = 0 by omega)
+      rw [he, SVert.col_entrance] at hcol
+      omega
+    have hsize : (v : ℕ) < labelMax n := by
+      have h := v.isLt
+      have hp : 2 ^ (n + 2) ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by decide) (by omega)
+      have he : 2 ^ (n + 2) = 2 * 2 ^ (n + 1) := by rw [pow_succ]; ring
+      unfold treeSize at h
+      unfold labelMax
+      omega
+    let x : Pt n := ⟨v.val - 1, by omega⟩
+    have hx : ptVert x = some v := ptVert_eq_some_iff_val.mpr (by dsimp [x]; omega)
+    have hmem : x ∈ colPts n {c} := Finset.mem_filter.mpr
+      ⟨Finset.mem_univ _, v, hx, Finset.mem_singleton.mpr hcol⟩
+    exact ⟨x, hmem, Option.some.inj ((get x hmem).choose_spec.1.symm.trans hx)⟩
+
+/-- The points of a disjoint union of columns. -/
+theorem card_colPts_insert (c : ℕ) (S : Finset ℕ) (hc : c ∉ S) :
+    (colPts n (insert c S)).card = (colPts n {c}).card + (colPts n S).card := by
+  have he : colPts n (insert c S) = colPts n {c} ∪ colPts n S := by
+    ext x
+    simp only [colPts, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+      Finset.mem_singleton, Finset.mem_union]
+    aesop
+  rw [he]
+  apply Finset.card_union_of_disjoint
+  rw [Finset.disjoint_left]
+  intro x hx hx'
+  obtain ⟨u, hu, he⟩ := (Finset.mem_filter.mp hx).2
+  obtain ⟨v, hv, hvS⟩ := (Finset.mem_filter.mp hx').2
+  obtain rfl := Option.some.inj (hu.symm.trans hv)
+  exact hc ((Finset.mem_singleton.mp he) ▸ hvS)
+
+/-- **`|V_bd| = 9 · 2^{n − ℓ − 1}`**. -/
+theorem card_bdPts (hn : 16 ≤ n) (hl : 2 ≤ ℓ) (hu : ℓ ≤ n - 4) :
+    (bdPts n ℓ).card = 9 * 2 ^ (n - ℓ - 1) := by
+  unfold bdPts
+  rw [card_colPts_insert _ _ (by simp; omega), card_colPts_insert _ _ (by simp; omega),
+    card_colPts_insert _ _ (by simp)]
+  rw [card_colPts_singleton (by omega) (by omega) (by omega),
+    card_colPts_singleton (by omega) (by omega) (by omega),
+    card_colPts_singleton (by omega) (by omega) (by omega),
+    card_colPts_singleton (by omega) (by omega) (by omega)]
+  rw [min_eq_left (by omega), min_eq_left (by omega), min_eq_right (by omega),
+    min_eq_right (by omega)]
+  have h1 : 2 ^ (n - ℓ) = 2 ^ (n - ℓ - 1) * 2 := by
+    conv_lhs => rw [show n - ℓ = (n - ℓ - 1) + 1 by omega, pow_succ]
+  have h2 : 2 ^ (2 * n + 1 - (n + ℓ)) = 2 ^ (n - ℓ) * 2 := by
+    rw [show 2 * n + 1 - (n + ℓ) = (n - ℓ) + 1 by omega, pow_succ]
+  rw [show 2 * n + 1 - (n + ℓ + 1) = n - ℓ by omega, h2, h1]
+  omega
+
+end
+
 end QuantumQueryProblems.WeldedTrees.Good

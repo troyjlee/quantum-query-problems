@@ -57,15 +57,17 @@ counts are `t, t + 1, …, t + 6`, the errors are `8 √(t/M)`, `10⁴ η_{t+1}`
 
 The proofs reduce each statement to one algorithm basis state and one shape of forest
 (`Good/Sectors`, `Good/Transfer`). Lemma 4.6: `pC_edge` is the block operator
-`[[0, V†], [V, 1 − VV†]]` on `H₀ ⊕ H₁` with `V = J (J†J)^{-1/2}` and `1/2 ≤ J†J ≤ 1`, so Lemma 2.4
-and [WT26, (64)] give `12√2 ε` from the insertion and deletion estimates (63) for `J` with
+`[[0, V†], [V, 1 − VV†]]` on `H₀ ⊕ H₁`. On the part of `H₀` with at most `t` records, which
+contains `G(t) ∩ H₀`, the class sizes `|E_b| ≥ 2t` give `1/2 ≤ J†J ≤ 1` and `V = J (J†J)^{-1/2}`;
+without this record cutoff `J†J` can be `1/s < 1/2` on a class of size `s`. So Lemma 2.4 and
+[WT26, (64)] give `12√2 ε` from the insertion and deletion estimates (63) for `J` with
 `ε = 500 η_t` (`Good/EdgeBlock`, `Good/EdgeInsert`, `Good/EdgeDelete`); the estimates follow
 the paper with the root split (65), the free-vertex bounds of Lemma 4.3 and, for the deletion of a
 leaf, a per-vertex collision bound. Lemma 4.7: `V` and `V†` on the edge part are exact, and the
 deletion of an isolated vertex is approximated by averaging its location (`Good/LabelOps`).
-Lemma 4.8: the
-compressions and the answer are constant on the supports of the canonical good vectors up to
-relabelling and adding or removing isolated vertices (`Good/LabelOps`). Theorem 4.9 telescopes.
+Lemma 4.8: the compressions and the answer are constant on the supports of the canonical good
+vectors up to relabelling and adding or removing isolated vertices (`Good/LabelOps`). Theorem 4.9
+telescopes.
 -/
 
 noncomputable section
@@ -101,74 +103,6 @@ section
 
 variable {n ℓ : ℕ}
 
-/-- A column of the welded-trees graph (other than the entrance column) has
-`2 ^ min c (2n + 1 − c)` points. -/
-private theorem param_colPts_singleton_card (hn : 2 ≤ n) {c : ℕ} (hc : 0 < c)
-    (hcn : c ≤ 2 * n + 1) : (colPts n {c}).card = 2 ^ min c (2 * n + 1 - c) := by
-  rw [← SVert.card_col c hcn]
-  have get (x : Pt n) (hx : x ∈ colPts n {c}) : ∃ v, ptVert x = some v ∧ v.col = c := by
-    simpa [colPts] using hx
-  apply Finset.card_bij (fun x hx => (get x hx).choose)
-  · intro x hx
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (get x hx).choose_spec.2⟩
-  · intro x hx y hy e
-    exact ptVert_inj ((get x hx).choose_spec.1.trans (congrArg some e)) (get y hy).choose_spec.1
-  · intro v hv
-    have hcol := (Finset.mem_filter.mp hv).2
-    have hpos : 0 < (v : ℕ) := by
-      by_contra! hz
-      have he : v = SVert.entrance := Fin.ext (show (v : ℕ) = 0 by omega)
-      rw [he, SVert.col_entrance] at hcol
-      omega
-    have hsize : (v : ℕ) < labelMax n := by
-      have h := v.isLt
-      have hp : 2 ^ (n + 2) ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by decide) (by omega)
-      have he : 2 ^ (n + 2) = 2 * 2 ^ (n + 1) := by rw [pow_succ]; ring
-      unfold treeSize at h
-      unfold labelMax
-      omega
-    let x : Pt n := ⟨v.val - 1, by omega⟩
-    have hx : ptVert x = some v := ptVert_eq_some_iff_val.mpr (by dsimp [x]; omega)
-    have hmem : x ∈ colPts n {c} := Finset.mem_filter.mpr
-      ⟨Finset.mem_univ _, v, hx, Finset.mem_singleton.mpr hcol⟩
-    exact ⟨x, hmem, Option.some.inj ((get x hmem).choose_spec.1.symm.trans hx)⟩
-
-/-- Column point sets are additive over a new column. -/
-private theorem param_colPts_insert_card (c : ℕ) (S : Finset ℕ) (hc : c ∉ S) :
-    (colPts n (insert c S)).card = (colPts n {c}).card + (colPts n S).card := by
-  have he : colPts n (insert c S) = colPts n {c} ∪ colPts n S := by
-    ext x
-    simp only [colPts, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton, Finset.mem_union]
-    aesop
-  rw [he]
-  apply Finset.card_union_of_disjoint
-  rw [Finset.disjoint_left]
-  intro x hx hx'
-  obtain ⟨u, hu, he⟩ := (Finset.mem_filter.mp hx).2
-  obtain ⟨v, hv, hvS⟩ := (Finset.mem_filter.mp hx').2
-  obtain rfl := Option.some.inj (hu.symm.trans hv)
-  exact hc ((Finset.mem_singleton.mp he) ▸ hvS)
-
-/-- `|V_bd| = 9 · 2^(n − ℓ − 1)`. -/
-private theorem param_bdPts_card (hn : 16 ≤ n) (hl : 2 ≤ ℓ) (hu : ℓ ≤ n - 4) :
-    (bdPts n ℓ).card = 9 * 2 ^ (n - ℓ - 1) := by
-  unfold bdPts
-  rw [param_colPts_insert_card _ _ (by simp; omega),
-    param_colPts_insert_card _ _ (by simp; omega), param_colPts_insert_card _ _ (by simp)]
-  rw [param_colPts_singleton_card (by omega) (by omega) (by omega),
-    param_colPts_singleton_card (by omega) (by omega) (by omega),
-    param_colPts_singleton_card (by omega) (by omega) (by omega),
-    param_colPts_singleton_card (by omega) (by omega) (by omega)]
-  rw [min_eq_left (by omega), min_eq_left (by omega), min_eq_right (by omega),
-    min_eq_right (by omega)]
-  have h1 : 2 ^ (n - ℓ) = 2 ^ (n - ℓ - 1) * 2 := by
-    conv_lhs => rw [show n - ℓ = (n - ℓ - 1) + 1 by omega, pow_succ]
-  have h2 : 2 ^ (2 * n + 1 - (n + ℓ)) = 2 ^ (n - ℓ) * 2 := by
-    rw [show 2 * n + 1 - (n + ℓ) = (n - ℓ) + 1 by omega, pow_succ]
-  rw [show 2 * n + 1 - (n + ℓ + 1) = n - ℓ by omega, h2, h1]
-  omega
-
 /-- `2^18 (n + 1) ≤ 2^n` for `n ≥ 23`. -/
 private theorem param_pow_ge_linear (n : ℕ) (hn : 23 ≤ n) : 262144 * (n + 1) ≤ 2 ^ n := by
   induction n, hn using Nat.le_induction with
@@ -199,7 +133,7 @@ private theorem param_stepSmall_of_eq49_of_le {q t : ℕ} (hn : 16 ≤ n) (hl : 
   have hb : 200000 * ((q + 1) * 2 ^ (n - ℓ)) ≤ 2 ^ n := by omega
   have hc : 200000 * ((n + 1) * (q + 1) ^ 3) ≤ 2 ^ n := by omega
   refine ⟨hn, hl, hu, by omega, ?_, ?_⟩
-  · rw [param_bdPts_card hn hl hu]
+  · rw [card_bdPts hn hl hu]
     calc
       _ ≤ 16 * (7 * (q + 1)) * (9 * 2 ^ (n - ℓ - 1)) := by gcongr
       _ = 504 * ((q + 1) * 2 ^ (n - ℓ)) := by rw [hp]; ring
@@ -232,7 +166,7 @@ theorem stepSmall_succ_of_eq49 {q t : ℕ} (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (
       omega
     have hpow : 2 ^ (n - ℓ - 1) ≤ 2 ^ (n - ℓ) := Nat.pow_le_pow_right (by decide) (by omega)
     refine ⟨hn, hℓ2, hℓn, by omega, ?_, ?_⟩
-    · rw [param_bdPts_card hn hℓ2 hℓn]
+    · rw [card_bdPts hn hℓ2 hℓn]
       omega
     · calc _ = 262144 * (n + 1) := by ring
         _ ≤ _ := param_pow_ge_linear n hn'
