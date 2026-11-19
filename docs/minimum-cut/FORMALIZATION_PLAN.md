@@ -6,7 +6,14 @@ at `043f81e` (see [Lower-bound statements](#lower-bound-statements-for-review) f
 they fix, and [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md)). Status (2026-11-19): the
 same endpoints are proved for the paper's XOR and modular-addition oracles (`Lower/PaperOracles.lean`,
 statements approved at `d736018`), through the library's additive oracle and its two-query
-simulation (library `0214083`). No upper-bound work yet.
+simulation (library `0214083`). Status (2026-11-19): upper bound started. U1 is done: Lemma 2
+with the constant `68`, Claim 15 in its integer form, Claim 16, and the crossing-edge count for
+weights at least `1` (`Contraction.lean`, `Upper/NearCuts.lean`), ported from an earlier
+real-weighted formalization. Of MC3, the corrected cut-preservation inclusions remain, for U4:
+every non-star minimum-cut shore of `G` belongs to `T_H` (the optimum survives), `T_H` is
+included in `nearCuts G (1/10)` (the edge budget), crossing edges under refinement of partitions
+(refinement of atoms under inclusion of families is `Upper.AL.atomise_refines`), and lifting a
+quotient shore with its cut weight, the one-block case separately.
 
 Formalize the query upper bounds of Theorem 19 and Proposition 14, and the lower
 bounds of Theorem 29 and Corollary 31, in Simon Apers and Troy Lee, *Quantum
@@ -329,6 +336,10 @@ statements:
 
 ### U1 The weighted contraction lemma
 
+Done 2026-11-19: `Upper.lemma_2` (`68τn/(1 − η)²`), `Upper.card_crossingEdges_atoms_nearCuts_le`,
+`Upper.respects_atoms_nearCuts` and `Upper.claim_15` (`(k + 1) r ≤ n`), over the definitions
+`nearCuts`, `atoms`, `crossingEdges` and `crossingWeight` of `Contraction.lean`.
+
 Prove Lemma 2 with its explicit constant:
 
 ```text
@@ -566,7 +577,8 @@ placing the whole sparsifier in one file.
 | MC7 | Compiled Theorem 19 and edge-output bounds, including normalization and error accounting. | MC3, MC4, MC6 |
 | MC8 | Public oracle-model corollaries, full checks, correspondence, and README integration. | MC2, MC7 |
 
-MC2 and MC3 are useful completed results while sparsification is being developed.
+MC2 is complete, and so is MC3's contraction lemma; MC3's preservation inclusions remain (see the
+status above). These are useful results while sparsification is being developed.
 MC6 is the main completion risk for the upper bound. A conditional template at
 MC3/MC4 is an intermediate result, not completion of Theorem 19.
 

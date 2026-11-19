@@ -1,5 +1,6 @@
 import QuantumQueryProblems.MinimumCut.Basic
 import QuantumQueryProblems.MinimumCut.Oracle
+import QuantumQueryProblems.MinimumCut.Contraction
 import QuantumQueryProblems.MinimumCut.Lower.Counting
 import QuantumQueryProblems.MinimumCut.Lower.Transfer
 import QuantumQueryProblems.MinimumCut.Lower.HardGraph
@@ -7,6 +8,7 @@ import QuantumQueryProblems.MinimumCut.Lower.CutClassification
 import QuantumQueryProblems.MinimumCut.Lower.OrderedArray
 import QuantumQueryProblems.MinimumCut.Lower.Main
 import QuantumQueryProblems.MinimumCut.Lower.PaperOracles
+import QuantumQueryProblems.MinimumCut.Upper.NearCuts
 
 /-!
 # Minimum cut
@@ -17,11 +19,15 @@ Quantum query bounds for the minimum cut of a weighted graph, after Simon Apers 
 * The shared layer (`QuantumQueryProblems.MinimumCut`): weighted graphs, shores, cut weights,
   the minimum cut value, and the three outputs (value, shore, edges of an approximate minimum
   cut) (`Basic`); the adjacency matrix and adjacency array readings, neighbour tables, the
-  ordered adjacency array, and the paper's array oracle on valid slots (`Oracle`).
+  ordered adjacency array, and the paper's array oracle on valid slots (`Oracle`); atoms of a
+  family of shores, crossing edges and the weight of a contraction, and the near-minimum non-star
+  shores (`Contraction`).
 * The lower bound (`QuantumQueryProblems.MinimumCut.Lower`): exact counting and support recovery
   (Theorem 27, Lemma 28) with explicit adversary matrices (`Counting`); adversary bounds through
   readings that query one bit at a time (`Transfer`); the hard graphs `G_M` of Section 6.2
   (`HardGraph`), their cuts and Lemma 30 (`CutClassification`); one query to `M` per query to
   `G_M` (`OrderedArray`); Theorem 29 and Corollary 31 (`Main`); and the same bounds for the
   paper's oracles, which add the answer into the answer register (`PaperOracles`).
+* The upper bound (`QuantumQueryProblems.MinimumCut.Upper`), in progress: Lemma 2, the weight of
+  the contraction of the near-minimum non-star cuts, with Claims 15 and 16 (`NearCuts`).
 -/

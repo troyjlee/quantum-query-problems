@@ -9,7 +9,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/MinimumCutAxioms.lean
 
-Every declaration of the nine modules under `QuantumQueryProblems/MinimumCut/` may depend only on
+Every declaration of the eleven modules under `QuantumQueryProblems/MinimumCut/` may depend only on
 `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check,
 including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no
 declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.MinimumCut` only
@@ -26,7 +26,9 @@ the ordered adjacency array and of the adjacency matrix of `G_M`; and the endpoi
 (value, shore, approximate cut edges, the family, the query-complexity form) and Corollary 31
 (adjacency arrays; the adjacency matrix directly and in explicit form with `log n`); and the same
 endpoints for the paper's additive oracles (Section 2.3), through the library's two-query
-simulation of an additive query (`PaperOracles`).
+simulation of an additive query (`PaperOracles`). For the upper bound: atoms and contractions
+(Sections 2.1 and 2.2) and Lemma 2, the weight of the contraction of the near-minimum non-star
+cuts, with Claims 15 and 16 (`Upper.NearCuts`).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -34,13 +36,15 @@ open QuantumQueryComplexity.AxiomAudit
 #audit_axioms_of_modules [
     QuantumQueryProblems.MinimumCut.Basic,
     QuantumQueryProblems.MinimumCut.Oracle,
+    QuantumQueryProblems.MinimumCut.Contraction,
     QuantumQueryProblems.MinimumCut.Lower.Counting,
     QuantumQueryProblems.MinimumCut.Lower.Transfer,
     QuantumQueryProblems.MinimumCut.Lower.HardGraph,
     QuantumQueryProblems.MinimumCut.Lower.CutClassification,
     QuantumQueryProblems.MinimumCut.Lower.OrderedArray,
     QuantumQueryProblems.MinimumCut.Lower.Main,
-    QuantumQueryProblems.MinimumCut.Lower.PaperOracles]
+    QuantumQueryProblems.MinimumCut.Lower.PaperOracles,
+    QuantumQueryProblems.MinimumCut.Upper.NearCuts]
   pins [
     QuantumQueryProblems.MinimumCut.cutWeight_eq_sum_cutEdges,
     QuantumQueryProblems.MinimumCut.cutWeight_compl,
@@ -113,4 +117,13 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Lower.matrix_value_qQuery_add,
     QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_value_add,
     QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_shore_add,
-    QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_edges_add]
+    QuantumQueryProblems.MinimumCut.Lower.corollary_31_matrix_edges_add,
+    QuantumQueryProblems.MinimumCut.card_crossingEdges_le_crossingWeight,
+    QuantumQueryProblems.MinimumCut.Upper.AL.good_card,
+    QuantumQueryProblems.MinimumCut.Upper.claim_15,
+    QuantumQueryProblems.MinimumCut.Upper.AL.exists_maximal_K,
+    QuantumQueryProblems.MinimumCut.Upper.ALW.small_side_satW,
+    QuantumQueryProblems.MinimumCut.Upper.ALW.ALW_count,
+    QuantumQueryProblems.MinimumCut.Upper.respects_atoms_nearCuts,
+    QuantumQueryProblems.MinimumCut.Upper.lemma_2,
+    QuantumQueryProblems.MinimumCut.Upper.card_crossingEdges_atoms_nearCuts_le]
