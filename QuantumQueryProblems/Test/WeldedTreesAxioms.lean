@@ -11,8 +11,8 @@ every CI run:
 
 Every declaration of the model modules, of the WT7 modules and of the P2–P4 modules
 (`Operator`, `PermOracle/*`), of the WT2 modules (`Compressed/*`), of the WT3 modules
-(`PostQuery`, `Verifier`, `Compressed/Recording`) and of the WT4 and WT5 modules (`Good/*`) under
-`QuantumQueryProblems/WeldedTrees/` may depend only on
+(`PostQuery`, `Verifier`, `Compressed/Recording`) and of the WT4, WT5 and WT6 modules
+(`Good/*`) under `QuantumQueryProblems/WeldedTrees/` may depend only on
 `propext`, `Classical.choice` and
 `Quot.sound`, transitively. Any other axiom fails the check, including `sorryAx`,
 `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no declaration also
@@ -46,7 +46,9 @@ algorithm steps, (53) `Π_Cross Π^{good}_t = 0`, the database facts and Observa
 the description of the good space by coefficient functions, and Lemmas 4.3–4.5 with explicit
 constants. Milestone WT5 adds [WT26] Section 4.2: the small-parameter assumptions (49) and their
 consequences, the coefficient representation of good vectors, the insertion and deletion estimates
-(63), the block estimate (64), Lemmas 4.6–4.8 and Theorem 4.9 with explicit constants.
+(63), the block estimate (64), Lemmas 4.6–4.8 and Theorem 4.9 with explicit constants. Milestone WT6
+adds [WT26] Section 4.3: Lemma 4.10 (boundary adjustment), Lemma 4.11 (class-local preservation)
+and Proposition 4.12 for the exact compressed oracle, with explicit constants.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -83,7 +85,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Good.LabelOps,
     QuantumQueryProblems.WeldedTrees.Good.EdgeInsert,
     QuantumQueryProblems.WeldedTrees.Good.EdgeDelete,
-    QuantumQueryProblems.WeldedTrees.Good.Preservation]
+    QuantumQueryProblems.WeldedTrees.Good.Preservation,
+    QuantumQueryProblems.WeldedTrees.Good.BoundaryAdjust,
+    QuantumQueryProblems.WeldedTrees.Good.ClassLocal,
+    QuantumQueryProblems.WeldedTrees.Good.ExactQuery]
   pins [
     QuantumQueryProblems.WeldedTrees.wordOracleMap_involutive,
     QuantumQueryProblems.WeldedTrees.wordOracleMat_mem_unitaryGroup,
@@ -219,4 +224,14 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Good.lemma_4_8_forLabel,
     QuantumQueryProblems.WeldedTrees.Good.lemma_4_8_answer,
     QuantumQueryProblems.WeldedTrees.Good.theorem_4_9,
-    QuantumQueryProblems.WeldedTrees.Good.theorem_4_9_of_eq49]
+    QuantumQueryProblems.WeldedTrees.Good.theorem_4_9_of_eq49,
+    QuantumQueryProblems.WeldedTrees.Good.norm_goodProjW_sub_union_le,
+    QuantumQueryProblems.WeldedTrees.Good.Tdiff_mem_goodSpaceW_of_classPts_subset,
+    QuantumQueryProblems.WeldedTrees.Good.classRepl_goodVec_mem,
+    QuantumQueryProblems.WeldedTrees.Good.norm_commutator_sum_truncTdiff_le,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_10,
+    QuantumQueryProblems.WeldedTrees.Good.lemma_4_11,
+    QuantumQueryProblems.WeldedTrees.Good.ExactSmall.mono,
+    QuantumQueryProblems.WeldedTrees.Good.exactSmall_of_eq49,
+    QuantumQueryProblems.WeldedTrees.Good.proposition_4_12,
+    QuantumQueryProblems.WeldedTrees.Good.proposition_4_12_of_eq49]
