@@ -33,7 +33,7 @@ private theorem lower_shore_cost (z : OffDiag q → Bool) (hd : 1 ≤ countingLe
   push_cast
   ring
 
-private theorem grid_countingScale (hq : 8 ≤ q) (hq8 : 8 ∣ q) (W : ℕ) :
+theorem grid_countingScale (hq : 8 ≤ q) (hq8 : 8 ∣ q) (W : ℕ) :
     ((4 * q + 1 : ℕ) : ℝ) * Real.sqrt (((4 * q + 1 : ℕ) : ℝ) * W) / 6120 ≤
       Real.sqrt ((Fintype.card (OffDiag q) : ℝ) * countingLevel q W) / 102 := by
   set n : ℝ := ((4 * q + 1 : ℕ) : ℝ) with hn
@@ -54,6 +54,42 @@ private theorem grid_countingScale (hq : 8 ≤ q) (hq8 : 8 ∣ q) (W : ℕ) :
       div_le_div_of_nonneg_right hp (by positivity)
     _ = (q : ℝ) * Real.sqrt ((q : ℝ) * W) / 408 := by ring
     _ ≤ _ := countingScale (W := W) hq hq8
+
+/-- The upper counting layer saturates at the fixed sink cut. -/
+theorem hard_value_upper_layer (hq : 8 ≤ q) (hq8 : 8 ∣ q) (hW : 1 ≤ W)
+    (z : OffDiag q → Bool) (hz : hw z = countingLevel q W + 1) :
+    stMinCut (hardGraph q W z) (source q) (terminal q) = 2 * (countingLevel q W : ℚ) := by
+  rw [hardGraph_stMinCut z hq hW, ← cutWeight_isolateShore z, cost_isolate_eq_twice_middle hq8, hz]
+  push_cast
+  exact min_eq_left (by linarith)
+
+/-- The lower counting layer is governed by the variable cut. -/
+theorem hard_value_lower_layer (hq : 8 ≤ q) (hq8 : 8 ∣ q) (hW : 1 ≤ W)
+    (hd : 1 ≤ countingLevel q W) (z : OffDiag q → Bool) (hz : hw z = countingLevel q W - 1) :
+    stMinCut (hardGraph q W z) (source q) (terminal q) = 2 * (countingLevel q W : ℚ) - 2 := by
+  rw [hardGraph_stMinCut z hq hW, ← cutWeight_isolateShore z, cost_isolate_eq_twice_middle hq8,
+    ← cutWeight_splitShore z, lower_shore_cost z hd hz]
+  exact min_eq_right (by linarith)
+
+/-- Every optimum on the upper layer isolates the sink. -/
+theorem hard_shore_upper_layer (hq : 8 ≤ q) (hq8 : 8 ∣ q) (hW : 1 ≤ W)
+    (z : OffDiag q → Bool) (hz : hw z = countingLevel q W + 1) {S : Finset (Fin (4 * q + 1))}
+    (hS : IsMinSTShore (hardGraph q W z) (source q) (terminal q) S) : S = isolateShore q := by
+  apply thresholdShore_of_threshold_lt (isolateShore_feasible (by omega))
+    (fun T hT hi hs => isolateShore_lt_other z hq hW hT hi hs) ?_ hS
+  rw [cost_isolate_eq_twice_middle hq8, cutWeight_splitShore, hz]
+  push_cast
+  linarith
+
+/-- No optimum on the lower layer isolates the sink. -/
+theorem hard_shore_lower_layer_ne_isolate (hq : 8 ≤ q) (hq8 : 8 ∣ q) (hW : 1 ≤ W)
+    (hd : 1 ≤ countingLevel q W) (z : OffDiag q → Bool) (hz : hw z = countingLevel q W - 1)
+    {S : Finset (Fin (4 * q + 1))}
+    (hS : IsMinSTShore (hardGraph q W z) (source q) (terminal q) S) : S ≠ isolateShore q := by
+  intro heq
+  have hval := (isMinSTShore_iff.mp hS).2
+  rw [heq, cost_isolate_eq_twice_middle hq8, hard_value_lower_layer hq hq8 hW hd z hz] at hval
+  linarith
 
 /-- Exact value requires the local counting lower bound, on the original sorted array oracle. -/
 theorem ordered_value_lower (hq : 8 ≤ q) (hq8 : 8 ∣ q) (hW : 1 ≤ W)

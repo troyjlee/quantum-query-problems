@@ -17,6 +17,14 @@ version in the TeX proof, in order to reuse the global counting lemmas.
 For `n = 4*q+1` with `q ≥ 8` a multiple of eight and `1 ≤ W ≤ q`,
 `Lower.ordered_value_lower` and `Lower.ordered_shore_lower` give the explicit
 bound `n * sqrt(n*W) / 6120` queries at error at most `1/3`.
-The remaining extrapolation is a sorted-oracle padding lemma giving exactly
-every sufficiently large vertex count, followed by the weight-cap
-specialization `W = min(q, floor τ)` and the final asymptotic statement.
+For every `n ≥ 33` and real `τ ≥ 1`, `Lower.all_n_ordered_value_lower`
+and `Lower.all_n_ordered_shore_lower` now prove the explicit lower bound
+`min(n², n*sqrt(n*τ)) / 48960` for graphs of exactly that size with
+positive input weights in `[1, τ]`. The weight promise is certified by
+`Lower.allSizeHardGraph_weightCap` for the finite hard family. The extension
+chooses `q = 8 * floor((n-1)/32)` and `W = min(q, floor τ)` and appends
+at most 31 unit-weight leaves to the source. The leaves preserve the optimum
+value and every new optimal shore restricts to an old optimum. Old sorted
+slots are unchanged, so direct reduction to the hidden bits incurs no
+additional oracle simulation factor.
+Ordinary and weighted degrees of the padded family are both public.

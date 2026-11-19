@@ -19,7 +19,11 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Lower.OrderedArray,
     QuantumQueryProblems.MinimumSTCut.Lower.Transfer,
     QuantumQueryProblems.MinimumSTCut.Lower.Endpoints,
-    QuantumQueryProblems.MinimumSTCut.Lower.Main]
+    QuantumQueryProblems.MinimumSTCut.Lower.Main,
+    QuantumQueryProblems.MinimumSTCut.Lower.AllSizeParams,
+    QuantumQueryProblems.MinimumSTCut.Lower.Padding,
+    QuantumQueryProblems.MinimumSTCut.Lower.PaddedArray,
+    QuantumQueryProblems.MinimumSTCut.Lower.AllSizes]
   pins [
     QuantumQueryProblems.MinimumSTCut.stMinCut,
     QuantumQueryProblems.MinimumSTCut.exists_isMinSTShore,
@@ -30,4 +34,13 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Lower.hardGraph_stMinCut,
     QuantumQueryProblems.MinimumSTCut.Lower.isLocal_orderedRead,
     QuantumQueryProblems.MinimumSTCut.Lower.ordered_value_lower,
-    QuantumQueryProblems.MinimumSTCut.Lower.ordered_shore_lower]
+    QuantumQueryProblems.MinimumSTCut.Lower.ordered_shore_lower,
+    QuantumQueryProblems.MinimumSTCut.Lower.stMinCut_padGraph,
+    QuantumQueryProblems.MinimumSTCut.Lower.isMinSTShore_padRestrict,
+    QuantumQueryProblems.MinimumSTCut.Lower.isLocal_orderedRead_padGraph,
+    QuantumQueryProblems.MinimumSTCut.Lower.allSizeHardGraph_weightCap,
+    QuantumQueryProblems.MinimumSTCut.Lower.allSize_padding_le,
+    QuantumQueryProblems.MinimumSTCut.Lower.allSizeHardGraph_deg_eq,
+    QuantumQueryProblems.MinimumSTCut.Lower.allSizeHardGraph_weightedDegree_eq,
+    QuantumQueryProblems.MinimumSTCut.Lower.all_n_ordered_value_lower,
+    QuantumQueryProblems.MinimumSTCut.Lower.all_n_ordered_shore_lower]

@@ -1,5 +1,5 @@
 import QuantumQueryProblems.MinimumSTCut.Basic
-import QuantumQueryProblems.MinimumSTCut.Lower.Main
+import QuantumQueryProblems.MinimumSTCut.Lower.AllSizes
 
 /-!
 # Weighted minimum cut with fixed terminals
