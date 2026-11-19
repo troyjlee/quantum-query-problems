@@ -15,7 +15,9 @@ set_option linter.unusedFintypeInType false
 The note's Lemma `lem:packing` (`quantum-cut-sparsification.tex`, Section "Finding all the forests
 together"; `docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`, milestone 5): the canonical packing `B` of `k`
 forests of a table of `N` slots, with its records, is learned with error `2^{−t}` in `Õ(t √(N r))`
-queries, `r = k (n − 1)` (`learnPacking`, `packBudget_le`).
+queries for `N, r ≥ 1`, `r = k (n − 1)` (`learnPacking`, `packBudget_le`). For `N = 0` or `r = 0`
+the numerical bound of `packBudget_le` is the statement; the budget stays positive there, e.g.
+`packBudget 0 n k t = 917504 t`.
 
 ## The input
 
@@ -411,8 +413,9 @@ noncomputable def attemptBudget (N n k : ℕ) : ℕ :=
 /-- The budget of `learnPacking` at error `2^{−t}`: `4 t` attempts. -/
 noncomputable def packBudget (N n k t : ℕ) : ℕ := 4 * t * attemptBudget N n k
 
-/-- **The budget is `Õ(√(N r))`**: with `b = ⌊log₂ (64 N)⌋ + 1`, `s = ⌊log₂ (64 b)⌋ + 1` and
-`r = k (n − 1)`, at most `16 t b s · 8192 (1 + 8 √(N (64 b r + 1)))`. -/
+/-- **The budget is `Õ(t √(N r))` for `N, r ≥ 1`**: with `b = ⌊log₂ (64 N)⌋ + 1`,
+`s = ⌊log₂ (64 b)⌋ + 1` and `r = k (n − 1)`, at most `16 t b s · 8192 (1 + 8 √(N (64 b r + 1)))`.
+At `N = 0` or `r = 0` the bound stays positive (`packBudget 0 n k t = 917504 t`). -/
 theorem packBudget_le (N n k t : ℕ) :
     (packBudget N n k t : ℝ) ≤ 16 * t * packLevels N * packAmp (packLevels N) *
       (8192 * (1 + 8 * Real.sqrt (N * (64 * packLevels N * (k * (n - 1) : ℕ) + 1)))) := by
@@ -612,7 +615,8 @@ end Attempt
 /-- **Learning the canonical packing** [the note, Lemma `lem:packing`]: one algorithm, for any
 promise `X` read through `read`, returns the records of the canonical packing `B` of all slots
 (`k` forests, endpoints `en`, weights `wt`) with error at most `2^{−t}` within
-`packBudget N n k t = Õ(t √(N k n))` queries, `N = |ι|`, `n = |V|`. -/
+`packBudget N n k t` queries, `N = |ι|`, `n = |V|`: `Õ(t √(N k n))` for `N, k ≥ 1` and `n ≥ 2`
+(`packBudget_le`). -/
 theorem learnPacking {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ} (ht : 1 ≤ t) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (Finset (ι × σ)) W),
       ComputesWithErrorOn A (packBudget (Fintype.card ι) (Fintype.card V) k t) read
