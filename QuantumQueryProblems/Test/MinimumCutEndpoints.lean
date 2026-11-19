@@ -727,3 +727,94 @@ example (G : WGraph (Fin n)) {d : ℚ} {v : Fin n} (h : starMin G = some (d, v))
   starMin_least G h hu
 
 end Upper2
+
+/-! ## The cut sparsifier: cut projections and the canonical forest packing
+
+Milestones 1 and 3 (first part) of `docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`. Slots `ι` carry the
+unordered pairs `ends i` of their endpoints. The definitions are pinned by their unfoldings. -/
+
+section Sparsifier
+
+open QuantumQueryProblems.MinimumCut.Upper.Sparsifier
+
+variable {V ι : Type} [Fintype V] [DecidableEq V] [DecidableEq ι]
+
+example (S : Finset V) (u v : V) : crosses S s(u, v) = xor (decide (u ∈ S)) (decide (v ∈ S)) :=
+  rfl
+
+example (ends : ι → Sym2 V) (S : Finset V) (F : Finset ι) :
+    crossing ends S F = F.filter fun i => crosses S (ends i) = true := rfl
+
+example (ends : ι → Sym2 V) (F : Finset ι) :
+    slotGraph ends F = SimpleGraph.fromEdgeSet {e | ∃ i ∈ F, ends i = e} := rfl
+
+example (ends : ι → Sym2 V) (F : Finset ι) (e : Sym2 V) :
+    Spans ends F e ↔ ∀ u v, e = s(u, v) → (slotGraph ends F).Reachable u v := Iff.rfl
+
+example (ends : ι → Sym2 V) (F : Finset ι) (i : ι) :
+    kruskalStep ends F i =
+      @ite _ (Spans ends F (ends i)) (Classical.propDecidable _) F (insert i F) := rfl
+
+example (ends : ι → Sym2 V) (l : List ι) : kruskal ends l = l.foldl (kruskalStep ends) ∅ := rfl
+
+example (ends : ι → Sym2 V) (l : List ι) (j : ℕ) :
+    resid ends l (j + 1) =
+      (resid ends l j).filter fun i => decide (i ∉ kruskal ends (resid ends l j)) := rfl
+
+example (ends : ι → Sym2 V) (l : List ι) (j : ℕ) :
+    forest ends l j = kruskal ends (resid ends l j) := rfl
+
+example (ends : ι → Sym2 V) (l : List ι) (k : ℕ) :
+    packing ends l k = (Finset.range k).biUnion (forest ends l) := rfl
+
+/-- **Cut projections**: `k > 0` disjoint sets of at most `n − 1` slots inside `E`, each joining
+the endpoints of every residual slot; the cuts crossing between `jk` and `(j + 1)k − 1` slots of
+`E` have at most `k nʲ` projections on the residual slots. -/
+example (ends : ι → Sym2 V) {k : ℕ} (hk : 0 < k) (Fs : Fin k → Finset ι)
+    (hdisj : Pairwise fun i j => Disjoint (Fs i) (Fs j))
+    (hcard : ∀ i, (Fs i).card ≤ Fintype.card V - 1) {E R : Finset ι} (hFE : ∀ i, Fs i ⊆ E)
+    (hR : ∀ e ∈ R, ∀ i, ∀ u v, ends e = s(u, v) → (slotGraph ends (Fs i)).Reachable u v)
+    (j : ℕ) :
+    ((Finset.univ.filter fun S : Finset V =>
+        j * k ≤ (crossing ends S E).card ∧ (crossing ends S E).card < (j + 1) * k).image
+      fun S => crossing ends S R).card ≤ k * Fintype.card V ^ j :=
+  card_cutProjections_le hk Fs hdisj hcard hFE hR j
+
+/-- **Small cuts cross no residual slot.** -/
+example (ends : ι → Sym2 V) {k : ℕ} (Fs : Fin k → Finset ι)
+    (hdisj : Pairwise fun i j => Disjoint (Fs i) (Fs j)) {E R : Finset ι} (hFE : ∀ i, Fs i ⊆ E)
+    (hR : ∀ e ∈ R, ∀ i, ∀ u v, ends e = s(u, v) → (slotGraph ends (Fs i)).Reachable u v)
+    {S : Finset V} (hS : (crossing ends S E).card < k) : crossing ends S R = ∅ :=
+  crossing_eq_empty_of_card_lt Fs hdisj hFE hR hS
+
+/-- **The canonical packing**: pairwise disjoint forests, at most `k (n − 1)` slots, every slot
+outside the packing joined in every forest. -/
+example (ends : ι → Sym2 V) (l : List ι) (k : ℕ) :
+    (∀ j j', j ≠ j' → Disjoint (forest ends l j) (forest ends l j')) ∧
+      (packing ends l k).card ≤ k * (Fintype.card V - 1) ∧
+      ∀ i ∈ l, i ∉ packing ends l k → ∀ j < k, ∀ u v, ends i = s(u, v) →
+        (slotGraph ends (forest ends l j)).Reachable u v :=
+  ⟨fun _ _ h => disjoint_forest ends l h, card_packing_le ends l k,
+    fun _ hi hiP _ hj => spans_forest_of_notMem_packing ends l hi hiP hj⟩
+
+/-- **Prefixes and thresholds**: the packing of a prefix is the packing cut to the prefix, and the
+residual slots of a prefix are joined in every forest through slots of the prefix. -/
+example (ends : ι → Sym2 V) {l : List ι} (hnd : l.Nodup) (m k : ℕ) :
+    packing ends (l.take m) k = packing ends l k ∩ (l.take m).toFinset ∧
+      ∀ i ∈ l.take m, i ∉ packing ends l k → ∀ j < k, ∀ u v, ends i = s(u, v) →
+        (slotGraph ends (forest ends l j ∩ (l.take m).toFinset)).Reachable u v :=
+  ⟨packing_take ends hnd m k,
+    fun _ hi hiP _ hj => packing_threshold_reachable ends hnd m hi hiP hj⟩
+
+/-- **Cut projections of the canonical packing**, and empty projections below `k`. -/
+example (ends : ι → Sym2 V) (l : List ι) {k : ℕ} (hk : 0 < k) (j : ℕ) :
+    ((Finset.univ.filter fun S : Finset V =>
+        j * k ≤ (crossing ends S l.toFinset).card ∧
+          (crossing ends S l.toFinset).card < (j + 1) * k).image
+      fun S => crossing ends S (l.toFinset \ packing ends l k)).card ≤
+        k * Fintype.card V ^ j ∧
+      ∀ S : Finset V, (crossing ends S l.toFinset).card < k →
+        crossing ends S (l.toFinset \ packing ends l k) = ∅ :=
+  ⟨card_cutProjections_packing_le ends l hk j, fun _ hS => crossing_resid_eq_empty ends l hS⟩
+
+end Sparsifier
