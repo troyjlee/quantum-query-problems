@@ -13,7 +13,8 @@ set_option linter.unusedFintypeInType false
 labels the vertices `1, …, n`. A whole edge weight is read in one query, through a fixed map
 `code : ℚ → C` to a finite alphabet `C` (the paper's binary fixed-point encoding is one choice);
 query bounds hold for every alphabet and every code. The readings below are the inputs of the
-library's native value oracle (`QuantumQueryComplexity.QAlg`).
+library's native value oracle (`QuantumQueryComplexity.QAlg`); the last section gives the paper's
+array oracle, which adds its answer into the answer register (the library's additive oracle).
 
 **Adjacency matrix** (`matrixRead`): a query is an unordered pair of distinct vertices
 (`Pair n`), and the answer is the code of its weight (`code 0` when there is no edge).
@@ -35,6 +36,9 @@ order of labels (`IsSortedTable`). There is exactly one such table, `sortedTable
 * `Pair n`, `matrixRead code G`.
 * `ArrayQuery n`, `ArrayAnswer n C`, `NbrTable n`, `arrayRead code G nb`.
 * `IsNbrTable G nb`, `IsSortedTable G nb`, `sortedTable G`, `orderedRead code G`.
+* `ArraySlot n d`, `slotRead enc G nb d`, `orderedSlotRead enc G d`: the paper's adjacency-array
+  oracle on the valid slots, with answers in a finite abelian group, for the library's additive
+  oracle.
 -/
 
 namespace QuantumQueryProblems.MinimumCut
@@ -171,5 +175,32 @@ theorem IsSortedTable.eq_sortedTable {G : WGraph (Fin n)} {nb : NbrTable n}
     unfold sortedTable
     rw [dite_eq_right hi]
     exact h1
+
+/-! ## The paper's array oracle: valid slots, answers in a group
+
+[AL, Section 2.3] model the adjacency array quantumly on the valid slots `(v, i)`, `i ∈ [deg v]`,
+only (the degrees are known in the lower bound), and add the answer into the answer register:
+`|(v, i)⟩|x⟩|b⟩ ↦ |(v, i)⟩|x + τ(f_v(i)) mod n⟩|b ⊕ w(v, f_v(i))⟩` for a bijection
+`τ : V → {0, …, n − 1}` and `M`-bit weights. This is the library's additive oracle
+(`QuantumQueryComplexity.addOracleMat`) on the reading `slotRead enc G nb d` below, over the group
+`H = ZMod n × (Fin M → ZMod 2)` with `enc u w = (τ u, bin w)`. The reading is defined for every
+finite abelian group `H` and every encoding `enc` of a neighbour and its weight. The paper's
+matrix oracle `|{u, v}⟩|b⟩ ↦ |{u, v}⟩|b ⊕ w(u, v)⟩` needs no new reading: it is the additive
+oracle on `matrixRead bin` over `H = Fin M → ZMod 2`. -/
+
+/-- **Adjacency-array slots for the public degrees `d`**: the pairs `(v, i)` with `i < d v`. -/
+abbrev ArraySlot (n : ℕ) (d : Fin n → ℕ) := {p : Fin n × Fin n // (p.2 : ℕ) < d p.1}
+
+/-- **The paper's adjacency-array reading** [AL, Section 2.3]: the slot `(v, i)` answers
+`enc u (w(v, u))` for the `i`-th entry `u` of the list of `v` in the table `nb`, and `0` at an
+empty entry (there is none when `d` are the degrees and `nb` is valid). -/
+def slotRead {H : Type} [Zero H] (enc : Fin n → ℚ → H) (G : WGraph (Fin n)) (nb : NbrTable n)
+    (d : Fin n → ℕ) : ArraySlot n d → H :=
+  fun s => (nb s.1.1 s.1.2).elim 0 fun u => enc u (G.w s.1.1 u)
+
+/-- **The paper's ordered adjacency-array reading**: `slotRead` through the sorted table. -/
+def orderedSlotRead {H : Type} [Zero H] (enc : Fin n → ℚ → H) (G : WGraph (Fin n))
+    (d : Fin n → ℕ) : ArraySlot n d → H :=
+  slotRead enc G (sortedTable G) d
 
 end QuantumQueryProblems.MinimumCut

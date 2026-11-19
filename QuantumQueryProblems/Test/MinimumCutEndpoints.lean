@@ -208,7 +208,7 @@ example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [De
         (fun M => minCut (hardGraph (blockSize n) τ M.1)) (1 / 3) :=
   matrix_value_qQuery hτ hτn code hcode
 
-/-- **Corollary 31, part 1, adjacency matrix, as stated**: `n√(nτ)/(250 L(n))` queries. -/
+/-- **Corollary 31, part 1, adjacency matrix, explicit**: `n√(nτ)/(250 L(n))` queries. -/
 example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
     (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
     (A : QAlg (Pair (7 * blockSize n)) C ℚ W) (q : ℕ)
@@ -220,7 +220,7 @@ example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [De
     (n : ℝ) * √(n * τ) / (250 * (1 + Real.log (n + 1))) ≤ q :=
   corollary_31_matrix_value hτ hτn code A q hA
 
-/-- **Corollary 31, part 2, adjacency matrix, as stated.** -/
+/-- **Corollary 31, part 2, adjacency matrix, explicit.** -/
 example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [DecidableEq C]
     (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
     (A : QAlg (Pair (7 * blockSize n)) C (Finset (Fin (7 * blockSize n))) W) (q : ℕ)
@@ -232,7 +232,7 @@ example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {C : Type} [Fintype C] [De
     (n : ℝ) * √(n * τ) / (250 * (1 + Real.log (n + 1))) ≤ q :=
   corollary_31_matrix_shore hτ hτn code A q hA
 
-/-- **Corollary 31, part 3, adjacency matrix, as stated.** -/
+/-- **Corollary 31, part 3, adjacency matrix, explicit.** -/
 example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α) (hαn : 16 * α ≤ n * τ)
     {C : Type} [Fintype C] [DecidableEq C] (code : ℚ → C) {W : Type} [Fintype W] [DecidableEq W]
     (A : QAlg (Pair (7 * blockSize n)) C (Finset (Sym2 (Fin (7 * blockSize n)))) W) (q : ℕ)

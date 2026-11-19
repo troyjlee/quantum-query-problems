@@ -82,7 +82,7 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 | Theorem 29.2, a shore, `Ω(n^{3/2} √τ)` | `theorem_29_shore` (`n√(nτ)/250`) | Explicit constant |
 | Theorem 29.3, the edges of an `α`-approximate minimum cut, `Ω(n^{3/2} √τ)` for constant `α` | `theorem_29_edges` (`n√(nτ/α)/1000`, `α ≥ 1`, `16α ≤ nτ`) | Change of statement (`α` need not be constant); explicit constant |
 | Corollary 31, adjacency arrays | `corollary_31_array_value`, `corollary_31_array_shore`, `corollary_31_array_edges` | Explicit constant |
-| Corollary 31, adjacency matrix, `Ω(n^{3/2} √τ / log n)` | `matrix_value_lower`, `matrix_shore_lower`, `matrix_edges_lower`, `matrix_value_qQuery` (without `log n`); `corollary_31_matrix_value`, `corollary_31_matrix_shore`, `corollary_31_matrix_edges` (as stated, `L(n) = 1 + ln(n + 1)`) | Change of proof (no `log n` loss); explicit constant |
+| Corollary 31, adjacency matrix, `Ω(n^{3/2} √τ / log n)` | `matrix_value_lower`, `matrix_shore_lower`, `matrix_edges_lower`, `matrix_value_qQuery` (without `log n`); `corollary_31_matrix_value`, `corollary_31_matrix_shore`, `corollary_31_matrix_edges` (explicit forms of the paper's `/log n`, `L(n) = 1 + ln(n + 1)`) | Change of proof (no `log n` loss); explicit constant |
 
 ## Changes of statement
 
@@ -143,7 +143,7 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 - Theorem 29.3: with `k' = ⌊bτ/(4α)⌋ − 1 ≥ bτ/(8α)` and `N − k' ≥ 3N/4`,
   `(7/1376) · √(k'(N−k')) ≥ (7/1376)√(3/32) b√(bτ/α) ≈ b√(bτ/α)/642`; stated as `b√(bτ/α)/1000`
   and `n√(nτ/α)/1000`.
-- Corollary 31 (matrix, as stated): the same constants divided by `L(n) = 1 + ln(n + 1) ≥ 1`.
+- Corollary 31 (matrix, explicit `/log n` form): the same constants divided by `L(n) = 1 + ln(n + 1) ≥ 1`.
 
 ## Checks
 
