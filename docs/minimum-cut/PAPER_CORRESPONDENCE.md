@@ -61,9 +61,10 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
   weight, or `none` past the degree (`arrayRead`), for a neighbour table valid for the graph
   (`IsNbrTable`); in the ordered model the table is the unique sorted one (`orderedRead`).
 - Queries: the library's native value oracle. An algorithm `A` on a finite workspace computes
-  `f` in `q` queries with error `1/3` when `ComputesWithErrorOn A q read f (1/3)`; the endpoints
-  hold for every finite workspace, every algorithm and every query count, and the
-  query-complexity forms bound `boundedErrorQQueryOn`.
+  `f` in `q` queries with error `ε` when `ComputesWithErrorOn A q read f ε`; the lower-bound
+  endpoints hold for every finite workspace, every algorithm and every query count at error
+  `1/3`, and their query-complexity forms bound `boundedErrorQQueryOn`. The upper bounds give one
+  algorithm with a fixed query count, in the native value oracle only.
 - The paper's oracles add the answer into the answer register: the matrix oracle XORs the
   weight, `|{u, v}⟩|b⟩ ↦ |{u, v}⟩|b ⊕ w(u, v)⟩`, and the array oracle acts on the valid slots
   `(v, i)`, `i < deg v`, by `|(v, i)⟩|x⟩|b⟩ ↦ |(v, i)⟩|x + σ(f_v(i)) mod N⟩|b ⊕ w(v, f_v(i))⟩`
@@ -73,8 +74,11 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
   `H = (Z_2)^M`, and on the slot readings `orderedSlotRead enc G d` / `slotRead enc G nb d`
   (`ArraySlot n d`: the pairs `(v, i)` with `i < d v`, for public degrees `d`) with
   `H = Z_N × (Z_2)^M`, `enc u w = (σ u, bin w)`. The library simulates one additive query by two
-  native ones with the same output distribution (`simAddAlg`), so every native bound holds for the
-  paper's oracles with the constant doubled. The library's model is at least as strong as the
+  native ones with the same output distribution (`simAddAlg`), so every native lower bound holds
+  for the paper's oracles with the constant doubled. This direction does not transfer the upper
+  bounds: they are proved for `matrixRead` and `arrayRead` (with degree queries and a sentinel past
+  the degree), not for the additive oracle on the slot readings, and are not claimed for the
+  paper's oracles. The library's model is at least as strong as the
   paper's: its index and answer registers have an idle state and a blank state that the oracle
   fixes, and an algorithm of the paper's model uses neither.
 
@@ -123,7 +127,7 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
 | Proposition 14, adjacency array, `O(√(mnτ))` queries | `Upper.proposition_14_array` (`⌊286720 √(mnτ)⌋`, error `1/16`); `Upper.exists_arcEnum_alg` | Change of proof (see below) |
 | Algorithm 4 and Lemma 18, LearnContraction | `learnContraction`; `Upper.learnContraction_matrix` (`⌊8192(1 + 8√(binom(n,2)(M+1)))⌋`), `Upper.learnContraction_array` (`⌊8192(1 + 8(√(n(2m+1)) + √((2m+1)(2M+1))))⌋`) | Change of statement (the cap; see below) |
 | Algorithm 5 and Lemma 18, FindMaxWeight; the smallest weight in the proof of Theorem 19 | `maxWeight`, `minWeight`; `Upper.findMaxWeight_matrix`, `Upper.findMinWeight_matrix` (`⌊8192(1 + 24√binom(n,2))⌋`); `Upper.findMaxWeight_array`, `Upper.findMinWeight_array` (`⌊8192(1 + 24n)⌋`) | Explicit constant (matrix); change of statement (array; see below) |
-| Algorithm 1 and Lemma 18, FindMinStar | `starMin`, `starMin_spec`; `Upper.findMinStar_matrix` (`⌊8192(1 + 48(n − 1)√n)⌋`). The adjacency array version (dyadic degree buckets) is not formalized yet. | Explicit constant (matrix) |
+| Algorithm 1 and Lemma 18, FindMinStar | `starMin`, `starMin_spec`, `starMin_least`; `Upper.findMinStar_matrix` (`⌊8192(1 + 48(n − 1)√n)⌋`). The adjacency array version (dyadic degree buckets) is not formalized yet. | Explicit constant (matrix) |
 
 ## Changes of statement
 
@@ -131,8 +135,9 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
   they are rationals, which contain every fixed-point weight exactly; the oracles read a weight
   through an arbitrary code, so the encoding is left open.
 - **Oracles.** In `Main`, one query returns a whole weight (matrix) or a neighbour with its
-  weight (array) in the library's value oracle; `PaperOracles` restates every endpoint for the
-  paper's additive oracles (see the model). Every per-algorithm bound holds for every code and
+  weight (array) in the library's value oracle; `PaperOracles` restates every lower-bound endpoint
+  for the paper's additive oracles (see the model). The upper bounds are for the native value
+  oracle only. Every per-algorithm bound holds for every code and
   every finite alphabet or group. The query-complexity forms assume that the reading determines
   the graph: `matrix_value_qQuery` assumes `code 0 ≠ code τ` (and `matrix_value_qQuery_add`
   assumes `bin 0 ≠ bin τ`); `theorem_29_value_qQuery_add` assumes that the encoding names the
@@ -161,8 +166,9 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
   family `X` of inputs (graphs `G x` on `Fin n`, with valid neighbour tables and a public number
   `m` of edges in the array model). It gives one algorithm on a finite workspace with a fixed
   number of queries and error at most `1/16` on every `x ∈ X`. The budget depends only on `n`,
-  `m`, `τ` and the caps, not on `X`, the alphabet or the code, so taking `X` to be all graphs with
-  weights in the range of the code gives one algorithm for all of them. The algorithm knows a
+  `m`, `τ` and the caps, not on `X`, the alphabet or the code, so taking `X` to be all graphs whose
+  weights satisfy `dec (code w) = w`, with the other promises of the theorem, gives one algorithm
+  for all of them. The algorithm knows a
   decoder `dec` with `dec (code w) = w` for every weight of every input.
 - **Theorem 11, stronger.** The marked positions are returned with their letters, the marking is
   any predicate of position and letter, and the cost at constant error has no logarithmic
@@ -174,7 +180,8 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
   cap has to count those (`crossingEdges`; see "Contractions"), and the marked entries are the
   crossing edges of positive weight, not all edges of `G`. `learnContraction` returns the crossing
   edges with their weights, or `none` beyond `M` of them; `G'` follows without queries.
-- **Extreme weights in the adjacency array.** Maximum finding runs over all `n²` neighbour slots,
+- **Extreme weights in the adjacency array.** Maximum finding searches over all `n²` neighbour
+  slots,
   `⌊8192(1 + 24n)⌋` queries, where Lemma 18 claims `Õ(√m)` (over `m` numbers whose positions the
   algorithm does not know without the degrees). This is `O(√(mn))` when `m ≥ n/2`; when
   `m < n/2` some vertex is isolated and the minimum cut is `0`, which the final algorithm can
@@ -240,7 +247,7 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
 - **Bounded enumeration by a prediction tree.** The paper repeats quantum search with a
   decreasing schedule and boosts each search by `Θ(log N)` repetitions. Here the classical scan
   that reads the positions in order, predicts every letter to be unmarked and stops at the
-  `(t + 1)`-st marked letter (`Upper.scanTree`) has `N` visits and at most `t + 1`
+  `(t + 1)`-st marked letter (`Upper.scanTree`) has at most `N` visits and at most `t + 1`
   mispredictions, so the library's prediction-tree dual (`PredTree.hasDual_eval_layered'`) gives
   `enumUpTo` an adversary dual of cost `8√(N(t+1))`, and the library's uniform extraction an
   algorithm with `⌊8192(1 + c)⌋` queries at error `1/16`. Plurality amplification, run on the

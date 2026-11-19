@@ -143,6 +143,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.exists_alg_amplify,
     QuantumQueryProblems.MinimumCut.Upper.theorem_11,
     QuantumQueryProblems.MinimumCut.starMin_spec,
+    QuantumQueryProblems.MinimumCut.starMin_least,
     QuantumQueryProblems.MinimumCut.Upper.card_cutEdges_le,
     QuantumQueryProblems.MinimumCut.Upper.proposition_14_matrix,
     QuantumQueryProblems.MinimumCut.Upper.learnContraction_matrix,

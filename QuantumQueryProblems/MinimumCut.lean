@@ -35,5 +35,6 @@ Quantum query bounds for the minimum cut of a weighted graph, after Simon Apers 
   the contraction of the near-minimum non-star cuts, with Claims 15 and 16 (`NearCuts`); bounded
   enumeration (Theorem 11) from the library's prediction-tree dual (`Enumeration`); Proposition 14
   and the subroutines of Lemma 18 other than the sparsifier, in the adjacency matrix
-  (`LearnMatrix`) and the adjacency array (`LearnArray`).
+  (`LearnMatrix`) and the adjacency array (`LearnArray`), FindMinStar in the adjacency matrix
+  only.
 -/
