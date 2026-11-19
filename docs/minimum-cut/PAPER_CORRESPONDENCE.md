@@ -5,8 +5,10 @@ complexity of minimum cut* [AL]. The lower bounds of Section 6 are complete: The
 (exact counting), Lemma 28 (support recovery), Lemma 30 (the cuts of the hard graphs),
 Theorem 29 (value, shore and approximate cut edges in the ordered adjacency array model) and
 Corollary 31 (adjacency arrays and the adjacency matrix), for the library's native value oracle
-and for the paper's additive oracles (Section 2.3). The upper bounds (Theorem 19,
-Proposition 14) are not formalized yet; see [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
+and for the paper's additive oracles (Section 2.3). Of the upper bounds (Theorem 19,
+Proposition 14), Lemma 2 (the weight of the contraction of the near-minimum non-star cuts, with
+Claims 15 and 16) is proved; the rest is not formalized yet; see
+[`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
 
 The counting bounds (Theorem 27, Lemma 28) and the transfer of adversary bounds through local
 readings are general. They live in this repository for now (`Lower/Counting.lean`,
@@ -22,8 +24,9 @@ Each row is classed as one of:
 - **Change of proof:** the statement follows the paper, the argument does not.
 
 Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
-[`Basic`](../../QuantumQueryProblems/MinimumCut/Basic.lean) and
-[`Oracle`](../../QuantumQueryProblems/MinimumCut/Oracle.lean)) or
+[`Basic`](../../QuantumQueryProblems/MinimumCut/Basic.lean),
+[`Oracle`](../../QuantumQueryProblems/MinimumCut/Oracle.lean) and
+[`Contraction`](../../QuantumQueryProblems/MinimumCut/Contraction.lean)) or
 `QuantumQueryProblems.MinimumCut.Lower` (modules
 [`Lower/Counting`](../../QuantumQueryProblems/MinimumCut/Lower/Counting.lean),
 [`Lower/Transfer`](../../QuantumQueryProblems/MinimumCut/Lower/Transfer.lean),
@@ -31,7 +34,9 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 [`Lower/CutClassification`](../../QuantumQueryProblems/MinimumCut/Lower/CutClassification.lean),
 [`Lower/OrderedArray`](../../QuantumQueryProblems/MinimumCut/Lower/OrderedArray.lean),
 [`Lower/Main`](../../QuantumQueryProblems/MinimumCut/Lower/Main.lean) and
-[`Lower/PaperOracles`](../../QuantumQueryProblems/MinimumCut/Lower/PaperOracles.lean)).
+[`Lower/PaperOracles`](../../QuantumQueryProblems/MinimumCut/Lower/PaperOracles.lean)); names
+prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (module
+[`Upper/NearCuts`](../../QuantumQueryProblems/MinimumCut/Upper/NearCuts.lean)).
 
 ## The model
 
@@ -100,6 +105,11 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 | Theorem 29, the paper's array oracle | `theorem_29_value_add`, `theorem_29_shore_add` (`n√(nτ)/500`), `theorem_29_edges_add` (`n√(nτ/α)/2000`), `theorem_29_value_qQuery_add` | Explicit constant; change of proof (two-query simulation; see below) |
 | Corollary 31, adjacency arrays, the paper's array oracle | `corollary_31_array_value_add`, `corollary_31_array_shore_add`, `corollary_31_array_edges_add` | Explicit constant; change of proof |
 | Corollary 31, adjacency matrix, the paper's XOR oracle | `matrix_value_lower_add`, `matrix_shore_lower_add`, `matrix_edges_lower_add`, `matrix_value_qQuery_add` (without `log n`); `corollary_31_matrix_value_add`, `corollary_31_matrix_shore_add`, `corollary_31_matrix_edges_add` (`/(500 L(n))`, `/(2000 L(n))`) | Change of proof (no `log n` loss; two-query simulation); explicit constant |
+| §2.1–2.2, Definitions 6 and 8, contraction and atoms | `atoms`, `Respects`, `crossingEdges`, `crossingWeight`, `card_crossingEdges_le_crossingWeight` | Change of statement (the contraction as its crossing edges and their weight; see below) |
+| Lemma 2, the near-minimum non-star shores `T` and their survival in `Contract(G, atoms(T))` | `IsNonStar`, `minStar`, `nearCuts`; `Upper.respects_atoms_nearCuts` | As in the paper |
+| Claim 15, `\|T\| ≤ n/r − 1` for a sequence of splits into pieces of size `≥ r` | `Upper.claim_15` (`(k + 1) r ≤ n` for positive integer `r ≤ n/2`); `Upper.AL.BigSplit`, `Upper.AL.Good`, `Upper.AL.good_step`, `Upper.AL.good_card` (`\|K\| · r ≤ n` for real `r > 0`, the form the proof of Lemma 2 uses), `Upper.AL.exists_maximal_K` | Change of proof (see below) |
+| Claim 16, small vertices are saturated | `Upper.ALW.small_side_satW` | As in the paper |
+| Lemma 2, `w(E(G')) ≤ 68τn/(1 − ε)²` | `Upper.lemma_2`; `Upper.ALW.ALW_count` (real weights); `Upper.card_crossingEdges_atoms_nearCuts_le` (at most as many crossing edges when every edge weighs at least `1`) | Change of statement (`τ` bounds every pair; see below) |
 
 ## Changes of statement
 
@@ -119,6 +129,20 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
   degrees to the algorithm, which here are a public function `d` (the degrees of `G_M` do not
   depend on `M`, `deg_hardGraph_eq`). The bounds for the paper's array oracle hold for every
   `d`.
+- **Contractions.** Definition 6 makes `Contract(G, P)` the weighted graph on the blocks with
+  `w'({Sᵢ, Sⱼ}) = w(E(Sᵢ, Sⱼ))`: one weight per unordered pair of distinct blocks, and an edge
+  exactly when that weight is positive. Lemma 2 bounds its total weight
+  `w(E(G'))`, which is the total weight of the edges of `G` between distinct blocks
+  (`crossingWeight`). The upper bound has to learn those edges of `G` themselves
+  (`crossingEdges`), and there can be more of them than edges of `G'`: in `K₄` with unit weights,
+  split into two pairs, four edges of `G` cross and `G'` has one edge, of weight `4`. When every
+  edge weighs at least `1` their number is at most `w(E(G'))`
+  (`card_crossingEdges_le_crossingWeight`), which is how the upper bound uses Lemma 2.
+- **The weight bound `τ` in Lemma 2.** The paper bounds the weight of every edge by `τ`;
+  `Upper.lemma_2` assumes `w(u, v) ≤ τ` for every pair, so `τ ≥ 0` once `V` is nonempty. The two
+  agree for `τ ≥ 0`. For `τ < 0` the printed hypothesis holds vacuously on an edgeless graph,
+  where the printed bound fails as soon as `n > 0`: four vertices, `τ = −1` and `ε = 0` would
+  give `0 ≤ −272`.
 - **Lemma 28 for `k ≤ N/2`.** The paper states it for every `k`; it fails at `k = N`, where the
   support is known without queries. The range `k ≤ N/2` is the one Theorem 29 uses.
 - **The hard graph.** The vertex set is `Fin (7b)` with the paper's labels shifted to start at
@@ -163,6 +187,19 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
   The ordered slot reading is local because each slot's answer is a function of the
   ordered-array answer over the alphabet `Fin N → H` (`isLocal_orderedSlotRead`).
 
+- **Claim 15 by a potential.** The paper attaches a binary tree to the sequence of refinements.
+  Here an auxiliary coarsening of the atoms is kept, split only when both pieces have at least `r`
+  elements, with more big blocks than shores once there is a shore (`Upper.AL.Good`,
+  `Upper.AL.good_step`). The big blocks are disjoint, so `(k + 1) r ≤ n` (`Upper.claim_15`) and
+  `|K| · r ≤ n` (`Upper.AL.good_card`). In place of the paper's greedy sequence, the proof of
+  Lemma 2 takes a `Good` subfamily of `T` of largest size; no shore of `T` big-splits one of its
+  atoms (`Upper.AL.exists_maximal_K`), which is all the proof uses, though the family need not
+  arise from a greedy sequence. The proof of Lemma 2 then follows the paper with
+  `α = β = (1 − ε)/4` and `r = βd/τ`; the cases `d = 0` and `τ = 0`, where `r` is not a positive
+  threshold, are handled first: then every crossing edge has weight `0`. The proof was first
+  formalized for real weights in a separate project and is ported here (`Upper.ALW.RWGraph`,
+  transferred to `WGraph` by `Upper.toRW`).
+
 ## Constants
 
 - Theorem 27: `(1/36) · √((k+1)(N−k+1))/2 ≥ √(Nk)/102` for `2k + 1 ≤ N`.
@@ -176,10 +213,11 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 - Corollary 31 (matrix, explicit `/log n` form): the same constants divided by `L(n) = 1 + ln(n + 1) ≥ 1`.
 - The paper's oracles: the native constants doubled, `n√(nτ)/500` and `n√(nτ/α)/2000` (and
   divided by `L(n)` in the explicit matrix forms).
+- Lemma 2: the paper's `68`, from `(1 + ε)(α + 2)/(αβ) ≤ 68/(1 − ε)²` at `α = β = (1 − ε)/4`.
 
 ## Checks
 
-- `Test/MinimumCutAxioms.lean`: every declaration of the nine modules under
+- `Test/MinimumCutAxioms.lean`: every declaration of the eleven modules under
   `QuantumQueryProblems/MinimumCut/` depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins of the results above.
 - `Test/MinimumCutEndpoints.lean`: the endpoints restated in full (promises expanded), each

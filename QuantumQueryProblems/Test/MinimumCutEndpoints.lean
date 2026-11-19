@@ -11,8 +11,8 @@ every CI run:
 The endpoints of [AL, Theorem 27, Lemma 28, Theorem 29 and Corollary 31] are restated here in
 full, with every hypothesis and constant written out and the promises expanded, and each
 restatement is proved by the theorem it restates. A change that weakens an endpoint, or changes
-what it says, breaks this file. The last section restates the same endpoints for the paper's
-additive oracles.
+what it says, breaks this file. A further section restates the same endpoints for the paper's
+additive oracles, and the last one restates Lemma 2, the structural lemma of the upper bound.
 
 Every bound holds for every finite workspace `W`, every algorithm `A` on it and every query count
 `q`; the hard family (`hardGraph`, with block size `blockSize n`) is fixed before the algorithm.
@@ -449,3 +449,77 @@ example {n τ : ℕ} (hτ : 1 ≤ τ) (hτn : τ < n) {α : ℝ} (hα : 1 ≤ α
   corollary_31_matrix_edges_add hτ hτn hα hαn bin A q hA
 
 end PaperOracles
+
+/-! ## Lemma 2 [AL, Section 3]
+
+The definitions behind Lemma 2 are pinned first by their unfoldings: the least star weight
+`d = min_v w(Δ({v}))`; the near-minimum non-star shores, the sets `S` with `|S|, |Sᶜ| ≥ 2` and
+`w(Δ(S)) ≤ λ(G) + ηd`; the atoms of a family, the classes of `Finpartition.atomise`; and the
+crossing edges of a partition, the edges of `G` (pairs of positive weight) whose endpoints lie in
+different blocks, with their total weight. -/
+
+section Lemma2
+
+variable {V : Type} [Fintype V] [DecidableEq V]
+
+example (G : WGraph V) :
+    minStar G = if h : (univ : Finset V).Nonempty then univ.inf' h fun v => cutWeight G {v}
+      else 0 := rfl
+
+example (G : WGraph V) (η : ℝ) (S : Finset V) :
+    S ∈ nearCuts G η ↔
+      (2 ≤ S.card ∧ 2 ≤ Sᶜ.card) ∧ (cutWeight G S : ℝ) ≤ minCut G + η * minStar G := by
+  unfold nearCuts
+  rw [Finset.mem_filter]
+  simp [IsNonStar]
+
+example (T : Finset (Finset V)) : atoms T = Finpartition.atomise univ T := rfl
+
+example (G : WGraph V) (P : Finpartition (univ : Finset V)) (e : Sym2 V) :
+    e ∈ crossingEdges G P ↔ e ∈ G.edges ∧ ¬ ∃ p ∈ P.parts, ∀ x ∈ e, x ∈ p := by
+  simp [crossingEdges]
+
+example (G : WGraph V) (P : Finpartition (univ : Finset V)) :
+    crossingWeight G P = ∑ e ∈ crossingEdges G P, G.wPair e := rfl
+
+example (P : Finpartition (univ : Finset V)) (S : Finset V) :
+    Respects P S ↔ ∀ p ∈ P.parts, p ⊆ S ∨ p ⊆ Sᶜ := Iff.rfl
+
+/-- **Crossing edges and weight**: for every partition, when every edge weighs at least `1`, there
+are at most as many crossing edges as their total weight. -/
+example (G : WGraph V) (P : Finpartition (univ : Finset V))
+    (h1 : ∀ u v, 0 < G.w u v → 1 ≤ G.w u v) :
+    ((crossingEdges G P).card : ℚ) ≤ crossingWeight G P :=
+  card_crossingEdges_le_crossingWeight G P h1
+
+/-- **Claim 15**: for a positive integer `r ≤ n/2`, if each `X_{i+1}` refines an atom of
+`{X₁, …, X_i}` into two pieces of size at least `r`, then `(k + 1) r ≤ n`. -/
+example {r : ℕ} (hr : 0 < r) (hrn : 2 * r ≤ Fintype.card V) (Xs : List (Finset V))
+    (hXs : ∀ (i : ℕ) (hi : i < Xs.length),
+      ∃ A ∈ (Finpartition.atomise univ (Xs.take i).toFinset).parts,
+        r ≤ (A ∩ Xs[i]).card ∧ r ≤ (A \ Xs[i]).card) :
+    (Xs.length + 1) * r ≤ Fintype.card V :=
+  Upper.claim_15 hr hrn Xs hXs
+
+/-- **Lemma 2**: with every weight at most `τ` and `0 ≤ η < 1`, the edges between distinct atoms of
+the near-minimum non-star shores weigh at most `68τn/(1 − η)²` in total. -/
+example (G : WGraph V) {η τ : ℝ} (hη0 : 0 ≤ η) (hη1 : η < 1)
+    (hτ : ∀ u v, (G.w u v : ℝ) ≤ τ) :
+    (crossingWeight G (atoms (nearCuts G η)) : ℝ) ≤ 68 * τ * Fintype.card V / (1 - η) ^ 2 :=
+  Upper.lemma_2 G hη0 hη1 hτ
+
+/-- **Lemma 2, the number of crossing edges**: if moreover every edge weighs at least `1`, at most
+`68τn/(1 − η)²` edges join distinct atoms. -/
+example (G : WGraph V) {η τ : ℝ} (hη0 : 0 ≤ η) (hη1 : η < 1)
+    (hτ : ∀ u v, (G.w u v : ℝ) ≤ τ) (h1 : ∀ u v, 0 < G.w u v → 1 ≤ G.w u v) :
+    ((crossingEdges G (atoms (nearCuts G η))).card : ℝ) ≤
+      68 * τ * Fintype.card V / (1 - η) ^ 2 :=
+  Upper.card_crossingEdges_atoms_nearCuts_le G hη0 hη1 hτ h1
+
+/-- **The near-minimum non-star cuts survive the contraction**: every block of the atoms lies on
+one side of every near-minimum non-star shore. -/
+example (G : WGraph V) (η : ℝ) (S : Finset V) (hS : S ∈ nearCuts G η) :
+    ∀ p ∈ (atoms (nearCuts G η)).parts, p ⊆ S ∨ p ⊆ Sᶜ :=
+  Upper.respects_atoms_nearCuts G η hS
+
+end Lemma2
