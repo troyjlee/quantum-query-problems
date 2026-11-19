@@ -30,6 +30,7 @@ import QuantumQueryProblems.WeldedTrees.Good.LabelOps
 import QuantumQueryProblems.WeldedTrees.Good.EdgeInsert
 import QuantumQueryProblems.WeldedTrees.Good.EdgeDelete
 import QuantumQueryProblems.WeldedTrees.Good.Preservation
+import QuantumQueryProblems.WeldedTrees.Good.ExactQuery
 import QuantumQueryProblems.WeldedTrees.Lower.Main
 
 /-!
@@ -94,6 +95,10 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   good vectors (`Good/Transfer`), the block form of `pC_edge` (`Good/EdgeBlock`), the label
   compressions and the answer operator (`Good/LabelOps`), and the insertion and deletion estimates
   (63) of Lemma 4.6 (`Good/EdgeInsert`, `Good/EdgeDelete`).
+* Exact compressed queries preserve goodness (`Good/ExactQuery`): the enlarged boundaries
+  `B_b = V_bd ∪ V_class(b)`, Lemma 4.10 (boundary adjustment), Lemma 4.11 (the local terms of
+  Lemma 3.8 preserve the good space for `B_b`) and Proposition 4.12 for the exact oracle `cpWT^`,
+  with explicit constants. Statements only (milestone WT6, under review).
 * The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/Main`): Theorem 4.1 and Theorem 1.1,
   constant success and the worst case. Statements only (milestone WT0); the proofs come in later
   milestones.
