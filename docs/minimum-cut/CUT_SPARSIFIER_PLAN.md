@@ -4,27 +4,38 @@ Formalize the forest-packing proof in `~/TEX/MINCUT/QUANTUM/quantum-cut-sparsifi
 
 ## Status
 
-Status (2026-11-19). Milestones 1 and 2 and the deterministic part of milestone 3 are proved, in
-this repository rather than upstream (they depend only on Mathlib and can move unchanged):
+Status (2026-11-20). Milestones 1, 2, 3 and 5 are proved, in this repository rather than upstream
+(milestones 1 to 3 depend only on Mathlib and can move unchanged):
 [`Upper/Sparsifier/Projection.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Projection.lean)
 (`card_cutProjections_le`: at most `k nʲ` projections for cuts with `jk ≤ d < (j+1)k`;
 `crossing_eq_empty_of_card_lt`: every cut with `d < k` has empty projection),
 [`Upper/Sparsifier/Packing.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Packing.lean)
 (Kruskal's forest of a priority list, the packing of `k` forests: disjoint, at most `k(n−1)`
 slots, every residual slot spanned by every forest, the packing of a prefix is the packing cut to
-the prefix, `packing_threshold_reachable`, `card_cutProjections_packing_le`) and
+the prefix, `packing_threshold_reachable`, `card_cutProjections_packing_le`),
 [`Upper/Sparsifier/Sampling.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Sampling.lean)
 (milestone 2: `halfSample_allCuts`, the note's one-round lemma for `k ≥ 4η⁻² ln(4nN²/ρ)`, from the
 shell bound `halfSample_allCuts_shell`, the unit-weight bound `coinProb_round_unit_le` and the
-threshold identity `sum_mul_eq_sum_gap`; `halfSample_allCuts_packing` for the canonical packing).
+threshold identity `sum_mul_eq_sum_gap`; `halfSample_allCuts_packing` for the canonical packing),
+[`Upper/Sparsifier/Filter.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Filter.lean)
+(milestone 3, second part, for the packing `canonOn` of a set in a global priority order:
+`notMem_canonOn_of_subset`, rejection is permanent; `canonOn_eq_of_subset`, deletion outside the
+packing; `canonOn_insert`, the filter identity; `canonOn_recover`, exact recovery) and
+[`Upper/Sparsifier/LearnPacking.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/LearnPacking.lean)
+(milestone 5: `learnPacking`, one algorithm returning the records of the canonical packing `canon`
+of a table, ordered by decreasing weight with ties by index, with error `2^{−t}` in
+`packBudget N n k t` queries, `packBudget_le`: at most `16 t b s · 8192 (1 + 8 √(N (64 b r + 1)))`
+with `b = ⌊log₂ 64N⌋ + 1`, `s = ⌊log₂ 64b⌋ + 1`; independent half-samples by coins,
+`coinProb_marks_gt_le` for the marks and `coinProb_lvl_nonempty_le` for the bottom level; caps
+`q = min(N, 64br)`, per-call error `2^{−s}`, attempt error `≤ 3/64`, then plurality).
 Slots carry unordered endpoint pairs; in milestones 1 and 3 weights enter only through the
 priority order, whose weight-`≥ t` slots form a prefix. Milestone 2 uses a uniform coin table
 (`coinProb`, the fraction of the `2^N` tables) and proves Hoeffding for fair signs from the finite
 moment generating function (`coinProb_sign_tail_le`) instead of Mathlib's subgaussian bounds on a
 product measure. Milestone 4 is done by U2: bounded enumeration with records and overflow is
 `Upper.enumUpTo` with `Upper.exists_enum_alg` and `Upper.theorem_11`
-(`Upper/Enumeration.lean`). Remaining: the insertion and filtering lemmas of milestone 3
-(needed by milestone 5), milestones 5 and 6, and the oracle adapters.
+(`Upper/Enumeration.lean`). Remaining: milestone 6 (the rounds composed, the full algorithm) and
+the oracle adapters.
 
 ## The theorem to pin
 

@@ -14,8 +14,8 @@ restatement is proved by the theorem it restates. A change that weakens an endpo
 what it says, breaks this file. A further section restates the same endpoints for the paper's
 additive oracles; the remaining sections restate the upper-bound results so far: Lemma 2, the
 structural lemma; bounded enumeration (Theorem 11), Proposition 14 and the subroutines of Lemma
-18; and, for the cut sparsifier, cut projections, the canonical forest packing and one sampling
-round.
+18; and, for the cut sparsifier, cut projections, the canonical forest packing, one sampling
+round, insertion and filtering, and learning the packing.
 
 Every lower bound holds for every finite workspace `W`, every algorithm `A` on it and every query
 count `q`, in the native value oracle or (`PaperOracles`) the paper's additive oracles; the
@@ -924,3 +924,127 @@ example (ends : ι → Sym2 V) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (l : Lis
   halfSample_allCuts_packing ends w hw l hnd hsort hl hη hρ hρ1 hkρ
 
 end SparsifierSampling
+
+/-! ## The cut sparsifier: insertion, filtering and learning the packing
+
+Milestones 3 (second part) and 5 of `docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`. `canonOn ends L k A`
+is the canonical packing `B(A)` of a set of slots in the global priority order `L`; for a table
+`a`, `canon en wt k a A` uses the priority list `prio wt a` (decreasing weight, ties by index). The
+definitions are pinned by their unfoldings; in the restatements `Spans` is expanded. -/
+
+section SparsifierLearn
+
+open QuantumQueryProblems.MinimumCut.Upper QuantumQueryProblems.MinimumCut.Upper.Sparsifier
+
+variable {V ι σ : Type} [Fintype V] [DecidableEq V] [Fintype ι] [DecidableEq ι] [LinearOrder ι]
+  [Fintype σ] [DecidableEq σ]
+
+example (ends : ι → Sym2 V) (L : List ι) (k : ℕ) (A : Finset ι) :
+    canonOn ends L k A = packing ends (L.filter (· ∈ A)) k := rfl
+
+example (wt : σ → ℝ) (a : ι → σ) (i : ι) :
+    prioKey wt a i = toLex (OrderDual.toDual (wt (a i)), i) := rfl
+
+example (wt : σ → ℝ) (a : ι → σ) :
+    prio wt a = (((Finset.univ.filter fun i => 0 < wt (a i)).image (prioKey wt a)).sort
+      (· ≤ ·)).map fun p => (ofLex p).2 := rfl
+
+example (en : σ → Sym2 V) (wt : σ → ℝ) (k : ℕ) (a : ι → σ) (A : Finset ι) :
+    canon en wt k a A = canonOn (fun i => en (a i)) (prio wt a) k A := rfl
+
+example (a : ι → σ) (A : Finset ι) : recs a A = A.image fun i => (i, a i) := rfl
+
+example {b : ℕ} (c : Fin b × ι → Bool) (ℓ : ℕ) (i : ι) :
+    coinAt c ℓ i = if h : ℓ < b then c (⟨ℓ, h⟩, i) else false := rfl
+
+example {b : ℕ} (c : Fin b × ι → Bool) (ℓ : ℕ) :
+    lvl c ℓ = Finset.univ.filter fun i => ∀ m < ℓ, coinAt c m i = true := rfl
+
+example (en : σ → Sym2 V) (wt : σ → ℝ) (k : ℕ) (a : ι → σ) {b : ℕ} (c : Fin b × ι → Bool)
+    (ℓ : ℕ) :
+    marks en wt k a c ℓ = (lvl c ℓ).filter fun e => coinAt c ℓ e = false ∧
+      e ∈ canon en wt k a (insert e (canon en wt k a (lvl c (ℓ + 1)))) := rfl
+
+example (N : ℕ) : packLevels N = Nat.log 2 (64 * N) + 1 := rfl
+
+example (b : ℕ) : packAmp b = Nat.log 2 (64 * b) + 1 := rfl
+
+example (N b r : ℕ) : packCap N b r = min N (64 * b * r) := rfl
+
+example (N n k : ℕ) : attemptBudget N n k = packLevels N *
+    (4 * packAmp (packLevels N) * enumBudget N (packCap N (packLevels N) (k * (n - 1)))) := rfl
+
+example (N n k t : ℕ) : packBudget N n k t = 4 * t * attemptBudget N n k := rfl
+
+/-- **Acceptance**: in a list without repetition, Kruskal's rule accepts `x` iff the slots before
+`x` do not join its endpoints. -/
+example (ends : ι → Sym2 V) {p s : List ι} {x : ι} (hnd : (p ++ x :: s).Nodup) :
+    x ∈ kruskal ends (p ++ x :: s) ↔
+      ¬ ∀ u v, ends x = s(u, v) → (slotGraph ends p.toFinset).Reachable u v :=
+  mem_kruskal_iff ends hnd
+
+/-- **Rejection is permanent**: for `T ⊆ A`, a slot of `T` outside `B(T)` is outside `B(A)`. -/
+example (ends : ι → Sym2 V) {L : List ι} (hL : L.Nodup) (k : ℕ) {T A : Finset ι} (hTA : T ⊆ A)
+    {x : ι} (hxT : x ∈ T) (hx : x ∉ canonOn ends L k T) : x ∉ canonOn ends L k A :=
+  notMem_canonOn_of_subset ends hL k hTA hxT hx
+
+/-- **Deletion**: `B(A) ⊆ A' ⊆ A` implies `B(A') = B(A)`. -/
+example (ends : ι → Sym2 V) {L : List ι} (hL : L.Nodup) (k : ℕ) {A A' : Finset ι}
+    (h₁ : canonOn ends L k A ⊆ A') (h₂ : A' ⊆ A) : canonOn ends L k A' = canonOn ends L k A :=
+  canonOn_eq_of_subset ends hL k h₁ h₂
+
+/-- **The filter identity**: `B(B(T) ∪ {e}) = B(T ∪ {e})` for `e ∉ T`. -/
+example (ends : ι → Sym2 V) {L : List ι} (hL : L.Nodup) (k : ℕ) {T : Finset ι} {e : ι}
+    (he : e ∉ T) :
+    canonOn ends L k (insert e (canonOn ends L k T)) = canonOn ends L k (insert e T) :=
+  canonOn_insert ends hL k he
+
+/-- **Exact recovery** from `B(T)` and the marked slots of `A \ T`. -/
+example (ends : ι → Sym2 V) {L : List ι} (hL : L.Nodup) (k : ℕ) {T A : Finset ι} (hTA : T ⊆ A) :
+    canonOn ends L k (canonOn ends L k T ∪
+        (A \ T).filter fun e => e ∈ canonOn ends L k (insert e (canonOn ends L k T))) =
+      canonOn ends L k A :=
+  canonOn_recover ends hL k hTA
+
+/-- **The priority list**: the positive slots, by decreasing weight, ties by increasing index. -/
+example (wt : σ → ℝ) (a : ι → σ) :
+    (∀ i, i ∈ prio wt a ↔ 0 < wt (a i)) ∧ (prio wt a).Nodup ∧
+      (prio wt a).Pairwise fun i j => wt (a j) < wt (a i) ∨ (wt (a i) = wt (a j) ∧ i < j) :=
+  ⟨mem_prio wt a, prio_nodup wt a, prio_pairwise wt a⟩
+
+/-- On all slots, `canon` is milestone 3's packing of the priority list; `B(A)` depends only on
+the letters of `A`. -/
+example (en : σ → Sym2 V) (wt : σ → ℝ) (k : ℕ) (a y : ι → σ) (A : Finset ι)
+    (h : ∀ i ∈ A, a i = y i) :
+    canon en wt k a Finset.univ = packing (fun i => en (a i)) (prio wt a) k ∧
+      canon en wt k a A = canon en wt k y A :=
+  ⟨canon_univ en wt k a, canon_congr en wt k h⟩
+
+/-- **Few marks**: more than `q` marks at a level with probability at most `r / (q + 1)`. -/
+example (en : σ → Sym2 V) (wt : σ → ℝ) (k : ℕ) (a : ι → σ) {b : ℕ} (ℓ : ℕ) (hℓ : ℓ < b) (q : ℕ) :
+    coinProb (fun c : Fin b × ι → Bool => q < (marks en wt k a c ℓ).card) ≤
+      (k * (Fintype.card V - 1) : ℕ) / ((q : ℝ) + 1) :=
+  coinProb_marks_gt_le en wt k a ℓ hℓ q
+
+/-- **The bottom is empty** except with probability at most `N / 2^b`. -/
+example (b : ℕ) :
+    coinProb (fun c : Fin b × ι → Bool => (lvl c b).Nonempty) ≤ (Fintype.card ι : ℝ) / 2 ^ b :=
+  coinProb_lvl_nonempty_le b
+
+/-- **The budget is `Õ(t √(N r))`.** -/
+example (N n k t : ℕ) :
+    (packBudget N n k t : ℝ) ≤ 16 * t * packLevels N * packAmp (packLevels N) *
+      (8192 * (1 + 8 * Real.sqrt (N * (64 * packLevels N * (k * (n - 1) : ℕ) + 1)))) :=
+  packBudget_le N n k t
+
+/-- **Learning the canonical packing** (the note's Lemma `lem:packing`): one algorithm, for any
+promise `X` read through `read`, returns the records of the canonical packing of all slots with
+error at most `2^{−t}` within `packBudget N n k t` queries. -/
+example (en : σ → Sym2 V) (wt : σ → ℝ) (k : ℕ) {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ}
+    (ht : 1 ≤ t) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (Finset (ι × σ)) W),
+      ComputesWithErrorOn A (packBudget (Fintype.card ι) (Fintype.card V) k t) read
+        (fun x => recs (read x) (canon en wt k (read x) Finset.univ)) ((1 / 2) ^ t) :=
+  learnPacking en wt k read ht
+
+end SparsifierLearn
