@@ -23,7 +23,12 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Lower.AllSizeParams,
     QuantumQueryProblems.MinimumSTCut.Lower.Padding,
     QuantumQueryProblems.MinimumSTCut.Lower.PaddedArray,
-    QuantumQueryProblems.MinimumSTCut.Lower.AllSizes]
+    QuantumQueryProblems.MinimumSTCut.Lower.AllSizes,
+    QuantumQueryProblems.MinimumSTCut.Upper.Atoms,
+    QuantumQueryProblems.MinimumSTCut.Upper.Bank,
+    QuantumQueryProblems.MinimumSTCut.Upper.Candidates,
+    QuantumQueryProblems.MinimumSTCut.Upper.Gain,
+    QuantumQueryProblems.MinimumSTCut.Upper.MinorityUnion]
   pins [
     QuantumQueryProblems.MinimumSTCut.stMinCut,
     QuantumQueryProblems.MinimumSTCut.exists_isMinSTShore,
@@ -43,4 +48,13 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Lower.allSizeHardGraph_deg_eq,
     QuantumQueryProblems.MinimumSTCut.Lower.allSizeHardGraph_weightedDegree_eq,
     QuantumQueryProblems.MinimumSTCut.Lower.all_n_ordered_value_lower,
-    QuantumQueryProblems.MinimumSTCut.Lower.all_n_ordered_shore_lower]
+    QuantumQueryProblems.MinimumSTCut.Lower.all_n_ordered_shore_lower,
+    QuantumQueryProblems.MinimumSTCut.Upper.respects_sdiff,
+    QuantumQueryProblems.MinimumSTCut.Upper.crossingEdges_subset_of_coarsens,
+    QuantumQueryProblems.MinimumSTCut.Upper.EdgeBank.bankMinimum_correct,
+    QuantumQueryProblems.MinimumSTCut.Upper.optimum_passes_cost,
+    QuantumQueryProblems.MinimumSTCut.Upper.candidate_cutWeight_le_two,
+    QuantumQueryProblems.MinimumSTCut.Upper.passesGain_of_nonimproving,
+    QuantumQueryProblems.MinimumSTCut.Upper.gain_le_three_eighths_of_passes,
+    QuantumQueryProblems.MinimumSTCut.Upper.minorityPotential_delete_of_gain,
+    QuantumQueryProblems.MinimumSTCut.Upper.minorityUnion_volume_le]
