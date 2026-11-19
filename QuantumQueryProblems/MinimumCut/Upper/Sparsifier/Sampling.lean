@@ -70,10 +70,12 @@ noncomputable def coinProb (p : (ι → Bool) → Prop) : ℝ :=
 section Coins
 
 omit [DecidableEq V] [Fintype V] in
-private lemma card_coins : Fintype.card (ι → Bool) = 2 ^ Fintype.card ι := by
+/-- There are `2 ^ |ι|` coin tables. -/
+theorem card_coins : Fintype.card (ι → Bool) = 2 ^ Fintype.card ι := by
   rw [Fintype.card_fun, Fintype.card_bool]
 
-private lemma coinProb_mono {p q : (ι → Bool) → Prop} (h : ∀ c, p c → q c) :
+/-- `coinProb` is monotone. -/
+theorem coinProb_mono {p q : (ι → Bool) → Prop} (h : ∀ c, p c → q c) :
     coinProb p ≤ coinProb q := by
   classical
   unfold coinProb
@@ -82,12 +84,14 @@ private lemma coinProb_mono {p q : (ι → Bool) → Prop} (h : ∀ c, p c → q
     rw [mem_filter] at hc ⊢
     exact ⟨hc.1, h c hc.2⟩
 
-private lemma coinProb_eq_zero {p : (ι → Bool) → Prop} (h : ∀ c, ¬ p c) : coinProb p = 0 := by
+/-- An impossible event has probability `0`. -/
+theorem coinProb_eq_zero {p : (ι → Bool) → Prop} (h : ∀ c, ¬ p c) : coinProb p = 0 := by
   classical
   unfold coinProb
   rw [filter_false_of_mem fun c _ => h c, card_empty, Nat.cast_zero, zero_div]
 
-private lemma coinProb_le_sum {κ : Type} (s : Finset κ) (q : κ → (ι → Bool) → Prop)
+/-- **The union bound.** -/
+theorem coinProb_le_sum {κ : Type} (s : Finset κ) (q : κ → (ι → Bool) → Prop)
     {p : (ι → Bool) → Prop} (h : ∀ c, p c → ∃ x ∈ s, q x c) :
     coinProb p ≤ ∑ x ∈ s, coinProb (q x) := by
   classical
@@ -103,7 +107,8 @@ private lemma coinProb_le_sum {κ : Type} (s : Finset κ) (q : κ → (ι → Bo
       ≤ ((s.biUnion fun x => univ.filter (q x)).card : ℝ) := by exact_mod_cast card_le_card hsub
     _ ≤ ∑ x ∈ s, ((univ.filter (q x)).card : ℝ) := by exact_mod_cast card_biUnion_le
 
-private lemma coinProb_le_add {p q r : (ι → Bool) → Prop} (h : ∀ c, r c → p c ∨ q c) :
+/-- The union bound for two events. -/
+theorem coinProb_le_add {p q r : (ι → Bool) → Prop} (h : ∀ c, r c → p c ∨ q c) :
     coinProb r ≤ coinProb p + coinProb q := by
   have := coinProb_le_sum (ι := ι) (univ : Finset Bool) (fun b => if b then p else q)
     (p := r) fun c hc => by
