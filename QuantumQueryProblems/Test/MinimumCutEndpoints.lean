@@ -720,6 +720,38 @@ example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
         (fun x => matrixRead code (G x)) (fun x => starMin (G x)) (1 / 16) :=
   Upper.findMinStar_matrix G code dec hdec
 
+/-- The degree stage of the adjacency array, pinned by its unfoldings: the degree queries mark the
+nonzero degrees, and the enumeration outcome decodes to degrees (`0` on an overflow). -/
+example (v : Fin n) (a : ArrayAnswer n C) : Upper.nzDegMark v a = decide (a ≠ Sum.inl 0) := rfl
+
+example (k : Fin (n + 1)) : Upper.ansDeg (Sum.inl k : ArrayAnswer n C) = k := rfl
+
+example (o : Option (Fin n × C)) : Upper.ansDeg (Sum.inr o : ArrayAnswer n C) = 0 := rfl
+
+example : Upper.decDeg (none : Option (Finset (Fin n × ArrayAnswer n C))) = fun _ => 0 := rfl
+
+example (R : Finset (Fin n × ArrayAnswer n C)) :
+    Upper.decDeg (some R) = fun v => ∑ p ∈ R, if p.1 = v then Upper.ansDeg p.2 else 0 := rfl
+
+/-- **The degree stage is correct**: with cap `t ≥ 2|E|`, bounded enumeration of the nonzero
+degrees decodes to the degrees. -/
+example (G : WGraph (Fin n)) (nb : NbrTable n) (code : ℚ → C) {t : ℕ}
+    (ht : 2 * G.edges.card ≤ t) :
+    Upper.decDeg (Upper.enumUpTo Upper.nzDegMark t (arrayRead code G nb ∘ Sum.inl)) = G.deg :=
+  Upper.decDeg_enum G nb code ht
+
+/-- **FindMinStar, adjacency array**: for graphs with `m` edges, for every valid neighbour order,
+the least weighted degree with the least vertex attaining it, with
+`⌊8192 (1 + 40 √(n (2m + 1)))⌋` queries. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (m : ℕ)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hm : ∀ x, (G x).edges.card = m) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (Option (ℚ × Fin n)) W),
+      ComputesWithErrorOn A ⌊8192 * (1 + 40 * Real.sqrt ((n : ℝ) * (2 * m + 1)))⌋₊
+        (fun x => arrayRead code (G x) (nb x)) (fun x => starMin (G x)) (1 / 16) :=
+  Upper.findMinStar_array G nb code dec hdec m hnb hm
+
 /-- `starMin` returns `d_min = min_v w(Δ({v}))` and a vertex attaining it. -/
 example (G : WGraph (Fin n)) (hn : 0 < n) :
     ∃ v, starMin G = some (minStar G, v) ∧ cutWeight G {v} = minStar G :=

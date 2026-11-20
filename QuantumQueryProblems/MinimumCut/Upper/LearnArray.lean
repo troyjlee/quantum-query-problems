@@ -1,4 +1,6 @@
 import QuantumQueryProblems.MinimumCut.Upper.LearnMatrix
+import QuantumQueryComplexity.Adaptive
+import QuantumQueryComplexity.Scan.Weighted
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -8,12 +10,12 @@ set_option linter.unusedFintypeInType false
 /-!
 # Proposition 14 and the subroutines of Lemma 18 in the adjacency array model
 
-[AL, Proposition 14, Algorithms 4 and 5, Lemma 18]. The input is any finite family `X` of weighted
-graphs `G x` on `Fin n` with valid neighbour tables `nb x` (`IsNbrTable`) and a public number `m`
-of edges, read through the adjacency array (`arrayRead code`): degree queries and neighbour
-queries. As in the matrix model the algorithm knows a decoder `dec` of the weights, and each result
-gives one algorithm with an explicit fixed query budget and error at most `1/16` on every input
-and every valid neighbour order.
+[AL, Proposition 14, Algorithms 1, 4 and 5, Lemma 18]. The input is any finite family `X` of
+weighted graphs `G x` on `Fin n` with valid neighbour tables `nb x` (`IsNbrTable`) and a public
+number `m` of edges, read through the adjacency array (`arrayRead code`): degree queries and
+neighbour queries. As in the matrix model the algorithm knows a decoder `dec` of the weights, and
+each result gives one algorithm with an explicit fixed query budget and error at most `1/16` on
+every input and every valid neighbour order.
 
 **Enumerating marked arcs** (`exists_arcEnum_alg`). For a marking `mark v u c` of the arc `(v, u)`
 with weight code `c`, the prediction tree reads the `n` degrees, predicting `0`, and then the
@@ -33,9 +35,19 @@ at most `t` of them. Its two layers cost `8 √(n (2m + 1))` and `8 √((2m + 1)
   `findMinWeight_array`): maximum finding over the `n²` neighbour slots, `⌊8192 (1 + 24 n)⌋`
   queries. This is `O(√(mn))` when `m ≥ n/2`; when `m < n/2` some vertex is isolated and the
   minimum cut is `0`.
+* **FindMinStar** (`findMinStar_array`, Algorithm 1): with `m` edges, the least weighted degree
+  with the least vertex attaining it (`starMin`), with `⌊8192 (1 + 40 √(n (2m + 1)))⌋` queries.
 
-FindMinStar in the adjacency array model (the dyadic degree buckets of Lemma 18) is not formalized
-here.
+**FindMinStar by one adaptive dual.** Lemma 18 reads the degrees and runs minimum finding in dyadic
+degree buckets. Here one adversary dual does both. Its descriptor is the shared degree stage:
+bounded enumeration of the nonzero degrees with cap `2m` over the `n` degree queries (`nzDegMark`,
+`decDeg`, `decDeg_enum`, cost `8 √(n (2m + 1))`). Given decoded degrees `d` with `1 ≤ d v ≤ n` and
+`∑ d v ≤ 2m`, the branch is one maximum finding over the vertices in the dual lexicographic order of
+(weighted degree read from the slots `i < d v`, label). It uses the library's weighted maximum
+finding (`exists_maxFun_dual_isWeightedCostLe`) with vertex costs `2 d v`, for
+`32 √(∑ d v²) ≤ 32 √(2mn)`. Other descriptors get a constant branch. The library's adaptive call
+(`HasDual.adaptiveCall`) charges only the branch taken. If some decoded degree is `0`, the answer is
+`(0, least isolated vertex)`, computed without further queries from the joint output.
 -/
 
 namespace QuantumQueryProblems.MinimumCut
@@ -875,6 +887,313 @@ theorem findMinWeight_array (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (
   · have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
     exact alg_post_pad (exists_maxSlot_alg (fun x => arrayRead code (G x) (nb x)) (minVal dec))
       unMin (fun x => unMin_maxFun_minVal code dec (G x) (nb x) (hdec x) (hnb x)) le_rfl
+
+/-! ## The degree stage -/
+
+/-- The degree queries mark the vertices of nonzero degree. -/
+def nzDegMark : Fin n → ArrayAnswer n C → Bool := fun _ a => decide (a ≠ Sum.inl 0)
+
+/-- The degree recorded in a degree answer (`0` for a slot answer). -/
+def ansDeg : ArrayAnswer n C → ℕ
+  | .inl k => k
+  | .inr _ => 0
+
+/-- The degrees decoded from bounded enumeration of the nonzero degrees (all `0` on an
+overflow). -/
+def decDeg : Option (Finset (Fin n × ArrayAnswer n C)) → Fin n → ℕ
+  | none => fun _ => 0
+  | some R => fun v => ∑ p ∈ R, if p.1 = v then ansDeg p.2 else 0
+
+/-- **The degree stage is correct when it does not overflow**: on the degree answers of `G`,
+bounded enumeration of the nonzero degrees with cap `t ≥ 2 |E|` decodes to the degrees. -/
+theorem decDeg_enum (G : WGraph (Fin n)) (nb : NbrTable n) (code : ℚ → C) {t : ℕ}
+    (ht : 2 * G.edges.card ≤ t) :
+    decDeg (enumUpTo nzDegMark t (arrayRead code G nb ∘ Sum.inl)) = G.deg := by
+  have hx : (arrayRead code G nb ∘ Sum.inl : Fin n → ArrayAnswer n C)
+      = fun v => Sum.inl (degAnswer G v) := rfl
+  have hmk : ∀ v, nzDegMark v (Sum.inl (degAnswer G v) : ArrayAnswer n C)
+      = decide (G.deg v ≠ 0) := by
+    intro v
+    simp [nzDegMark, degAnswer, Fin.ext_iff]
+  have hM : markedSet nzDegMark (fun v => (Sum.inl (degAnswer G v) : ArrayAnswer n C))
+      = univ.filter fun v => G.deg v ≠ 0 := by
+    ext v
+    simp [markedSet, hmk]
+  have hcard : (markedSet nzDegMark
+      (fun v => (Sum.inl (degAnswer G v) : ArrayAnswer n C))).card ≤ t := by
+    rw [hM]
+    refine le_trans ?_ ht
+    rw [← WGraph.sum_deg_eq_two_mul, Finset.card_filter]
+    refine Finset.sum_le_sum fun v _ => ?_
+    split_ifs with h0
+    · exact Nat.one_le_iff_ne_zero.2 h0
+    · exact Nat.zero_le _
+  rw [hx]
+  unfold enumUpTo
+  rw [ite_eq_left hcard]
+  funext v
+  simp only [decDeg]
+  rw [Finset.sum_image (fun a _ b _ hab => (Prod.mk.inj hab).1)]
+  rw [Finset.sum_ite_eq']
+  rw [hM]
+  by_cases h0 : G.deg v = 0
+  · simp [h0]
+  · simp [h0, ansDeg, degAnswer]
+
+/-! ## The minimum star -/
+
+/-- **Maximum finding with unequal costs, over any linear order of values**: subproblems of costs
+`c p > 0` give their maximum at cost `16 √(∑ c p²)` (the library's weighted scan dual, with the
+values recoded into their finite range). -/
+private lemma hasDual_maxFun_weighted {P ι σ A : Type} [Fintype P] [DecidableEq P] [Nonempty P]
+    [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] [DecidableEq A] [LinearOrder A]
+    {g : P → (ι → σ) → A} {c : P → ℝ} (hc : ∀ p, 0 < c p) (hg : ∀ p, HasDual (g p) (c p)) :
+    HasDual (fun x => maxFun fun p => g p x) (16 * Real.sqrt (∑ p, c p * c p)) := by
+  classical
+  set S : Finset A := univ.image (fun q : P × (ι → σ) => g q.1 q.2) with hS
+  have hmem : ∀ p x, g p x ∈ S := fun p x => mem_image_of_mem _ (mem_univ (p, x))
+  let g₀ : P → (ι → σ) → {a // a ∈ S} := fun p x => ⟨g p x, hmem p x⟩
+  have hstrict : StrictMono (fun a : {a // a ∈ S} => (a : A)) := fun _ _ hab => hab
+  have hcoe : ∀ x : ι → σ,
+      ((maxFun fun p => g₀ p x : {a // a ∈ S}) : A) = maxFun fun p => g p x :=
+    fun x => (maxFun_strictMono hstrict fun p => g₀ p x).symm
+  obtain ⟨Q, hQ⟩ := exists_maxFun_dual_isWeightedCostLe (ι := P) (A := {a // a ∈ S}) c hc
+  have hbase : HasDual (fun x => maxFun fun p => g₀ p x) (16 * costNorm c) :=
+    HasWeightedDual.composeShared (hasWeightedDual_of_dualPair Q hQ) (fun p => (hc p).le)
+      fun p => (hg p).ofKer fun x y => by simp [g₀, Subtype.ext_iff]
+  refine hbase.ofKer fun x y => ⟨fun hxy => ?_, fun hxy => Subtype.ext ?_⟩
+  · rw [← hcoe x, ← hcoe y, hxy]
+  · rw [hcoe x, hcoe y, hxy]
+
+/-- The first `d` slots of a list. -/
+private abbrev Low (n d : ℕ) := {i : Fin n // (i : ℕ) < d}
+
+private lemma card_low {d : ℕ} (hd : d ≤ n) : Fintype.card (Low n d) = d := by
+  rw [Fintype.card_subtype, Fin.card_filter_val_lt, min_eq_right hd]
+
+/-- The weighted degree of `v` read from the first `d` slots of its list. -/
+private def slotSum (dec : C → ℚ) (v : Fin n) (d : ℕ) (x : ArrayQuery n → ArrayAnswer n C) : ℚ :=
+  ∑ i : Low n d, maxVal dec (x (Sum.inr (v, i.1)))
+
+/-- The value of `v` in minimum finding under the degrees `d`: its weighted degree read from its
+first `d v` slots, then its label, in the dual lexicographic order. -/
+private def starVal (dec : C → ℚ) (d : Fin n → ℕ) (v : Fin n)
+    (x : ArrayQuery n → ArrayAnswer n C) : (Lex (ℚ × Fin n))ᵒᵈ :=
+  OrderDual.toDual (toLex (slotSum dec v (d v) x, v))
+
+/-- Evaluating a vertex reads its first `d v` slots: cost `2 d v`. -/
+private lemma hasDual_starVal (dec : C → ℚ) (d : Fin n → ℕ) (v : Fin n) (hd : d v ≤ n) :
+    HasDual (starVal dec d v) (2 * (d v : ℝ)) := by
+  have he : Function.Injective (fun i : Low n (d v) => (Sum.inr (v, i.1) : ArrayQuery n)) :=
+    fun i j h => Subtype.ext (Prod.mk.inj (Sum.inr_injective h)).2
+  have h := (hasDual_two_mul_card (ι := Low n (d v)) (σ := ArrayAnswer n C)
+    fun z => OrderDual.toDual (toLex (∑ i, maxVal dec (z i), v))).pullback he
+  rw [card_low hd] at h
+  exact h.ofEq fun x => rfl
+
+/-- **The branch after the degree stage**: when the decoded degrees `d` are all in `[1, n]` and
+sum to at most `2m`, maximum finding over the vertices valued by `starVal`; otherwise a constant. -/
+private noncomputable def starBranch [Nonempty (Fin n)] (dec : C → ℚ) (m : ℕ) (v₀ : Fin n)
+    (δ : Option (Finset (Fin n × ArrayAnswer n C))) (x : ArrayQuery n → ArrayAnswer n C) :
+    (Lex (ℚ × Fin n))ᵒᵈ :=
+  if (∀ v, 1 ≤ decDeg δ v ∧ decDeg δ v ≤ n) ∧ ∑ v, decDeg δ v ≤ 2 * m then
+    maxFun fun v => starVal dec (decDeg δ) v x
+  else OrderDual.toDual (toLex (0, v₀))
+
+/-- Every branch costs at most `32 √(2mn)`: the weighted maximum finding with vertex costs
+`2 d v` costs `32 √(∑ d v²) ≤ 32 √(n ∑ d v) ≤ 32 √(2mn)`. -/
+private lemma hasDual_starBranch [Nonempty (Fin n)] (dec : C → ℚ) (m : ℕ) (v₀ : Fin n)
+    (δ : Option (Finset (Fin n × ArrayAnswer n C))) :
+    HasDual (starBranch dec m v₀ δ) (32 * Real.sqrt (2 * m * n)) := by
+  by_cases hok : (∀ v, 1 ≤ decDeg δ v ∧ decDeg δ v ≤ n) ∧ ∑ v, decDeg δ v ≤ 2 * m
+  · set d := decDeg δ with hd
+    have hw := hasDual_maxFun_weighted (g := fun v => starVal dec d v)
+      (c := fun v => 2 * (d v : ℝ)) (fun v => by
+        have : (1 : ℝ) ≤ d v := by exact_mod_cast (hok.1 v).1
+        linarith) (fun v => hasDual_starVal dec d v (hok.1 v).2)
+    refine (hw.ofEq fun x => ?_).mono ?_
+    · simp only [starBranch, ← hd]
+      exact (ite_eq_left hok).symm
+    · have hsum : ∑ v, (2 * (d v : ℝ)) * (2 * d v) ≤ 4 * (2 * m * n) := by
+        calc ∑ v, (2 * (d v : ℝ)) * (2 * d v) ≤ ∑ v, 4 * (n : ℝ) * d v :=
+              sum_le_sum fun v _ => by
+                have h1 : (d v : ℝ) ≤ n := by exact_mod_cast (hok.1 v).2
+                have h0 : (0 : ℝ) ≤ d v := Nat.cast_nonneg _
+                nlinarith
+          _ = 4 * n * ∑ v, (d v : ℝ) := by rw [mul_sum]
+          _ ≤ 4 * n * (2 * m) := by
+              gcongr
+              exact_mod_cast hok.2
+          _ = 4 * (2 * m * n) := by ring
+      have h4 : Real.sqrt 4 = 2 := by
+        rw [show (4 : ℝ) = 2 ^ 2 by norm_num]
+        exact Real.sqrt_sq (by norm_num)
+      have hle := Real.sqrt_le_sqrt hsum
+      rw [Real.sqrt_mul (by norm_num), h4] at hle
+      linarith
+  · refine (hasDual_const fun x y => ?_).mono (by positivity)
+    simp only [starBranch, hok, ite_false]
+
+/-- A weighted degree is `0` exactly at the vertices of degree `0`. -/
+private lemma cutWeight_singleton_eq_zero_iff (G : WGraph (Fin n)) (v : Fin n) :
+    cutWeight G {v} = 0 ↔ G.deg v = 0 := by
+  rw [cutWeight, sum_singleton, Finset.sum_eq_zero_iff_of_nonneg (fun u _ => G.nonneg v u),
+    WGraph.deg, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+  simp only [WGraph.nbrs, mem_filter, mem_univ, true_and, mem_compl, mem_singleton]
+  constructor
+  · intro h u hu
+    by_cases huv : u = v
+    · subst huv
+      rw [G.loopless] at hu
+      exact lt_irrefl _ hu
+    · rw [h u huv] at hu
+      exact lt_irrefl _ hu
+  · intro h u _
+    exact le_antisymm (not_lt.1 (h u)) (G.nonneg v u)
+
+/-- With an isolated vertex, the minimum star is `0` at the least isolated vertex. -/
+private lemma starMin_of_isolated (G : WGraph (Fin n)) {v₀ : Fin n} (h0 : G.deg v₀ = 0)
+    (hleast : ∀ u, G.deg u = 0 → v₀ ≤ u) : starMin G = some (0, v₀) := by
+  have hne : (univ : Finset (Fin n)).Nonempty := ⟨v₀, mem_univ _⟩
+  have hc0 : cutWeight G {v₀} = 0 := (cutWeight_singleton_eq_zero_iff G v₀).2 h0
+  have hmin0 : minStar G = 0 := by
+    rw [minStar, dite_eq_left hne]
+    refine le_antisymm ?_ (le_inf' hne _ fun u _ => cutWeight_nonneg G _)
+    rw [← hc0]
+    exact inf'_le _ (mem_univ v₀)
+  obtain ⟨v, hv, hcw⟩ := starMin_spec G v₀.pos
+  have hvz : G.deg v = 0 := (cutWeight_singleton_eq_zero_iff G v).1 (hcw.trans hmin0)
+  have h1 : v₀ ≤ v := hleast v hvz
+  have h2 : v ≤ v₀ := starMin_least G hv (hc0.trans hmin0.symm)
+  rw [hv, hmin0, le_antisymm h2 h1]
+
+/-- On a valid table, the first `deg v` slots of `v` carry its weighted degree. -/
+private lemma slotSum_deg (code : ℚ → C) (dec : C → ℚ) (G : WGraph (Fin n)) (nb : NbrTable n)
+    (hdec : ∀ u v, dec (code (G.w u v)) = G.w u v) (hnb : IsNbrTable G nb) (v : Fin n) :
+    slotSum dec v (G.deg v) (arrayRead code G nb) = cutWeight G {v} := by
+  classical
+  set f : Fin n → ℚ := fun i => maxVal dec (arrayRead code G nb (Sum.inr (v, i))) with hf
+  have hfv : ∀ i, f i = (nb v i).elim 0 fun u => G.w v u := by
+    intro i
+    simp only [hf, arrayRead_inr]
+    cases nb v i with
+    | none => rfl
+    | some u => simp [maxVal, hdec]
+  have hsome : ∀ i, f i ≠ 0 → ∃ u, nb v i = some u := by
+    intro i hi
+    rw [hfv] at hi
+    cases h : nb v i with
+    | none => rw [h] at hi; exact absurd rfl hi
+    | some u => exact ⟨u, rfl⟩
+  have h1 : slotSum dec v (G.deg v) (arrayRead code G nb)
+      = ∑ i ∈ univ.filter fun i : Fin n => (i : ℕ) < G.deg v, f i :=
+    (Finset.sum_subtype _ (fun i => by simp) f).symm
+  have h2 : ∑ i ∈ univ.filter (fun i : Fin n => (i : ℕ) < G.deg v), f i = ∑ i, f i := by
+    refine Finset.sum_filter_of_ne fun i _ hi => ?_
+    obtain ⟨u, hu⟩ := hsome i hi
+    exact (hnb.isSome_iff v i).1 (by rw [hu]; rfl)
+  have hmem : ∀ i u, nb v i = some u → 0 < G.w v u := by
+    intro i u hu
+    have := hnb.mem_nbrs v i u hu
+    simpa [WGraph.nbrs] using this
+  have h3 : ∑ i, f i = ∑ u ∈ ({v}ᶜ : Finset (Fin n)), G.w v u := by
+    refine Finset.sum_bij_ne_zero (fun i _ _ => (nb v i).getD v) ?_ ?_ ?_ ?_
+    · intro i _ hi
+      obtain ⟨u, hu⟩ := hsome i hi
+      rw [hu, Option.getD_some, mem_compl, mem_singleton]
+      rintro rfl
+      have := hmem i u hu
+      rw [G.loopless] at this
+      exact lt_irrefl _ this
+    · intro i₁ _ hi₁ i₂ _ hi₂ heq
+      obtain ⟨u₁, hu₁⟩ := hsome i₁ hi₁
+      obtain ⟨u₂, hu₂⟩ := hsome i₂ hi₂
+      rw [hu₁, hu₂, Option.getD_some, Option.getD_some] at heq
+      subst heq
+      exact hnb.injective v i₁ i₂ u₁ hu₁ hu₂
+    · intro u _ hu
+      have hpos : 0 < G.w v u := lt_of_le_of_ne (G.nonneg v u) (Ne.symm hu)
+      obtain ⟨i, hi⟩ := hnb.surjective v u (by simpa [WGraph.nbrs] using hpos)
+      refine ⟨i, mem_univ _, ?_, ?_⟩
+      · rw [hfv, hi]
+        exact hpos.ne'
+      · rw [hi, Option.getD_some]
+    · intro i _ hi
+      obtain ⟨u, hu⟩ := hsome i hi
+      rw [hfv, hu, Option.getD_some]
+      rfl
+  rw [h1, h2, h3, cutWeight, sum_singleton]
+
+/-- The least vertex of degree `0` under the degrees `d`, if any. -/
+private def leastZero (d : Fin n → ℕ) : Option (Fin n) :=
+  if h : (univ.filter fun v => d v = 0).Nonempty then some ((univ.filter fun v => d v = 0).min' h)
+  else none
+
+set_option synthInstance.maxSize 1024 in
+/-- **FindMinStar, adjacency array** [AL, Algorithm 1 and Lemma 18]: for graphs with `m` edges
+(public), the least weighted degree with the least vertex attaining it (`starMin`), for every
+valid neighbour order, with error at most `1/16` and `⌊8192 (1 + 40 √(n (2m + 1)))⌋` array
+queries. -/
+theorem findMinStar_array (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C)
+    (dec : C → ℚ) (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (m : ℕ)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hm : ∀ x, (G x).edges.card = m) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (Option (ℚ × Fin n)) W),
+      ComputesWithErrorOn A ⌊8192 * (1 + 40 * Real.sqrt ((n : ℝ) * (2 * m + 1)))⌋₊
+        (fun x => arrayRead code (G x) (nb x)) (fun x => starMin (G x)) (1 / 16) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact alg_const _ none (fun x => by simp [starMin]) _
+  let _ : DecidableEq X := Classical.decEq X
+  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
+  have : Nonempty (Lex (ℚ × Fin n))ᵒᵈ := ⟨OrderDual.toDual (toLex (0, ⟨0, hn⟩))⟩
+  -- the descriptor: bounded enumeration of the nonzero degrees
+  let D : (ArrayQuery n → ArrayAnswer n C) → Option (Finset (Fin n × ArrayAnswer n C)) :=
+    fun x => enumUpTo nzDegMark (2 * m) (fun v => x (Sum.inl v))
+  have hD : HasDual D (8 * Real.sqrt ((n : ℝ) * (2 * m + 1))) := by
+    have h := (hasDual_enumUpTo (ι := Fin n) (σ := ArrayAnswer n C) nzDegMark (2 * m)).pullback
+      (Sum.inl_injective : Function.Injective (Sum.inl : Fin n → ArrayQuery n))
+    rw [Fintype.card_fin] at h
+    push_cast at h
+    exact h.ofEq fun x => rfl
+  have hJ := (HasDual.adaptiveCall hD (hasDual_starBranch dec m ⟨0, hn⟩)).restrictToOn
+    (fun x => arrayRead code (G x) (nb x))
+  refine alg_post_pad (exists_alg_of_hasDualOn hJ (by positivity))
+    (fun p => (leastZero (decDeg p.1)).elim (some (ofLex (OrderDual.ofDual p.2)))
+      fun v => some (0, v)) (fun x => ?_) ?_
+  · have hdeg : decDeg (D (arrayRead code (G x) (nb x))) = (G x).deg :=
+      decDeg_enum (G x) (nb x) code (by rw [hm x])
+    simp only [starBranch, hdeg]
+    unfold leastZero
+    by_cases hz : (univ.filter fun v => (G x).deg v = 0).Nonempty
+    · rw [dite_eq_left hz]
+      refine (starMin_of_isolated (G x) ?_ fun u hu => min'_le _ _ ?_).symm
+      · have := min'_mem _ hz
+        simpa using this
+      · simpa using hu
+    · rw [dite_eq_right hz]
+      have hpos : ∀ v, (G x).deg v ≠ 0 := fun v h0 => hz ⟨v, by simpa using h0⟩
+      have hok : (∀ v, 1 ≤ (G x).deg v ∧ (G x).deg v ≤ n) ∧ ∑ v, (G x).deg v ≤ 2 * m :=
+        ⟨fun v => ⟨Nat.one_le_iff_ne_zero.2 (hpos v), Nat.lt_succ_iff.1 ((G x).deg_lt_succ v)⟩,
+          by rw [WGraph.sum_deg_eq_two_mul, hm x]⟩
+      rw [ite_eq_left hok]
+      have hval : ∀ v, starVal dec (G x).deg v (arrayRead code (G x) (nb x))
+          = OrderDual.toDual (toLex (cutWeight (G x) {v}, v)) := by
+        intro v
+        rw [starVal, slotSum_deg code dec (G x) (nb x) (hdec x) (hnb x)]
+      have hne : (univ : Finset (Fin n)).Nonempty := univ_nonempty
+      have hmf : (maxFun fun v => starVal dec (G x).deg v (arrayRead code (G x) (nb x)))
+          = OrderDual.toDual (univ.inf' hne fun v => toLex (cutWeight (G x) {v}, v)) := by
+        rw [maxFun_eq_iff]
+        obtain ⟨v, -, hv⟩ := exists_mem_eq_inf' hne fun v => toLex (cutWeight (G x) {v}, v)
+        refine ⟨⟨v, by rw [hval, hv]⟩, fun u => ?_⟩
+        rw [hval, OrderDual.toDual_le_toDual]
+        exact inf'_le _ (mem_univ u)
+      rw [hmf, starMin, dite_eq_left hne]
+      rfl
+  · apply Nat.floor_le_floor
+    have hs : Real.sqrt (2 * m * n) ≤ Real.sqrt ((n : ℝ) * (2 * m + 1)) :=
+      Real.sqrt_le_sqrt (by nlinarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
+    nlinarith
 
 end Upper
 

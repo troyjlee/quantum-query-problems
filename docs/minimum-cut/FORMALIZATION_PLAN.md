@@ -13,11 +13,10 @@ real-weighted formalization. Of MC3, the corrected cut-preservation inclusions r
 every non-star minimum-cut shore of `G` belongs to `T_H` (the optimum survives), `T_H` is
 included in `nearCuts G (1/10)` (the edge budget), crossing edges under refinement of partitions
 (refinement of atoms under inclusion of families is `Upper.AL.atomise_refines`), and lifting a
-quotient shore with its cut weight, the one-block case separately. Status (2026-11-19): U2 is done
-except FindMinStar in the adjacency array: bounded enumeration (Theorem 11) without a logarithmic
-factor at constant error, from the library's prediction-tree dual (`Upper/Enumeration.lean`);
-Proposition 14, LearnContraction and the extreme weights in both models, and FindMinStar in the
-adjacency matrix (`Upper/LearnMatrix.lean`, `Upper/LearnArray.lean`).
+quotient shore with its cut weight, the one-block case separately. Status (2026-11-20): U2 is done:
+bounded enumeration (Theorem 11) without a logarithmic factor at constant error, from the library's
+prediction-tree dual (`Upper/Enumeration.lean`); Proposition 14, LearnContraction, the extreme
+weights and FindMinStar in both models (`Upper/LearnMatrix.lean`, `Upper/LearnArray.lean`).
 
 Formalize the query upper bounds of Theorem 19 and Proposition 14, and the lower
 bounds of Theorem 29 and Corollary 31, in Simon Apers and Troy Lee, *Quantum
@@ -379,7 +378,7 @@ assumption is needed for this milestone.
 
 ### U2 Enumeration, extrema, and learning a contraction
 
-Done 2026-11-19, except FindMinStar in the adjacency array model. Bounded enumeration is
+Done 2026-11-20 (FindMinStar in the adjacency array on 2026-11-20). Bounded enumeration is
 `Upper.enumUpTo` with `Upper.exists_enum_alg` (`⌊8192(1 + 8√(N(t+1)))⌋` queries at error `1/16`)
 and `Upper.theorem_11` (error `2^{-s}` at `4s` times the queries). It does not follow the schedule
 below: the classical scan that predicts every letter unmarked is a prediction tree with at most
@@ -390,12 +389,15 @@ enumeration Proposition 14 needs. Proposition 14 is `Upper.proposition_14_matrix
 normalization (`Upper.card_cutEdges_le`). LearnContraction is `Upper.learnContraction_matrix` and
 `Upper.learnContraction_array`, with the cap on original crossing edges; the extreme weights are
 `Upper.findMaxWeight_*` and `Upper.findMinWeight_*` (the array versions search over all `n²`
-slots, `O(n)` queries, enough when `m ≥ n/2`); FindMinStar is `Upper.findMinStar_matrix`. Every result
+slots, `O(n)` queries, enough when `m ≥ n/2`); FindMinStar is `Upper.findMinStar_matrix` and
+`Upper.findMinStar_array` (`⌊8192(1 + 40√(n(2m + 1)))⌋` array queries). Every result
 is one algorithm with a fixed budget for an arbitrary finite promise family, and
-`Upper.exists_alg_amplify` lowers any error `1/16` to `2^{-s}`. **Remaining:** FindMinStar in the
-adjacency array with the dyadic degree buckets below. The buckets depend on the degrees, which the
-algorithm reads first, so the composition is adaptive (read the degrees, then run the bucket
-minimum findings); the library's maximum-finding dual alone ranges over a fixed index set.
+`Upper.exists_alg_amplify` lowers any error `1/16` to `2^{-s}`. FindMinStar in the adjacency
+array does not use the dyadic degree buckets below. One adversary dual covers both steps. Its
+descriptor is bounded enumeration of the nonzero degrees (cap `2m`). The library's adaptive call
+(`HasDual.adaptiveCall`) then pays only for the branch taken: one weighted maximum finding over
+the vertices, where a vertex of degree `d` costs `2d`, for `32√(∑ d²) ≤ 32√(2mn)`. An isolated
+vertex is handled in post-processing.
 
 Prove Theorem 11 as an actual algorithm with a fixed worst-case query budget.
 For a support cap `t`, return either the exact marked set or an overflow flag,
@@ -615,7 +617,7 @@ placing the whole sparsifier in one file.
 | MC8 | Public oracle-model corollaries, full checks, correspondence, and README integration. | MC2, MC7 |
 
 MC2 is complete, and so is MC3's contraction lemma; MC3's preservation inclusions remain (see the
-status above). MC4 is complete except FindMinStar in the adjacency array. MC5 and MC6 are complete
+status above). MC4 is complete. MC5 and MC6 are complete
 (U3 above): the canonical forest packing is learned quantumly, the weighted all-cuts sampling
 theorem is proved, and the constant-accuracy sparsifier has explicit query budgets in both models.
 MC7 (Theorem 19) is next. A conditional template at MC3/MC4 is an intermediate result, not

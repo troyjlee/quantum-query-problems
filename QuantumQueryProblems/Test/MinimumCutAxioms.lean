@@ -32,9 +32,9 @@ non-star cuts, with Claims 15 and 16 (`Upper.NearCuts`); bounded enumeration (Th
 prediction-tree dual, with plurality amplification (`Upper.Enumeration`); and Proposition 14 and the
 subroutines of Lemma 18 other than the sparsifier, in the adjacency matrix (LearnContraction, the
 extreme weights, FindMinStar; `Upper.LearnMatrix`) and the adjacency array (LearnContraction, the
-extreme weights; `Upper.LearnArray`); and, for the cut sparsifier, cut projections, the canonical
-forest packing, one sampling round, insertion and filtering, learning the packing, the composed
-sparsifier on a table of slots and its adjacency matrix and adjacency array forms with the
+extreme weights, FindMinStar; `Upper.LearnArray`); and, for the cut sparsifier, cut projections, the
+canonical forest packing, one sampling round, insertion and filtering, learning the packing, the
+composed sparsifier on a table of slots and its adjacency matrix and adjacency array forms with the
 constant-accuracy U3 instances (`Upper.Sparsifier.Projection`, `Upper.Sparsifier.Packing`,
 `Upper.Sparsifier.Sampling`, `Upper.Sparsifier.Filter`, `Upper.Sparsifier.LearnPacking`,
 `Upper.Sparsifier.Main`, `Upper.Sparsifier.Matrix`, `Upper.Sparsifier.Array`).
@@ -169,6 +169,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.learnContraction_array,
     QuantumQueryProblems.MinimumCut.Upper.findMaxWeight_array,
     QuantumQueryProblems.MinimumCut.Upper.findMinWeight_array,
+    QuantumQueryProblems.MinimumCut.Upper.decDeg_enum,
+    QuantumQueryProblems.MinimumCut.Upper.findMinStar_array,
     QuantumQueryProblems.MinimumCut.Upper.Sparsifier.crosses_eq_of_reachable,
     QuantumQueryProblems.MinimumCut.Upper.Sparsifier.crossing_eq_of_spans,
     QuantumQueryProblems.MinimumCut.Upper.Sparsifier.crossing_nonempty_of_spans,
