@@ -7,6 +7,7 @@ import QuantumQueryProblems.MinimumSTCut.Upper.PeelTranscript
 import QuantumQueryProblems.MinimumSTCut.Upper.PostPeel
 import QuantumQueryProblems.MinimumSTCut.Upper.LayerEnergy
 import QuantumQueryProblems.MinimumSTCut.Upper.PhysicalEnergy
+import QuantumQueryProblems.MinimumSTCut.Upper.PhysicalAcquisition
 import QuantumQueryProblems.MinimumSTCut.Upper.ReadAll
 import QuantumQueryProblems.MinimumSTCut.Upper.MinorityUnion
 

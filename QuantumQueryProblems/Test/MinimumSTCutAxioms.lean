@@ -52,7 +52,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.BankUpdate,
     QuantumQueryProblems.MinimumSTCut.Upper.PhysicalEnergy,
     QuantumQueryProblems.MinimumSTCut.Upper.IncidenceLedger,
-    QuantumQueryProblems.MinimumSTCut.Upper.PeelTranscript]
+    QuantumQueryProblems.MinimumSTCut.Upper.PeelTranscript,
+    QuantumQueryProblems.MinimumSTCut.Upper.CheckedEnum,
+    QuantumQueryProblems.MinimumSTCut.Upper.AcquisitionBudget,
+    QuantumQueryProblems.MinimumSTCut.Upper.PhysicalAcquisition]
   pins [
     QuantumQueryProblems.MinimumSTCut.stMinCut,
     QuantumQueryProblems.MinimumSTCut.exists_isMinSTShore,
@@ -133,4 +136,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.peelClosure_law,
     QuantumQueryProblems.MinimumSTCut.Upper.peelDelta_actual_incidences,
     QuantumQueryProblems.MinimumSTCut.Upper.peelResult_valid,
-    QuantumQueryProblems.MinimumSTCut.Upper.peel_fixedPoint_strict]
+    QuantumQueryProblems.MinimumSTCut.Upper.peel_fixedPoint_strict,
+    QuantumQueryProblems.MinimumSTCut.Upper.exists_checked_enum_prog,
+    QuantumQueryProblems.MinimumSTCut.Upper.acquisition_with_peel_budget,
+    QuantumQueryProblems.MinimumSTCut.Upper.acquisitionDelta_edges_subset,
+    QuantumQueryProblems.MinimumSTCut.Upper.exists_physicalAcquisition]
