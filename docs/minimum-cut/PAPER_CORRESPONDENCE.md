@@ -148,7 +148,7 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 | Proposition 14, adjacency array, `O(√(mnτ))` queries | `Upper.proposition_14_array` (`⌊286720 √(mnτ)⌋`, error `1/16`); `Upper.exists_arcEnum_alg` | Change of proof (see below) |
 | Algorithm 4 and Lemma 18, LearnContraction | `learnContraction`; `Upper.learnContraction_matrix` (`⌊8192(1 + 8√(binom(n,2)(M+1)))⌋`), `Upper.learnContraction_array` (`⌊8192(1 + 8(√(n(2m+1)) + √((2m+1)(2M+1))))⌋`) | Change of statement (the cap; see below) |
 | Algorithm 5 and Lemma 18, FindMaxWeight; the smallest weight in the proof of Theorem 19 | `maxWeight`, `minWeight`; `Upper.findMaxWeight_matrix`, `Upper.findMinWeight_matrix` (`⌊8192(1 + 24√binom(n,2))⌋`); `Upper.findMaxWeight_array`, `Upper.findMinWeight_array` (`⌊8192(1 + 24n)⌋`) | Explicit constant (matrix); change of statement (array; see below) |
-| Algorithm 1 and Lemma 18, FindMinStar | `starMin`, `starMin_spec`, `starMin_least`; `Upper.findMinStar_matrix` (`⌊8192(1 + 48(n − 1)√n)⌋`); `Upper.nzDegMark`, `Upper.decDeg`, `Upper.decDeg_enum`, `Upper.findMinStar_array` (`⌊8192(1 + 40√(n(2m + 1)))⌋`, `m` public) | Explicit constant (matrix); change of proof (array; see below) |
+| Algorithm 1 and Lemma 18, FindMinStar | `starMin`, `starMin_spec`, `starMin_least`; `Upper.findMinStar_matrix` (`⌊8192(1 + 48(n − 1)√n)⌋` queries, error `1/16`); `Upper.nzDegMark`, `Upper.decDeg`, `Upper.decDeg_enum`, `Upper.findMinStar_array` (`⌊8192(1 + 40√(n(2m + 1)))⌋` queries, error `1/16`, `m` public). These are query bounds; Lemma 18 also bounds the running time, which is not formalized. For the paper's error `1/20`, `Upper.exists_alg_amplify` with `s = 5` gives error `1/32` with `20` times the queries | Explicit constant (matrix); change of proof (array; see below) |
 | Theorem 13 [AdW20], an `ε`-cut sparsifier with `Õ(n/ε²)` edges in `Õ(√(mn)/ε)` array or `Õ(n^{3/2}/ε)` matrix queries; the query part is proved (the running-time bounds are not formalized), by the note's forest packing, its Lemma `lem:packing` (learning the canonical packing in `Õ(√(Nr))` queries, `r = k(n − 1)`) and Theorem `thm:main` | `Upper.Sparsifier.canon`, `Upper.Sparsifier.recs`; `Upper.Sparsifier.learnPacking`, `Upper.Sparsifier.learnPacking_lift` (error `2^{−t}`, `packBudget N n k t` queries), `Upper.Sparsifier.packBudget_le` (`Õ(t√(Nr))` for `N, r ≥ 1`); `Upper.Sparsifier.tableCut`, `Upper.Sparsifier.recCut`, `Upper.Sparsifier.IsSlotSparsifier`, `Upper.Sparsifier.sparsifySlots` (error `δ`, `sparsBudget N n ε δ` queries, at most `sparsSize N n ε δ = L k (n − 1)` records), `Upper.Sparsifier.sparsBudget_le`; `recWeight`, `IsSparsifierRecs`, `Upper.sparsify_matrix` (`N = n(n − 1)/2`), `Upper.sparsify_array` (`sparsArrayBudget n m ε δ`), `Upper.sparsify_matrix_u3`, `Upper.sparsify_array_u3` (`ε = 1/100`, error `1/16`) | Change of statement (stronger lower bound, records, explicit budgets; the array with public `m`; see below); change of proof (see below) |
 
 ## Changes of statement
@@ -294,10 +294,13 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   (`Upper.card_cutEdges_le`): every cut edge weighs at least the lightest one, `a`, and
   `w(Δ(S)) ≤ w(Δ({v})) ≤ (n − 1)τa`. Bounded enumeration with cap `⌊(n − 1)τ⌋` (matrix) or
   `2⌊(n − 1)τ⌋` marked arcs (array, each cut edge seen from both endpoints) returns the cut.
-- **Minimum finding and composition.** FindMinStar and the extreme weights use the library's
-  adversary duals for maximum finding (cost `24√q`, over any finite linear order) and for
-  composition with shared inputs (`HasDual.max'`). A weighted degree is a function of `n − 1`
-  matrix entries (dual cost `2(n − 1)`), so the minimum star has a dual of cost `48(n − 1)√n`.
+- **Minimum finding and composition.** FindMinStar in the adjacency matrix
+  (`Upper.findMinStar_matrix`) and the extreme weights use the library's adversary duals for
+  maximum finding (cost `24√q`, over any finite linear order) and for composition with shared
+  inputs (`HasDual.max'`). A weighted degree is a function of `n − 1` matrix entries (dual cost
+  `2(n − 1)`), so the minimum star has a dual of cost `48(n − 1)√n`. FindMinStar in the adjacency
+  array uses the weighted maximum-finding dual instead (`HasWeightedDual.composeShared`, cost
+  `16√(∑ c_v²)`); see the next item.
 - **FindMinStar in the adjacency array** (`Upper.findMinStar_array`). Lemma 18 reads the degrees
   and runs minimum finding separately in dyadic degree buckets. Here a single adversary dual does
   the whole job, so there is one extraction at error `1/16` and no union bound over buckets.
