@@ -260,9 +260,11 @@ example {n : ℕ} (F : Label n → Color → Label n) (v : Label n) (hv : ∀ α
     simp [nbrSet, hv, eq_comm]
   simp [adjOf, this]
 
-/-- Height `1` (labels `0, …, 4`): label `0` with the edges `0 —3— 3` (color `0`) and
-`0 —1— 1` (color `1`) and no edge of color `2` has ports `1, 3, none`; the colors are not
-revealed. -/
+/-- Height `1` (labels `0, …, 4`): a neighbor function whose row at label `0` is `[3, 1, 0]` by
+color (colors `0` and `1` lead to `3` and `1`; color `2` is the fixed point, so no edge) and which
+fixes every other label. Only that row matters for the ports of `0`, which list the neighbors `1, 3`
+in increasing order: `1, 3, none`. The colors are not revealed. (This `F` is not a valid graph:
+the reverse steps from `3` and `1` are absent.) -/
 example : adjOf (n := 1) (fun v α => if v = 0 then ![3, 1, 0] α else v) (0, 0) = some 1 ∧
     adjOf (n := 1) (fun v α => if v = 0 then ![3, 1, 0] α else v) (0, 1) = some 3 ∧
     adjOf (n := 1) (fun v α => if v = 0 then ![3, 1, 0] α else v) (0, 2) = none := by

@@ -30,7 +30,8 @@ The welded trees value oracle (`k = 1`) and adjacency-list oracle (`k = 3`) are 
 ## The construction (namespace `WordSim`)
 
 `B` keeps `A`'s whole basis state (index, answer and workspace) in its workspace, together with
-`k` scratch words; its own query registers are idle (`none`) between simulated queries.
+`k` scratch words. A vector of `A` is embedded (`embedded`) as a parked state: `B`'s own query
+registers idle (`none`) and every scratch word zero.
 
 * `WordSim.call e x j`: one word-XOR query on scratch word `j`, framed by the free basis
   permutation `route e j` that moves `A`'s index (mapped by `e · j`) and scratch word `j` into the
@@ -39,14 +40,16 @@ The welded trees value oracle (`k = 1`) and adjacency-list oracle (`k = 3`) are 
 * `WordSim.block e x d = gather⁻¹ ∘ decode ∘ gather`: `gather` makes `k` calls (fetching all
   answers into zeroed scratch words), `decode` applies `A`'s swap oracle to the table computed from
   the scratch words (a free basis permutation), and `gather⁻¹` makes `k` more calls. On a parked
-  state it is exactly `A`'s value query to `table e x d` (`block_basis`, `block_vector`).
+  state with zeroed scratch words it is exactly `A`'s value query to `table e x d`
+  (`block_basis`, `block_vector`); on nonzero scratch words it need not be.
 * `WordSim.block_real`: the block is realized by a fixed routine of `2k` word-XOR queries whose
   entry gate is a basis permutation `p` (`Realizes`).
 * `WordSim.uniform_simulation`: `B` interleaves the routine with `A`'s unitaries (`clockStep`):
   at a block boundary it applies the routine's last gate, `A`'s next unitary (lifted to the larger
-  space), and the routine's entry gate. After `2kq` word queries its state is the entry gate
-  applied to `A`'s state after `q` value queries, parked (`boundary`); the readout undoes the entry
-  permutation before reading `A`'s basis state.
+  space), and the routine's entry gate. After `2kq` word queries its state is not itself parked:
+  it is the entry gate `p` of the next block (which already loads the query registers) applied to
+  the embedding of `A`'s state after `q` value queries (`boundary`). The readout undoes `p` before
+  reading `A`'s basis state (`primed_prob`).
 
 `0 < k` is needed: `B` is fixed for every `q`, and with `k = 0` the left side would not depend on
 `q`.

@@ -54,9 +54,10 @@ assembles [WT26] Section 4.5: the leakage bound (75), the crossing probability, 
 by the short/long split, and the endpoints Theorem 4.1 (both output forms), Theorem 1.1 and the
 query bounds (average and worst case), with explicit constants and in existential form. Milestone
 WT9 adds the generic simulation of value queries by word-XOR queries (one simulated query is a fixed
-routine of `2k` word queries acting as the value query on parked states) and, for the value oracle
-on the label table and for the adjacency-list oracle, the simulations (overheads `2` and `6`),
-Theorem 1.1 and the query bounds (average and worst case), with explicit constants.
+routine of `2k` word queries acting as the value query on parked states with zeroed scratch words)
+and, for the value oracle on the label table and for the adjacency-list oracle, the simulations
+(overheads `2` and `6`), Theorem 1.1 and the query bounds (average and worst case), with explicit
+constants.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
