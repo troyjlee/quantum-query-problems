@@ -44,7 +44,12 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.Round,
     QuantumQueryProblems.MinimumSTCut.Upper.ResidualLayers,
     QuantumQueryProblems.MinimumSTCut.Upper.LayerGraph,
-    QuantumQueryProblems.MinimumSTCut.Upper.SuccessfulRound]
+    QuantumQueryProblems.MinimumSTCut.Upper.SuccessfulRound,
+    QuantumQueryProblems.MinimumSTCut.Upper.OwnerSlots,
+    QuantumQueryProblems.MinimumSTCut.Upper.RatioBands,
+    QuantumQueryProblems.MinimumSTCut.Upper.BandCoverage,
+    QuantumQueryProblems.MinimumSTCut.Upper.PhysicalMarks,
+    QuantumQueryProblems.MinimumSTCut.Upper.BankUpdate]
   pins [
     QuantumQueryProblems.MinimumSTCut.stMinCut,
     QuantumQueryProblems.MinimumSTCut.exists_isMinSTShore,
@@ -108,4 +113,14 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.optimum_mem_retainedCuts,
     QuantumQueryProblems.MinimumSTCut.Upper.successful_nextAtoms_preserves_optimum,
     QuantumQueryProblems.MinimumSTCut.Upper.successful_nextAtoms_coarsens,
-    QuantumQueryProblems.MinimumSTCut.Upper.successful_round_marks_le_cap]
+    QuantumQueryProblems.MinimumSTCut.Upper.successful_round_marks_le_cap,
+    QuantumQueryProblems.MinimumSTCut.Upper.bucketSlot_card_le,
+    QuantumQueryProblems.MinimumSTCut.Upper.slotMask_arrayRead,
+    QuantumQueryProblems.MinimumSTCut.Upper.ownerSlotEquiv,
+    QuantumQueryProblems.MinimumSTCut.Upper.ratioIndex_spec,
+    QuantumQueryProblems.MinimumSTCut.Upper.bucketIndex_spec,
+    QuantumQueryProblems.MinimumSTCut.Upper.coveredBefore_final,
+    QuantumQueryProblems.MinimumSTCut.Upper.acquireKeep_spec,
+    QuantumQueryProblems.MinimumSTCut.Upper.successful_physical_band_no_overflow,
+    QuantumQueryProblems.MinimumSTCut.Upper.mergeBank_exact,
+    QuantumQueryProblems.MinimumSTCut.Upper.coveredBefore_merge_buckets]
