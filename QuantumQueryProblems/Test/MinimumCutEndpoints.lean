@@ -17,7 +17,8 @@ structural lemma; bounded enumeration (Theorem 11), Proposition 14 and the subro
 18; and, for the cut sparsifier, cut projections, the canonical forest packing, one sampling
 round, insertion and filtering, learning the packing, and the composed sparsifier on a table of
 slots with its adjacency matrix and adjacency array forms and their constant-accuracy (U3)
-instances.
+instances; and Theorem 17 (the corrected template of Algorithm 6) and Theorem 19 in both models,
+with the cut edges and the read-all caps.
 
 Every lower bound holds for every finite workspace `W`, every algorithm `A` on it and every query
 count `q`, in the native value oracle or (`PaperOracles`) the paper's additive oracles; the
@@ -1227,3 +1228,215 @@ example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (d
   sparsify_array_u3 G nb code dec hdec m hnb hm
 
 end SparsifierModels
+
+/-! ## Theorems 17 and 19
+
+The template of Algorithm 6 with the corrected threshold of line 5 (`1 + 3/100`), its exact part
+and its composition for any oracle (Theorem 17), and Theorem 19 in both models, for the value with a
+minimum-cut shore and with its cut edges, within the smaller of the budget of Algorithm 6 and the
+read-all cap. The output relations and the budgets are written out. -/
+
+section Theorem19
+
+open QuantumQueryProblems.MinimumCut.Upper QuantumQueryProblems.MinimumCut.Upper.Sparsifier
+
+section Exact
+
+variable {V : Type} [Fintype V] [DecidableEq V]
+
+/-- The output relations: the value `λ(G)` and a minimum-cut shore, and with its cut edges. -/
+example (G : WGraph V) (o : ℚ × Finset V) :
+    IsMinCutAnswer G o = (o.1 = minCut G ∧ IsMinShore G o.2) := rfl
+
+example (G : WGraph V) (o : ℚ × Finset V × Finset (Sym2 V)) :
+    IsMinCutAnswerEdges G o = (o.1 = minCut G ∧ IsMinShore G o.2.1 ∧ o.2.2 = cutEdges G o.2.1) :=
+  rfl
+
+/-- The family and the partition of line 5, with the corrected threshold `1 + 3/100`. -/
+example (c : Finset V → ℚ) :
+    tmplCuts c = univ.filter fun S => IsNonStar S ∧ c S ≤ (1 + 3 / 100) * shoreMin c := rfl
+
+example {C : Type} (dec : C → ℚ) (H : Finset (Sym2 V × C × ℕ)) :
+    tmplPart dec H = atoms (tmplCuts (recWeight dec H)) := rfl
+
+example (c : Finset V → ℚ) :
+    shoreMin c = if h : (univ.filter (IsShore (V := V))).Nonempty then
+      (univ.filter (IsShore (V := V))).inf' h c else 0 := rfl
+
+/-- Lines 7–8: the cut function of the learned edges and the shores respecting a partition. -/
+example (L : Finset (Sym2 V × ℚ)) (S : Finset V) :
+    listCut L S = ∑ p ∈ L.filter (fun p => crosses S p.1 = true), p.2 := rfl
+
+example (P : Finpartition (univ : Finset V)) :
+    respShores P = univ.filter fun S => IsShore S ∧ Respects P S := rfl
+
+/-- **Every non-star minimum-cut shore survives line 5** of a `(1 + 1/100)`-cut sparsifier. -/
+example (G : WGraph V) {C : Type} (dec : C → ℚ) {K : ℕ} {H : Finset (Sym2 V × C × ℕ)}
+    (hH : IsSparsifierRecs G dec (1 / 100) K H) {S : Finset V} (hS : IsMinShore G S)
+    (hns : IsNonStar S) : S ∈ tmplCuts (recWeight dec H) :=
+  mem_tmplCuts_of_isMinShore G dec hH hS hns
+
+/-- **The shores of line 5 are near-minimum**: `T_H ⊆ nearCuts G (1/10)`. -/
+example (G : WGraph V) {C : Type} (dec : C → ℚ) {K : ℕ} {H : Finset (Sym2 V × C × ℕ)}
+    (hH : IsSparsifierRecs G dec (1 / 100) K H) :
+    tmplCuts (recWeight dec H) ⊆ nearCuts G (1 / 10) :=
+  tmplCuts_subset_nearCuts G dec hH
+
+/-- Fewer shores, fewer crossing edges. -/
+example (G : WGraph V) {F₁ F₂ : Finset (Finset V)} (hF : F₁ ⊆ F₂) :
+    crossingEdges G (atoms F₁) ⊆ crossingEdges G (atoms F₂) :=
+  crossingEdges_atoms_subset G hF
+
+/-- **The cap of LearnContraction**: at most `⌊100 τ n⌋` crossing edges. -/
+example (G : WGraph V) {C : Type} (dec : C → ℚ) {K : ℕ} {H : Finset (Sym2 V × C × ℕ)}
+    (hH : IsSparsifierRecs G dec (1 / 100) K H) {τ : ℝ} (hτ : 0 ≤ τ)
+    (hratio : ∀ u v u' v', 0 < G.w u v → 0 < G.w u' v' → (G.w u v : ℝ) ≤ τ * G.w u' v') :
+    (crossingEdges G (tmplPart dec H)).card ≤ ⌊100 * τ * Fintype.card V⌋₊ :=
+  card_crossingEdges_tmplPart_le G dec hH hτ hratio
+
+/-- Lifting: on a shore respecting `P`, the learned crossing edges give the cut weight. -/
+example (G : WGraph V) (P : Finpartition (univ : Finset V)) {S : Finset V} (hS : Respects P S) :
+    listCut ((crossingEdges G P).image fun e => (e, G.wPair e)) S = cutWeight G S :=
+  listCut_crossingEdges G P hS
+
+/-- **Lines 7–8 are correct.** -/
+example (G : WGraph V) (hV : 2 ≤ Fintype.card V) {v : V} (hv : cutWeight G {v} = minStar G)
+    {P : Finpartition (univ : Finset V)}
+    (hP : ∀ S, IsMinShore G S → IsNonStar S → Respects P S) :
+    IsMinCutAnswer G (tmplOut (some (minStar G, v)) P
+      (some ((crossingEdges G P).image fun e => (e, G.wPair e)))) :=
+  tmplOut_correct G hV hv hP
+
+/-- The canonical answer of the read-all algorithms is correct. -/
+example (G : WGraph V) (hV : 2 ≤ Fintype.card V) :
+    (canonAnswer G).1 = minCut G ∧ IsMinShore G (canonAnswer G).2.1 ∧
+      (canonAnswer G).2.2 = cutEdges G (canonAnswer G).2.1 :=
+  canonAnswer_spec G hV
+
+end Exact
+
+variable {n : ℕ} {C : Type} [Fintype C] [DecidableEq C] {X : Type} [Fintype X]
+
+/-- **Theorem 17, the exact part**: correct subroutine outputs give `λ(G)` and a minimum-cut
+shore. -/
+example (G : WGraph (Fin n)) (hn : 2 ≤ n) (dec : C → ℚ) {K : ℕ}
+    {H : Finset (Sym2 (Fin n) × C × ℕ)} (hH : IsSparsifierRecs G dec (1 / 100) K H) {τ : ℝ}
+    (hτ : 0 ≤ τ)
+    (hratio : ∀ u v u' v', 0 < G.w u v → 0 < G.w u' v' → (G.w u v : ℝ) ≤ τ * G.w u' v') :
+    (tmplOut (starMin G) (tmplPart dec H)
+        (learnContraction G (tmplPart dec H) ⌊100 * τ * n⌋₊)).1 = minCut G ∧
+      IsMinShore G (tmplOut (starMin G) (tmplPart dec H)
+        (learnContraction G (tmplPart dec H) ⌊100 * τ * n⌋₊)).2 :=
+  theorem_17_exact G hn dec hH hτ hratio
+
+/-- **Theorem 17**, for any oracle: FindMinStar, a `(1 + 1/100)`-cut sparsifier and LearnContraction
+with cap `⌊100 τ n⌋`, each with error `1/16`, give `λ(G)` and a minimum-cut shore with error `3/16`
+and the sum of their budgets. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    (read : X → ι → σ) (G : X → WGraph (Fin n)) (dec : C → ℚ) (hn : 2 ≤ n) {τ : ℝ} (hτ : 0 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v')
+    {K q₁ q₂ q₃ : ℕ}
+    (h₁ : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (Option (ℚ × Fin n)) W),
+      ComputesWithErrorOn A q₁ read (fun x => starMin (G x)) (1 / 16))
+    (h₂ : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg ι σ (Finset (Sym2 (Fin n) × C × ℕ)) W),
+      SolvesWithErrorOn A q₂ read (fun x H => IsSparsifierRecs (G x) dec (1 / 100) K H) (1 / 16))
+    (h₃ : ∀ P : Finpartition (univ : Finset (Fin n)), ∃ (W : Type) (_ : Fintype W)
+      (_ : DecidableEq W) (A : QAlg ι σ (Option (Finset (Sym2 (Fin n) × ℚ))) W),
+      ComputesWithErrorOn A q₃ read (fun x => learnContraction (G x) P ⌊100 * τ * n⌋₊) (1 / 16)) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (ℚ × Finset (Fin n)) W),
+      SolvesWithErrorOn A (q₁ + q₂ + q₃) read
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) (3 / 16) :=
+  theorem_17 read G dec hn hτ hratio h₁ h₂ h₃
+
+/-- **Theorem 19, adjacency matrix**: `λ(G)` and a minimum-cut shore with error `1/4`, with at most
+the smaller of the budget of Algorithm 6 and `n(n − 1)/2` matrix queries. -/
+example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Pair n) C (ℚ × Finset (Fin n)) W),
+      SolvesWithErrorOn A
+        (min (⌊8192 * (1 + 48 * ((n : ℝ) - 1) * Real.sqrt n)⌋₊
+          + sparsBudget (n.choose 2) n (1 / 100) (1 / 16)
+          + enumBudget (n.choose 2) ⌊100 * τ * n⌋₊) (n.choose 2))
+        (fun x => matrixRead code (G x))
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) (1 / 4) :=
+  theorem_19_matrix G code dec hdec hn hτ hratio
+
+/-- **Theorem 19, adjacency array**: for graphs with `m` edges and every valid neighbour order,
+`λ(G)` and a minimum-cut shore with error `1/4`, with at most the smaller of the budget of
+Algorithm 6 and `n + 2m` array queries. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (m : ℕ)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hm : ∀ x, (G x).edges.card = m) (hn : 2 ≤ n) {τ : ℝ}
+    (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (ℚ × Finset (Fin n)) W),
+      SolvesWithErrorOn A
+        (min (⌊8192 * (1 + 40 * Real.sqrt ((n : ℝ) * (2 * m + 1)))⌋₊
+          + sparsArrayBudget n m (1 / 100) (1 / 16) + arrayBudget n m (2 * ⌊100 * τ * n⌋₊))
+          (n + 2 * m))
+        (fun x => arrayRead code (G x) (nb x))
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) (1 / 4) :=
+  theorem_19_array G nb code dec hdec m hnb hm hn hτ hratio
+
+/-- **Theorem 19 with the cut edges, adjacency matrix** (Proposition 14 after the shore). -/
+example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Pair n) C (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+      SolvesWithErrorOn A
+        (min (⌊8192 * (1 + 48 * ((n : ℝ) - 1) * Real.sqrt n)⌋₊
+          + sparsBudget (n.choose 2) n (1 / 100) (1 / 16)
+          + enumBudget (n.choose 2) ⌊100 * τ * n⌋₊
+          + ⌊57344 * (n : ℝ) * Real.sqrt (n * τ)⌋₊) (n.choose 2))
+        (fun x => matrixRead code (G x))
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧ o.2.2 = cutEdges (G x) o.2.1)
+        (1 / 4) :=
+  theorem_19_matrix_edges G code dec hdec hn hτ hratio
+
+/-- **Theorem 19 with the cut edges, adjacency array** (Proposition 14 after the shore). -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (m : ℕ)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hm : ∀ x, (G x).edges.card = m) (hn : 2 ≤ n) {τ : ℝ}
+    (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+      SolvesWithErrorOn A
+        (min (⌊8192 * (1 + 40 * Real.sqrt ((n : ℝ) * (2 * m + 1)))⌋₊
+          + sparsArrayBudget n m (1 / 100) (1 / 16) + arrayBudget n m (2 * ⌊100 * τ * n⌋₊)
+          + ⌊286720 * Real.sqrt (m * n * τ)⌋₊) (n + 2 * m))
+        (fun x => arrayRead code (G x) (nb x))
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧ o.2.2 = cutEdges (G x) o.2.1)
+        (1 / 4) :=
+  theorem_19_array_edges G nb code dec hdec m hnb hm hn hτ hratio
+
+/-- **Reading the adjacency matrix**: the canonical answer with `n(n − 1)/2` queries, no error. -/
+example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Pair n) C (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+      ComputesWithErrorOn A (n.choose 2) (fun x => matrixRead code (G x))
+        (fun x => canonAnswer (G x)) 0 :=
+  readAll_matrix G code dec hdec
+
+/-- **Reading the adjacency array**: the canonical answer with `n + 2m` queries, no error, for every
+valid neighbour order. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (m : ℕ)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hm : ∀ x, (G x).edges.card = m) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+      ComputesWithErrorOn A (n + 2 * m) (fun x => arrayRead code (G x) (nb x))
+        (fun x => canonAnswer (G x)) 0 :=
+  readAll_array G nb code dec hdec m hnb hm
+
+end Theorem19

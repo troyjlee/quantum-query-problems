@@ -17,6 +17,12 @@ quotient shore with its cut weight, the one-block case separately. Status (2026-
 bounded enumeration (Theorem 11) without a logarithmic factor at constant error, from the library's
 prediction-tree dual (`Upper/Enumeration.lean`); Proposition 14, LearnContraction, the extreme
 weights and FindMinStar in both models (`Upper/LearnMatrix.lean`, `Upper/LearnArray.lean`).
+Status (2026-11-20): U4's MC7 is done: MC3's preservation inclusions (every non-star minimum-cut
+shore of `G` is in `T_H`, `T_H ⊆ nearCuts G (1/10)`, crossing edges under refinement, lifting a
+quotient shore with its cut weight; `Upper/Template.lean`), Theorem 17 for any oracle and Theorem 19
+in both models, for the value with a shore and with its cut edges, with the read-all caps
+(`Upper/Compose.lean`, `Upper/ReadAll.lean`, `Upper/Main.lean`). MC8's upper bounds for the paper's
+additive oracles remain.
 
 Formalize the query upper bounds of Theorem 19 and Proposition 14, and the lower
 bounds of Theorem 29 and Corollary 31, in Simon Apers and Troy Lee, *Quantum
@@ -502,6 +508,19 @@ minimum-cut application takes its constant-accuracy corollary.
 
 ### U4 Corrected template and final upper bounds
 
+Status (2026-11-20): MC7 done, MC8 open. `Upper/Template.lean` defines line 5 (`tmplCuts`,
+`tmplPart`, threshold `1 + 3/100`) and lines 7–8 (`tmplOut`: the least cut of the learned crossing
+edges over the shores respecting `P`, compared with the star) and proves them correct
+(`theorem_17_exact`). `Upper.theorem_17` composes FindMinStar, the U3 sparsifier and
+LearnContraction for any oracle (error `3/16`, `Upper.solves_seq`); `Upper.theorem_19_matrix`,
+`Upper.theorem_19_array` and their `_edges` forms (Proposition 14 after the shore) have error `1/4`
+within `min(budget of Algorithm 6, read-all cap)`, caps `binom(n,2)` and `n + 2m`
+(`Upper.readAll_matrix`, `Upper.readAll_array`, exact). Decisions: `τ` is a public bound on the
+ratio of positive weights, so neither FindMaxWeight nor normalization is used (Lemma 2 is applied
+with the largest weight `τa`); each subroutine has error `1/16`; the statements are for `n ≥ 2`; no
+closed polylogarithmic envelope is derived (as for U3). Open (MC8): the upper bounds for the paper's
+additive oracles.
+
 Formalize Theorem 17 using the following corrected threshold:
 
 ```text
@@ -616,12 +635,11 @@ placing the whole sparsifier in one file.
 | MC7 | Compiled Theorem 19 and edge-output bounds, including normalization and error accounting. | MC3, MC4, MC6 |
 | MC8 | Public oracle-model corollaries, full checks, correspondence, and README integration. | MC2, MC7 |
 
-MC2 is complete, and so is MC3's contraction lemma; MC3's preservation inclusions remain (see the
-status above). MC4 is complete. MC5 and MC6 are complete
+MC2, MC3 and MC4 are complete. MC5 and MC6 are complete
 (U3 above): the canonical forest packing is learned quantumly, the weighted all-cuts sampling
 theorem is proved, and the constant-accuracy sparsifier has explicit query budgets in both models.
-MC7 (Theorem 19) is next. A conditional template at MC3/MC4 is an intermediate result, not
-completion of Theorem 19.
+MC7 is complete (U4 above): Theorem 17 and Theorem 19 in both models, with the edge outputs and the
+read-all caps, unconditionally. MC8 remains for the upper bounds of the paper's additive oracles.
 
 ## Verification and completion criteria
 

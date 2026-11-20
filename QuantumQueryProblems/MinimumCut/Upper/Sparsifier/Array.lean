@@ -1,5 +1,6 @@
 import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Main
 import QuantumQueryProblems.MinimumCut.Upper.LearnArray
+import QuantumQueryProblems.MinimumCut.Upper.Compose
 import QuantumQueryProblems.MinimumCut.Oracle
 import QuantumQueryComplexity.Quantum.IndexCopy
 import QuantumQueryComplexity.Quantum.AdaptiveRun
@@ -51,66 +52,10 @@ sparsifier on `2m` slots with error `δ/2`. -/
 noncomputable def sparsArrayBudget (n m : ℕ) (ε δ : ℝ) : ℕ :=
   4 * degConf δ * enumBudget n (2 * m) + sparsBudget (2 * m) n ε (δ / 2)
 
-/-! ## Measurements: the valid mass through a finite set of outcomes -/
+/-! ## Measurements
 
-/-- The valid outcomes of a finite set `R`, weighted by their probabilities, are the basis states
-that read into `R` with a valid output. -/
-private lemma sum_ite_qProb {H O O' : Type} [Fintype H] [DecidableEq O] (rd : H → O)
-    (f : O → O') (G : O' → Prop) [DecidablePred G] (ψ : H → ℂ) (R : Finset O) :
-    ∑ o ∈ R, (if G (f o) then qProb rd ψ o else 0) =
-      ∑ h, if rd h ∈ R then (if G (f (rd h)) then Complex.normSq (ψ h) else 0) else 0 := by
-  simp only [qProb]
-  rw [show (∑ o ∈ R, if G (f o) then ∑ h, (if rd h = o then Complex.normSq (ψ h) else 0) else 0)
-      = ∑ o ∈ R, ∑ h, if rd h = o then (if G (f o) then Complex.normSq (ψ h) else 0) else 0 from
-    Finset.sum_congr rfl fun o _ => by by_cases hg : G (f o) <;> simp [hg]]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun h _ => ?_
-  rw [Finset.sum_ite_eq]
-
-/-- Any finite set of outcomes carries at most the valid mass. -/
-private lemma sum_ite_qProb_le {H O O' : Type} [Fintype H] [DecidableEq O] (rd : H → O)
-    (f : O → O') (G : O' → Prop) [DecidablePred G] (ψ : H → ℂ) (R : Finset O) :
-    ∑ o ∈ R, (if G (f o) then qProb rd ψ o else 0) ≤ goodProb (fun h => f (rd h)) G ψ := by
-  classical
-  rw [sum_ite_qProb, goodProb_eq_sum_ite]
-  refine Finset.sum_le_sum fun h _ => ?_
-  split_ifs <;> simp [Complex.normSq_nonneg]
-
-/-- The set of outcomes the readout can announce carries all of the valid mass. -/
-private lemma goodProb_eq_sum_image {H O : Type} [Fintype H] [DecidableEq O] (rd : H → O)
-    (G : O → Prop) [DecidablePred G] (ψ : H → ℂ) :
-    goodProb rd G ψ = ∑ o ∈ univ.image rd, (if G o then qProb rd ψ o else 0) := by
-  classical
-  have h := sum_ite_qProb rd id G ψ (univ.image rd)
-  simp only [id] at h
-  rw [h, goodProb_eq_sum_ite]
-  refine Finset.sum_congr rfl fun h _ => ?_
-  rw [ite_eq_left (Finset.mem_image_of_mem rd (Finset.mem_univ h))]
-
-/-- A weaker relation has at least the valid mass. -/
-private lemma goodProb_mono {H O : Type} [Fintype H] (rd : H → O) {G₁ G₂ : O → Prop}
-    [DecidablePred G₁] [DecidablePred G₂] (hG : ∀ o, G₁ o → G₂ o) (ψ : H → ℂ) :
-    goodProb rd G₁ ψ ≤ goodProb rd G₂ ψ := by
-  classical
-  rw [goodProb_eq_sum_ite, goodProb_eq_sum_ite]
-  refine Finset.sum_le_sum fun h _ => ?_
-  by_cases h1 : G₁ (rd h)
-  · simp [h1, hG _ h1]
-  · by_cases h2 : G₂ (rd h) <;> simp [h1, h2, Complex.normSq_nonneg]
-
-/-- A common factor of the valid terms. -/
-private lemma sum_ite_mul_left {α : Type} (R : Finset α) (p : α → Prop) [DecidablePred p]
-    (a : ℝ) (f : α → ℝ) :
-    ∑ y ∈ R, (if p y then a * f y else 0) = a * ∑ y ∈ R, (if p y then f y else 0) := by
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun y _ => ?_
-  split_ifs <;> simp
-
-/-- An algorithm realizes its own outcome law. -/
-private lemma realizes_of_alg {ι σ O W Y : Type} [Fintype ι] [DecidableEq ι] [Fintype σ]
-    [DecidableEq σ] [Fintype W] [DecidableEq W] [Fintype Y] [DecidableEq O] (read : Y → ι → σ)
-    (A : QAlg ι σ O W) (q : ℕ) : Realizes read q (fun y o => A.prob (read y) q o) :=
-  ⟨W, inferInstance, inferInstance, A, fun _ _ => rfl⟩
+The measurement helpers (`sum_ite_qProb_le`, `goodProb_eq_sum_image`, `goodProb_mono`,
+`sum_ite_mul_left`, `realizes_of_alg`) are shared, in `Upper/Compose.lean`. -/
 
 /-- `2^{−s} ≤ δ/2` for the confidence `s = degConf δ`. -/
 private lemma half_pow_degConf_le {δ : ℝ} (hδ : 0 < δ) : (1 / 2 : ℝ) ^ degConf δ ≤ δ / 2 := by
@@ -135,12 +80,13 @@ private lemma deg_le (G : WGraph (Fin n)) (v : Fin n) : G.deg v ≤ n :=
 
 /-! ## The slot table -/
 
-/-- The slots `(v, i)`, `i < d v`, of the degrees `d`. -/
-private def slotsOf (d : Fin n → ℕ) : Finset (Fin n × Fin n) :=
+/-- **The slots of the degrees `d`**: the positions `(v, i)` with `i < d v` (shared with the
+read-all algorithm of `Upper/ReadAll.lean`). -/
+def slotsOf (d : Fin n → ℕ) : Finset (Fin n × Fin n) :=
   univ.filter fun p => (p.2 : ℕ) < d p.1
 
 /-- There are `∑ v, d v` slots when every `d v ≤ n`. -/
-private lemma card_slotsOf {d : Fin n → ℕ} (hd : ∀ v, d v ≤ n) :
+theorem card_slotsOf {d : Fin n → ℕ} (hd : ∀ v, d v ≤ n) :
     (slotsOf d).card = ∑ v, d v := by
   unfold slotsOf
   rw [Finset.card_filter, Fintype.sum_prod_type]
