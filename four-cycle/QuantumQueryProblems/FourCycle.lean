@@ -26,8 +26,9 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   (`QuantumQueryProblems.FourCycle.Lower.detection_lower`), also for graphs on two public parts
   of sizes `N/2` and `N - N/2` promised to have at most one four-cycle
   (`QuantumQueryProblems.FourCycle.Lower.unique_bipartite_detection_lower`); the value-oracle
-  versions (`_std`) have `2·10⁴⁸`. The plan is `four-cycle/FORMALIZATION_PLAN.md`, the
-  correspondence with the paper `four-cycle/PAPER_CORRESPONDENCE.md`. The proof: the rectangle
+  versions (`_std`) give `N^{19/18}/(2·10⁴⁸) ≤ t`. The plan is
+  `four-cycle/FORMALIZATION_PLAN.md`, the correspondence with the paper
+  `four-cycle/PAPER_CORRESPONDENCE.md`. The proof: the rectangle
   combinatorics (`Lower.Rectangles`); the rectangle-free and planted laws, the planting bound and
   the five-point local comparison map (`Lower.Distributions`, `Lower.LocalComparison`); the
   degree tail, the interaction counts and the star estimates (block) and (move)

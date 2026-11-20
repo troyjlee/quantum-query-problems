@@ -26,7 +26,7 @@ or `ComputesWithErrorOn` for the value oracle, at error `1/3`).
   unordered adjacency model (`adjRead`: the bit at `s(u, v)` is `1` iff `uv` is an edge; diagonal
   pairs read `0`), with the same convention as the triangle endpoint. Every XOR decider correct
   on every graph makes `t ≥ N^{19/18}/10⁴⁸` queries for `N ≥ 10⁴⁵`.
-* The value-oracle versions (`_std`) have denominator `2·10⁴⁸`, via `QAlg.simToXor`.
+* The value-oracle versions (`_std`) give `N^{19/18}/(2·10⁴⁸) ≤ t`, via `QAlg.simToXor`.
 
 A four-cycle is four distinct vertices with the four cyclic edges present; chords are allowed
 (`HasFourCycle`). The distributions, the hidden rectangle label and the analytic hypotheses of
@@ -38,10 +38,11 @@ milestones 2–5 do not appear in the statements.
    Milestone 6 turns it into a finder with `672t` value queries that outputs the rectangle with
    probability at least `49/4096` on every input with exactly one rectangle
    (`maskedFinder_successProbOn`). Every input in the support of the planted mixture `posMix` has
-   exactly one rectangle, so the finder's average success is at least `49/4096`, and the planted
-   finding bound of milestone 5 at value-oracle cost `2·672t + 4` (`finding_bound_params_std`)
-   gives `7/64 ≤ (1344t + 4)√K n^{-19/18}` for `n ≥ 10⁶`, with `K = finalConst qbK₁ qbK₂` and
-   `√K ≤ 5·10⁴²` (`sqrt_finalConst_le`).
+   exactly one rectangle, so the finder's average success is at least `49/4096`. The planted
+   finding bound of milestone 5 for value-oracle algorithms (`finding_bound_params_std`), applied
+   to the finder at `q = 672t` value queries, has the factor `2q + 4 = 1344t + 4` (XOR simulation
+   of the value oracle, plus the four verifier queries), so `7/64 ≤ (1344t + 4)√K n^{-19/18}` for
+   `n ≥ 10⁶`, with `K = finalConst qbK₁ qbK₂` and `√K ≤ 5·10⁴²` (`sqrt_finalConst_le`).
 2. *The public bipartition.* With `n = N / 2 ≤ m = N - N / 2`, a square input is embedded as the
    cross-edge bits on `Fin n × Fin m` whose columns `j ≥ n` are known zeros (`padIdx`); for odd
    `N` this leaves one isolated vertex. The rectangles of the padded input are the widened
