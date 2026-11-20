@@ -35,6 +35,8 @@ import QuantumQueryProblems.WeldedTrees.Good.ClassLocal
 import QuantumQueryProblems.WeldedTrees.Good.ExactQuery
 import QuantumQueryProblems.WeldedTrees.Lower.Assembly
 import QuantumQueryProblems.WeldedTrees.Lower.Main
+import QuantumQueryProblems.WeldedTrees.WordSim
+import QuantumQueryProblems.WeldedTrees.Lower.OracleModels
 
 /-!
 # Welded trees
@@ -112,4 +114,7 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   constant success and the worst case (statements of milestone WT0), each derived from a version
   with an explicit constant (milestone WT8). The endpoints are restated in full in
   `Test/WeldedTreesEndpoints.lean`.
+* Other oracle models (`WordSim`, generic; `Lower/OracleModels`): value queries simulated by
+  word-XOR queries; Theorem 1.1 and the query bounds for the value oracle on the label table and
+  for the adjacency-list oracle, with explicit constants (milestone WT9).
 -/
