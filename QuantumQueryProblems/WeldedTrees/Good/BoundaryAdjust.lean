@@ -103,23 +103,6 @@ theorem exists_forall_mem_near {E : Type*} [NormedAddCommGroup E] [InnerProductS
         horth, ← sq, ← sq]
       linarith
 
-/-- Vectors with disjoint supports are orthogonal. -/
-private theorem l410_inner_eq_zero_of_disjoint {Y : Type*} [Fintype Y] {u v : EuclideanSpace ℂ Y}
-    (h : ∀ y, u y = 0 ∨ v y = 0) : ⟪u, v⟫_ℂ = 0 := by
-  rw [PiLp.inner_apply]
-  refine Finset.sum_eq_zero fun y _ => ?_
-  rcases h y with h | h <;> simp [h]
-
-/-- Pythagoras for a family of vectors supported on the fibers of a key function. -/
-theorem norm_sum_sq_of_supportedOn_fiber {Y K : Type*} [Fintype Y] [Fintype K] (κ : Y → K)
-    (v : K → EuclideanSpace ℂ Y) (hv : ∀ k y, v k y ≠ 0 → κ y = k) :
-    ‖∑ k, v k‖ ^ 2 = ∑ k, ‖v k‖ ^ 2 := by
-  refine Operator.norm_sum_sq_eq_sum_norm_sq_of_inner_eq_zero v fun i k hik =>
-    l410_inner_eq_zero_of_disjoint fun y => ?_
-  by_contra h
-  rw [not_or] at h
-  exact hik ((hv i y h.1).symm.trans (hv k y h.2))
-
 end
 
 /-! From worker L410. -/
@@ -2511,29 +2494,6 @@ variable {n ℓ m : ℕ} {X : Type} [Fintype X]
 
 /-! ### Lifting to databases -/
 
-/-- An element of `⨆_F dbMap_H(coefSub ℓ H B F X)` is `∑_F dbMap_H ζ_F` with
-`ζ_F ∈ coefSub ℓ H B F X`. -/
-private theorem l410_exists_sum_of_mem_iSup {H : AbsForest n m} {B : Finset (Pt n)}
-    {v : EuclideanSpace ℂ (X × DbReg (regSize n ℓ))}
-    (hv : v ∈ ⨆ F, (coefSub ℓ H B F X).map (dbMap ℓ H X : _ →ₗ[ℂ] _)) :
-    ∃ ζ : Finset (Fin m) → EuclideanSpace ℂ ((Fin m → Pt n) × X),
-      (∀ F, ζ F ∈ coefSub ℓ H B F X) ∧ v = ∑ F, dbMap ℓ H X (ζ F) := by
-  refine Submodule.iSup_induction _ (motive := fun v => ∃ ζ : Finset (Fin m) →
-      EuclideanSpace ℂ ((Fin m → Pt n) × X), (∀ F, ζ F ∈ coefSub ℓ H B F X) ∧
-        v = ∑ F, dbMap ℓ H X (ζ F)) hv (fun F₀ w hw => ?_) ?_ fun w₁ w₂ h₁ h₂ => ?_
-  · obtain ⟨ξ, hξ, rfl⟩ := hw
-    refine ⟨fun F => if F = F₀ then ξ else 0, fun F => ?_, ?_⟩
-    · dsimp only
-      split_ifs with h
-      · exact h ▸ hξ
-      · exact zero_mem _
-    · rw [Finset.sum_eq_single F₀ (fun F _ hF => by simp [hF]) (by simp)]
-      simp
-  · exact ⟨0, fun _ => zero_mem _, by simp⟩
-  · obtain ⟨ζ₁, hζ₁, rfl⟩ := h₁
-    obtain ⟨ζ₂, hζ₂, rfl⟩ := h₂
-    exact ⟨ζ₁ + ζ₂, fun F => add_mem (hζ₁ F) (hζ₂ F), by simp [Finset.sum_add_distrib]⟩
-
 /-- **[WT26, proof of Lemma 4.10], one shape** (bounded lifting, Lemma 4.5, and
 Observation 4.2): if every coefficient vector of `H` for `B₁` is within `δ ‖ξ‖²` (squared) of the
 coefficient vectors for `B₂`, then the part of a good vector for `B₁` on the databases of `H` is
@@ -2547,7 +2507,7 @@ theorem exists_near_shape (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n
     ∃ φ ∈ goodSpaceW X ℓ B₂ t,
       ‖diagProj (fun p : X × DbReg (regSize n ℓ) => ShapeOf ℓ H p.2) ψ - φ‖ ^ 2 ≤
         2 * δ * ‖diagProj (fun p : X × DbReg (regSize n ℓ) => ShapeOf ℓ H p.2) ψ‖ ^ 2 := by
-  obtain ⟨ζ, hζ, hψζ⟩ := l410_exists_sum_of_mem_iSup (diagProj_shapeOf_mem_iSup_coefSub H hψ)
+  obtain ⟨ζ, hζ, hψζ⟩ := exists_sum_dbMap_of_mem_iSup (diagProj_shapeOf_mem_iSup_coefSub H hψ)
   obtain ⟨η, hη, hsum, hnorm⟩ := exists_aut_symm_coef H B₁ hζ
   choose ξ hξmem hξinj hξnorm _ using fun F => lemma_4_5_lift hn hℓ2 hℓn hB₁ H hm hm' F (hη F)
   have hξS : ∀ F, ξ F ∈ coefSub ℓ H B₁ F X := fun F => (Submodule.mem_inf.mp (hξmem F)).1

@@ -9,14 +9,20 @@ import QuantumQueryProblems.WeldedTrees.Good.ClassLocal
 (`Compressed.lemma_3_8`) the two differ, on states with at most `t` records, by
 `pC^{inv}_{lab} (∑_b T_b) pC^{inv}_{lab}` up to `30/N`, where the class-local terms
 `T_b = Compressed.Tdiff n W b` are self-adjoint, act inside the mutually orthogonal ranges of the
-`Π^{src}_b`, change the number of records by at most `3`, have norm at most `16/√|E_b|` on states
-with few records, and have matrix entries that depend on the rest of the database only through
-the labels used outside the class. To bound `[Π^{good}, ∑_b T_b]` by the orthogonal-operator
-commutator bound (Lemma 2.3, `Operator.norm_commutator_sum_le`), each `T_b` of a small class is
-compared with a good projector it commutes with: the one for the enlarged boundary
-`B_b = V_bd ∪ V_class(b)` (`classBd`), which `T_b` preserves (Lemma 4.11) and which is close to
-the standard one (Lemma 4.10). Large classes, among them every class with an endpoint in `V_weld`,
-are handled by `‖T_b‖ = O(|E_b|^{−1/2})` alone.
+`Π^{src}_b`, change the number of records by at most `3`, satisfy `‖T_b ψ‖ ≤ (16/√|E_b|) ‖ψ‖` on
+states `ψ` with at most `r` records when `4 (r + 4) ≤ |E_b|` (`Compressed.norm_Tdiff_le`), and
+have matrix entries that depend on the rest of the database only through the labels used outside
+the class. The proof works with the truncations `T^{≤r}_b = Π_{≤r} T_b Π_{≤r}` (`truncTdiff`),
+where `Π_{≤r}` projects onto the databases with at most `r` records: they are again self-adjoint
+and mutually orthogonal, and have operator norm at most `16/√|E_b|` when `4 (r + 4) ≤ |E_b|`
+(`norm_truncTdiff_le`). To bound `[Π^{good}_r, ∑_b T^{≤r}_b]` by the orthogonal-operator
+commutator bound (Lemma 2.3, `Operator.norm_commutator_sum_le`), each `T^{≤r}_b` of a small class
+is compared with a good projector it commutes with: the one for the enlarged boundary
+`B_b = V_bd ∪ V_class(b)` (`classBd`). By Lemma 4.11, `T_b` maps `G_r(B_b)` into `G_{r+3}(B_b)`,
+so `T^{≤r}_b` (not `T_b` itself) commutes with `Π^{good}_r(B_b)`
+(`commute_diagProj_size_conj_goodProjW`); by Lemma 4.10, `Π^{good}_r(B_b)` is close to the
+standard `Π^{good}_r`. Large classes, among them every class with an endpoint in `V_weld`, are
+handled by `‖T^{≤r}_b‖ ≤ 16/√|E_b|` alone.
 
 Throughout, `Π^{good}_t(B) ⊗ 1` is `goodProjW X ℓ B t` (WT4) for a finite algorithm register `X`,
 and `Π^{good}_t = goodProjW (QB n W) ℓ (bdPts n ℓ) t` as in `Good/Preservation`. With `N = 2^n`,
@@ -45,40 +51,49 @@ record count `t' ≤ t + 7`, as the norm bound of `T_b` needs) and `32 (t + 7) |
 for a small class, `64 t' |E_b| ≤ N`, (56) holds for `B_b`: `16 t' |B_b| ≤ 16 t' |V_bd| +
 32 t' |E_b| ≤ N`). (49) gives it at every `t ≤ 6q`.
 
-**Constants.** Lemma 4.10, following [WT26]: per recorded component `i` with `m_i` vertices,
-`ε_i = 8 m_i |R|/N` (Lemma 4.3, `8/N` per point), the coefficient projectors satisfy
+**Constants.** Lemma 4.10, the calculation of [WT26]: per recorded component `i` with `m_i`
+vertices, `ε_i = 8 m_i |R|/N` (Lemma 4.3, `8/N` per point), the coefficient projectors satisfy
 `‖P_i − P'_i‖ ≤ 4 √ε_i`; over the forest `‖P − P'‖² ≤ ∑_i 16 ε_i ≤ 256 t |R|/N`; Lemma 2.2 with
 the lifting constant `√2` of Lemma 4.5 and Observation 4.2 give `16 √2 √(t |R|/N)`, below
-`128 √(t |R|/N)`. The two coefficient spaces are compared inside the sector of a fixed `B`-pattern
-`F`: a `(B ∪ R)`-pattern sector is cut down to its intersection with it (on a joint cell both
-densities are the same reference weight over constant event masses), the pattern sectors are summed
-before bounded lifting and before passing to automorphism-invariant vectors (Observation 4.2).
+`128 √(t |R|/N)`. The formal proof, described under Proofs below, orders the steps differently
+(each pattern is lifted separately, and the lifts are summed before the coefficient spaces are
+compared) and uses a cruder per-component constant; it obtains `√2048 √(t |R|/N)`.
 Proposition 4.12: Theorem 4.9 gives `40000 η_t`; Lemma 3.8 gives `30/N ≤ η_t`. The local terms are
 truncated at `r = t + 4` records (`pC^{inv}_{lab}` raises `t` to `t + 1`, the `T_b` to `r`, the
-second `pC^{inv}_{lab}` to `r + 1 ≤ t + 6`): `T = ∑_b Π_{≤r} T_b Π_{≤r}` has `‖T‖ ≤ 4` (Lemma 2.1,
-`‖T_b‖ ≤ 16/√|E_b| ≤ 4`), so Lemma 4.7 at `t` and at `r` gives
+second `pC^{inv}_{lab}` to `r + 1 ≤ t + 6`): `T = ∑_b T^{≤r}_b` has `‖T‖ ≤ 4` (Lemma 2.1,
+`‖T^{≤r}_b‖ ≤ 16/√|E_b| ≤ 4`, as `4 (r + 4) ≤ |E_b|`), so Lemma 4.7 at `t` and at `r` gives
 `8 ‖T‖ (√(t/M) + √(r/M)) ≤ 64 √((t + 4)/M) ≤ η_t`. For the commutator, call `b` small if
 `64 r |E_b| ≤ N`: then `V_class(b) ∩ V_weld = ∅` (classes at the weld have `|E_b| ≥ N/4`,
 `card_edgeSet_of_weldPts`, `card_edgeSet_weld`, and `r ≥ 4`), `|V_class(b)| ≤ 2 |E_b|`, and
-`‖T_b‖ ‖Π^{good}_r − Π^{good}_r(B_b)‖ ≤ (16/√|E_b|) · 128 √(2 r |E_b|/N) ≤ 2897 √(r/N)`; for a large
-class `‖T_b‖ ≤ 16/√|E_b| ≤ 128 √(r/N)`. With `6 (ℓ + 1) ≤ 6n` classes, Lemma 2.3 gives
-`‖[Π^{good}_r, T]‖ ≤ 2 · 2897 √(6n r/N) ≤ 28400 η_t` (`r ≤ 4 (t + 1)`), and the total is below
-`(40000 + 28400 + 1 + 1) η_t < 10⁵ η_t`. `ExactSmall` leaves margin up to `t + 7` records, so the
-paper's truncation at `t + 6` also fits.
+`‖T^{≤r}_b‖ ‖Π^{good}_r − Π^{good}_r(B_b)‖ ≤ (16/√|E_b|) · 128 √(2 r |E_b|/N) ≤ 2897 √(r/N)`;
+for a large class `‖T^{≤r}_b‖ ≤ 16/√|E_b| ≤ 128 √(r/N)`. With `6 (ℓ + 1) ≤ 6n` classes,
+Lemma 2.3 gives `‖[Π^{good}_r, T]‖ ≤ 2 · 2897 √(6n r/N) ≤ 28400 η_t` (`r ≤ 4 (t + 1)`), and the
+total is below `(40000 + 28400 + 1 + 1) η_t < 10⁵ η_t`. `ExactSmall` leaves margin up to `t + 7`
+records, so the paper's truncation at `t + 6` also fits.
 
 ## Proofs
 
-Lemma 4.10 (`norm_goodProjW_sub_union_le`, `Good/BoundaryAdjust`): good vectors are split by shape,
-symmetrized and lifted (Lemma 4.5); on the coefficient level, for a forest with `m` vertices,
-`‖ξ − η‖² ≤ 512 m |R|/N ‖ξ‖²` in both directions, from the per-component estimate `64 ε_c`
-(`ε_c = 8 |U_c| |R|/N`; the cases `F ∩ U_c ≠ ∅`, an indicator cut with Lemma 4.3, and
-`F ∩ U_c = ∅`, the space `K` with `Π₀`, `Π₁`, (70) and (71)) and the quadrature bound
-`‖(1 − P₁ ⋯ P_k) x‖² ≤ ∑ ‖(1 − P_i) x‖²` for the one-component constraint spaces, which commute.
-The constant obtained is `√2048 < 46`. Lemma 4.11 (`Tdiff_mem_goodSpaceW_of_classPts_subset`,
-`Good/ClassLocal`): by locality, `T_b` acts on a canonical good vector for `B ⊇ V_class(b)` through
-class-local replacements (`classRepl`); removing the class-local part and inserting another one
-(`classRepl_goodVec_mem`) map canonical good vectors to multiples of canonical good vectors, by
-restricting or enlarging the description (acyclicity from the depth of tree edges).
+Lemma 4.10 (`norm_goodProjW_sub_union_le`, `Good/BoundaryAdjust`), in four steps, each in both
+directions. (1) One component `c` (`exists_near_bdCompSpace_union` and `_of_union`): the
+constraint spaces of `c` for `B` and `B ∪ R` are compared inside the sector of each fixed
+`B`-pattern `F`, where a `(B ∪ R)`-pattern sector is cut down to its intersection with it (on a
+joint cell both densities are the same reference weight over constant event masses); the squared
+distance is at most `64 ε_c ‖ξ‖²`, `ε_c = 8 |U_c| |R|/N` (the cases `F ∩ U_c ≠ ∅`, an indicator
+cut with Lemma 4.3, and `F ∩ U_c = ∅`, the space `K` with `Π₀`, `Π₁`, (70) and (71)). (2) One
+forest with `m` vertices (`exists_near_iSup_coefSub`): the quadrature bound
+`‖(1 − P₁ ⋯ P_k) x‖² ≤ ∑ ‖(1 − P_i) x‖²` for the one-component constraint spaces, which commute,
+gives `‖ξ − η‖² ≤ 512 m |R|/N ‖ξ‖²`. (3) One shape `H` (`exists_near_shape`): the part of a good
+vector on the databases of `H` is `∑_F dbMap_H ζ_F` over the `B`-patterns `F`; it is symmetrized
+over `Aut(H)` (Observation 4.2), Lemma 4.5 lifts each pattern term separately, the lifts (with
+disjoint supports) are summed, the sum is compared by (2), and the result is mapped back to the
+databases, at the cost of the factor `2` of Lemma 4.5. (4) The shapes are orthogonal
+(`exists_near_goodSpaceW`, `m ≤ 2t`), and the two directional distances bound the difference of
+the projectors (`norm_starProjection_sub_le_of_near`). The constant obtained is `√2048 < 46`.
+Lemma 4.11 (`Tdiff_mem_goodSpaceW_of_classPts_subset`, `Good/ClassLocal`): by locality, `T_b`
+acts on a canonical good vector for `B ⊇ V_class(b)` through class-local replacements
+(`classRepl`); removing the class-local part and inserting another one (`classRepl_goodVec_mem`)
+map canonical good vectors to multiples of canonical good vectors, by restricting or enlarging the
+description (acyclicity from the depth of tree edges).
 Proposition 4.12: the operator chain above with the truncated local terms `truncTdiff`
 (`‖∑_b truncTdiff‖ ≤ 4` by Lemma 2.1); the proof bounds the commutator by `40000 η_t` with a
 cruder per-class bound, for a total of at most `80002 η_t`.

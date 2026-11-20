@@ -437,8 +437,8 @@ theorem diagProj_shapeOf_mem_iSup_coefSub {B : Finset (Pt n)} {t : ℕ} (H : Abs
   exact hle hψ
 
 /-- An element of `⨆_F dbMap_H(coefSub ℓ H B F X)` is `∑_F dbMap_H ζ_F` with
-`ζ_F ∈ coefSub ℓ H B F X`. -/
-private theorem transfer_exists_sum {H : AbsForest n m} {B : Finset (Pt n)}
+`ζ_F ∈ coefSub ℓ H B F X` (used by both lifting arguments, here and in `Good/BoundaryAdjust`). -/
+theorem exists_sum_dbMap_of_mem_iSup {H : AbsForest n m} {B : Finset (Pt n)}
     {v : EuclideanSpace ℂ (X × DbReg (regSize n ℓ))}
     (hv : v ∈ ⨆ F, (coefSub ℓ H B F X).map (dbMap ℓ H X : _ →ₗ[ℂ] _)) :
     ∃ ζ : Finset (Fin m) → EuclideanSpace ℂ ((Fin m → Pt n) × X),
@@ -464,8 +464,9 @@ private theorem transfer_exists_sum {H : AbsForest n m} {B : Finset (Pt n)}
     exact ⟨ζ₁ + ζ₂, fun F => Submodule.add_mem _ (hζ₁ F) (hζ₂ F),
       by simp [Finset.sum_add_distrib]⟩
 
-/-- Pythagoras for vectors with disjoint supports, indexed by a key function. -/
-private theorem transfer_norm_sq_sum {Y K : Type*} [Fintype Y] [Fintype K] (κ : Y → K)
+/-- Pythagoras for a family of vectors supported on the fibers of a key function: if `v k` vanishes
+off `κ⁻¹(k)`, then `‖∑_k v k‖² = ∑_k ‖v k‖²`. -/
+theorem norm_sum_sq_of_supportedOn_fiber {Y K : Type*} [Fintype Y] [Fintype K] (κ : Y → K)
     (v : K → EuclideanSpace ℂ Y) (hv : ∀ k y, v k y ≠ 0 → κ y = k) :
     ‖∑ k, v k‖ ^ 2 = ∑ k, ‖v k‖ ^ 2 := by
   have hz : ∀ k y, k ≠ κ y → v k y = 0 := fun k y hk => by
@@ -580,7 +581,7 @@ theorem exists_aut_symm_coef (H : AbsForest n m) (B : Finset (Pt n))
       obtain ⟨F, -, hF⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
       exact (hsuppF F ϕ x hF).1
     rw [← map_sum, observation_4_2 H η hsupp hinv, hη_def,
-      transfer_norm_sq_sum (fun p : (Fin m → Pt n) × X => bdSet B p.1)
+      norm_sum_sq_of_supportedOn_fiber (fun p : (Fin m → Pt n) × X => bdSet B p.1)
         (fun F => injProj n m X (sym F)) fun F p hp => (hsuppF F p.1 p.2 hp).2]
 
 end
@@ -695,7 +696,7 @@ theorem exists_coef_repr (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n 
         ∑ F, dbMap ℓ H X (injProj n m X (weightMap (condDist ℓ H (bdPts n ℓ) F) X (f F))) ∧
       ((aut H).card : ℝ) * ∑ F, ‖weightMap (condDist ℓ H (bdPts n ℓ) F) X (f F)‖ ^ 2 ≤
         2 * ‖diagProj (fun p : X × DbReg (regSize n ℓ) => ShapeOf ℓ H p.2) ψ‖ ^ 2 := by
-  obtain ⟨ζ, hζ, hψζ⟩ := transfer_exists_sum (diagProj_shapeOf_mem_iSup_coefSub H hψ)
+  obtain ⟨ζ, hζ, hψζ⟩ := exists_sum_dbMap_of_mem_iSup (diagProj_shapeOf_mem_iSup_coefSub H hψ)
   obtain ⟨η, hη, hsum, hnorm⟩ := exists_aut_symm_coef H (bdPts n ℓ) hζ
   have hB : IsBdSet n ℓ (bdPts n ℓ) := isBdSet_bdPts (by omega) hℓ2
   choose ξ hξmem hξinj hξnorm _huniq using
