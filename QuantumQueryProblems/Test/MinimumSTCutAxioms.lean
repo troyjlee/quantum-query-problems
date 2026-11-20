@@ -49,7 +49,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.RatioBands,
     QuantumQueryProblems.MinimumSTCut.Upper.BandCoverage,
     QuantumQueryProblems.MinimumSTCut.Upper.PhysicalMarks,
-    QuantumQueryProblems.MinimumSTCut.Upper.BankUpdate]
+    QuantumQueryProblems.MinimumSTCut.Upper.BankUpdate,
+    QuantumQueryProblems.MinimumSTCut.Upper.PhysicalEnergy]
   pins [
     QuantumQueryProblems.MinimumSTCut.stMinCut,
     QuantumQueryProblems.MinimumSTCut.exists_isMinSTShore,
@@ -123,4 +124,6 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.acquireKeep_spec,
     QuantumQueryProblems.MinimumSTCut.Upper.successful_physical_band_no_overflow,
     QuantumQueryProblems.MinimumSTCut.Upper.mergeBank_exact,
-    QuantumQueryProblems.MinimumSTCut.Upper.coveredBefore_merge_buckets]
+    QuantumQueryProblems.MinimumSTCut.Upper.coveredBefore_merge_buckets,
+    QuantumQueryProblems.MinimumSTCut.Upper.paddedSlotEnergy_eq_keptBucketEdges,
+    QuantumQueryProblems.MinimumSTCut.Upper.physicalLayerData_good]
