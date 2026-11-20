@@ -1252,6 +1252,11 @@ example (G : WGraph V) (o : ℚ × Finset V × Finset (Sym2 V)) :
     IsMinCutAnswerEdges G o = (o.1 = minCut G ∧ IsMinShore G o.2.1 ∧ o.2.2 = cutEdges G o.2.1) :=
   rfl
 
+/-- The edges of a minimum cut are the edges of an `α`-approximate minimum cut, `α ≥ 1`. -/
+example (G : WGraph V) {o : ℚ × Finset V × Finset (Sym2 V)} (h : IsMinCutAnswerEdges G o) {α : ℝ}
+    (hα : 1 ≤ α) : ∃ S, IsApproxMinShore G α S ∧ cutEdges G S = o.2.2 :=
+  h.isApproxCutEdges hα
+
 /-- The family and the partition of line 5, with the corrected threshold `1 + 3/100`. -/
 example (c : Finset V → ℚ) :
     tmplCuts c = univ.filter fun S => IsNonStar S ∧ c S ≤ (1 + 3 / 100) * shoreMin c := rfl
@@ -1316,6 +1321,39 @@ example (G : WGraph V) (hV : 2 ≤ Fintype.card V) :
 end Exact
 
 variable {n : ℕ} {C : Type} [Fintype C] [DecidableEq C] {X : Type} [Fintype X]
+
+/-- **Sequential composition**: solve `R₁` with error `ε₁` in `q₁` queries, then, chosen by the
+output `o`, an algorithm succeeding with probability `≥ 1 − ε₂` on every input `x` with `R₁ x o`, in
+`q₂` queries; the pair satisfies `R₂` with error `ε₁ + ε₂` in `q₁ + q₂` queries. -/
+example {ι σ O O' : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] [DecidableEq O]
+    [DecidableEq O'] {read : X → ι → σ} {q₁ q₂ : ℕ} {ε₁ ε₂ : ℝ} {R₁ : X → O → Prop}
+    [∀ x, DecidablePred (R₁ x)] {R₂ : X → O × O' → Prop} [∀ x, DecidablePred (R₂ x)]
+    (h₁ : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ O W),
+      SolvesWithErrorOn A q₁ read R₁ ε₁)
+    (h₂ : ∀ o, ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ O' W),
+      ∀ x, R₁ x o → 1 - ε₂ ≤ goodProb A.readout (fun o' => R₂ x (o, o')) (A.state (read x) q₂))
+    (hε₂ : 0 ≤ ε₂) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (O × O') W),
+      SolvesWithErrorOn A (q₁ + q₂) read R₂ (ε₁ + ε₂) :=
+  solves_seq h₁ h₂ hε₂
+
+/-- **The cut edges after the shore**: a minimum-cut answer with error `ε`, then an edge lister for
+every minimum-cut shore with error `ε₄`, gives the answer with its cut edges with error
+`ε + ε₄`. -/
+example {ι σ V : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] [Fintype V]
+    [DecidableEq V] {read : X → ι → σ} {G : X → WGraph V} {q q₄ : ℕ} {ε ε₄ : ℝ}
+    (h : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (ℚ × Finset V) W),
+      SolvesWithErrorOn A q read (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) ε)
+    (h₄ : ∀ S : Finset V, ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg ι σ (Finset (Sym2 V)) W),
+      ∀ x, IsMinShore (G x) S → 1 - ε₄ ≤ A.prob (read x) q₄ (cutEdges (G x) S))
+    (hε₄ : 0 ≤ ε₄) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg ι σ (ℚ × Finset V × Finset (Sym2 V)) W),
+      SolvesWithErrorOn A (q + q₄) read
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧ o.2.2 = cutEdges (G x) o.2.1)
+        (ε + ε₄) :=
+  solves_append_cutEdges h h₄ hε₄
 
 /-- **Theorem 17, the exact part**: correct subroutine outputs give `λ(G)` and a minimum-cut
 shore. -/
@@ -1418,6 +1456,25 @@ example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (d
         (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧ o.2.2 = cutEdges (G x) o.2.1)
         (1 / 4) :=
   theorem_19_array_edges G nb code dec hdec m hnb hm hn hτ hratio
+
+/-- **The edgeless adjacency array** (`m = 0`): the value, a shore and its (empty) cut, with no
+query and no error. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C)
+    (hm : ∀ x, (G x).edges.card = 0) (hn : 2 ≤ n) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+      SolvesWithErrorOn A 0 (fun x => arrayRead code (G x) (nb x))
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧ o.2.2 = cutEdges (G x) o.2.1)
+        0 :=
+  theorem_19_array_edges_zero G nb code hm hn
+
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C)
+    (hm : ∀ x, (G x).edges.card = 0) (hn : 2 ≤ n) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (ℚ × Finset (Fin n)) W),
+      SolvesWithErrorOn A 0 (fun x => arrayRead code (G x) (nb x))
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) 0 :=
+  theorem_19_array_zero G nb code hm hn
 
 /-- **Reading the adjacency matrix**: the canonical answer with `n(n − 1)/2` queries, no error. -/
 example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)

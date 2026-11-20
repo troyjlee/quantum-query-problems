@@ -32,10 +32,13 @@ Simon Apers and Troy Lee, *Quantum complexity of minimum cut* [AL], Algorithm 6,
   Algorithm 6 (`mcBudgetMatrix n τ`, `mcBudgetArray n m τ`, plus Proposition 14 for the edges) and
   the read-all caps `n(n − 1)/2` and `n + 2m` (`Upper/ReadAll.lean`). The array bounds hold for
   every valid neighbour order and a public number `m` of edges.
+* **The edgeless array** (`theorem_19_array_zero`, `theorem_19_array_edges_zero`): for `m = 0` the
+  answer `(0, {0}, ∅)` is correct, with no query. The budgets above are positive for every `m`, so
+  this case is needed for the `Õ(√(mnτ))` bound at `m = 0`.
 
-The budgets are explicit; they are `Õ(n^{3/2} √τ)` and `Õ(√(mnτ))` by the explicit forms of
-their parts (`sparsBudget_le`, `enumBudget`, `arrayBudget`); no closed polylogarithmic envelope is
-derived.
+The budgets are explicit; they are `Õ(n^{3/2} √τ)` and, for `m ≥ 1`, `Õ(√(mnτ))` by the explicit
+forms of their parts (`sparsBudget_le`, `enumBudget`, `arrayBudget`); no closed polylogarithmic
+envelope is derived.
 -/
 
 namespace QuantumQueryProblems.MinimumCut.Upper
@@ -306,5 +309,52 @@ theorem theorem_19_array_edges (G : X → WGraph (Fin n)) (nb : X → NbrTable n
   · rw [min_eq_right hb]
     exact solves_readAll (by rwa [Fintype.card_fin]) (readAll_array G nb code dec hdec m hnb hm)
       (by norm_num)
+
+/-! ## The edgeless array -/
+
+/-- On an edgeless graph with at least two vertices, `(0, {0}, ∅)` is a correct answer. -/
+private lemma isMinCutAnswerEdges_edgeless {G : WGraph (Fin n)} (hm : G.edges.card = 0)
+    (hn : 2 ≤ n) : IsMinCutAnswerEdges G (0, {⟨0, by omega⟩}, ∅) := by
+  have he : G.edges = ∅ := card_eq_zero.1 hm
+  have hw : ∀ u v, G.w u v = 0 := fun u v => le_antisymm (not_lt.1 fun h => by
+    have : s(u, v) ∈ G.edges := by simp [WGraph.edges, h]
+    rw [he] at this
+    exact notMem_empty _ this) (G.nonneg u v)
+  have hc : ∀ S, cutWeight G S = 0 := fun S => by simp [cutWeight, hw]
+  have hshore : IsShore ({⟨0, by omega⟩} : Finset (Fin n)) :=
+    ⟨singleton_nonempty _, ⟨⟨1, by omega⟩, by simp [Fin.ext_iff]⟩⟩
+  have hmin : IsMinShore G {⟨0, by omega⟩} := ⟨hshore, fun T _ => by rw [hc, hc]⟩
+  refine ⟨?_, hmin, ?_⟩
+  · change (0 : ℚ) = minCut G
+    rw [← ((isMinShore_iff G _).1 hmin).2, hc]
+  · change ∅ = cutEdges G {⟨0, by omega⟩}
+    simp [cutEdges, he]
+
+/-- **Theorem 19 with the cut edges, the edgeless adjacency array**: for `m = 0` and `n ≥ 2`, the
+value `0`, the shore `{0}` and no cut edge, with no query and no error. -/
+theorem theorem_19_array_edges_zero (G : X → WGraph (Fin n)) (nb : X → NbrTable n)
+    (code : ℚ → C) (hm : ∀ x, (G x).edges.card = 0) (hn : 2 ≤ n) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+      SolvesWithErrorOn A 0 (fun x => arrayRead code (G x) (nb x))
+        (fun x o => IsMinCutAnswerEdges (G x) o) 0 := by
+  have h := computesWithErrorOn_const (fun x => arrayRead code (G x) (nb x))
+    ((0 : ℚ), ({⟨0, by omega⟩} : Finset (Fin n)), (∅ : Finset (Sym2 (Fin n))))
+    (f := fun _ => ((0 : ℚ), ({⟨0, by omega⟩} : Finset (Fin n)), (∅ : Finset (Sym2 (Fin n)))))
+    (fun _ => rfl) le_rfl
+  exact ⟨Unit, inferInstance, inferInstance, _, solves_postcomp (solvesWithErrorOn_eq_iff.2 h) id
+    (Good' := fun x o => IsMinCutAnswerEdges (G x) o) fun x o ho => by
+      rw [id, ho]
+      exact isMinCutAnswerEdges_edgeless (hm x) hn⟩
+
+/-- **Theorem 19, the edgeless adjacency array**: for `m = 0` and `n ≥ 2`, the value `0` and the
+shore `{0}`, with no query and no error. -/
+theorem theorem_19_array_zero (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C)
+    (hm : ∀ x, (G x).edges.card = 0) (hn : 2 ≤ n) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (ℚ × Finset (Fin n)) W),
+      SolvesWithErrorOn A 0 (fun x => arrayRead code (G x) (nb x))
+        (fun x o => IsMinCutAnswer (G x) o) 0 :=
+  solves_forget_edges (theorem_19_array_edges_zero G nb code hm hn)
 
 end QuantumQueryProblems.MinimumCut.Upper

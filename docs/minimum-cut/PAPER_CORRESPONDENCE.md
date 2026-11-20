@@ -163,8 +163,8 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 | Algorithm 6, line 5, and Theorem 17: `T = {X : \|X\|, \|X̄\| ≥ 2, w_H(Δ(X)) ≤ (1 + ε)λ(H)}`, `P = atoms(T)` | `shoreMin`, `tmplCuts` (threshold `1 + 3/100`), `tmplPart`; `Upper.mem_tmplCuts_of_isMinShore`, `Upper.tmplCuts_subset_nearCuts` (`T ⊆ nearCuts G (1/10)`), `Upper.crossingEdges_atoms_subset`, `Upper.card_crossingEdges_tmplPart_le` (at most `⌊100τn⌋` crossing edges) | Change of statement (threshold `1 + 3ε`; see below) |
 | Algorithm 6, lines 7–8: `λ(G')`, the comparison with the star, the lifted shore | `listCut`, `respShores`, `argMinOn`, `tmplOut`; `Upper.listCut_crossingEdges`, `Upper.tmplOut_correct` | Change of proof (the shores of `G'` as the shores respecting `P`; see below) |
 | Theorem 17 | `Upper.theorem_17_exact` (correct subroutine outputs give `λ(G)` and a minimum-cut shore); `Upper.solves_seq`; `Upper.theorem_17` (any oracle; error `1/16` per subroutine, `3/16` in all; the sum of the budgets) | Change of statement (no FindMaxWeight, error `1/16` per subroutine, `n ≥ 2`; see below); change of proof (see below) |
-| Theorem 19, the value and the shores, `Õ(n^{3/2}√τ)` matrix and `Õ(√(mnτ))` array queries, success `3/4` | `IsMinCutAnswer`; `Upper.mcBudgetMatrix`, `Upper.mcBudgetArray`; `Upper.theorem_19_matrix` (`min(mcBudgetMatrix n τ, binom(n,2))`, error `1/4`), `Upper.theorem_19_array` (`min(mcBudgetArray n m τ, n + 2m)`, error `1/4`, `m` public) | Change of statement (explicit budgets and read-all caps, `τ` public, `n ≥ 2`; see below); change of proof (no normalization; see below) |
-| Theorem 19 and Proposition 14, the cut edges of a minimum cut | `IsMinCutAnswerEdges`, `IsMinCutAnswerEdges.isApproxCutEdges`; `Upper.solves_append_cutEdges`; `Upper.theorem_19_matrix_edges` (adds `⌊57344 n√(nτ)⌋`), `Upper.theorem_19_array_edges` (adds `⌊286720 √(mnτ)⌋`) | Change of statement (as for Theorem 19) |
+| Theorem 19, the value and the shores, `Õ(n^{3/2}√τ)` matrix and `Õ(√(mnτ))` array queries, success `3/4` | `IsMinCutAnswer`; `Upper.mcBudgetMatrix`, `Upper.mcBudgetArray`; `Upper.theorem_19_matrix` (`min(mcBudgetMatrix n τ, binom(n,2))`, error `1/4`), `Upper.theorem_19_array` (`min(mcBudgetArray n m τ, n + 2m)`, error `1/4`, `m` public; `Õ(√(mnτ))` for `m ≥ 1`), `Upper.theorem_19_array_zero` (`m = 0`: no query, no error) | Change of statement (explicit budgets and read-all caps, `τ` public, `n ≥ 2`; see below); change of proof (no normalization; see below) |
+| Theorem 19 and Proposition 14, the cut edges of a minimum cut | `IsMinCutAnswerEdges`, `IsMinCutAnswerEdges.isApproxCutEdges`; `Upper.solves_append_cutEdges`; `Upper.theorem_19_matrix_edges` (adds `⌊57344 n√(nτ)⌋`), `Upper.theorem_19_array_edges` (adds `⌊286720 √(mnτ)⌋`), `Upper.theorem_19_array_edges_zero` (`m = 0`: no query, no error) | Change of statement (as for Theorem 19) |
 | Lemma 18, the trivial cases (`τ ≥ n`, `m < n`): read the whole input | `canonAnswer`, `canonAnswer_spec`; `Upper.readAll_matrix` (`binom(n,2)` queries, no error), `Upper.readAll_array` (`n + 2m` queries, no error) | Change of proof (see below) |
 
 ## Changes of statement
@@ -216,11 +216,11 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 - **Upper bounds on finite promise families.** Each upper bound is stated for an arbitrary finite
   family `X` of inputs (graphs `G x` on `Fin n`, with valid neighbour tables and a public number
   `m` of edges in the array model). It gives one algorithm on a finite workspace with a fixed
-  number of queries and error at most `1/16` on every `x ∈ X` (Theorem 19: `1/4`). The budget depends only on `n`,
-  `m`, `τ` and the caps, not on `X`, the alphabet or the code, so taking `X` to be all graphs whose
-  weights satisfy `dec (code w) = w`, with the other promises of the theorem, gives one algorithm
-  for all of them. The algorithm knows a
-  decoder `dec` with `dec (code w) = w` for every weight of every input.
+  number of queries and error at most `1/16` on every `x ∈ X` (Theorem 17: `3/16`; Theorem 19:
+  `1/4`). The budget depends only on `n`, `m`, `τ` and the caps, not on `X`, the alphabet or the
+  code, so taking `X` to be all graphs whose weights satisfy `dec (code w) = w`, with the other
+  promises of the theorem, gives one algorithm for all of them. The algorithm knows a decoder
+  `dec` with `dec (code w) = w` for every weight of every input.
 - **Theorem 11, stronger.** The marked positions are returned with their letters, the marking is
   any predicate of position and letter, and the cost at constant error has no logarithmic
   factor: `⌊8192(1 + 8√(N(t+1)))⌋` queries at error `1/16` against the paper's `Õ(√(tN))` at
@@ -246,22 +246,29 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   (`IsSparsifierRecs`), so a non-star minimum cut is in `T` (`(1 + ε)² ≤ 1 + 3ε`;
   `Upper.mem_tmplCuts_of_isMinShore`), and every `X ∈ T` has
   `w(Δ(X)) ≤ (1 + ε)²(1 + 3ε)λ(G) ≤ λ(G) + d/10` (`Upper.tmplCuts_subset_nearCuts`). Lemma 2 with
-  `η = 1/10` then bounds the crossing edges of `P` by `68τn/(9/10)² < 100τn`.
-- **Theorems 17 and 19: the subroutines and the error.** `τ` is a public bound on the ratio of
-  positive weights, as in Proposition 14, so the cap `⌊100τn⌋` of LearnContraction is public and
-  Algorithm 6 runs without FindMaxWeight (line 2) and Theorem 19 without normalizing the weights.
-  Each subroutine errs with probability at most `1/16` (the paper: `1/20`, four subroutines), so
-  Algorithm 6 errs with probability at most `3/16`, and `1/4` with Proposition 14 for the cut
-  edges. The results are stated for `n ≥ 2`; with fewer vertices there is no shore.
+  `η = 1/10` then bounds the crossing edges of `P` by `68τn/(9/10)² ≤ 100τn` (as
+  `68/(9/10)² < 100`), applied with the weight bound `τa`, `a` the least positive weight (every
+  weight is at most `τa`, which need not be the largest weight).
+- **Theorems 17 and 19: the subroutines and the error.** The printed Algorithm 6 makes five calls,
+  each with error `1/20`: FindMinStar, FindMaxWeight, Cut-Sparsifier and LearnContraction query
+  `G`, and LearnCutAtoms (line 5) reads `H`. Here `τ` is a public bound on the ratio of positive
+  weights, as in Proposition 14, so the cap `⌊100τn⌋` of LearnContraction is public: Algorithm 6
+  runs without FindMaxWeight (line 2) and Theorem 19 without normalizing the weights. The atoms of
+  line 5 are computed exactly from `H` (`tmplPart`), with no error. The three remaining calls err
+  with probability at most `1/16` each, so Algorithm 6 errs with probability at most `3/16`, and
+  `1/4` with Proposition 14 for the cut edges. The results are stated for `n ≥ 2`; with fewer
+  vertices there is no shore.
 - **Theorem 19: explicit budgets and read-all caps.** The bound is the smaller of the budget of
   Algorithm 6 and the read-all cap. In the matrix,
   `mcBudgetMatrix n τ = ⌊8192(1 + 48(n − 1)√n)⌋ + sparsBudget(binom(n,2), n, 1/100, 1/16) +
   enumBudget(binom(n,2), ⌊100τn⌋)` and the cap is `binom(n,2)`; in the array,
   `mcBudgetArray n m τ = ⌊8192(1 + 40√(n(2m + 1)))⌋ + sparsArrayBudget(n, m, 1/100, 1/16) +
-  arrayBudget(n, m, 2⌊100τn⌋)` and the cap is `n + 2m`. These budgets are `Õ(n^{3/2}√τ)` and
-  `Õ(√(mnτ))` by the explicit forms of their parts (`sparsBudget_le`), but no closed
-  polylogarithmic envelope is derived. The caps replace the trivial cases of Lemma 18 (`τ ≥ n`, and
-  `m < n` in the array).
+  arrayBudget(n, m, 2⌊100τn⌋)` and the cap is `n + 2m`. These budgets are `Õ(n^{3/2}√τ)` and, for
+  `m ≥ 1`, `Õ(√(mnτ))` by the explicit forms of their parts (`sparsBudget_le`), but no closed
+  polylogarithmic envelope is derived. Both array budgets are positive for every `m`; for the
+  edgeless case `m = 0`, `Upper.theorem_19_array_zero` and `Upper.theorem_19_array_edges_zero`
+  return `(0, {0})` (and no edge) with no query, as the plan specifies. The caps replace the
+  trivial cases of Lemma 18 (`τ ≥ n`, and `m < n` in the array).
 - **Lemma 28 for `k ≤ N/2`.** The paper states it for every `k`; it fails at `k = N`, where the
   support is known without queries. The range `k ≤ N/2` is the one Theorem 29 uses.
 - **The hard graph.** The vertex set is `Fin (7b)` with the paper's labels shifted to start at

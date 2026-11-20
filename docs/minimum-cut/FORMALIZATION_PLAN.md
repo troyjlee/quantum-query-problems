@@ -517,7 +517,9 @@ LearnContraction for any oracle (error `3/16`, `Upper.solves_seq`); `Upper.theor
 within `min(budget of Algorithm 6, read-all cap)`, caps `binom(n,2)` and `n + 2m`
 (`Upper.readAll_matrix`, `Upper.readAll_array`, exact). Decisions: `τ` is a public bound on the
 ratio of positive weights, so neither FindMaxWeight nor normalization is used (Lemma 2 is applied
-with the largest weight `τa`); each subroutine has error `1/16`; the statements are for `n ≥ 2`; no
+with the weight bound `τa`, `a` the least positive weight); each subroutine has error `1/16`; for
+`m = 0` the array answer `(0, {0})` costs no query (`Upper.theorem_19_array_zero`,
+`Upper.theorem_19_array_edges_zero`); the statements are for `n ≥ 2`; no
 closed polylogarithmic envelope is derived (as for U3). Open (MC8): the upper bounds for the paper's
 additive oracles.
 
