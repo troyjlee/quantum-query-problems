@@ -13,10 +13,11 @@ Small cases that the definitions of [WT26, Sections 2–3] must get right, as th
 `2n + 1 = 5` bits, structural vertices `0, …, 13` (the tree `T₁` is `0, …, 6` with root `0`, the
 tree `T₂` is `7, …, 13` with root `7`, and both have leaves at heap indices `3, …, 6`), and `ℓ = 0`:
 the permuted classes are then the three weld classes and the three classes of parent edges of the
-leaves of `T₁` (column `n`), and the fixtures use the identity on the tree classes. The checks of
-the model are evaluated by the kernel (`decide +kernel`), so they test the definitions themselves;
-the database checks use the database lemmas, and the completion state of `{0 ↦ 1}` is computed
-coordinate by coordinate.
+leaves of `T₁` (column `n`), and the fixtures use the identity on the tree classes. Most finite
+graph, walk and verifier checks are evaluated by the kernel (`decide +kernel`), so they test the
+definitions themselves; the mass and validity examples apply `Dsing_mass` and
+`isWeldedTrees_of_mass_pos` to the checked fixtures, the database checks use the database lemmas,
+and the completion state of `{0 ↦ 1}` is computed coordinate by coordinate.
 
 * Addresses: a missing color, a label that is not a vertex, and an address above `M` are three
   different cases of the oracle.

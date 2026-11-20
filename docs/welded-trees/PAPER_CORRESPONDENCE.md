@@ -350,7 +350,7 @@ All under `QuantumQueryProblems/WeldedTrees/`, by milestone of the
 | §4.5, `ℓ = ⌊2n/3⌋` gives `N_ℓ = Θ(N^{1/3})`, `ε_ℓ = Θ(N^{−2/3})` | `bound_4_1_le_bound_1_1` (`q/N_ℓ + q² ε_ℓ + n q³/N ≤ 3 (q/2^{n/3} + n q³/N)`, every `n ≥ 1`) | Explicit constant |
 | §4.5, "constant success probability requires `Ω((N/(n + 1))^{1/3})` queries" (arithmetic) | `queries_ge_of_two_thirds_le` (`2/3 ≤ C (q/2^{n/3} + n q³/N)` and `3C ≥ 1` give `q ≥ (2^n/(n + 1))^{1/3}/(3C)`) | Explicit constant |
 
-### Other oracle models (not in the paper)
+### Other oracle models and their exact simulations
 
 | [WT26] | Lean | Class |
 | --- | --- | --- |
@@ -735,9 +735,13 @@ Section 3 assumes `n` even, and each theorem carries only what its proof uses: `
 `isWeldedTrees_of_mass_pos`, `verAccept_of_isColoredWalk`, `longAccept_of_isWalk`,
 `Compressed.longAccept_le` and the locality statements (where it is unused); `1 ≤ n` for
 `card_edgeSet_weld`; nothing for the rest. The endpoints of Section 4 assume `16 ≤ n` and
-`2 ≤ ℓ ≤ n − 4` (only the existential ones assume `n` even), which imply these range conditions;
-the size conditions on the number of records or queries (`Compressed.lemma_3_8`,
-`Compressed.theorem_3_12`, `Compressed.longAccept_le`) come from (49) inside the proof.
+`2 ≤ ℓ ≤ n − 4` (only the existential ones assume `n` even), which imply these range conditions.
+The size conditions on the number of records or queries come from inside the proofs: those of
+`Compressed.lemma_3_8` and `Compressed.theorem_3_12` from (49) in the proof of the colored bound
+(when (49) fails, the bound is at least `1`); the condition `4(4q + 5) ≤ M` of
+`Compressed.longAccept_le` is tested directly in the proof of the label-only bound
+(`theorem_4_1_labels_explicit`; it can hold while (49) fails, for example at `n = 16`, `ℓ = 2`,
+`q = 1`), and when it fails, (49) fails too and the colored bound is at least `1`.
 
 ### §3.1 an instance `G_n`: validity as a predicate on neighbor functions
 
@@ -894,8 +898,10 @@ is that of the permutation registers, so `I_P` is the package's product isometry
 The paper's five calls write `v = σ_label⁻¹(l)` and `f = σ_b^{±1}(e)` into `Z` (`⊥` encoded by `0`,
 valid values by nonzero strings), XOR `σ_label(w)` into the answer and uncompute; at `l = 0` the
 inverse-label calls are skipped and `v = 0`; otherwise, at `v = 0`, the middle computation is skipped
-and only `v` is uncomputed; `f = ⊥` skips the forward call, `w = v` XORs `l` directly, and `w = 0` does nothing. Here `Compressed.ZReg n` has two
-words of `2n + 2` bits, a value `x` being written as the binary expansion of `x + 1`
+and only `v` is uncomputed; if an edge-permutation query returns `f = ⊥`, the forward call is
+skipped (for an unpermuted edge no edge-permutation query is made: the template gives the neighbor
+directly, and the forward call is made when it is needed); `w = v` XORs `l` directly, and `w = 0`
+does nothing. Here `Compressed.ZReg n` has two words of `2n + 2` bits, a value `x` being written as the binary expansion of `x + 1`
 (`Compressed.zEnc`), so the zero word is `⊥`; `Compressed.decV` (which gives `v = 0` at `l = 0`),
 `Compressed.decF` and `Compressed.nbZ` decode; `Compressed.instrInv`, `Compressed.instrEdge` and
 `Compressed.instrFor` are the instructions of the coherently controlled calls,
@@ -925,7 +931,8 @@ sectors the projectors agree.
 The paper states that self-adjoint `T_b^{diff}` exist that change the record count by at most `3`
 and satisfy `T_b^{diff} = Π^{src}_b T_b^{diff} Π^{src}_b`; its proof takes
 `T_b^{diff} = I_Z† P^{inv}_{lab} Δ_b P^{inv}_{lab} I_Z`. It first replaces the exact label calls
-by ordinary ones (the error `Err_lab = O(1/N)`), which gives (44), and then sets
+by ordinary ones (the error `Err_lab = O(1/N)`), then removes the two inner inverse-label
+compressions after the XORs (Proposition 2.6, on the sector `v ≠ 0`), which gives (44), and sets
 `Δ_b = Π^{work}_b (cpÔ_edge cpO^{for}_{lab} cpÔ_edge − pC′_{v,α} P_edge cpO^{for}_{lab} P_edge pC′_{v,α}) Π^{work}_b`:
 the exact edge calls and the ordinary ones, minus their inner compressions, around the ordinary
 forward-label call. Here `Compressed.Tdiff b = I_Z† ∘ P^{inv} ∘ Compressed.deltaOp b ∘ P^{inv} ∘ I_Z`
@@ -1073,8 +1080,7 @@ description vanish (`goodVec_eq_zero`, under `∀ ϕ, refWeight ℓ H ϕ = 0`). 
 pattern `F` is impossible, `condDist ℓ H B F` is `0` but `refDist` need not be (for a one-vertex
 forest at height `2`, `B = ∅` and `F = {0}`: `refDist = 1/16` and `condDist = 0` at every
 assignment), and the coefficient space of that pattern is `0` (`coefSub_eq_bot`, under
-`∀ ϕ, condDist ℓ H B F ϕ = 0`). The paper leaves these cases undefined; a default distribution
-there could produce a nonzero good vector.
+`∀ ϕ, condDist ℓ H B F ϕ = 0`). The paper leaves these cases undefined.
 
 ### §4.1: descriptions
 
@@ -1804,7 +1810,9 @@ truncated at `0` in Lean, which is the paper's for `r ≤ s`).
   paper's existential form for even `n`; and the value-oracle and adjacency-list models (the swap
   query on the basis, `adjOf` on examples), the three simulations and the six endpoints.
 - [`Test/WeldedTreesExamples.lean`](../../QuantumQueryProblems/Test/WeldedTreesExamples.lean):
-  the definitions on small instances, mostly at height `2` and evaluated by the kernel:
+  the definitions on small instances, mostly at height `2`; most graph, walk and verifier checks
+  are evaluated by the kernel, and the mass, validity and database checks apply the corresponding
+  theorems to the checked fixtures:
   - the permuted tree class of column `n` that remains at `ℓ = 0`;
   - addresses: a missing color, a label that is not a vertex, an address above `M`;
   - roots: the entrance label `0`, the exit, the roots' two neighbors, relabeling;
