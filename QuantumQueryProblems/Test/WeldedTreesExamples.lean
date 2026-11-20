@@ -11,9 +11,12 @@ every CI run:
 Small cases that the definitions of [WT26, Sections 2–3] must get right, as the formalization plan
 (§7) asks. Most checks are at height `n = 2`: labels `0, …, 16` (`M = 2^{2n} = 16`), words of
 `2n + 1 = 5` bits, structural vertices `0, …, 13` (the tree `T₁` is `0, …, 6` with root `0`, the
-tree `T₂` is `7, …, 13` with root `7`, and both have leaves at heap indices `3, …, 6`), and `ℓ = 0`
-(the only permuted classes are the weld classes). The checks are evaluated by the kernel
-(`decide +kernel`), so they test the definitions themselves, not lemmas about them.
+tree `T₂` is `7, …, 13` with root `7`, and both have leaves at heap indices `3, …, 6`), and `ℓ = 0`:
+the permuted classes are then the three weld classes and the three classes of parent edges of the
+leaves of `T₁` (column `n`), and the fixtures use the identity on the tree classes. The checks of
+the model are evaluated by the kernel (`decide +kernel`), so they test the definitions themselves;
+the database checks use the database lemmas, and the completion state of `{0 ↦ 1}` is computed
+coordinate by coordinate.
 
 * Addresses: a missing color, a label that is not a vertex, and an address above `M` are three
   different cases of the oracle.
@@ -59,6 +62,11 @@ def cycleInput : WTInput 2 0 := (⟨1, rfl⟩, cyclePerm)
 
 /-- The identity edge permutation, with the labels `7` (the root of `T₂`) and `16` exchanged. -/
 def relabeled : WTInput 2 0 := (⟨Equiv.swap 7 16, by decide⟩, fun _ => 1)
+
+/-- At `ℓ = 0` there is still a permuted tree class: the parent edges of color `0` in column `n`,
+with tails `4` and `5`. -/
+example : edgeSet 2 0 (.inl (0, 0)) = {⟨4, by decide⟩, ⟨5, by decide⟩} := by
+  decide +kernel
 
 /-! ## Addresses: missing colors, labels that are not vertices, addresses above `M` -/
 
@@ -168,16 +176,20 @@ label has exactly two neighbors (here `q = 2`, `m = 5`). -/
 example : VerAccept (nbLabel idInput) 2 [(1, 1), (2, 3), (0, 10), (2, 8), (1, 7)] := by
   decide +kernel
 
-/-- Short outputs, rejected: the last label `10` has three neighbors (`q = 1`, `m = 3`); and a
-step that the oracle does not answer (`q = 0`, `m = 1`). -/
+/-- Short outputs, rejected: at the last label `10` all three colors lead elsewhere (to the two
+neighbors `3` and `8`; the test counts colors, not neighbors) (`q = 1`, `m = 3`); and a step that
+the oracle does not answer, `0 → 7` with color `1` (which leads to `1`), although the output ends at
+the exit, where exactly two colors lead elsewhere (`q = 0`, `m = 1`). -/
 example : ¬ VerAccept (nbLabel idInput) 1 [(1, 1), (2, 3), (0, 10)] ∧
-    ¬ VerAccept (nbLabel idInput) 0 [(0, 1)] := by
+    ¬ VerAccept (nbLabel idInput) 0 [(1, 7)] := by
   decide +kernel
 
-/-- Long outputs (`m > 2q + 1`), accepted: only the first `2q + 1` labels are tested for having a
-neighbor, so the one-sided test accepts this output although it does not reach the exit
+/-- Long outputs (`m > 2q + 1`), accepted: no step is checked and only the first `2q + 1` labels
+are tested for having a neighbor, so the one-sided test accepts these outputs although they do not
+reach the exit; the second has a wrong first step and ends at `16`, which is not a vertex
 (`q = 0`, `m = 2`). -/
-example : VerAccept (nbLabel idInput) 0 [(1, 1), (2, 3)] := by
+example : VerAccept (nbLabel idInput) 0 [(1, 1), (2, 3)] ∧
+    VerAccept (nbLabel idInput) 0 [(2, 1), (0, 16)] := by
   decide +kernel
 
 /-- Long outputs, rejected: the first label `16` is not a vertex. And outputs that are not
@@ -223,6 +235,20 @@ example : (Finset.univ.filter fun π : Equiv.Perm (Fin 3) =>
     PermutationExtensions.Extends (Database.empty : Database 3) π).card = 6 := by
   rw [PermOracle.card_completions]
   simp [Nat.factorial]
+
+/-- The completion state of `{0 ↦ 1}`: the two permutations sending `0` to `1` have amplitude
+`1/√2 = 1/√((3 − 1)!)`, the other four amplitude `0`. -/
+example (π : Equiv.Perm (Fin 3)) :
+    ConsistentState.vector db₁ π = if π 0 = 1 then (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) else 0 := by
+  have he : PermutationExtensions.Extends db₁ π ↔ π 0 = 1 := by
+    simp [PermutationExtensions.Extends, db₁, Database.set, Database.empty]
+  have hs : db₁.size = 1 := by decide
+  rw [ConsistentState.vector_apply, he]
+  simp [ConsistentState.amplitude, hs]
+
+/-- Two permutations of `Fin 3` send `0` to `1`. -/
+example : (Finset.univ.filter fun π : Equiv.Perm (Fin 3) => π 0 = 1).card = 2 := by
+  decide +kernel
 
 /-- Completion states `|T_I⟩` are unit vectors: the amplitude `1/√((s − |I|)!)` normalizes the
 uniform superposition over the completions. -/

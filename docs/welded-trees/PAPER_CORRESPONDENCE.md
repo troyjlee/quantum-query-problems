@@ -25,9 +25,11 @@ the query bounds for constant success, on average and in the worst case; and ver
 Appendix A and the upper bounds of Section 1 are not formalized (see
 [not formalized](#not-formalized)).
 
-The estimates on compressed permutation oracles that [WT26] imports from [CM26] (the database
-calculus, the isometry `I_s` and the estimate (18)) come from Sunyeop Kim's Lean formalization
-(*Improved Soundness for Compressed Permutation Oracles*, IACR ePrint 2026/2135), vendored at
+[WT26] takes its database notation from [Car26], and from [CM26] the properties (13) of the
+isometry `I_s` (Theorem 4.2 and Lemma 4.10 there), the bound (11) (Lemma 4.9) and the swap-query
+estimate (16) (Proposition 4.8), from which it derives the estimate (18). Here the databases, the
+compression, `I_s` with (13), and (18) itself (proved directly for XOR queries) come from Sunyeop
+Kim's Lean formalization (*Improved Soundness for Compressed Permutation Oracles*, IACR ePrint 2026/2135), vendored at
 [`vendor/kim-cpo/`](../../vendor/kim-cpo/README.md) (upstream commit `5bf7e7a`, ported to this
 toolchain with every change listed in `PORT_CHANGES.md`) and audited by
 [`Test/KimOracleAxioms.lean`](../../QuantumQueryProblems/Test/KimOracleAxioms.lean). The
@@ -245,7 +247,8 @@ All under `QuantumQueryProblems/WeldedTrees/`, by milestone of the
 | (26), `F_σ^{(wt)}`, `O_σ^{(wt)}`, the identity for `l > M` | `nbLabel`, `oracleOf`, `oracleInput`, `nbLabel_nbLabel`, `wordOracleMap`, `wordOracleMat`, `wordOracleMat_mem_unitaryGroup` | Change of statement (a word-XOR input of `QAlg`, the zero word above `M`, idle and blank sectors; see below) |
 | §3.1, `D_prod` | `Dprod` | As in the paper |
 | §3.1, the event `S` (the weld is one cycle) and `D_sing = D_prod \| S` | `WeldRel`, `weldGraph`, `IsSingleCycle`, `Dsing`, `probOf_isSingleCycle_pos`, `Dsing_mass` | Change of statement (connectivity of the weld, positivity proved; see below) |
-| (27)–(28), the final state of `A` and its success probability over `σ` | `wordState`, `wordSuccessProb`, `avgWordSuccessProb` | As in the paper |
+| (27), the final pure state of `A` | `wordState` | As in the paper |
+| (28), the mixed state over `σ`, and the success probability | `wordSuccessProb`, `avgWordSuccessProb`; on the purification `Compressed.avgWordSuccessProb_Dprod` | Change of statement (success of an input-dependent relation is a joint probability; see below) |
 | §3.1, the purification `\|ψ_{A,q}⟩_{AP}` (`P` stores `σ`) | `Compressed.Reg`, `Compressed.regSize`, `Compressed.edgeEquiv`, `Compressed.labelOfPt`, `Compressed.toInput`, `Compressed.toInput_bijective`, `Compressed.owt`, `Compressed.stdRun`, `Compressed.stdRun_apply` | Change of statement (register layout; see below) |
 | Observation 3.3 (`n ≥ 16`): `\|E_b\| ≥ N_ℓ/4` | `card_edgeSet_ge` | As in the paper |
 | §3.2, databases `L : [M] ⇀ [M]` with `L(0) = 0`, `C_b : E_b ⇀ E_b`, `\|C\| = ∑_b \|C_b\|`, `I = (L, C)` | `Compressed.labelInv`, `Compressed.labelVal`, `Compressed.totalSize`, `Compressed.edgeSize` | Change of statement (points `x ↔ x + 1`, edges in tail order; see below) |
@@ -270,7 +273,7 @@ All under `QuantumQueryProblems/WeldedTrees/`, by milestone of the
 | Algorithm 3.9, items 2–4 (candidates with `m ≥ n`, the short and the long test) and footnote 2 | `pathLabels`, `endLabel`, `IsCandidate`, `ShortTest`, `LongTest`, `VerAccept` | Change of statement (candidates need only `m ≥ 1`; see below) |
 | Algorithm 3.9 as a procedure with `O(q)` queries (proof of Theorem 4.1) | `exists_postQuery`, `verifierQueries`, `length_verifierQueries_le`, `exists_verifier` | Change of statement (an algorithm with `7q + 3` queries and the exact acceptance probability; see below) |
 | §3.3 after Algorithm 3.9, successful outputs are accepted | `exitLabel_ne_zero`, `card_filter_nbLabel_exitLabel`, `verAccept_of_isColoredWalk` | As in the paper |
-| §3.3, the recorded graph `Ĝ(I)`, crossings, `Π_Cross` | `Compressed.RecEdge`, `Compressed.recGraph`, `Compressed.HasCrossing`, `Compressed.crossProj` | As in the paper |
+| §3.3, the recorded graph `Ĝ(I)`, crossings, `Π_Cross` | `Compressed.RecEdge`, `Compressed.recGraph`, `Compressed.HasCrossing`, `Compressed.crossProj` | Change of statement (every structural vertex is a vertex; see below) |
 | Algorithm 3.10, `p_cross` | `Compressed.exactRun`, `Compressed.crossProb` | As in the paper |
 | Theorem 3.12, (47) | `Compressed.theorem_3_12`; steps `Compressed.avgWordSuccessProb_Dprod`, `Compressed.holdsP_of_shortAccept`, `Compressed.hasCrossing_of_holdsD`, `Compressed.short_le` | Change of statement (constants `2` and `1200`, error `(2q + 1)/N_ℓ`; see below) |
 | Proof of Theorem 3.12, long outputs: `p^>_{wt} = O(q/N)` | `LongAccept`, `Compressed.avgLongAccept_le`, `Compressed.longAccept_le` | Change of statement (a relaxed test on label lists, exported, `400(2q + 1)/N`; see below) |
@@ -302,15 +305,15 @@ All under `QuantumQueryProblems/WeldedTrees/`, by milestone of the
 | §4.2, the consequences of (49) at the record counts of one query: class sizes `\|E_b\| ≥ 2(t + 1)`, (56) for `V_bd`, the condition of Lemma 4.5, for `m ≤ 2(t + 1)` | `Good.StepSmall`, `Good.StepSmall.mono`, `Good.stepSmall_of_eq49` (`t ≤ 6q + 6`), `Good.stepSmall_succ_of_eq49` (one record ahead); `card_edgeSet_ge` | Explicit constant |
 | (61), `η^step_t` | `Good.etaStep` | As in the paper |
 | Proof of Lemma 4.6, `H₀`, `H₁`, `A(I)`, `J`; projecting `\|g_D⟩` on `H₀` or `H₁` gives `\|g_D⟩` or `0`; query inputs and record counts are orthogonal | `Good.EdgeAbsent`, `Good.EdgePresent`, `Good.EdgeAbsentQ`, `Good.EdgePresentQ`, `Good.edgeJ`, `Good.edgeAbsent_const`, `Good.pinned_outside_mid`, `Good.approx_of_sectors` | As in the paper |
-| Proof of Lemma 4.6, `½ ≤ J†J ≤ 1`, `V = J(J†J)^{−1/2}`, Lemma 2.4 with `κ = 1/2`, and (64) | `Good.norm_starProjection_comp_sub_comp_starProjection_le` (`‖δ‖ ≤ ε`), `Good.norm_comp_polar_sub_comp_polar_le` (`3√2`), `Good.exists_edgeBlock_approx_of_norm_le`, `Good.norm_edgeComp_goodProjW_le_of_estimates` (`12√2 ε`) | Explicit constant |
+| Proof of Lemma 4.6, `½ ≤ J†J ≤ 1` on `H₀` below the record cutoff (`Q₀`, `J₀ = J Q₀`), `V = J₀(J₀†J₀)^{−1/2}`, Lemma 2.4 with `κ = 1/2`, and (64) | `Good.norm_starProjection_comp_sub_comp_starProjection_le` (`‖δ‖ ≤ ε`), `Good.norm_comp_polar_sub_comp_polar_le` (`3√2`), `Good.exists_edgeBlock_approx_of_norm_le`, `Good.norm_edgeComp_goodProjW_le_of_estimates` (`12√2 ε`) | Explicit constant |
 | Proof of Lemma 4.6, the coefficient representation `z = ∑_{ϕ inj} √µ_H f \|ϕ⟩`, `‖f‖²_H ≤ 2‖z‖²` | `Good.exists_shape_decomp`, `Good.exists_coef_repr`, `Good.norm_dbMap_sq_le` | Change of statement (on the database side, with `\|Aut(H)\|`; see below) |
 | (65)–(67) | `Good.RootFixed`, `Good.rootFixed_split` | Change of statement (an existence statement; (67) for every weight; see below) |
 | (63), insertion term | `Good.edge_insert_estimate` (`500 η_t`) | Explicit constant |
 | (68), deletion when `y` stays recorded | `Good.del_keep_shape`, `Good.del_keep_estimate` (`45 η_t`) | Explicit constant |
 | Proof of Lemma 4.6, deletion of an unlabelled leaf `y` (`H⁻ = H − y`, `h(ϕ⁻)`, collisions of `y` with each `v ∈ U⁻`) | `Good.del_leaf_coef`, `Good.del_leaf_shape`, `Good.del_leaf_estimate` (`100 η_t`) | Change of proof (zero-survival placements; see below) |
 | (63), deletion term | `Good.edge_delete_estimate` (`500 η_t`) | Explicit constant |
-| Lemma 4.6, (62) | `Good.lemma_4_6` (`10⁴ η_t` under `StepSmall n ℓ (t + 1)`, which `Good.stepSmall_succ_of_eq49` gives for `t ≤ 6q + 6` under (49)) | Explicit constant |
-| Lemma 4.7 | `Good.lemma_4_7` (`8 √(t/M)` under `StepSmall n ℓ (t + 1)`, so for `t ≤ 6q + 6` under (49) as for Lemma 4.6), `Good.invLabelComp_approx_goodSpaceW` | Explicit constant |
+| Lemma 4.6, (62) | `Good.lemma_4_6` (`10⁴ η_t` under `StepSmall n ℓ (t + 1)`, which `Good.stepSmall_succ_of_eq49` gives for `t ≤ 6q + 6` under (49)) | Change of statement (hypothesis `StepSmall`, explicit constant; see below) |
+| Lemma 4.7 | `Good.lemma_4_7` (`8 √(t/M)` under `StepSmall n ℓ (t + 1)`, so for `t ≤ 6q + 6` under (49) as for Lemma 4.6), `Good.invLabelComp_approx_goodSpaceW` | Change of statement (hypothesis `StepSmall`, explicit constant; see below) |
 | Lemma 4.8 | `Good.lemma_4_8_forLabel`, `Good.lemma_4_8_answer`; `Good.forLabelComp_mem_goodSpaceW`, `Good.answerXor_mem_goodSpaceW`, `Good.relabel_mem_goodSpace`, `Good.addIso_mem_goodSpace`, `Good.removeIso_mem_goodSpace` | Change of statement (without (49), every `t`; see below) |
 | Theorem 4.9 | `Good.theorem_4_9` (`40000 η_t` under `StepSmall n ℓ (t + 6)`), `Good.theorem_4_9_of_eq49` (the range, (49), `t ≤ 6q`) | Explicit constant |
 | §4.3, `V_class(b)` and `B_b = V_bd ∪ V_class(b)` | `Compressed.classPts`, `Good.classBd`, `Good.card_classPts_le_two_mul` (`\|V_class(b)\| ≤ 2\|E_b\|`), `Good.classPts_subset_regionPts_sdiff` | As in the paper |
@@ -328,7 +331,7 @@ All under `QuantumQueryProblems/WeldedTrees/`, by milestone of the
 
 | [WT26] | Lean | Class |
 | --- | --- | --- |
-| Lemma 4.13, `p_{D_sing}(A) = O(p_{D_prod}(A) + n q²/N)` | `lemma_4_13` (`≤ 2 p_{D_prod} + 32 n q²/2^n`, every `n ≥ 2`, every `q`, every acceptance predicate on outputs) | Explicit constant |
+| Lemma 4.13, `p_{D_sing}(A) = O(p_{D_prod}(A) + n q²/N)` for `q ≥ 1` | `lemma_4_13` (`≤ 2 p_{D_prod} + 32 n q²/2^n`, every `n ≥ 2`, every `q` including `0`, every acceptance predicate on outputs) | Change of statement (every `q`, explicit constants; see below) |
 | Proof of Lemma 4.13, `L_η`, `R_η`, `m_η = Θ(N)` | `card_edgeSet_weld` (`N ≤ 2 m_η`); `m_η ≤ N` from `SVert.card_col` | Explicit constant |
 | (73), `Pr[h_η(u) = v \| B] ≤ 1/(r_η − 1)` for single-cycle welds | `SeqCoupling.CondMarginalBound` (hereditary, without division); proved for single-cycle welds by a private theorem of `Lower/SingleCycle` | Change of proof (moves in the weld graph; see below) |
 | Proof of Lemma 4.13, the correction `t^η_B` and the sequential process; `g` follows `D_prod` | `SeqCoupling.Extends`, `SeqCoupling.unrev`, `SeqCoupling.recW`, `SeqCoupling.exists_seqKernel` (a kernel with uniform mixture) | Change of proof (a generic kernel; see below) |
@@ -351,7 +354,7 @@ All under `QuantumQueryProblems/WeldedTrees/`, by milestone of the
 
 | [WT26] | Lean | Class |
 | --- | --- | --- |
-| §1, other oracle models (not stated in the paper): value queries simulated by word-XOR queries | `exists_wordSim` (`2k` word queries per value query that reads `k` words, `0 < k`) | Change of statement (other oracle models; see below) |
+| §1.1 (a lower bound for colors implies one for adjacency lists; not stated as a theorem), other oracle models: value queries simulated by word-XOR queries | `exists_wordSim` (`2k` word queries per value query that reads `k` words, `0 < k`) | Change of statement (other oracle models; see below) |
 | §1, other oracle models: the value oracle on `Label n × Color → Label n` | `value_simulation` (`2` word-XOR queries per value query) | Change of statement (other oracle models; see below) |
 | §1, other oracle models: the adjacency list on `Label n × Fin 3 → Option (Label n)` | `nbrSet`, `adjOf`, `adjPort`, `adjPort_oracleOf`, `adjacency_simulation` (`6` word-XOR queries per query) | Change of statement (other oracle models; see below) |
 | §1, other oracle models: Theorem 1.1, value oracle | `theorem_1_1_value` (`C = 48 · 10¹⁵`) | Change of statement (other oracle models; see below) |
@@ -408,8 +411,10 @@ The outputs of [WT26] carry the edge colors. `theorem_4_1_labels` and
 for algorithms `A : QAlg (Query n) (Word n) (List (Label n)) W`, which output only the labels
 after the entrance, with success `IsWalk (nbLabel σ) 0 p (exitLabel σ)` (consecutive labels
 joined by an edge of some color, no self-loop steps). Forgetting the colors of a colored walk
-gives a walk, so the label-only bound implies the colored one; it is the stronger statement, and
-the reading of Theorem 1.1's "entrance–exit path" used below. The proof (plan, milestones WT3 and
+gives a walk, so a label-only bound implies the colored one with the same constant (the existential
+label-only theorem implies the existential colored one); it is the stronger form, and the reading
+of Theorem 1.1's "entrance–exit path" used below. The explicit colored theorem has the smaller
+constant `10¹²`, and the explicit label-only theorem is derived from it at `7q + 3` queries. The proof (plan, milestones WT3 and
 WT8) never pays for the colors of a long output:
 
 - loop erasure `loopEraseL` (`isWalk_loopEraseL`), then `labelSuccess_le_split`: under every
@@ -562,7 +567,9 @@ eigenvalue has modulus `‖X‖` gives `‖X‖ ≤ ‖[K, U]‖/(2κ^{3/2})`
 **Why.** The paper uses Lemma 2.4 twice: in the proof of Lemma 2.8, which Lean replaces by Kim's
 (18), and in Lemma 4.6, with `Π = Π' = 1` and `κ = 1/2`. The formal Lemma 4.6 (`Good/EdgeBlock`,
 `Good.norm_comp_polar_sub_comp_polar_le`) applies the commutator step to
-`K = J†J + (1 − Q₀)` with `‖S‖ ≤ √2`, that is `K ⪰ 1/2` on the whole space. The general form, with
+`K = J₀†J₀ + (1 − Q₀)` with `‖S‖ ≤ √2`, that is `K ⪰ 1/2` on the whole space; here `Q₀` projects
+onto `H₀` with at most `t` records and `J₀ = J Q₀` (the full `J` vanishes, for instance, on the idle
+query index). The general form, with
 `K` bounded below only on the ranges of `Π`, `Π'`, is not needed.
 
 ### Proposition 2.6, second part: the record as a function
@@ -573,7 +580,8 @@ record `|I(x)⟩` in a subregister of the algorithm register",
 
 **Lean.** `PermOracle.norm_compression_sub_le`: `ζ` on `W × Database s` and a function
 `val : W → Fin s` with `ζ (a, I) ≠ 0 → I(x) = val a ∧ |I| ≤ r`; the same bound, `pC_x` acting on
-the database register. `PermOracle.norm_pC_sub_sq_le_of_lookup` is the squared form without
+the database register, where `s − r` is natural subtraction (truncated at `0`), so the denominator
+is `max(s − r, 0) + 1`: the paper's for `r ≤ s`, and `1` for `r > s`, where the bound still holds. `PermOracle.norm_pC_sub_sq_le_of_lookup` is the squared form without
 workspace (a fixed value `y`), and `PermOracle.norm_compressAt_sub_le` the form on register `j` of
 several (the other registers in the workspace).
 
@@ -726,8 +734,10 @@ Section 3 assumes `n` even, and each theorem carries only what its proof uses: `
 `Compressed.lemma_3_8`; `2 ≤ n` for `nbLabel_nbLabel`, `probOf_isSingleCycle_pos`, `Dsing_mass`,
 `isWeldedTrees_of_mass_pos`, `verAccept_of_isColoredWalk`, `longAccept_of_isWalk`,
 `Compressed.longAccept_le` and the locality statements (where it is unused); `1 ≤ n` for
-`card_edgeSet_weld`; nothing for the rest. The endpoints of Section 4 assume `n` even, `16 ≤ n` and
-`2 ≤ ℓ ≤ n − 4`, which imply all of these.
+`card_edgeSet_weld`; nothing for the rest. The endpoints of Section 4 assume `16 ≤ n` and
+`2 ≤ ℓ ≤ n − 4` (only the existential ones assume `n` even), which imply these range conditions;
+the size conditions on the number of records or queries (`Compressed.lemma_3_8`,
+`Compressed.theorem_3_12`, `Compressed.longAccept_le`) come from (49) inside the proof.
 
 ### §3.1 an instance `G_n`: validity as a predicate on neighbor functions
 
@@ -830,6 +840,19 @@ The idle and blank sectors belong to the library's `QAlg`. An algorithm that nev
 algorithm of the paper's model, and both can be simulated in that model (an address above `M` acts
 as an idle query), so bounds over all `QAlg`s are at least as strong.
 
+### (28): success as a joint probability over input and output
+
+The paper defines the final mixed state `ρ_A = E_σ ρ(|ψ_{A,q}(σ)⟩)` on the algorithm register (28)
+and speaks of the probability that `A` outputs a path. Success of a relation that depends on the
+input (a walk to the exit of the hidden graph) is not a function of `ρ_A`, which forgets `σ`: an
+algorithm outputting a uniform hidden bit and one outputting its complement have the same `ρ_A` but
+succeed with probabilities `1` and `0` at "output = input". Here success is the joint probability:
+`wordSuccessProb A q x Good` is the probability that the readout of `wordState A x q` satisfies
+`Good`, and `avgWordSuccessProb ρ A q read G = ∑_σ ρ(σ) wordSuccessProb A q (read σ) (G σ)`.
+On the purification it is the squared norm of the projection onto the successful pairs (basis state,
+register state) (`Compressed.avgWordSuccessProb_Dprod`), which is how the paper's proofs use it. For
+a fixed output predicate, such as the verifier's acceptance bit, it is measured on `ρ_A`.
+
 ### §3.1 the event `S` and `D_sing`: connectivity of the weld, positivity proved
 
 The paper lets `S` be the event that the weld edges form one cycle and sets `D_sing = D_prod | S`,
@@ -870,8 +893,8 @@ is that of the permutation registers, so `I_P` is the package's product isometry
 
 The paper's five calls write `v = σ_label⁻¹(l)` and `f = σ_b^{±1}(e)` into `Z` (`⊥` encoded by `0`,
 valid values by nonzero strings), XOR `σ_label(w)` into the answer and uncompute; at `l = 0` the
-inverse-label calls are skipped and `v = 0`, at `v = 0` only `v` is uncomputed, `f = ⊥` skips the
-forward call, `w = v` XORs `l` directly, and `w = 0` does nothing. Here `Compressed.ZReg n` has two
+inverse-label calls are skipped and `v = 0`; otherwise, at `v = 0`, the middle computation is skipped
+and only `v` is uncomputed; `f = ⊥` skips the forward call, `w = v` XORs `l` directly, and `w = 0` does nothing. Here `Compressed.ZReg n` has two
 words of `2n + 2` bits, a value `x` being written as the binary expansion of `x + 1`
 (`Compressed.zEnc`), so the zero word is `⊥`; `Compressed.decV` (which gives `v = 0` at `l = 0`),
 `Compressed.decF` and `Compressed.nbZ` decode; `Compressed.instrInv`, `Compressed.instrEdge` and
@@ -890,24 +913,30 @@ is read through `Compressed.queryOf`). `V_class(b)` is `Compressed.classPts b`, 
 points of the tails and template heads of the edges of `E_b`; `Compressed.SameIn b I J`
 (`I_b = J_b`: the same `C_b` and the same label records on `V_class(b)`), `Compressed.SameOut b I J`
 (`I_{¬b} = J_{¬b}`) and `Compressed.outLabels b I` (the labels used by `L` outside `V_class(b)`)
-express the split. On blank answers every component of `cpWT^` and `cpWT` is the identity, so
-`T_b^{diff}` vanishes there; on the paper's sectors the projectors agree.
+express the split. On blank answers `T_b^{diff}` vanishes, since
+`Tdiff b = srcProj b ∘ Tdiff b ∘ srcProj b` (`Compressed.Tdiff_src`) and `srcProj b` asks for a
+nonblank answer. There the answer operator `Compressed.answerXor` is the identity, so the recording
+operators around it cancel in `cpWT`; a single recording operator need not fix a blank answer (the
+inverse-label compression changes a database state at a nonzero queried label). On the paper's
+sectors the projectors agree.
 
 ### Lemma 3.8: the explicit `T_b^{diff}`
 
 The paper states that self-adjoint `T_b^{diff}` exist that change the record count by at most `3`
 and satisfy `T_b^{diff} = Π^{src}_b T_b^{diff} Π^{src}_b`; its proof takes
-`T_b^{diff} = I_Z† P^{inv}_{lab} Δ_b P^{inv}_{lab} I_Z`, with `Δ_b` the difference, on `Π^{work}_b`,
-of the exact and the ordinary edge calls around the forward-label call (exact in the first term).
-Here `Compressed.Tdiff b = I_Z† ∘ P^{inv} ∘ Compressed.deltaOp b ∘ P^{inv} ∘ I_Z` with
-`deltaOp b = Π^{work}_b (exactEdge ∘ ordFor ∘ exactEdge − ordEdge ∘ ordFor ∘ ordEdge) Π^{work}_b`:
-the forward-label call is the ordinary one in both terms (`Compressed.workProj`,
-`Compressed.pinvPerm`). Proved: `T_b^{diff}` is self-adjoint (`Compressed.isSelfAdjoint_Tdiff`),
+`T_b^{diff} = I_Z† P^{inv}_{lab} Δ_b P^{inv}_{lab} I_Z`. It first replaces the exact label calls
+by ordinary ones (the error `Err_lab = O(1/N)`), which gives (44), and then sets
+`Δ_b = Π^{work}_b (cpÔ_edge cpO^{for}_{lab} cpÔ_edge − pC′_{v,α} P_edge cpO^{for}_{lab} P_edge pC′_{v,α}) Π^{work}_b`:
+the exact edge calls and the ordinary ones, minus their inner compressions, around the ordinary
+forward-label call. Here `Compressed.Tdiff b = I_Z† ∘ P^{inv} ∘ Compressed.deltaOp b ∘ P^{inv} ∘ I_Z`
+with `deltaOp b = Π^{work}_b (exactEdge ∘ ordFor ∘ exactEdge − ordEdge ∘ ordFor ∘ ordEdge) Π^{work}_b`
+(`Compressed.workProj`, `Compressed.pinvPerm`). This is the paper's operator: `ordEdge` is
+`pC′_{v,α} P_edge pC′_{v,α}`, and its inner compressions commute with the forward-label call
+(`Compressed.ordFor_edgeCall_comm`) and cancel. Proved: `T_b^{diff}` is self-adjoint (`Compressed.isSelfAdjoint_Tdiff`),
 `Tdiff b = srcProj b ∘ Tdiff b ∘ srcProj b` (`Compressed.Tdiff_src`), `srcProj b ∘ srcProj c = 0` for
 `b ≠ c`, and a state with exactly `r` records is mapped to records in `[r − 3, r + 3]`
-(`Compressed.supportedOn_Tdiff`). Replacing the exact forward-label call by the ordinary one costs
-`8/N`, which goes into the error of (43); keeping the ordinary call in both terms keeps the locality.
-Section 4 (Lemma 4.11) uses this explicit operator.
+(`Compressed.supportedOn_Tdiff`). The replacement of the exact label calls, `8/√M = 8/N` for each,
+belongs to the error of (43), as in the paper. Section 4 (Lemma 4.11) uses this explicit operator.
 
 ### Lemma 3.8, (43): the constant `30` and the hypotheses
 
@@ -921,8 +950,11 @@ class-size hypothesis, since every edge difference is inside a `T_b^{diff}`. `�
 entrance's edges unpermuted, which the paper uses ("at `l = 0` no edges are permuted"); otherwise an
 `O(|E_b|^{−1/2})` term at `l = 0` is covered by no `T_b^{diff}`. `Compressed.bridge_identity` is the
 paper's (45): once the label calls are ordinary and the inner pair of inverse-label compressions is
-removed, the five calls with ordinary edge calls are exactly `cpWT`. These hypotheses follow from the
-endpoint assumptions and are weaker than the paper's.
+removed, the five calls with ordinary edge calls are exactly `cpWT`. The size hypotheses are weaker
+than the paper's. They do not follow from the endpoint assumptions alone (for `n = 16`, `ℓ = 2` and
+`q = 2³⁰ + 1` queries, `4(6(q − 1) + 6) > M`): in the proof of Theorem 4.1 they come from
+`Good.ExactSmall`, which (49) implies (`Good.exactSmall_of_eq49`), in the branch that uses
+Lemma 3.8; when (49) fails, the bound is at least `1` (`one_le_bound_of_not_eq49`).
 
 ### §3.3 the output: walks of any length, colored or label-only
 
@@ -935,8 +967,18 @@ The paper's output is a candidate path `x_path = (z₀, α₁, z₁, …, α_m, 
 `goodProb`, not a readout. Labels may repeat, no length bound is imposed, and `z_i ≠ z_{i−1}`
 excludes the fixed points of `F` (missing colors, non-vertex labels). Success for walks is a larger
 event than for paths, so bounds on it are stronger; loop erasure (next row) recovers distinct labels
-without queries; and forgetting the colors of a colored walk gives a walk, so the label-only bounds
-imply the colored ones.
+without queries; and forgetting the colors of a colored walk gives a walk, so a label-only bound
+implies the colored one with the same constant.
+
+### §3.3 the recorded graph: every structural vertex
+
+The paper's recorded graph `Ĝ(I)` has the recorded edges `Ê(I)` and, as vertices, their endpoints.
+`Compressed.recGraph D` is the simple graph on all structural vertices with the recorded edges
+(`Compressed.RecEdge`), so a vertex without recorded edges is isolated (for the empty database at
+height `2`, `14` isolated vertices against none). `Compressed.HasCrossing D` asks for a path in it
+from a vertex of column `n − ℓ − 1` to a vertex of column `n + ℓ + 1`. Such a path joins two distinct
+vertices, so it uses at least one edge and all its vertices are endpoints of recorded edges: the
+crossings, and `Π_Cross`, are the paper's.
 
 ### Algorithm 3.9: candidates with `m ≥ 1`
 
@@ -1025,10 +1067,14 @@ and `μ^ref` is the product of the `μ^ref_i`. Lean has one weight
 `κ` vanishes off `V_mid ∪ V_bd`, the normalization factorizes over the components, and an isolated
 vertex contributes the factor `1`, hence is uniform on the `M` points. `condDist ℓ H B F` is
 `refDist` conditioned on `{u : ϕ(u) ∈ B} = F`, and `condDist_eq_compWeight` gives its product form
-over a union of components and its complement. When the forest cannot be placed, or the pattern
-`F` is impossible, both are `0` (Lean's `x/0 = 0`). The paper leaves these cases undefined. A
-default distribution there could produce a nonzero good vector; with `0`, an impossible forest or
-pattern contributes nothing (`goodVec_eq_zero`, `coefSub_eq_bot`).
+over a union of components and its complement. When the forest cannot be placed (zero total
+weight), `refDist` and `condDist` are both `0` (Lean's `x/0 = 0`), and the good vectors of the
+description vanish (`goodVec_eq_zero`, under `∀ ϕ, refWeight ℓ H ϕ = 0`). When only the boundary
+pattern `F` is impossible, `condDist ℓ H B F` is `0` but `refDist` need not be (for a one-vertex
+forest at height `2`, `B = ∅` and `F = {0}`: `refDist = 1/16` and `condDist = 0` at every
+assignment), and the coefficient space of that pattern is `0` (`coefSub_eq_bot`, under
+`∀ ϕ, condDist ℓ H B F ϕ = 0`). The paper leaves these cases undefined; a default distribution
+there could produce a nonzero good vector.
 
 ### §4.1: descriptions
 
@@ -1155,6 +1201,16 @@ vertex and again at the vertex of another component that an inserted tree edge r
 merged components). The deletion estimate proves the same split in `Good/EdgeDelete`, with the
 weight `κ_α(X_a, X_y) ≤ 1/s(X_a)` for (68) (`del_keep_shape`).
 
+### Lemmas 4.6 and 4.7: the hypothesis `StepSmall`
+
+The paper states Lemmas 4.6 and 4.7 for `t ≤ 6q + 6` under (49). `Good.lemma_4_6` and
+`Good.lemma_4_7` assume instead `Good.StepSmall n ℓ (t + 1)`: the range `16 ≤ n`,
+`2 ≤ ℓ ≤ n − 4`, and `8(t + 2) ≤ N_ℓ`, `16(t + 2)|V_bd| ≤ N`, `512(n + 1)(t + 2)³ ≤ N` (the record
+count enters only through these inequalities), with the explicit constants `10⁴ η_t` and
+`8 √(t/M)`. Under (49) and `t ≤ 6q + 6` the hypothesis holds (`Good.stepSmall_succ_of_eq49`), so the
+paper's statements are corollaries; Theorem 4.9 under (49) (`Good.theorem_4_9_of_eq49`) and
+Proposition 4.12 (through `Good.ExactSmall`) obtain the hypothesis from (49) in this way.
+
 ### Lemma 4.8: no smallness assumption
 
 The paper states both identities for `t ≤ 6q + 6` under (49). `lemma_4_8_forLabel` and
@@ -1213,11 +1269,21 @@ truncated `T_b`, and `commute_diagProj_size_conj_goodProjW` derives it from this
 self-adjointness of `T_b` and the record-count compatibility of the good projectors. Without the
 explicit `t + 3`, that step could not be stated.
 
+### Lemma 4.13: every `q`, explicit constants
+
+[WT26] states Lemma 4.13 for algorithms making `q ≥ 1` queries, with `O(·)`. `lemma_4_13` holds for
+every `q`, including `q = 0` (then the output distribution does not depend on the input, so
+`p_{D_sing} = p_{D_prod}` and the bound is immediate), for every `n ≥ 2` and every acceptance predicate on outputs, with the constants `2`
+and `32` (derived under constants below). The uses (`coloredSuccess_le_verAccept`,
+`labelSuccess_long_le`) apply it to the verifiers with `7q + 3` queries.
+
 ### §1, other oracle models: the simulations and the endpoints
 
-[WT26] uses only the word-XOR neighbor oracle (25)–(26), where one query XORs a whole neighbor
-label into a `(2n + 1)`-bit answer word. Milestone WT9 adds two models with conventions chosen by
-the owner. Both use the library's standard query `|i, ⊥⟩ ↔ |i, y i⟩` (`QAlg.state` with the swap
+[WT26] proves its bounds for the word-XOR neighbor oracle (25)–(26), where one query XORs a whole
+neighbor label into a `(2n + 1)`-bit answer word, and remarks (§1.1) that a lower bound in this
+colored model implies one for the standard adjacency-list model, since the colored oracle reveals
+more. Milestone WT9 makes this quantitative, with conventions chosen by the owner: two models, exact
+simulations with stated overheads, and explicit constants. Both use the library's standard query `|i, ⊥⟩ ↔ |i, y i⟩` (`QAlg.state` with the swap
 oracle `oracleMap`) on a table indexed by labels, with no addresses above `M` and no bit encoding:
 
 - **value oracle:** `y = Function.uncurry F : Label n × Color → Label n`;
@@ -1296,8 +1362,10 @@ point, if `4(t + 1) ≤ s` and every workspace slice of `ψ` lies in `H_{s,≤t}
 answer register, error `2ε`) give `PermOracle.norm_ordinary_iso_sub_le`, which is applied to every
 workspace slice and summed by Pythagoras. Kim's proof (S. Kim, *Improved Soundness for Compressed
 Permutation Oracles*, IACR ePrint 2026/2135, vendored in `vendor/kim-cpo/`) uses the representation
-theory of the symmetric group (through a vendored part of the Etingof formalization) and replaces
-[CM26, Lemmas 4.9, 4.11 and Proposition 4.8]. Its coherently controlled form,
+theory of the symmetric group (through a vendored part of the Etingof formalization). It replaces
+the paper's route to (18) through [CM26]: the bound (11) ([CM26, Lemma 4.9]), the swap-query
+estimate (16) ([CM26, Proposition 4.8]) and (17). The properties (13) of `I_s`, which [WT26] takes
+from [CM26, Theorem 4.2 and Lemma 4.10], are Kim's as well (row (13)). Its coherently controlled form,
 `QuantumOracle.ConditioningSoundness.lifted_query_error_le`, is vendored and audited but not needed.
 The range is weaker than the paper's and the constant explicit; (15) and (46) use (18) at levels
 `t`, `t + 1` and `t + m + 1`.
@@ -1402,8 +1470,9 @@ The paper truncates the local terms at `t′ = t + 6` records, calls a class sma
 `r = t + 4` (`truncTdiff n W b r = Π_{≤r} T_b Π_{≤r}`). This suffices: from at most `t` records,
 `pC^inv_lab`, the local terms and `pC^inv_lab` reach at most `t + 1`, `t + 4` and `t + 5` records,
 so the truncation does not change `pC^inv_lab (∑_b T_b) pC^inv_lab` on the input. A class is small
-if `64 r |E_b| ≤ N`. Such a class misses the weld (`disjoint_classPts_weldPts_of_small`, since weld
-classes have `|E_b| ≥ N/4`), and its comparison projector is `Π^good_r(B_b)`. A large class is
+if `64 r |E_b| ≤ N`. Such a class misses the weld (`disjoint_classPts_weldPts_of_small`, since every
+class with a slot at a point of `V_weld`, a tree class or a weld class, has `|E_b| ≥ N/4`,
+`Good.card_edgeSet_of_weldPts`), and its comparison projector is `Π^good_r(B_b)`. A large class is
 compared with `0`. `[Π^good_r(B_b), T^{≤r}_b] = 0` follows from Lemma 4.11 alone, through the
 self-adjointness of `T_b` and the record compatibilities
 (`commute_diagProj_size_conj_goodProjW`); Lemma 4.10 enters only the distance
@@ -1552,7 +1621,8 @@ below `1/10`), and success `2/3` at `n = 192` needs at least `178` word-XOR quer
   most `8/√s₀` and the squared error at most `64 Y/s₀` (`PermOracle.norm_sq_sub_testProjD_le`). The
   range `4(t + m + 4) ≤ s₀ ≤ min_j s_j` is the paper's.
 - **Explicit in the paper, unchanged.** Lemma 2.2's `c`, Lemma 2.3's `2`, Lemma 2.4's `κ^{-1/2}` and
-  `(2κ^{3/2})^{-1}`, and Proposition 2.6's `2/(s − |I| + 1)` and `(2/(s − r + 1))^{1/2}`.
+  `(2κ^{3/2})^{-1}`, and Proposition 2.6's `2/(s − |I| + 1)` and `(2/(s − r + 1))^{1/2}` (with `s − r`
+truncated at `0` in Lean, which is the paper's for `r ≤ s`).
 
 ### Section 3
 
@@ -1590,7 +1660,7 @@ below `1/10`), and success `2/3` at `n = 192` needs at least `178` word-XOR quer
 | (49) | `C₀` | `100000`: `100000(q + 1) ≤ N_ℓ`, `200000((q + 1)N_ℓ + (n + 1)(q + 1)³) ≤ N` | `Good.Eq49` |
 | (49) at a record count `t` | "sufficiently large `C₀`" | `8(t + 1) ≤ N_ℓ`, `16(t + 1)\|V_bd\| ≤ N`, `512(n + 1)(t + 1)³ ≤ N`; from (49) via `t + 1 ≤ 7(q + 1)`: `56(q + 1)`, `504(q + 1)N_ℓ`, `175616(n + 1)(q + 1)³` | `Good.StepSmall`, `Good.stepSmall_of_eq49`, `Good.stepSmall_succ_of_eq49` |
 | (49) for Proposition 4.12 | — | `StepSmall n ℓ (t + 7)`, `16(t + 11) ≤ N_ℓ`, `32(t + 7)\|V_bd\| ≤ N`; from (49): `176(q + 1) ≤ N_ℓ`, `1008(q + 1)N_ℓ ≤ N` | `Good.ExactSmall`, `Good.exactSmall_of_eq49` |
-| (56) | `4m\|B\|/N ≤ 1/2` | `8m\|B\| ≤ N` (the same) | hypothesis of Lemmas 4.3–4.5 |
+| (56) | `4m\|B\|/N ≤ 1/2` | `8m\|B\| ≤ N` (the same) | hypothesis of Lemmas 4.3 and 4.5 |
 | Lemma 4.3, point | `O(1/N)` | `8/N` (`4/N` before conditioning, survival `≥ 1/2` by (56)) | `Good.lemma_4_3_point` |
 | Lemma 4.3, one vertex fixed or other component | `O(1/N)` | `8/N` | `Good.lemma_4_3_coin_one` |
 | Lemma 4.3, coincidence | `O(n/N)` | `32(n + 1)/N` (proof: `2 · (4/N) · 2 · (2ℓ + 2) = 32(ℓ + 1)/N`) | `Good.lemma_4_3_coin` |
@@ -1660,9 +1730,10 @@ below `1/10`), and success `2/3` at `n = 192` needs at least `178` word-XOR quer
 - **The fiber decomposition `H(I_s) = ⊕_I H_{x,I}` as a theorem**: it is built into Kim's
   `QuantumOracle.Compression.pC`, a block operator over `QuantumOracle.CompressionIndex.Index`.
 - **The mixed state `ρ_A^{(O_φ)}`, the purification `|ψ_q^{(O)}⟩_{AP}`, the compressed oracle
-  experiment `|ψ_q^{(cpO)}⟩_{AI}` and `ρ_A^{(cpO)}` for one permutation**: the lower bound needs them
-  only for the welded trees oracle, where they are formalized in Section 3 (`Compressed.stdRun`,
-  `Compressed.exactRun`, `Compressed.avgWordSuccessProb_Dprod`).
+  experiment `|ψ_q^{(cpO)}⟩_{AI}` and `ρ_A^{(cpO)}` for one permutation**: the lower bound needs the
+  purification and the compressed run only for the welded trees oracle, where they are formalized
+  in Section 3 (`Compressed.stdRun`, `Compressed.exactRun`); success is measured jointly on input
+  and output (`Compressed.avgWordSuccessProb_Dprod`), not on a mixed state (see (28)).
 - **The standing assumption `s ≥ 3`**: not needed; every estimate carries its own size hypothesis.
 
 **Section 3.**
@@ -1676,8 +1747,9 @@ below `1/10`), and success `2/3` at `n = 192` needs at least `178` word-XOR quer
   through Lemma 3.8 and the operator estimates of Section 4.
 - **`|V_class(b)| = 2|E_b|`** (before Lemma 3.8): not in these modules; Section 4 uses the inequality
   `|V_class(b)| ≤ 2|E_b|` (`Good.card_classPts_le_two_mul`, for `ℓ + 2 ≤ n`).
-- **The mixed state (28) as a density matrix:** success probabilities are averaged over `σ` instead
-  (`avgWordSuccessProb`), which is the same number.
+- **The mixed state (28) as a density matrix:** the success of an input-dependent relation is not a
+  function of it; success is the joint probability over input and output (`avgWordSuccessProb`; see
+  (28) under changes of statement).
 - **`ε_ℓ = 2^{−ℓ}`**: not used in Section 3.
 
 **Sections 4.1–4.3.**
@@ -1732,15 +1804,19 @@ below `1/10`), and success `2/3` at `n = 192` needs at least `178` word-XOR quer
   paper's existential form for even `n`; and the value-oracle and adjacency-list models (the swap
   query on the basis, `adjOf` on examples), the three simulations and the six endpoints.
 - [`Test/WeldedTreesExamples.lean`](../../QuantumQueryProblems/Test/WeldedTreesExamples.lean):
-  the definitions on small instances, evaluated by the kernel, mostly at height `2`:
+  the definitions on small instances, mostly at height `2` and evaluated by the kernel:
+  - the permuted tree class of column `n` that remains at `ℓ = 0`;
   - addresses: a missing color, a label that is not a vertex, an address above `M`;
   - roots: the entrance label `0`, the exit, the roots' two neighbors, relabeling;
   - the weld: parallel weld edges under the identity edge permutation, which is not a single cycle
     and has `D_sing` mass `0`; a single-cycle weld, with positive mass and a valid graph;
   - outputs: colored against label-only walks, parallel colors, steps that do not move;
-  - Algorithm 3.9: both branches (short and long outputs), accepting and rejecting, candidates, and
-    loop erasure;
-  - databases: the update `I[x → y]` evicting a preimage, the inverse, the erasure, the `3!`
-    completions of the empty database on three points, and normalized completion states.
+  - Algorithm 3.9: both branches (short and long outputs), accepting and rejecting (a terminal with
+    three active colors, a wrong step to a valid terminal, an invalid label beyond the tested prefix
+    of a long output), candidates, and loop erasure;
+  - databases (through the database lemmas): the update `I[x → y]` evicting a preimage, the
+    inverse, the erasure, the `3!` completions of the empty database on three points, the
+    completion state of `{0 ↦ 1}` (amplitude `1/√2` on its two completions, `0` elsewhere), and
+    normalized completion states.
 
 All three are compiled by the default build and run directly with `lake env lean --trust=0`.
