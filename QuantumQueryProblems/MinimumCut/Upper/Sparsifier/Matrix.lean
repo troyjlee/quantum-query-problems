@@ -1,5 +1,6 @@
 import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Main
 import QuantumQueryProblems.MinimumCut.Oracle
+import QuantumQueryProblems.MinimumCut.Upper.Compose
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -33,27 +34,6 @@ variable {n : ℕ} {C X : Type} [Fintype C] [DecidableEq C] [Fintype X]
 
 private lemma card_pair_matrix : Fintype.card (Pair n) = n.choose 2 := by
   rw [Sym2.card_subtype_not_diag, Fintype.card_fin]
-
-/-- Post-composing the readout with a map sending valid outputs to valid outputs keeps the
-error. -/
-private lemma solves_postcomp {ι σ O O' W : Type} [Fintype ι] [DecidableEq ι] [Fintype σ]
-    [DecidableEq σ] [Fintype W] [DecidableEq W] {A : QAlg ι σ O W} {q : ℕ}
-    {read : X → ι → σ} {Good : X → O → Prop} [∀ x, DecidablePred (Good x)]
-    {Good' : X → O' → Prop} [∀ x, DecidablePred (Good' x)] {δ : ℝ}
-    (h : SolvesWithErrorOn A q read Good δ) (φ : O → O')
-    (hφ : ∀ x o, Good x o → Good' x (φ o)) :
-    SolvesWithErrorOn (A.postcomp φ) q read Good' δ := by
-  intro x
-  refine (h x).trans ?_
-  unfold successProbOn
-  rw [QAlg.postcomp_state, QAlg.postcomp_readout, goodProb_eq_sum_ite, goodProb_eq_sum_ite]
-  refine Finset.sum_le_sum fun k _ => ?_
-  by_cases hk : Good x (A.readout k)
-  · simp [hk, hφ x _ hk]
-  · simp only [hk, ↓reduceIte]
-    split_ifs
-    · exact Complex.normSq_nonneg _
-    · exact le_rfl
 
 /-- The cut of `S` separates the endpoints of `e` exactly when `e = s(u, v)` with `u ∈ S` and
 `v ∉ S`. -/

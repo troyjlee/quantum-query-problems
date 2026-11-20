@@ -21,8 +21,12 @@ the canonical forest packing, one sampling round, insertion and filtering, and t
 that learns the packing (`Upper.Sparsifier.Projection`, `Upper.Sparsifier.Packing`,
 `Upper.Sparsifier.Sampling`, `Upper.Sparsifier.Filter`, `Upper.Sparsifier.LearnPacking`); the
 packing lemma halves the slots by independent coins instead of the note's fixed-size subsets (see
-Changes of proof). Theorem 17 and Theorem 19 are not formalized yet; see
-[`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
+Changes of proof). Theorem 17, with the threshold of Algorithm 6, line 5, corrected to `1 + 3ε`,
+and Theorem 19 are proved in both models, for the value with a minimum-cut shore and with its cut
+edges, within the smaller of the budget of Algorithm 6 and the read-all cap
+(`Upper.theorem_19_matrix`, `Upper.theorem_19_array` and their `_edges` forms). Not formalized: the
+running-time bounds, closed polylogarithmic envelopes of the explicit budgets, and the upper bounds
+for the paper's additive oracles; see [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
 
 The counting bounds (Theorem 27, Lemma 28) and the transfer of adversary bounds through local
 readings are general. They live in this repository for now (`Lower/Counting.lean`,
@@ -52,8 +56,14 @@ Unqualified Lean names are in `QuantumQueryProblems.MinimumCut` (modules
 prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
 [`Upper/NearCuts`](../../QuantumQueryProblems/MinimumCut/Upper/NearCuts.lean),
 [`Upper/Enumeration`](../../QuantumQueryProblems/MinimumCut/Upper/Enumeration.lean),
-[`Upper/LearnMatrix`](../../QuantumQueryProblems/MinimumCut/Upper/LearnMatrix.lean) and
-[`Upper/LearnArray`](../../QuantumQueryProblems/MinimumCut/Upper/LearnArray.lean)); names
+[`Upper/LearnMatrix`](../../QuantumQueryProblems/MinimumCut/Upper/LearnMatrix.lean),
+[`Upper/LearnArray`](../../QuantumQueryProblems/MinimumCut/Upper/LearnArray.lean),
+[`Upper/Compose`](../../QuantumQueryProblems/MinimumCut/Upper/Compose.lean),
+[`Upper/Template`](../../QuantumQueryProblems/MinimumCut/Upper/Template.lean),
+[`Upper/ReadAll`](../../QuantumQueryProblems/MinimumCut/Upper/ReadAll.lean) and
+[`Upper/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Main.lean); the unqualified
+`shoreMin`, `IsMinCutAnswer`, `IsMinCutAnswerEdges`, `tmplCuts`, `tmplPart`, `listCut`,
+`respShores`, `argMinOn`, `tmplOut` are in `Upper/Template` and `canonAnswer` in `Upper/ReadAll`); names
 prefixed `Upper.Sparsifier.` are in modules
 [`Upper/Sparsifier/Projection`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Projection.lean),
 [`Upper/Sparsifier/Packing`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Packing.lean),
@@ -150,6 +160,12 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 | Algorithm 5 and Lemma 18, FindMaxWeight; the smallest weight in the proof of Theorem 19 | `maxWeight`, `minWeight`; `Upper.findMaxWeight_matrix`, `Upper.findMinWeight_matrix` (`⌊8192(1 + 24√binom(n,2))⌋`); `Upper.findMaxWeight_array`, `Upper.findMinWeight_array` (`⌊8192(1 + 24n)⌋`) | Explicit constant (matrix); change of statement (array; see below) |
 | Algorithm 1 and Lemma 18, FindMinStar | `starMin`, `starMin_spec`, `starMin_least`; `Upper.findMinStar_matrix` (`⌊8192(1 + 48(n − 1)√n)⌋` queries, error `1/16`); `Upper.nzDegMark`, `Upper.decDeg`, `Upper.decDeg_enum`, `Upper.findMinStar_array` (`⌊8192(1 + 40√(n(2m + 1)))⌋` queries, error `1/16`, `m` public). These are query bounds; Lemma 18 also bounds the running time, which is not formalized. For the paper's error `1/20`, `Upper.exists_alg_amplify` with `s = 5` gives error `1/32` with `20` times the queries | Explicit constant (matrix); change of proof (array; see below) |
 | Theorem 13 [AdW20], an `ε`-cut sparsifier with `Õ(n/ε²)` edges in `Õ(√(mn)/ε)` array or `Õ(n^{3/2}/ε)` matrix queries; the query part is proved (the running-time bounds are not formalized), by the note's forest packing, its Lemma `lem:packing` (learning the canonical packing in `Õ(√(Nr))` queries, `r = k(n − 1)`) and Theorem `thm:main` | `Upper.Sparsifier.canon`, `Upper.Sparsifier.recs`; `Upper.Sparsifier.learnPacking`, `Upper.Sparsifier.learnPacking_lift` (error `2^{−t}`, `packBudget N n k t` queries), `Upper.Sparsifier.packBudget_le` (`Õ(t√(Nr))` for `N, r ≥ 1`); `Upper.Sparsifier.tableCut`, `Upper.Sparsifier.recCut`, `Upper.Sparsifier.IsSlotSparsifier`, `Upper.Sparsifier.sparsifySlots` (error `δ`, `sparsBudget N n ε δ` queries, at most `sparsSize N n ε δ = L k (n − 1)` records), `Upper.Sparsifier.sparsBudget_le`; `recWeight`, `IsSparsifierRecs`, `Upper.sparsify_matrix` (`N = n(n − 1)/2`), `Upper.sparsify_array` (`sparsArrayBudget n m ε δ`), `Upper.sparsify_matrix_u3`, `Upper.sparsify_array_u3` (`ε = 1/100`, error `1/16`) | Change of statement (stronger lower bound, records, explicit budgets; the array with public `m`; see below); change of proof (see below) |
+| Algorithm 6, line 5, and Theorem 17: `T = {X : \|X\|, \|X̄\| ≥ 2, w_H(Δ(X)) ≤ (1 + ε)λ(H)}`, `P = atoms(T)` | `shoreMin`, `tmplCuts` (threshold `1 + 3/100`), `tmplPart`; `Upper.mem_tmplCuts_of_isMinShore`, `Upper.tmplCuts_subset_nearCuts` (`T ⊆ nearCuts G (1/10)`), `Upper.crossingEdges_atoms_subset`, `Upper.card_crossingEdges_tmplPart_le` (at most `⌊100τn⌋` crossing edges) | Change of statement (threshold `1 + 3ε`; see below) |
+| Algorithm 6, lines 7–8: `λ(G')`, the comparison with the star, the lifted shore | `listCut`, `respShores`, `argMinOn`, `tmplOut`; `Upper.listCut_crossingEdges`, `Upper.tmplOut_correct` | Change of proof (the shores of `G'` as the shores respecting `P`; see below) |
+| Theorem 17 | `Upper.theorem_17_exact` (correct subroutine outputs give `λ(G)` and a minimum-cut shore); `Upper.solves_seq`; `Upper.theorem_17` (any oracle; error `1/16` per subroutine, `3/16` in all; the sum of the budgets) | Change of statement (no FindMaxWeight, error `1/16` per subroutine, `n ≥ 2`; see below); change of proof (see below) |
+| Theorem 19, the value and the shores, `Õ(n^{3/2}√τ)` matrix and `Õ(√(mnτ))` array queries, success `3/4` | `IsMinCutAnswer`; `Upper.mcBudgetMatrix`, `Upper.mcBudgetArray`; `Upper.theorem_19_matrix` (`min(mcBudgetMatrix n τ, binom(n,2))`, error `1/4`), `Upper.theorem_19_array` (`min(mcBudgetArray n m τ, n + 2m)`, error `1/4`, `m` public) | Change of statement (explicit budgets and read-all caps, `τ` public, `n ≥ 2`; see below); change of proof (no normalization; see below) |
+| Theorem 19 and Proposition 14, the cut edges of a minimum cut | `IsMinCutAnswerEdges`, `IsMinCutAnswerEdges.isApproxCutEdges`; `Upper.solves_append_cutEdges`; `Upper.theorem_19_matrix_edges` (adds `⌊57344 n√(nτ)⌋`), `Upper.theorem_19_array_edges` (adds `⌊286720 √(mnτ)⌋`) | Change of statement (as for Theorem 19) |
+| Lemma 18, the trivial cases (`τ ≥ n`, `m < n`): read the whole input | `canonAnswer`, `canonAnswer_spec`; `Upper.readAll_matrix` (`binom(n,2)` queries, no error), `Upper.readAll_array` (`n + 2m` queries, no error) | Change of proof (see below) |
 
 ## Changes of statement
 
@@ -200,7 +216,7 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 - **Upper bounds on finite promise families.** Each upper bound is stated for an arbitrary finite
   family `X` of inputs (graphs `G x` on `Fin n`, with valid neighbour tables and a public number
   `m` of edges in the array model). It gives one algorithm on a finite workspace with a fixed
-  number of queries and error at most `1/16` on every `x ∈ X`. The budget depends only on `n`,
+  number of queries and error at most `1/16` on every `x ∈ X` (Theorem 19: `1/4`). The budget depends only on `n`,
   `m`, `τ` and the caps, not on `X`, the alphabet or the code, so taking `X` to be all graphs whose
   weights satisfy `dec (code w) = w`, with the other promises of the theorem, gives one algorithm
   for all of them. The algorithm knows a
@@ -223,6 +239,29 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   detect without the extremes.
 - **The output of FindMinStar.** `starMin` returns `d_min` with the least vertex attaining it, a
   function of the graph; the paper allows any minimizer.
+- **The threshold of line 5.** Algorithm 6 takes `T = {X : |X|, |X̄| ≥ 2, w_H(Δ(X)) ≤ (1 + ε)λ(H)}`,
+  but the proof of Theorem 17 shows only `w_H(Δ(X)) ≤ (1 + ε)/(1 − ε) · λ(H) ≤ (1 + 3ε)λ(H)` for a
+  non-star minimum cut `X` of `G`, which the printed threshold may exclude. `tmplCuts` uses
+  `1 + 3ε`, `ε = 1/100`. The sparsifier preserves every cut within `1 + ε` both ways
+  (`IsSparsifierRecs`), so a non-star minimum cut is in `T` (`(1 + ε)² ≤ 1 + 3ε`;
+  `Upper.mem_tmplCuts_of_isMinShore`), and every `X ∈ T` has
+  `w(Δ(X)) ≤ (1 + ε)²(1 + 3ε)λ(G) ≤ λ(G) + d/10` (`Upper.tmplCuts_subset_nearCuts`). Lemma 2 with
+  `η = 1/10` then bounds the crossing edges of `P` by `68τn/(9/10)² < 100τn`.
+- **Theorems 17 and 19: the subroutines and the error.** `τ` is a public bound on the ratio of
+  positive weights, as in Proposition 14, so the cap `⌊100τn⌋` of LearnContraction is public and
+  Algorithm 6 runs without FindMaxWeight (line 2) and Theorem 19 without normalizing the weights.
+  Each subroutine errs with probability at most `1/16` (the paper: `1/20`, four subroutines), so
+  Algorithm 6 errs with probability at most `3/16`, and `1/4` with Proposition 14 for the cut
+  edges. The results are stated for `n ≥ 2`; with fewer vertices there is no shore.
+- **Theorem 19: explicit budgets and read-all caps.** The bound is the smaller of the budget of
+  Algorithm 6 and the read-all cap. In the matrix,
+  `mcBudgetMatrix n τ = ⌊8192(1 + 48(n − 1)√n)⌋ + sparsBudget(binom(n,2), n, 1/100, 1/16) +
+  enumBudget(binom(n,2), ⌊100τn⌋)` and the cap is `binom(n,2)`; in the array,
+  `mcBudgetArray n m τ = ⌊8192(1 + 40√(n(2m + 1)))⌋ + sparsArrayBudget(n, m, 1/100, 1/16) +
+  arrayBudget(n, m, 2⌊100τn⌋)` and the cap is `n + 2m`. These budgets are `Õ(n^{3/2}√τ)` and
+  `Õ(√(mnτ))` by the explicit forms of their parts (`sparsBudget_le`), but no closed
+  polylogarithmic envelope is derived. The caps replace the trivial cases of Lemma 18 (`τ ≥ n`, and
+  `m < n` in the array).
 - **Lemma 28 for `k ≤ N/2`.** The paper states it for every `k`; it fails at `k = N`, where the
   support is known without queries. The range `k ≤ N/2` is the one Theorem 29 uses.
 - **The hard graph.** The vertex set is `Fin (7b)` with the paper's labels shifted to start at
@@ -352,6 +391,27 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   reverse entry is a blank), as in the note; the slot algorithm then reads list positions through
   `Realizes.reindex`.
 
+- **Composition (Theorem 17).** The subroutines run in sequence: FindMinStar, the sparsifier, and
+  LearnContraction with the partition of line 5 computed from the sparsifier. Each call is selected
+  by the earlier outputs (`Upper.solves_seq`: the library's adaptive composition `Realizes.bind`,
+  after the first output is corestricted to the finite set of values its readout takes), and its
+  guarantee holds conditionally on them, so the errors add. Lines 4–5 and 7–8 are free
+  post-processing (`Upper.theorem_17_exact`).
+- **The minimum cut of the contraction.** Lines 7–8 compute `λ(G')` as the least cut over the
+  shores of `G` that respect `P` (`respShores`), which are exactly the lifts of the shores of `G'`;
+  on them the learned crossing edges give the cut weight of `G` (`Upper.listCut_crossingEdges`).
+  The star is returned when it is at most this minimum, or when `P` has one block. If
+  `λ(G) < d`, every minimum cut is non-star, so it is in `T` and respects `P`; otherwise the star
+  is a minimum cut (`Upper.tmplOut_correct`).
+- **Read-all caps.** The adjacency matrix determines the graph, so the library's read-all algorithm
+  returns the answer exactly with `binom(n,2)` queries. In the adjacency array the degrees are read
+  exactly (`n` queries), then the `2m` filled slots of those degrees, numbered by a bijection with
+  `Fin (2m)` (`Realizes.reindex`); two graphs with the same degrees and the same filled slots are
+  equal, so the slots determine the answer.
+- **The cut edges.** Proposition 14 runs on the shore found by Algorithm 6 (applied to the inputs
+  for which that shore is a minimum-cut shore), with its error added
+  (`Upper.solves_append_cutEdges`).
+
 ## Constants
 
 - Theorem 27: `(1/36) · √((k+1)(N−k+1))/2 ≥ √(Nk)/102` for `2k + 1 ≤ N`.
@@ -366,6 +426,9 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 - The paper's oracles: the native constants doubled, `n√(nτ)/500` and `n√(nτ/α)/2000` (and
   divided by `L(n)` in the explicit matrix forms).
 - Lemma 2: the paper's `68`, from `(1 + ε)(α + 2)/(αβ) ≤ 68/(1 − ε)²` at `α = β = (1 − ε)/4`.
+- Theorem 17, line 5: `(1 + 1/100)² = 1.0201 ≤ 1 + 3/100`, `(1 + 1/100)²(1 + 3/100) = 1.050703 ≤
+  1 + 1/10`, and Lemma 2 at `η = 1/10`: `68/(9/10)² = 6800/81 < 100`. Errors: `3 · 1/16 = 3/16`
+  for Algorithm 6, `4 · 1/16 = 1/4` with Proposition 14.
 - Uniform extraction: a dual of cost `c` gives `⌊8192(1 + c)⌋` queries at error `1/16` (the
   library's constant `8192`).
 - Proposition 14, matrix: with `N = binom(n,2) ≤ n²/2` and `t = ⌊(n − 1)τ⌋`, `t + 1 ≤ nτ`, so
@@ -376,7 +439,7 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 
 ## Checks
 
-- `Test/MinimumCutAxioms.lean`: every declaration of the twenty-two modules under
+- `Test/MinimumCutAxioms.lean`: every declaration of the twenty-six modules under
   `QuantumQueryProblems/MinimumCut/` depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins of the results above.
 - `Test/MinimumCutEndpoints.lean`: the endpoints restated in full (promises expanded), each
