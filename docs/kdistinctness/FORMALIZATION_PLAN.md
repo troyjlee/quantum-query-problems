@@ -1,7 +1,7 @@
 # k-distinctness upper bound formalization plan
 
-Prepared 2026-11-19. Status: plan only. Nothing is implemented, and no statement has been
-reviewed. Revised 2026-11-20 after a Codex review (verdict REVISE: one blocker, six major and
+Prepared 2026-11-19. Status: KU0 statements written 2026-11-20 (17 `sorry`s, see
+[KU0](#ku0-statements-for-review)), not yet reviewed; nothing is proved. Revised 2026-11-20 after a Codex review (verdict REVISE: one blocker, six major and
 three minor findings, all checked and incorporated). The review is kept locally (not committed,
 like the other audits) in `audits/AUDIT-KD-UPPER-PLAN-2026-11-20.md` of the main worktree.
 Approved 2026-11-20 with the total function (KU5) in scope; KU0 is next.
@@ -106,8 +106,8 @@ times.
 | --- | --- |
 | `Upper.hasDualOn_kBounded` | `k ≥ 2`, any `n`, any finite alphabet `σ`: `kdFun k` has a promise dual on `{x : Fin n → σ // KBounded k x}` of cost at most `C_k·n^β`. ([Bel12] Section 6.) |
 | `Upper.theorem_8_kBounded` | One algorithm, chosen before the input, decides `kdFun k` with error at most `1/16` on every `KBounded k` input with `⌊8192(1 + C_k n^β)⌋` value queries; the `qQueryOn` form at error `1/3`. |
-| `Upper.search_kBounded` | One algorithm outputs a `k`-subset of equal elements with success at least `2/3` on every positive `KBounded k` input, with at most `⌈C″_k n^β⌉` value queries. Specialized to `Fin n → ZMod q` and `IsUniqueKEqual k` with exactly the success notion of `theorem_6_16_std` (`successProbOn A t id (IsKEqual k) x`), for every `q` with `[NeZero q]` (`ZMod 0` is `ℤ`, which is not finite); no `q ≥ n²` is needed. |
-| `Upper.theorem_8` | The total function: one algorithm decides `kdFun k` with error at most `1/3` on **every** input with `⌈C′_k n^β⌉` value queries; `qQuery (kdFun k) (1/3) ≤ C′_k n^β` for `n ≥ 1`, absorbing the ceiling into the constant (the integer budget alone does not give the real bound). ([Bel12] Theorem 8 as stated.) |
+| `Upper.search_kBounded`, `Upper.search_uniqueKEqual` | One algorithm outputs a `k`-subset of equal elements with success at least `2/3` on every positive `KBounded k` input, with at most `⌈C″_k n^β⌉` value queries. Specialized to `Fin n → ZMod q` and `IsUniqueKEqual k` with exactly the success notion of `theorem_6_16_std` (`successProbOn A t id (IsKEqual k) x`), for every `q` with `[NeZero q]` (`ZMod 0` is `ℤ`, which is not finite); no `q ≥ n²` is needed. |
+| `Upper.theorem_8` | The total function, for any finite index type: one algorithm decides `kdFun k` with error at most `1/3` on **every** input with `⌈C′_k n^β⌉` value queries; `qQuery (kdFun k) (1/3) ≤ 2C′_k n^β` for `n ≥ 1`, absorbing the ceiling (`C′_k n^β ≥ 1`; the integer budget alone does not give the real bound). ([Bel12] Theorem 8 as stated.) |
 | `theorem_6_16_tight` (in a top-level `KDistinctness/Tight.lean`) | For `k ≥ 2`, `n ≥ (8k)^{3k}`, `q ≥ n²`, with `D = k·2^{k+3}`. Define, **separately for each oracle**, the set of budgets `t` for which some finite workspace and some algorithm, quantified before the inputs, find the `k`-subset with success `2/3` on every `IsUniqueKEqual k` input. Value oracle: its least element lies between `n^β/(2D^{k+1})` and `⌈C″_k n^β⌉`. Phase oracle (`zqSuccessProbOn`): between `n^β/D^{k+1}` and `2⌈C″_k n^β⌉`, through `A.simStdToZq t` (two phase queries per value query). Prove both sets nonempty from the upper witnesses. The library's `qQueryOn` minimizes a function contract, not this search relation, so it is not the right notion here. |
 
 Constants `C_k, C′_k, C″_k` are explicit functions of `k`, fixed before `n` and the alphabet,
@@ -156,9 +156,10 @@ not loaded. Parts are disjoint by construction. Write `|S_ℓ|` for the size of 
   union; the size profile determines `(D_1, …, D_{s−1})`.
 - `R ∈ V_1` is **consistent** with a positive `x` when no element of `M(x)` is loaded.
   `q = 1/#{R ∈ V_1 consistent with x}`, where the count is `(n−k)_r / ∏_ℓ |R_ℓ|!` (falling
-  factorial, `r` the total size of `V_1` vertices), independent of `x`. **It is positive only
-  if `r + k ≤ n`.** Otherwise a positive input takes no arcs and feasibility fails (for
-  example `k = n = 2`, `r_1 = 1`), so every theorem from KU2 on carries this hypothesis.
+  factorial, `r` the total size of `V_1` vertices), independent of `x`. For a positive input
+  (so `k ≤ n`) **the count is positive iff `r + k ≤ n`.** Otherwise a positive input takes no
+  arcs and feasibility fails (for example `k = n = 2`, `r_1 = 1`), so every theorem from KU2 on
+  carries this hypothesis.
 - `R[D_1←a_1, …, D_m←a_m]` adds `a_i` to the part `(i; μ(D_1), …, μ(D_{i−1}); D_i)`.
 - The **order** on `R`: by level, then by index. All of level `i` precedes level `i+1`.
 
@@ -261,7 +262,10 @@ falling-factorial identity followed by a crude bound:
   and a prescribed position for every label, it would need `1/(48)_{22} ≤ 16/52^{22}`).
 - **(C3)** For one `D`-tuple, `q·#V_s(D_1, …, D_{s−1})·(n − r − s + 1) = (n)_k / ((n−r−s)_{k−s} ∏_{i<s}(r_i + 1))`.
   Summed over the `N_s = ∏_{i<s} (2^{k−i} − 1)` tuples this is
-  `≤ N_s · 2^{k−s} n^s / (r_1 ⋯ r_{s−1})`.
+  `≤ N_s · 2^{k−s} n^s / ∏_{i<s}(r_i + 1)`, hence `≤ N_s · 2^{k−s} n^s / (r_1 ⋯ r_{s−1})` when every
+  `r_i ≥ 1` (keep `r_i + 1` in general: with `r_1 = 0`, `k = s = 2`, `n = 4` the left side is
+  `12`). The stage-II weights below also divide by `r_i`, so the cost analysis assumes
+  `r_i ≥ 1`, which the capped parameters give for `n ≥ B`; feasibility (KU2) keeps zero sizes.
 
 Both identities come from a counting bijection for maps with prescribed fibre sizes that
 includes the unloaded part.
@@ -378,6 +382,45 @@ Freeze the definitions (`KBounded`, `Label`, labelled sets, `V_1`, `V_s`, assign
 amplitudes, weights, parameters) and the endpoint statements of
 [Required theorem contracts](#required-theorem-contracts), with `sorry` proofs and the decisions
 below settled. Restate the endpoints in `Test/KDistinctnessEndpoints.lean`.
+
+**Written 2026-11-20** (awaiting review), in `KDistinctness/Upper/` and `KDistinctness/Tight.lean`:
+
+- `Promise.lean`: `KBounded` (stated through indices, so decidable over any alphabet),
+  `KEqualSet` (`= IsKEqual` over `Z_q`), restriction, negatives and `IsUniqueKEqual` inputs are
+  `KBounded`, positivity on the promise. 5 `sorry`s.
+- `Labels.lean`: `RawLabel` (0-based, canonical zeros), `Label k` as a subtype, `ReadsFrom`, `muF`,
+  `card_level` (1 `sorry`). Checked by evaluation: level counts `1`; `3, 2`; `7, 9, 6` for
+  `k = 2, 3, 4`, and the reads-from pair counts `4` (`k = 3`) and `36, 12` (`k = 4`).
+- `Assignment.lean`, `Construction.lean`: labelled sets, the order and `before`, `shownUpTo`,
+  `Matched`, `assign`; `IsV1`, `IsDTuple`, `keyLabel`, `IsVs`, `cert`, `certElem`, `Consistent`,
+  `insertCert`, `qNorm` (`1/#{R ∈ V_1 avoiding {0, …, k−1}}`, input-independent by relabelling),
+  `Weights`, `Arc`, `state`, `amp`. Definitions only.
+- `Feasibility.lean`: `feasible` (KU2's acceptance), for all sizes with `r + k ≤ n` and all
+  positive weights.
+- `Main.lean`, `Search.lean`, `Restriction.lean`, `Tight.lean`: the endpoints of the contracts
+  table (`hasDualOn_kBounded`, `theorem_8_kBounded`, `qQueryOn_kBounded_le`, `search_kBounded`,
+  `search_uniqueKEqual`, `theorem_8` for any finite index type, `theorem_8_boundedErrorQQuery`,
+  `theorem_8_real`, `theorem_6_16_tight`, `theorem_6_16_tight_real`), restated with the constants
+  written out in `Test/KDistinctnessEndpoints.lean`. 10 `sorry`s.
+
+Constants, explicit and generous (estimated need in brackets): `C_k = (4k)^{4k²}`
+[`O((2k)^{k²+3k})`]; search `C''_k = 2^40 (k+1)^4 C_k` [`2^21 (k+1)^3 C_k`]; total
+`C'_k = 2^60 · 128^k · C_k` [`2^30 k 64^k C_k`]. The parameters `r_i` and the weights are not
+frozen: no endpoint mentions them, so KU3 fixes them. A numerical mirror of the frozen definitions
+(Python, outside the repository) evaluated the feasibility sum on 1,250 random positive/negative
+pairs for `k = 2, 3, 4` (12 size profiles with `r + k ≤ n`, random positive weights): all equal
+`1`. The same check fails for a wrong stage-II sign or with stage II removed.
+
+**Codex statement review 2026-11-20** (verdict REVISE; kept locally as
+`audits/AUDIT-KD-KU0-STATEMENTS-2026-11-20.md` of the main worktree). All findings checked and
+applied: `kdFun_eq_true_iff_of_kBounded` was false at `k = 0` on the empty word (now `1 ≤ k`); the
+endpoint driver now restates all ten endpoints; (C3) keeps `∏(r_i + 1)` (the simplified form
+needs `r_i ≥ 1`); `certElem 0 = none`; docstrings state the validity scope of `keyLabel`, `IsVs`,
+`insertCert` and `qNorm`, and both uses of uniqueness in [Bel12]; the plan's real Theorem 8 bound
+is `2C′_k n^β`, as in Lean. The review independently confirmed the construction against Section
+6, the feasibility argument (including zero sizes and faults; exact integer enumerations at
+`k = 2, n = 4`, all 4,320 pairs per admissible size, and targeted `k = 4, 5` cases), the match with
+the lower-bound endpoints, and that all three constants fit with margin.
 
 ### KU1 Arc-system duals (library)
 
