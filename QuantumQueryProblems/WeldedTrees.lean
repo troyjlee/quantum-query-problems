@@ -33,6 +33,7 @@ import QuantumQueryProblems.WeldedTrees.Good.Preservation
 import QuantumQueryProblems.WeldedTrees.Good.BoundaryAdjust
 import QuantumQueryProblems.WeldedTrees.Good.ClassLocal
 import QuantumQueryProblems.WeldedTrees.Good.ExactQuery
+import QuantumQueryProblems.WeldedTrees.Lower.Assembly
 import QuantumQueryProblems.WeldedTrees.Lower.Main
 
 /-!
@@ -103,7 +104,11 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   with explicit constants (milestone WT6). Proof modules: the comparison of the coefficient spaces
   for `B` and `B ∪ R` (`Good/BoundaryAdjust`) and the class-local surgery of canonical good vectors
   (`Good/ClassLocal`).
+* Putting it all together (`Lower/Assembly`, [WT26, Section 4.5]): the leakage bound (75), the
+  crossing probability, the chain through Algorithm 3.9, Lemma 4.13 and Theorem 3.12 under (49),
+  the complementary regime, the short/long split of label-only outputs, and the arithmetic of
+  Theorem 1.1 and of the query bound (milestone WT8; statements for review).
 * The lower bound (`QuantumQueryProblems.WeldedTrees`, `Lower/Main`): Theorem 4.1 and Theorem 1.1,
-  constant success and the worst case. Statements only (milestone WT0); the proofs come in later
-  milestones.
+  constant success and the worst case (statements of milestone WT0), each derived from a version
+  with an explicit constant (statements of milestone WT8, for review).
 -/
