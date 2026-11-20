@@ -21,8 +21,9 @@ Status (2026-11-20): U4's MC7 is done: MC3's preservation inclusions (every non-
 shore of `G` is in `T_H`, `T_H ⊆ nearCuts G (1/10)`, crossing edges under refinement, lifting a
 quotient shore with its cut weight; `Upper/Template.lean`), Theorem 17 for any oracle and Theorem 19
 in both models, for the value with a shore and with its cut edges, with the read-all caps
-(`Upper/Compose.lean`, `Upper/ReadAll.lean`, `Upper/Main.lean`). MC8's upper bounds for the paper's
-additive oracles remain.
+(`Upper/Compose.lean`, `Upper/ReadAll.lean`, `Upper/Main.lean`). Status (2026-11-20): MC8 is done:
+Theorem 19 for the paper's additive oracles, at twice the native budget for the matrix XOR oracle
+and four times for the array slot oracle with public degrees (`Upper/PaperOracles.lean`).
 
 Formalize the query upper bounds of Theorem 19 and Proposition 14, and the lower
 bounds of Theorem 29 and Corollary 31, in Simon Apers and Troy Lee, *Quantum
@@ -508,7 +509,7 @@ minimum-cut application takes its constant-accuracy corollary.
 
 ### U4 Corrected template and final upper bounds
 
-Status (2026-11-20): MC7 done, MC8 open. `Upper/Template.lean` defines line 5 (`tmplCuts`,
+Status (2026-11-20): MC7 and MC8 done. `Upper/Template.lean` defines line 5 (`tmplCuts`,
 `tmplPart`, threshold `1 + 3/100`) and lines 7–8 (`tmplOut`: the least cut of the learned crossing
 edges over the shores respecting `P`, compared with the star) and proves them correct
 (`theorem_17_exact`). `Upper.theorem_17` composes FindMinStar, the U3 sparsifier and
@@ -520,8 +521,13 @@ ratio of positive weights, so neither FindMaxWeight nor normalization is used (L
 with the weight bound `τa`, `a` the least positive weight); each subroutine has error `1/16`; for
 `m = 0` the array answer `(0, {0})` costs no query (`Upper.theorem_19_array_zero`,
 `Upper.theorem_19_array_edges_zero`); the statements are for `n ≥ 2`; no
-closed polylogarithmic envelope is derived (as for U3). Open (MC8): the upper bounds for the paper's
-additive oracles.
+closed polylogarithmic envelope is derived (as for U3). MC8 (`Upper/PaperOracles.lean`): the
+matrix bounds carry over to the paper's XOR oracle by the library's two-query simulation
+(`theorem_19_matrix_add`, `theorem_19_matrix_edges_add`); the array bounds carry over to the
+paper's slot oracle with public degrees (the `n` classical degree queries of the paper are not
+counted) at four times the budget, by a section lookup with a position-dependent lift
+(`realizes_posLift`) and a reindexing of the queries (`theorem_19_array_add`,
+`theorem_19_array_edges_add`; `m = 0` without queries).
 
 Formalize Theorem 17 using the following corrected threshold:
 
@@ -641,7 +647,8 @@ MC2, MC3 and MC4 are complete. MC5 and MC6 are complete
 (U3 above): the canonical forest packing is learned quantumly, the weighted all-cuts sampling
 theorem is proved, and the constant-accuracy sparsifier has explicit query budgets in both models.
 MC7 is complete (U4 above): Theorem 17 and Theorem 19 in both models, with the edge outputs and the
-read-all caps, unconditionally. MC8 remains for the upper bounds of the paper's additive oracles.
+read-all caps, unconditionally. MC8 is complete: Theorem 19 for the paper's additive oracles,
+with the checks, the correspondence and the README.
 
 ## Verification and completion criteria
 

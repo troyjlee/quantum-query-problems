@@ -9,10 +9,10 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/MinimumCutAxioms.lean
 
-Every declaration of the twenty-six modules under `QuantumQueryProblems/MinimumCut/` may depend only
-on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check,
-including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no
-declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.MinimumCut` only
+Every declaration of the twenty-seven modules under `QuantumQueryProblems/MinimumCut/` may depend
+only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
+check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes
+no declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.MinimumCut` only
 imports these modules and declares nothing.)
 
 The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pins are the results of
@@ -39,8 +39,9 @@ constant-accuracy U3 instances (`Upper.Sparsifier.Projection`, `Upper.Sparsifier
 `Upper.Sparsifier.Sampling`, `Upper.Sparsifier.Filter`, `Upper.Sparsifier.LearnPacking`,
 `Upper.Sparsifier.Main`, `Upper.Sparsifier.Matrix`, `Upper.Sparsifier.Array`); and the composition
 of relation solvers (`Upper.Compose`), the exact part of Theorem 17 with the corrected threshold
-(`Upper.Template`), the read-all caps (`Upper.ReadAll`), and Theorem 17 for any oracle and
-Theorem 19 in both models, with the cut edges (`Upper.Main`).
+(`Upper.Template`), the read-all caps (`Upper.ReadAll`), Theorem 17 for any oracle and
+Theorem 19 in both models, with the cut edges (`Upper.Main`), and Theorem 19 for the paper's
+additive oracles, through a position-dependent section lookup (`Upper.PaperOracles`).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -71,7 +72,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.Compose,
     QuantumQueryProblems.MinimumCut.Upper.Template,
     QuantumQueryProblems.MinimumCut.Upper.ReadAll,
-    QuantumQueryProblems.MinimumCut.Upper.Main]
+    QuantumQueryProblems.MinimumCut.Upper.Main,
+    QuantumQueryProblems.MinimumCut.Upper.PaperOracles]
   pins [
     QuantumQueryProblems.MinimumCut.WGraph.sum_deg_eq_two_mul,
     QuantumQueryProblems.MinimumCut.cutWeight_eq_sum_cutEdges,
@@ -255,4 +257,15 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.theorem_19_matrix_edges,
     QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_edges,
     QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_zero,
-    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_edges_zero]
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_edges_zero,
+    QuantumQueryProblems.MinimumCut.Upper.isMinCutAnswerEdges_edgeless,
+    QuantumQueryProblems.MinimumCut.Upper.realizes_posLift,
+    QuantumQueryProblems.MinimumCut.Upper.arrayRead_eq_slotLift,
+    QuantumQueryProblems.MinimumCut.Upper.solves_slot_of_solves_array,
+    QuantumQueryProblems.MinimumCut.Upper.addSolves_slot_of_solves_array,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_matrix_add,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_matrix_edges_add,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_add,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_edges_add,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_add_zero,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_edges_add_zero]

@@ -24,9 +24,11 @@ packing lemma halves the slots by independent coins instead of the note's fixed-
 Changes of proof). Theorem 17, with the threshold of Algorithm 6, line 5, corrected to `1 + 3ε`,
 and Theorem 19 are proved in both models, for the value with a minimum-cut shore and with its cut
 edges, within the smaller of the budget of Algorithm 6 and the read-all cap
-(`Upper.theorem_19_matrix`, `Upper.theorem_19_array` and their `_edges` forms). Not formalized: the
-running-time bounds, closed polylogarithmic envelopes of the explicit budgets, and the upper bounds
-for the paper's additive oracles; see [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
+(`Upper.theorem_19_matrix`, `Upper.theorem_19_array` and their `_edges` forms), and for the
+paper's additive oracles at twice (matrix) and four times (array, public degrees) the native
+budgets (`Upper.theorem_19_matrix_add`, `Upper.theorem_19_array_add` and their `_edges` forms).
+Not formalized: the running-time bounds and closed polylogarithmic envelopes of the explicit
+budgets; see [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
 
 The counting bounds (Theorem 27, Lemma 28) and the transfer of adversary bounds through local
 readings are general. They live in this repository for now (`Lower/Counting.lean`,
@@ -60,8 +62,9 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
 [`Upper/LearnArray`](../../QuantumQueryProblems/MinimumCut/Upper/LearnArray.lean),
 [`Upper/Compose`](../../QuantumQueryProblems/MinimumCut/Upper/Compose.lean),
 [`Upper/Template`](../../QuantumQueryProblems/MinimumCut/Upper/Template.lean),
-[`Upper/ReadAll`](../../QuantumQueryProblems/MinimumCut/Upper/ReadAll.lean) and
-[`Upper/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Main.lean); the unqualified
+[`Upper/ReadAll`](../../QuantumQueryProblems/MinimumCut/Upper/ReadAll.lean),
+[`Upper/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Main.lean) and
+[`Upper/PaperOracles`](../../QuantumQueryProblems/MinimumCut/Upper/PaperOracles.lean); the unqualified
 `shoreMin`, `IsMinCutAnswer`, `IsMinCutAnswerEdges`, `tmplCuts`, `tmplPart`, `listCut`,
 `respShores`, `argMinOn`, `tmplOut` are in `Upper/Template` and `canonAnswer` in `Upper/ReadAll`); names
 prefixed `Upper.Sparsifier.` are in modules
@@ -95,7 +98,8 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   `f` in `q` queries with error `ε` when `ComputesWithErrorOn A q read f ε`; the lower-bound
   endpoints hold for every finite workspace, every algorithm and every query count at error
   `1/3`, and their query-complexity forms bound `boundedErrorQQueryOn`. The upper bounds give one
-  algorithm with a fixed query count, in the native value oracle only.
+  algorithm with a fixed query count, in the native value oracle and (Theorem 19) in the paper's
+  oracles.
 - The paper's oracles add the answer into the answer register: the matrix oracle XORs the
   weight, `|{u, v}⟩|b⟩ ↦ |{u, v}⟩|b ⊕ w(u, v)⟩`, and the array oracle acts on the valid slots
   `(v, i)`, `i < deg v`, by `|(v, i)⟩|x⟩|b⟩ ↦ |(v, i)⟩|x + σ(f_v(i)) mod N⟩|b ⊕ w(v, f_v(i))⟩`
@@ -106,10 +110,12 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   (`ArraySlot n d`: the pairs `(v, i)` with `i < d v`, for public degrees `d`) with
   `H = Z_N × (Z_2)^M`, `enc u w = (σ u, bin w)`. The library simulates one additive query by two
   native ones with the same output distribution (`simAddAlg`), so every native lower bound holds
-  for the paper's oracles with the constant doubled. This direction does not transfer the upper
-  bounds: they are proved for `matrixRead` and `arrayRead` (with degree queries and a sentinel past
-  the degree), not for the additive oracle on the slot readings, and are not claimed for the
-  paper's oracles. The library's model is at least as strong as the
+  for the paper's oracles with the constant doubled. Conversely the library simulates one native
+  query by two additive ones (`simTransAddAlg`), which carries the matrix upper bounds over at twice
+  the budget. The array upper bounds are proved for `arrayRead` (degree queries, a sentinel past
+  the degree); with public degrees, every native array answer is a known constant or a decoding of
+  one slot answer, which carries them over to the slot oracle at four times the budget (see
+  Changes of proof). The library's model is at least as strong as the
   paper's: its index and answer registers have an idle state and a blank state that the oracle
   fixes, and an algorithm of the paper's model uses neither.
 
@@ -165,6 +171,7 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 | Theorem 17 | `Upper.theorem_17_exact` (correct subroutine outputs give `λ(G)` and a minimum-cut shore); `Upper.solves_seq`; `Upper.theorem_17` (any oracle; error `1/16` per subroutine, `3/16` in all; the sum of the budgets) | Change of statement (no FindMaxWeight, error `1/16` per subroutine, `n ≥ 2`; see below); change of proof (see below) |
 | Theorem 19, the value and the shores, `Õ(n^{3/2}√τ)` matrix and `Õ(√(mnτ))` array queries, success `3/4` | `IsMinCutAnswer`; `Upper.mcBudgetMatrix`, `Upper.mcBudgetArray`; `Upper.theorem_19_matrix` (`min(mcBudgetMatrix n τ, binom(n,2))`, error `1/4`), `Upper.theorem_19_array` (`min(mcBudgetArray n m τ, n + 2m)`, error `1/4`, `m` public; `Õ(√(mnτ))` for `m ≥ 1`), `Upper.theorem_19_array_zero` (`m = 0`: no query, no error) | Change of statement (explicit budgets and read-all caps, `τ` public, `n ≥ 2`; see below); change of proof (no normalization; see below) |
 | Theorem 19 and Proposition 14, the cut edges of a minimum cut | `IsMinCutAnswerEdges`, `IsMinCutAnswerEdges.isApproxCutEdges`; `Upper.solves_append_cutEdges`; `Upper.theorem_19_matrix_edges` (adds `⌊57344 n√(nτ)⌋`), `Upper.theorem_19_array_edges` (adds `⌊286720 √(mnτ)⌋`), `Upper.theorem_19_array_edges_zero` (`m = 0`: no query, no error) | Change of statement (as for Theorem 19) |
+| §2.3 and Theorem 19, the paper's oracles | `slotLift`, `slotPos`, `Upper.arrayRead_eq_slotLift`; `Upper.realizes_posLift`, `Upper.solves_slot_of_solves_array`, `Upper.addSolves_slot_of_solves_array`; `Upper.theorem_19_matrix_add`, `Upper.theorem_19_matrix_edges_add` (twice the native budget), `Upper.theorem_19_array_add`, `Upper.theorem_19_array_edges_add` (public degrees, `m ≥ 1`, four times the native budget), `Upper.theorem_19_array_add_zero`, `Upper.theorem_19_array_edges_add_zero` (`m = 0`: no query); `Upper.isMinCutAnswerEdges_edgeless` | Change of statement (public degrees; see below); change of proof (see below) |
 | Lemma 18, the trivial cases (`τ ≥ n`, `m < n`): read the whole input | `canonAnswer`, `canonAnswer_spec`; `Upper.readAll_matrix` (`binom(n,2)` queries, no error), `Upper.readAll_array` (`n + 2m` queries, no error) | Change of proof (see below) |
 
 ## Changes of statement
@@ -187,8 +194,8 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   through an arbitrary code, so the encoding is left open.
 - **Oracles.** In `Main`, one query returns a whole weight (matrix) or a neighbour with its
   weight (array) in the library's value oracle; `PaperOracles` restates every lower-bound endpoint
-  for the paper's additive oracles (see the model). The upper bounds are for the native value
-  oracle only. Every per-algorithm bound holds for every code and
+  for the paper's additive oracles (see the model), and `Upper/PaperOracles` restates Theorem 19
+  for them. Every per-algorithm bound holds for every code and
   every finite alphabet or group. The query-complexity forms assume that the reading determines
   the graph: `matrix_value_qQuery` assumes `code 0 ≠ code τ` (and `matrix_value_qQuery_add`
   assumes `bin 0 ≠ bin τ`); `theorem_29_value_qQuery_add` assumes that the encoding names the
@@ -269,6 +276,15 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   edgeless case `m = 0`, `Upper.theorem_19_array_zero` and `Upper.theorem_19_array_edges_zero`
   return `(0, {0})` (and no edge) with no query, as the plan specifies. The caps replace the
   trivial cases of Lemma 18 (`τ ≥ n`, and `m < n` in the array).
+- **Theorem 19 for the paper's array oracle: public degrees.** The paper models only the slot
+  queries quantumly and lets the algorithm read the `n` degrees classically first ("our upper bounds
+  are larger than `n`"). The slot oracle's query set `ArraySlot n d` depends on the degrees, so
+  `Upper.theorem_19_array_add` takes the degrees `d` as public, as the paper's lower bound does, and
+  gives one slot algorithm for every `d`; the `n` classical degree queries are not counted. The
+  slot answers are decoded by any `de` with `de (enc u w) = (u, w)` for every weight of every input
+  (for the paper's `enc u w = (σ u, bin w)`, `de h = (σ⁻¹ h.1, dec h.2)`), and the native
+  algorithm's alphabet is `H` itself with the code `enc v₀`. The theorems for `m ≥ 1` need a slot to
+  exist; `m = 0` is separate (no query).
 - **Lemma 28 for `k ≤ N/2`.** The paper states it for every `k`; it fails at `k = N`, where the
   support is known without queries. The range `k ≤ N/2` is the one Theorem 29 uses.
 - **The hard graph.** The vertex set is `Fin (7b)` with the paper's labels shifted to start at
@@ -418,6 +434,20 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 - **The cut edges.** Proposition 14 runs on the shore found by Algorithm 6 (applied to the inputs
   for which that shore is a minimum-cut shore), with its error added
   (`Upper.solves_append_cutEdges`).
+- **Theorem 19 for the paper's oracles.** The matrix oracle is the additive oracle on
+  `matrixRead bin`: the native theorem with the alphabet `H` and the code `bin`, then the library's
+  two-query simulation of a native query (`simTransAddAlg`). The array oracle answers only the
+  valid slots, `enc u (w(v, u))` at the slot `(v, i)` holding `u`. With the public degrees `d` and a
+  decoder `de (enc u w) = (u, w)`, the native array reading with the code `enc v₀` is recovered
+  position by position (`Upper.arrayRead_eq_slotLift`): a degree query answers `d v`, an empty
+  slot answers `none`, and a filled slot decodes its slot's answer (`slotLift`, `slotPos`). A
+  native algorithm runs on the slots by the library's section lookup with the lookup also
+  controlled on the index register, so that the lift may depend on the position (query,
+  controlled transposition, query: `Upper.realizes_posLift`; the library's `AlphabetSimulation`
+  has a position-independent lift), and a reindexing of the queries (`Realizes.reindex`); then on
+  the additive oracle by `simTransAddAlg`: four additive queries per native query
+  (`Upper.addSolves_slot_of_solves_array`). With `m = 0` there is no slot, and the answer
+  `(0, {0}, ∅)` costs no query.
 
 ## Constants
 
@@ -436,6 +466,8 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 - Theorem 17, line 5: `(1 + 1/100)² = 1.0201 ≤ 1 + 3/100`, `(1 + 1/100)²(1 + 3/100) = 1.050703 ≤
   1 + 1/10`, and Lemma 2 at `η = 1/10`: `68/(9/10)² = 6800/81 < 100`. Errors: `3 · 1/16 = 3/16`
   for Algorithm 6, `4 · 1/16 = 1/4` with Proposition 14.
+- Theorem 19 for the paper's oracles: `2 ·` the native budget (matrix), `4 ·` the native budget
+  (array: `2` for the section lookup, `2` for the additive simulation), the same errors.
 - Uniform extraction: a dual of cost `c` gives `⌊8192(1 + c)⌋` queries at error `1/16` (the
   library's constant `8192`).
 - Proposition 14, matrix: with `N = binom(n,2) ≤ n²/2` and `t = ⌊(n − 1)τ⌋`, `t + 1 ≤ nτ`, so
@@ -446,7 +478,7 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 
 ## Checks
 
-- `Test/MinimumCutAxioms.lean`: every declaration of the twenty-six modules under
+- `Test/MinimumCutAxioms.lean`: every declaration of the twenty-seven modules under
   `QuantumQueryProblems/MinimumCut/` depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins of the results above.
 - `Test/MinimumCutEndpoints.lean`: the endpoints restated in full (promises expanded), each
