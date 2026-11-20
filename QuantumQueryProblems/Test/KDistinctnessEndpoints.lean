@@ -11,11 +11,12 @@ every CI run:
 The endpoints of [Bel26, Theorems 6.10 and 6.16] are restated here in full, with every
 hypothesis and constant written out, and each restatement is proved by the theorem it restates.
 The last section restates the upper bound after [Bel12]: the feasibility of the Section 6 dual
-(proved, milestone KU2 of `docs/kdistinctness/FORMALIZATION_PLAN.md`), and Theorem 8, its promise
-and search versions and the tight two-sided Theorem 6.16, whose statements were frozen in
-milestone KU0 and whose proofs are pending (KU3–KU5).
+(proved, milestone KU2 of `docs/kdistinctness/FORMALIZATION_PLAN.md`), the promise dual and
+Theorem 8 on the promise (proved, milestone KU3), and the search versions, Theorem 8 for the total
+function and the tight two-sided Theorem 6.16, whose statements were frozen in milestone KU0 and
+whose proofs are pending (KU4–KU5).
 A change that weakens an endpoint, or changes what it says, breaks this file. The axioms of the
-lower-bound endpoints and of the proved upper-bound modules (feasibility, KU2) are checked by
+lower-bound endpoints and of the proved upper-bound modules (KU2, KU3) are checked by
 `KDistinctnessAxioms.lean`; the remaining upper-bound modules join that audit once they are
 proved.
 
@@ -203,7 +204,7 @@ example {n q k : ℕ} [NeZero q] (hk : 2 ≤ k) (hn : (8 * k) ^ (3 * k) ≤ n) (
       ≤ t :=
   theorem_6_16_std hk hn hq A t hA
 
-/-! ## The upper bound after [Bel12] (feasibility proved in KU2; the endpoints are pending)
+/-! ## The upper bound after [Bel12] (feasibility proved in KU2, the promise dual in KU3)
 
 `KBounded k x`: every value occurs at most `k` times. `KEqualSet k x r`: `r` is a set of `k`
 indices with equal values (over `Z_q` it is `IsKEqual k x r`). Below `β = (3·2^{k−2} − 1)/(2^k − 1)`
@@ -225,15 +226,16 @@ example {n k : ℕ} {σ : Type} [DecidableEq σ] (hk : 2 ≤ k) (r : ℕ → ℕ
       if state x e = state y e then ∑ c : Fin 2, amp k r w x e c * amp k r w y e c else 0) = 1 :=
   feasible hk r hr w hw hx hxp hy
 
-/-- **The promise dual** [Bel12, Section 6]: cost at most `C_k n^β` on the inputs where every value
-occurs at most `k` times, for every `n` and every finite alphabet. -/
+/-- **The promise dual** [Bel12, Section 6] (milestone KU3, proved): cost at most `C_k n^β` on the
+inputs where every value occurs at most `k` times, for every `n` and every finite alphabet. -/
 example {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (σ : Type) [Fintype σ] [DecidableEq σ] :
     HasDualOn (Subtype.val : {x : Fin n → σ // KBounded k x} → Fin n → σ)
       (fun x => kdFun k x.1)
       ((4 * k : ℝ) ^ (4 * k ^ 2) * (n : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1))) :=
   hasDualOn_kBounded hk n σ
 
-/-- **Theorem 8 on the promise**: error `1/16` with `⌊8192 (1 + C_k n^β)⌋` value queries. -/
+/-- **Theorem 8 on the promise** (KU3, proved): error `1/16` with `⌊8192 (1 + C_k n^β)⌋` value
+queries. -/
 example {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (σ : Type) [Fintype σ] [DecidableEq σ] :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Fin n) σ Bool W),
       ComputesWithErrorOn A
@@ -243,7 +245,7 @@ example {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (σ : Type) [Fintype σ] [DecidableEq
         (1 / 16) :=
   theorem_8_kBounded hk n σ
 
-/-- **Theorem 8 on the promise**, query complexity at error `1/3`. -/
+/-- **Theorem 8 on the promise** (KU3, proved), query complexity at error `1/3`. -/
 example {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (σ : Type) [Fintype σ] [DecidableEq σ] :
     (qQueryOn (Subtype.val : {x : Fin n → σ // KBounded k x} → Fin n → σ)
         (fun x => kdFun k x.1) (1 / 3) : ℝ)

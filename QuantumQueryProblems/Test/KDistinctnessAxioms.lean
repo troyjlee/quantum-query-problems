@@ -23,14 +23,19 @@ endpoints, and for k-distinctness: Claim 6.5, the hard partition and the strict 
 Theorem 5.4, Claim 6.12, Lemma 6.14, (6.17), Corollary 6.7, Theorem 6.15, the relaxed bound,
 Proposition 4.4 for every orbit, and the Theorem 6.16 endpoints.
 
-For the upper bound after [Bel12] (milestone KU2), the audit covers the nine `Upper` modules that
-are fully proved: `Promise`, `Assignment`, `Construction`, `Shown`, `Certificate`, `Lemma9`,
-`PerVertex`, `Normalization` and `Feasibility`. The pins are the promise facts, the structure of
-assignments with `⋆` (the fixed point, prefix stability, monotonicity of disagreement, loading one
-element), the certificate sequence and the inserted vertices, the fault lemma, `I ≠ ∅`, Lemma 9,
-the contribution of one consistent vertex, the normalization and the feasibility theorem
-`Upper.feasible`. `Labels` (`card_level`), `Main`, `Search`, `Restriction` and `Tight` keep the
-`sorry`s of milestones KU3–KU5 and join the audit when they are proved.
+For the upper bound after [Bel12] (milestones KU2 and KU3), the audit covers the sixteen `Upper`
+modules that are fully proved: `Promise`, `Labels`, `Assignment`, `Construction`, `Shown`,
+`Certificate`, `Lemma9`, `PerVertex`, `Normalization`, `Feasibility`, `Counting`, `Chains`, `Cost`,
+`Parameters`, `CostBound` and `Main`. The pins are the promise facts, the label count, the structure
+of assignments with `⋆` (the fixed point, prefix stability, monotonicity of disagreement, loading
+one element), the certificate sequence and the inserted vertices, the fault lemma, `I ≠ ∅`,
+Lemma 9, the contribution of one consistent vertex, the normalization, the feasibility theorem
+`Upper.feasible`; for the cost, the symmetric count of labelled sets, the avoid set, the stage-II
+count, the chains of equal values and the matched count, the per-input cost of each stage, the
+exponent identities, the constant, the cost with the chosen parameters, and the three endpoints
+`Upper.hasDualOn_kBounded`, `Upper.theorem_8_kBounded`, `Upper.qQueryOn_kBounded_le`. `Search`,
+`Restriction` and `Tight` keep the `sorry`s of milestones KU4–KU5 and join the audit when they are
+proved.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -47,6 +52,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Lower.QueryProfile,
     QuantumQueryProblems.KDistinctness.Lower.KDistinctness,
     QuantumQueryProblems.KDistinctness.Upper.Promise,
+    QuantumQueryProblems.KDistinctness.Upper.Labels,
     QuantumQueryProblems.KDistinctness.Upper.Assignment,
     QuantumQueryProblems.KDistinctness.Upper.Construction,
     QuantumQueryProblems.KDistinctness.Upper.Shown,
@@ -54,7 +60,13 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Upper.Lemma9,
     QuantumQueryProblems.KDistinctness.Upper.PerVertex,
     QuantumQueryProblems.KDistinctness.Upper.Normalization,
-    QuantumQueryProblems.KDistinctness.Upper.Feasibility]
+    QuantumQueryProblems.KDistinctness.Upper.Feasibility,
+    QuantumQueryProblems.KDistinctness.Upper.Counting,
+    QuantumQueryProblems.KDistinctness.Upper.Chains,
+    QuantumQueryProblems.KDistinctness.Upper.Cost,
+    QuantumQueryProblems.KDistinctness.Upper.Parameters,
+    QuantumQueryProblems.KDistinctness.Upper.CostBound,
+    QuantumQueryProblems.KDistinctness.Upper.Main]
   pins [
     QuantumQueryProblems.KDistinctness.Lower.isKnowledgeSystem_hlKnow,
     QuantumQueryProblems.KDistinctness.Lower.qNormSq_knowOp_mulVec,
@@ -118,4 +130,30 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Upper.stageII_block,
     QuantumQueryProblems.KDistinctness.Upper.stageI_add_stageII,
     QuantumQueryProblems.KDistinctness.Upper.card_consistent_mul_qNorm,
-    QuantumQueryProblems.KDistinctness.Upper.feasible]
+    QuantumQueryProblems.KDistinctness.Upper.feasible,
+    QuantumQueryProblems.KDistinctness.Upper.Label.card_level,
+    QuantumQueryProblems.KDistinctness.Upper.tupleCount_cons,
+    QuantumQueryProblems.KDistinctness.Upper.card_v1_tuple_mul,
+    QuantumQueryProblems.KDistinctness.Upper.card_avoid_mul,
+    QuantumQueryProblems.KDistinctness.Upper.card_v1_labels_mul,
+    QuantumQueryProblems.KDistinctness.Upper.sum_vs_fibre_none_le,
+    QuantumQueryProblems.KDistinctness.Upper.exists_chain_of_matched,
+    QuantumQueryProblems.KDistinctness.Upper.card_eqTuples_le,
+    QuantumQueryProblems.KDistinctness.Upper.sum_card_matched_mul_le,
+    QuantumQueryProblems.KDistinctness.Upper.sum_sq_stI_le,
+    QuantumQueryProblems.KDistinctness.Upper.sum_stIBound,
+    QuantumQueryProblems.KDistinctness.Upper.cost_le_pos,
+    QuantumQueryProblems.KDistinctness.Upper.cost_le_neg,
+    QuantumQueryProblems.KDistinctness.Upper.rho_sub_eExp,
+    QuantumQueryProblems.KDistinctness.Upper.eExp_add_sum_rho,
+    QuantumQueryProblems.KDistinctness.Upper.sum_rho_fExp,
+    QuantumQueryProblems.KDistinctness.Upper.fExp_le_betaExp,
+    QuantumQueryProblems.KDistinctness.Upper.stageConst_le,
+    QuantumQueryProblems.KDistinctness.Upper.qNorm_mul_card_v1_le,
+    QuantumQueryProblems.KDistinctness.Upper.matched_term_le,
+    QuantumQueryProblems.KDistinctness.Upper.stageII_neg_term_le,
+    QuantumQueryProblems.KDistinctness.Upper.cost_le_stageConst_pos,
+    QuantumQueryProblems.KDistinctness.Upper.cost_le_stageConst_neg,
+    QuantumQueryProblems.KDistinctness.Upper.hasDualOn_kBounded,
+    QuantumQueryProblems.KDistinctness.Upper.theorem_8_kBounded,
+    QuantumQueryProblems.KDistinctness.Upper.qQueryOn_kBounded_le]

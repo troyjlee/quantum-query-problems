@@ -18,6 +18,11 @@ import QuantumQueryProblems.KDistinctness.Upper.Lemma9
 import QuantumQueryProblems.KDistinctness.Upper.PerVertex
 import QuantumQueryProblems.KDistinctness.Upper.Normalization
 import QuantumQueryProblems.KDistinctness.Upper.Feasibility
+import QuantumQueryProblems.KDistinctness.Upper.Counting
+import QuantumQueryProblems.KDistinctness.Upper.Chains
+import QuantumQueryProblems.KDistinctness.Upper.Cost
+import QuantumQueryProblems.KDistinctness.Upper.Parameters
+import QuantumQueryProblems.KDistinctness.Upper.CostBound
 import QuantumQueryProblems.KDistinctness.Upper.Main
 import QuantumQueryProblems.KDistinctness.Upper.Search
 import QuantumQueryProblems.KDistinctness.Upper.Restriction
@@ -57,10 +62,15 @@ Quantum query bounds for finding `k` equal elements in an input over `Z_q`.
   (`Upper.feasible`, milestone KU2: every positive `KBounded k` input and every negative input
   satisfy the dual constraint with value `1`, for all part sizes with `r + k ≤ n` and all positive
   weights; `Upper/Shown.lean`, `Certificate.lean`, `Lemma9.lean`, `PerVertex.lean`,
-  `Normalization.lean`). **The endpoints below are stated and still `sorry`** (milestones
-  KU3–KU5), with `β` as above and explicit constants:
-  * `Upper.hasDualOn_kBounded`, `Upper.theorem_8_kBounded`: a promise dual of cost `C_k n^β`, and
-    one algorithm with `⌊8192(1 + C_k n^β)⌋` value queries and error `1/16`;
+  `Normalization.lean`). **So is its cost** (milestone KU3; `Upper/Counting.lean`, `Chains.lean`,
+  `Cost.lean`, `Parameters.lean`, `CostBound.lean`), with `β` as above:
+  * `Upper.hasDualOn_kBounded`, `Upper.theorem_8_kBounded`, `Upper.qQueryOn_kBounded_le`: for
+    `k ≥ 2`, every `n` and every finite alphabet, a promise dual of cost `C_k n^β` with
+    `C_k = (4k)^{4k²}`, and one algorithm with `⌊8192(1 + C_k n^β)⌋` value queries and error
+    `1/16`.
+
+  **The endpoints below are stated and still `sorry`** (milestones KU4–KU5), with explicit
+  constants:
   * `Upper.search_kBounded`, `Upper.search_uniqueKEqual`: finding `k` equal elements with success
     `2/3` in `⌈C''_k n^β⌉` value queries, the latter with the success notion of `theorem_6_16_std`;
   * `Upper.theorem_8`: [Bel12, Theorem 8], the total function with error `1/3` in `⌈C'_k n^β⌉`

@@ -7,8 +7,10 @@ worktree. Approved 2026-11-20 with the total function (KU5) in scope.
 
 Status 2026-11-20: KU0 statements written and reviewed (17 `sorry`s, see
 [KU0](#ku0-statements-for-review)); KU1 merged in the library (PR #11); KU2 proved
-(`Upper.feasible` and the five promise lemmas, see [KU2](#ku2-the-construction-and-its-feasibility)).
-11 `sorry`s remain (`Labels.card_level` and the endpoints of KU3–KU5); KU3 is next.
+(`Upper.feasible` and the five promise lemmas, see [KU2](#ku2-the-construction-and-its-feasibility));
+KU3 proved (the promise dual, Theorem 8 on the promise and `card_level`, see
+[KU3](#ku3-complexity-parameters-and-the-promise-dual)). 7 `sorry`s remain (the endpoints of
+KU4–KU5); KU4 is next.
 
 Formalize the query upper bound of Aleksandrs Belovs, *Learning-graph-based quantum algorithm for
 k-distinctness* [Bel12]: for every fixed `k ≥ 2`, k-distinctness on `n` elements has bounded-error
@@ -496,6 +498,31 @@ and `Upper.hasDualOn_kBounded` with its explicit constant; then `Upper.theorem_8
 through `exists_alg_of_hasDualOn`.
 
 Acceptance: both endpoints with explicit constants and thresholds, no hypotheses left.
+
+**Proved 2026-11-20** (loop KD-U3): `Upper.hasDualOn_kBounded`, `Upper.theorem_8_kBounded` and
+`Upper.qQueryOn_kBounded_le` with `C_k = (4k)^{4k²}`, for every `k ≥ 2`, every `n` and every finite
+alphabet, and `Label.card_level`. The route, and where it departs from the outline above:
+- `Upper/Counting.lean`: the counts are exact, by symmetry instead of multinomials. For an
+  injective tuple `b`, `#{R ∈ V_1 : R ∘ b = p} · (n)_m = ∑_{R ∈ V_1} #{injective b' : R ∘ b' = p}`
+  (`card_v1_tuple_mul`: a permutation taking `b` to `b'` preserves `V_1`), and the inner count is a
+  product of fibre sizes (`tupleCount_cons`). Consequences: `#avoid · (n)_k = #V_1 (n − r)_k`
+  (`card_avoid_mul`), prescribed distinct labels (`card_v1_labels_mul`, replacing (C2)), and the
+  stage-II count `#{(S, j)} · ∏_{i<s} (r_i + 1) ≤ #V_1 (n − r)_s` (`sum_vs_fibre_none_le`, (C3)
+  as an inequality, by unloading one element of each key part).
+- `Upper/Chains.lean`: a matched element at level `s` ends a chain of equal values through levels
+  `1, …, s`; equal-value `s`-tuples number at most `n k^s` under `KBounded k` ((C4) with `k^s`).
+- `Upper/Cost.lean`: weights are powers of `n` (`w₁ = n^{−e(s)}`, `w₀ = n^{e(s)}`,
+  `w_II = n^{−f(s)}`) rather than the `R̃_i`-based weights of the table; the per-arc costs, and the
+  per-input cost of a positive and of a negative input stage by stage.
+- `Upper/Parameters.lean`: `ρ_i`, `e(s) = ½∑_{i<s}(1 − ρ_i)`, `f(s) = ½ + e(s)`, the identities
+  `ρ_s − e(s) = β`, `e(t) + 1 − t + ∑_{i≤t} ρ_i = β`, `s − ∑_{i<s} ρ_i = 2f(s)`, `f(s) ≤ β`;
+  `B = 4k(Λ + 1)` with `Λ` the number of labels (bounded crudely by `k^{k+1} 2^k`, so `card_level`
+  is not needed for the cost), `r_i = min(⌈n^{ρ_i}⌉, ⌊n/B⌋)`; the stage bounds add up to at most
+  `(4k)^{4k²}`. Stage II uses `r_i + 1 ≥ n^{ρ_i}/B`, so no `r_i ≥ 1` is needed.
+- `Upper/CostBound.lean`: `q #V_1 ≤ 2^k`, every stage bounded by a constant times `n^β`, and the
+  cost of every input at most `stageConst k · n^β` for `n ≥ B`.
+- `Upper/Main.lean`: for `n < B` the restricted cost-`2n` dual and `2n ≤ 2B n^β`; for `n ≥ B` the
+  arc system, `feasible` and `ArcSystem.hasDualOn`; then `exists_alg_of_hasDualOn`.
 
 ### KU4 Search and the two-sided theorem
 
