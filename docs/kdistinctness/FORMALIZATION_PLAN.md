@@ -9,8 +9,9 @@ Status 2026-11-20: KU0 statements written and reviewed (17 `sorry`s, see
 [KU0](#ku0-statements-for-review)); KU1 merged in the library (PR #11); KU2 proved
 (`Upper.feasible` and the five promise lemmas, see [KU2](#ku2-the-construction-and-its-feasibility));
 KU3 proved (the promise dual, Theorem 8 on the promise and `card_level`, see
-[KU3](#ku3-complexity-parameters-and-the-promise-dual)). 7 `sorry`s remain (the endpoints of
-KU4–KU5); KU4 is next.
+[KU3](#ku3-complexity-parameters-and-the-promise-dual)); KU4 proved (search and the tight two-sided
+Theorem 6.16, see [KU4](#ku4-search-and-the-two-sided-theorem)). 3 `sorry`s remain (the endpoints
+of KU5); KU5 is next.
 
 Formalize the query upper bound of Aleksandrs Belovs, *Learning-graph-based quantum algorithm for
 k-distinctness* [Bel12]: for every fixed `k ≥ 2`, k-distinctness on `n` elements has bounded-error
@@ -534,6 +535,29 @@ alphabet, and `Label.card_level`. The route, and where it departs from the outli
 
 The decision → search program, `Upper.search_kBounded`, its `ZMod q`/`IsUniqueKEqual`
 specialization, and `theorem_6_16_tight`, together with the nonemptiness of the attainable budgets.
+
+**Proved 2026-11-20** (loop KD-U4): `Upper.search_kBounded`, `Upper.search_uniqueKEqual`,
+`theorem_6_16_tight` and `theorem_6_16_tight_real`. The route, and where it departs from
+[Search on the promise](#search-on-the-promise-decision--search):
+- `Upper/SearchProg.lean`: restrictions along the increasing enumeration of an index set; the
+  parts by rank modulo `k + 1` (disjoint, each with at least `⌊|I|/(k+1)⌋` elements) and the
+  pigeonhole (`exists_posOn_restSet`); the tests are `theorem_8_kBounded` amplified by
+  `exists_alg_amplify` to error `2^{−s_t}` with `s_t = 2k + 2t + 4` (instead of
+  `δ_t = 1/(3(k+1)(t+1)(t+2))`; `(k+1) 2^{−s_t} ≤ 1/(3(t+1)(t+2)) = (k+1) δ_t`), moved to the full
+  input by
+  `Realizes.reindex`. The program halves down to `|I| ≤ k` and returns `I` (a positive restriction
+  to at most `k` indices is itself a set of `k` equal elements), so the final read of `≤ k(k+1)`
+  elements is not needed. Errors: `1/(3(t+1))` from round `t` on (`searchProg_bad`, by
+  `bad_call_le`). Cost: the potential `c g_t |I|^β`, `c = 4(k+1)·16384 C_k`,
+  `g_t = 40(k+1)² + 8(k+1)t`, with `α^β ≤ 1 − 1/(4(k+1))` (`β ≥ 1/2`) and
+  `s_t + (1 − 1/(4(k+1))) g_{t+1} = g_t` (`searchProg_budget`); in total
+  `2^{16}·40 (k+1)^3 C_k n^β ≤ C''_k n^β`.
+- `Upper/Search.lean`: the program compiled by `Prog.realizes` and padded to exactly
+  `searchBudget k n`; the `Z_q` specialization by `IsUniqueKEqual.kBounded`/`kdFun_eq_true`.
+- `Tight.lean`: the witnesses `searchBudget k n` (value) and `2 · searchBudget k n` (phase, by
+  `QAlg.simStdToZq` and `zqSuccessProbOn_simStdToZq`), the lower bounds from
+  `Lower.theorem_6_16_std`/`_zq` applied to the least attainable budget (`Nat.sInf_mem`), and
+  `⌈C''_k n^β⌉ ≤ 2C''_k n^β` for the real form.
 
 ### KU5 The total function (in scope, separable)
 

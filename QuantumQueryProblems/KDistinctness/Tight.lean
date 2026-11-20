@@ -67,7 +67,20 @@ theorem theorem_6_16_tight {n q k : ℕ} [NeZero q] (hk : 2 ≤ k) (hn : (8 * k)
       (n : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1)) / (k * 2 ^ (k + 3) : ℝ) ^ (k + 1)
         ≤ ((sInf (phaseSearchBudgets n q k) : ℕ) : ℝ) ∧
       sInf (phaseSearchBudgets n q k) ≤ 2 * Upper.searchBudget k n := by
-  sorry
+  -- The value upper witness: the search algorithm.
+  have hV : Upper.searchBudget k n ∈ valueSearchBudgets n q k := Upper.search_uniqueKEqual hk n q
+  -- The phase upper witness: the same algorithm, two phase queries per value query.
+  have hP : 2 * Upper.searchBudget k n ∈ phaseSearchBudgets n q k := by
+    obtain ⟨W, hW, hW', A, hA⟩ := hV
+    exact ⟨_, inferInstance, inferInstance, A.simStdToZq (Upper.searchBudget k n), fun x hx => by
+      rw [zqSuccessProbOn_simStdToZq]; exact hA x hx⟩
+  have hVmem := Nat.sInf_mem ⟨_, hV⟩
+  have hPmem := Nat.sInf_mem ⟨_, hP⟩
+  refine ⟨⟨_, hV⟩, ?_, Nat.sInf_le hV, ⟨_, hP⟩, ?_, Nat.sInf_le hP⟩
+  · obtain ⟨W, hW, hW', A, hA⟩ := hVmem
+    exact theorem_6_16_std hk hn hq A _ hA
+  · obtain ⟨W, hW, hW', A, hA⟩ := hPmem
+    exact theorem_6_16_zq hk hn hq A _ hA
 
 /-- **Theorem 6.16 is tight**, real form: under the same hypotheses the least value-oracle budget
 lies between `n^β/(2D^{k+1})` and `2 C''_k n^β`, and the least phase-oracle budget between
@@ -82,6 +95,38 @@ theorem theorem_6_16_tight_real {n q k : ℕ} [NeZero q] (hk : 2 ≤ k)
         ≤ ((sInf (phaseSearchBudgets n q k) : ℕ) : ℝ) ∧
       ((sInf (phaseSearchBudgets n q k) : ℕ) : ℝ)
         ≤ 4 * Upper.searchConst k * (n : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1)) := by
-  sorry
+  obtain ⟨-, hVlo, hVup, -, hPlo, hPup⟩ := theorem_6_16_tight hk hn hq
+  -- `⌈C''_k n^β⌉ ≤ 2 C''_k n^β`, since `C''_k n^β ≥ 1`.
+  have hn1 : (1 : ℝ) ≤ n := by
+    have : 1 ≤ (8 * k) ^ (3 * k) := Nat.one_le_pow _ _ (by omega)
+    exact_mod_cast this.trans hn
+  have hβ0 : 0 ≤ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1)) := (Upper.betaExp_pos hk).le
+  have hnβ : 1 ≤ (n : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1)) := Real.one_le_rpow hn1 hβ0
+  have hC : 1 ≤ Upper.searchConst k := by
+    unfold Upper.searchConst Upper.dualConst
+    have h1 : (1 : ℝ) ≤ (4 * k : ℝ) ^ (4 * k ^ 2) :=
+      one_le_pow₀ (by nlinarith [show (2 : ℝ) ≤ k from by exact_mod_cast hk])
+    have h2 : (1 : ℝ) ≤ (k + 1 : ℝ) ^ 4 :=
+      one_le_pow₀ (by linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)])
+    have h3 : (1 : ℝ) ≤ 2 ^ 40 := one_le_pow₀ (by norm_num)
+    calc (1 : ℝ) = 1 * 1 * 1 := by ring
+      _ ≤ _ := mul_le_mul (mul_le_mul h3 h2 (by norm_num) (by positivity)) h1 (by norm_num)
+          (by positivity)
+  set y := Upper.searchConst k * (n : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1)) with hy
+  have hy1 : 1 ≤ y := by nlinarith
+  have hceil : (Upper.searchBudget k n : ℝ) ≤ 2 * y := by
+    have := Nat.ceil_lt_add_one (show 0 ≤ y by linarith)
+    change ((⌈y⌉₊ : ℕ) : ℝ) ≤ 2 * y
+    linarith
+  refine ⟨hVlo, ?_, hPlo, ?_⟩
+  · calc ((sInf (valueSearchBudgets n q k) : ℕ) : ℝ) ≤ Upper.searchBudget k n := by
+          exact_mod_cast hVup
+      _ ≤ 2 * y := hceil
+      _ = _ := by rw [hy]; ring
+  · calc ((sInf (phaseSearchBudgets n q k) : ℕ) : ℝ) ≤ ((2 * Upper.searchBudget k n : ℕ) : ℝ) := by
+          exact_mod_cast hPup
+      _ = 2 * (Upper.searchBudget k n : ℝ) := by push_cast; ring
+      _ ≤ 2 * (2 * y) := by linarith
+      _ = _ := by rw [hy]; ring
 
 end QuantumQueryProblems.KDistinctness

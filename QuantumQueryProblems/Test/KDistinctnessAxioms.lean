@@ -23,19 +23,21 @@ endpoints, and for k-distinctness: Claim 6.5, the hard partition and the strict 
 Theorem 5.4, Claim 6.12, Lemma 6.14, (6.17), Corollary 6.7, Theorem 6.15, the relaxed bound,
 Proposition 4.4 for every orbit, and the Theorem 6.16 endpoints.
 
-For the upper bound after [Bel12] (milestones KU2 and KU3), the audit covers the sixteen `Upper`
+For the upper bound after [Bel12] (milestones KU2–KU4), the audit covers the eighteen `Upper`
 modules that are fully proved: `Promise`, `Labels`, `Assignment`, `Construction`, `Shown`,
 `Certificate`, `Lemma9`, `PerVertex`, `Normalization`, `Feasibility`, `Counting`, `Chains`, `Cost`,
-`Parameters`, `CostBound` and `Main`. The pins are the promise facts, the label count, the structure
-of assignments with `⋆` (the fixed point, prefix stability, monotonicity of disagreement, loading
-one element), the certificate sequence and the inserted vertices, the fault lemma, `I ≠ ∅`,
-Lemma 9, the contribution of one consistent vertex, the normalization, the feasibility theorem
-`Upper.feasible`; for the cost, the symmetric count of labelled sets, the avoid set, the stage-II
-count, the chains of equal values and the matched count, the per-input cost of each stage, the
-exponent identities, the constant, the cost with the chosen parameters, and the three endpoints
-`Upper.hasDualOn_kBounded`, `Upper.theorem_8_kBounded`, `Upper.qQueryOn_kBounded_le`. `Search`,
-`Restriction` and `Tight` keep the `sorry`s of milestones KU4–KU5 and join the audit when they are
-proved.
+`Parameters`, `CostBound`, `Main`, `SearchProg` and `Search`, and the two-sided `Tight`. The pins
+are the promise facts, the label count, the structure of assignments with `⋆` (the fixed point,
+prefix stability, monotonicity of disagreement, loading one element), the certificate sequence and
+the inserted vertices, the fault lemma, `I ≠ ∅`, Lemma 9, the contribution of one consistent vertex,
+the normalization, the feasibility theorem `Upper.feasible`; for the cost, the symmetric count of
+labelled sets, the avoid set, the stage-II count, the chains of equal values and the matched count,
+the per-input cost of each stage, the exponent identities, the constant, the cost with the chosen
+parameters, and the three endpoints `Upper.hasDualOn_kBounded`, `Upper.theorem_8_kBounded`,
+`Upper.qQueryOn_kBounded_le`; for the search, restrictions and the pigeonhole over the parts, the
+shrinking of a round, the error and the cost of the search program, the two search endpoints, and
+the two-sided `theorem_6_16_tight` and `theorem_6_16_tight_real`. `Restriction` keeps the `sorry`s
+of milestone KU5 and joins the audit when it is proved.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -66,7 +68,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Upper.Cost,
     QuantumQueryProblems.KDistinctness.Upper.Parameters,
     QuantumQueryProblems.KDistinctness.Upper.CostBound,
-    QuantumQueryProblems.KDistinctness.Upper.Main]
+    QuantumQueryProblems.KDistinctness.Upper.Main,
+    QuantumQueryProblems.KDistinctness.Upper.SearchProg,
+    QuantumQueryProblems.KDistinctness.Upper.Search,
+    QuantumQueryProblems.KDistinctness.Tight]
   pins [
     QuantumQueryProblems.KDistinctness.Lower.isKnowledgeSystem_hlKnow,
     QuantumQueryProblems.KDistinctness.Lower.qNormSq_knowOp_mulVec,
@@ -156,4 +161,18 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Upper.cost_le_stageConst_neg,
     QuantumQueryProblems.KDistinctness.Upper.hasDualOn_kBounded,
     QuantumQueryProblems.KDistinctness.Upper.theorem_8_kBounded,
-    QuantumQueryProblems.KDistinctness.Upper.qQueryOn_kBounded_le]
+    QuantumQueryProblems.KDistinctness.Upper.qQueryOn_kBounded_le,
+    QuantumQueryProblems.KDistinctness.Upper.kdFun_enum_eq_true_iff,
+    QuantumQueryProblems.KDistinctness.Upper.exists_posOn_restSet,
+    QuantumQueryProblems.KDistinctness.Upper.card_restSet_le,
+    QuantumQueryProblems.KDistinctness.Upper.round_error_le,
+    QuantumQueryProblems.KDistinctness.Upper.tryParts_bad,
+    QuantumQueryProblems.KDistinctness.Upper.searchProg_bad,
+    QuantumQueryProblems.KDistinctness.Upper.promiseBudget_le,
+    QuantumQueryProblems.KDistinctness.Upper.shrink_rpow_le,
+    QuantumQueryProblems.KDistinctness.Upper.tryParts_budget,
+    QuantumQueryProblems.KDistinctness.Upper.searchProg_budget,
+    QuantumQueryProblems.KDistinctness.Upper.search_kBounded,
+    QuantumQueryProblems.KDistinctness.Upper.search_uniqueKEqual,
+    QuantumQueryProblems.KDistinctness.theorem_6_16_tight,
+    QuantumQueryProblems.KDistinctness.theorem_6_16_tight_real]

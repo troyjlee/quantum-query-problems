@@ -24,6 +24,7 @@ import QuantumQueryProblems.KDistinctness.Upper.Cost
 import QuantumQueryProblems.KDistinctness.Upper.Parameters
 import QuantumQueryProblems.KDistinctness.Upper.CostBound
 import QuantumQueryProblems.KDistinctness.Upper.Main
+import QuantumQueryProblems.KDistinctness.Upper.SearchProg
 import QuantumQueryProblems.KDistinctness.Upper.Search
 import QuantumQueryProblems.KDistinctness.Upper.Restriction
 import QuantumQueryProblems.KDistinctness.Tight
@@ -68,17 +69,19 @@ Quantum query bounds for finding `k` equal elements in an input over `Z_q`.
     `k ≥ 2`, every `n` and every finite alphabet, a promise dual of cost `C_k n^β` with
     `C_k = (4k)^{4k²}`, and one algorithm with `⌊8192(1 + C_k n^β)⌋` value queries and error
     `1/16`.
+  * `Upper.search_kBounded`, `Upper.search_uniqueKEqual` (milestone KU4; `Upper/SearchProg.lean`,
+    `Search.lean`): finding `k` equal elements with success `2/3` in `⌈C''_k n^β⌉` value queries,
+    `C''_k = 2^40 (k+1)^4 C_k`, by a deterministic halving over `k + 1` parts with the amplified
+    promise decision algorithm; the latter with the success notion of `theorem_6_16_std`.
 
-  **The endpoints below are stated and still `sorry`** (milestones KU4–KU5), with explicit
-  constants:
-  * `Upper.search_kBounded`, `Upper.search_uniqueKEqual`: finding `k` equal elements with success
-    `2/3` in `⌈C''_k n^β⌉` value queries, the latter with the success notion of `theorem_6_16_std`;
+  **The endpoint below is stated and still `sorry`** (milestone KU5):
   * `Upper.theorem_8`: [Bel12, Theorem 8], the total function with error `1/3` in `⌈C'_k n^β⌉`
     value queries, by random restriction.
-* **Tight bound** (`QuantumQueryProblems.KDistinctness.theorem_6_16_tight`): for `k ≥ 2`,
-  `n ≥ (8k)^{3k}` and `q ≥ n²`, the least number of value (phase) queries finding the unique
-  `k`-subset with success `2/3` is between `n^β/(2(k 2^{k+3})^{k+1})` (`n^β/(k 2^{k+3})^{k+1}`)
-  and `⌈C''_k n^β⌉` (`2⌈C''_k n^β⌉`).
+* **Tight bound** (`QuantumQueryProblems.KDistinctness.theorem_6_16_tight`, proved in KU4): for
+  `k ≥ 2`, `n ≥ (8k)^{3k}` and `q ≥ n²`, the least number of value (phase) queries finding the
+  unique `k`-subset with success `2/3` is between `n^β/(2(k 2^{k+3})^{k+1})`
+  (`n^β/(k 2^{k+3})^{k+1}`) and `⌈C''_k n^β⌉` (`2⌈C''_k n^β⌉`); `theorem_6_16_tight_real` absorbs
+  the ceilings.
 
 The general framework (product records, knowledge, the phase oracle over `Z_q` and the
 lower-bound framework) is in the `QuantumQueryComplexity` library, `Quantum/Records/`.

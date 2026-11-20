@@ -12,11 +12,11 @@ The endpoints of [Bel26, Theorems 6.10 and 6.16] are restated here in full, with
 hypothesis and constant written out, and each restatement is proved by the theorem it restates.
 The last section restates the upper bound after [Bel12]: the feasibility of the Section 6 dual
 (proved, milestone KU2 of `docs/kdistinctness/FORMALIZATION_PLAN.md`), the promise dual and
-Theorem 8 on the promise (proved, milestone KU3), and the search versions, Theorem 8 for the total
-function and the tight two-sided Theorem 6.16, whose statements were frozen in milestone KU0 and
-whose proofs are pending (KU4–KU5).
+Theorem 8 on the promise (proved, milestone KU3), the search versions and the tight two-sided
+Theorem 6.16 (proved, milestone KU4), and Theorem 8 for the total function, whose statement was
+frozen in milestone KU0 and whose proof is pending (KU5).
 A change that weakens an endpoint, or changes what it says, breaks this file. The axioms of the
-lower-bound endpoints and of the proved upper-bound modules (KU2, KU3) are checked by
+lower-bound endpoints and of the proved upper-bound modules (KU2–KU4) are checked by
 `KDistinctnessAxioms.lean`; the remaining upper-bound modules join that audit once they are
 proved.
 
@@ -204,7 +204,7 @@ example {n q k : ℕ} [NeZero q] (hk : 2 ≤ k) (hn : (8 * k) ^ (3 * k) ≤ n) (
       ≤ t :=
   theorem_6_16_std hk hn hq A t hA
 
-/-! ## The upper bound after [Bel12] (feasibility proved in KU2, the promise dual in KU3)
+/-! ## The upper bound after [Bel12] (KU2–KU4 proved; the total function, KU5, pending)
 
 `KBounded k x`: every value occurs at most `k` times. `KEqualSet k x r`: `r` is a set of `k`
 indices with equal values (over `Z_q` it is `IsKEqual k x r`). Below `β = (3·2^{k−2} − 1)/(2^k − 1)`
@@ -253,8 +253,9 @@ example {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (σ : Type) [Fintype σ] [DecidableEq
           * (n : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1))) :=
   qQueryOn_kBounded_le hk n σ
 
-/-- **Search on the promise**: `k` equal elements with probability `2/3` on every positive input
-where every value occurs at most `k` times, with `⌈2^40 (k + 1)^4 C_k n^β⌉` value queries. -/
+/-- **Search on the promise** (KU4, proved): `k` equal elements with probability `2/3` on every
+positive input where every value occurs at most `k` times, with `⌈2^40 (k + 1)^4 C_k n^β⌉` value
+queries. -/
 example {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (σ : Type) [Fintype σ] [DecidableEq σ] :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Fin n) σ (Finset (Fin n)) W),
       ∀ x : Fin n → σ, KBounded k x → kdFun k x = true →
@@ -264,7 +265,8 @@ example {k : ℕ} (hk : 2 ≤ k) (n : ℕ) (σ : Type) [Fintype σ] [DecidableEq
           id (KEqualSet k) x :=
   search_kBounded hk n σ
 
-/-- **Search for the unique `k`-subset over `Z_q`**, with the success notion of Theorem 6.16. -/
+/-- **Search for the unique `k`-subset over `Z_q`** (KU4, proved), with the success notion of
+Theorem 6.16. -/
 example {k : ℕ} (hk : 2 ≤ k) (n q : ℕ) [NeZero q] :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (A : QAlg (Fin n) (ZMod q) (Finset (Fin n)) W),
@@ -303,11 +305,11 @@ example {k : ℕ} (hk : 2 ≤ k) {ι σ : Type} [Fintype ι] [DecidableEq ι] [F
         * (Fintype.card ι : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1)) :=
   theorem_8_real hk hn
 
-/-- **Theorem 6.16 is tight**: for `k ≥ 2`, `n ≥ (8k)^{3k}` and `q ≥ n²`, the least number of
-value queries finding the unique `k`-subset with success `2/3` is between `n^β/(2D^{k+1})` and
-`⌈C''_k n^β⌉`, and the least number of phase queries between `n^β/D^{k+1}` and `2⌈C''_k n^β⌉`,
-with `D = k 2^{k+3}` and `C''_k = 2^40 (k + 1)^4 C_k`; both sets of attainable budgets are
-nonempty. -/
+/-- **Theorem 6.16 is tight** (KU4, proved): for `k ≥ 2`, `n ≥ (8k)^{3k}` and `q ≥ n²`, the least
+number of value queries finding the unique `k`-subset with success `2/3` is between
+`n^β/(2D^{k+1})` and `⌈C''_k n^β⌉`, and the least number of phase queries between `n^β/D^{k+1}` and
+`2⌈C''_k n^β⌉`, with `D = k 2^{k+3}` and `C''_k = 2^40 (k + 1)^4 C_k`; both sets of attainable
+budgets are nonempty. -/
 example {n q k : ℕ} [NeZero q] (hk : 2 ≤ k) (hn : (8 * k) ^ (3 * k) ≤ n) (hq : n ^ 2 ≤ q) :
     (valueSearchBudgets n q k).Nonempty ∧
       (n : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1)) / (2 * (k * 2 ^ (k + 3) : ℝ) ^ (k + 1))
@@ -323,7 +325,7 @@ example {n q k : ℕ} [NeZero q] (hk : 2 ≤ k) (hn : (8 * k) ^ (3 * k) ≤ n) (
             * (n : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1))⌉₊ :=
   theorem_6_16_tight hk hn hq
 
-/-- **Theorem 6.16 is tight**, real form: the least value-oracle budget lies between
+/-- **Theorem 6.16 is tight** (KU4, proved), real form: the least value-oracle budget lies between
 `n^β/(2D^{k+1})` and `2 C''_k n^β`, and the least phase-oracle budget between `n^β/D^{k+1}` and
 `4 C''_k n^β`. -/
 example {n q k : ℕ} [NeZero q] (hk : 2 ≤ k) (hn : (8 * k) ^ (3 * k) ≤ n) (hq : n ^ 2 ≤ q) :
