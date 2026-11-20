@@ -10,12 +10,14 @@ every CI run:
 
 The endpoints of [Bel26, Theorems 6.10 and 6.16] are restated here in full, with every
 hypothesis and constant written out, and each restatement is proved by the theorem it restates.
-The last section restates the upper bound after [Bel12] (Theorem 8, its promise and search
-versions) and the tight two-sided Theorem 6.16; those statements are frozen for review and their
-proofs are pending (milestone KU0 of `docs/kdistinctness/FORMALIZATION_PLAN.md`).
+The last section restates the upper bound after [Bel12]: the feasibility of the Section 6 dual
+(proved, milestone KU2 of `docs/kdistinctness/FORMALIZATION_PLAN.md`), and Theorem 8, its promise
+and search versions and the tight two-sided Theorem 6.16, whose statements were frozen in
+milestone KU0 and whose proofs are pending (KU3–KU5).
 A change that weakens an endpoint, or changes what it says, breaks this file. The axioms of the
-lower-bound endpoints are checked by `KDistinctnessAxioms.lean`; the upper-bound modules join that
-audit once they are proved (milestone KU6).
+lower-bound endpoints and of the proved upper-bound modules (feasibility, KU2) are checked by
+`KDistinctnessAxioms.lean`; the remaining upper-bound modules join that audit once they are
+proved.
 
 The input is a string `x : Fin n → ZMod q`; `IsUniqueCollision x` says that exactly one 2-subset
 of `[n]` carries equal values. An output is a subset of `[n]`, valid when it is a pair of equal
@@ -201,7 +203,7 @@ example {n q k : ℕ} [NeZero q] (hk : 2 ≤ k) (hn : (8 * k) ^ (3 * k) ≤ n) (
       ≤ t :=
   theorem_6_16_std hk hn hq A t hA
 
-/-! ## The upper bound after [Bel12] (KU0: statements, proofs pending)
+/-! ## The upper bound after [Bel12] (feasibility proved in KU2; the endpoints are pending)
 
 `KBounded k x`: every value occurs at most `k` times. `KEqualSet k x r`: `r` is a set of `k`
 indices with equal values (over `Z_q` it is `IsKEqual k x r`). Below `β = (3·2^{k−2} − 1)/(2^k − 1)`
@@ -212,6 +214,16 @@ input, with the stated number of value queries. -/
 namespace KDUpperEndpoints
 
 open QuantumQueryProblems.KDistinctness QuantumQueryProblems.KDistinctness.Upper
+
+/-- **Feasibility of the Section 6 dual** (milestone KU2, proved): for `k ≥ 2`, any part sizes
+with `r + k ≤ n` and any positive weights, every positive input on which every value occurs at
+most `k` times and every negative input satisfy the dual constraint with value `1`. -/
+example {n k : ℕ} {σ : Type} [DecidableEq σ] (hk : 2 ≤ k) (r : ℕ → ℕ)
+    (hr : totalSize k r + k ≤ n) (w : Weights) (hw : w.Pos) {x y : Fin n → σ}
+    (hx : KBounded k x) (hxp : kdFun k x = true) (hy : kdFun k y = false) :
+    (∑ e : Arc n k, if x e.load = y e.load then 0 else
+      if state x e = state y e then ∑ c : Fin 2, amp k r w x e c * amp k r w y e c else 0) = 1 :=
+  feasible hk r hr w hw hx hxp hy
 
 /-- **The promise dual** [Bel12, Section 6]: cost at most `C_k n^β` on the inputs where every value
 occurs at most `k` times, for every `n` and every finite alphabet. -/

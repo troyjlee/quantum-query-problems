@@ -41,11 +41,11 @@ set of `e`.
 
 **Amplitudes** (`amp`), with `q = qNorm n k r`, components `Fin 2`, and the weights `w`:
 
-| Stage | Positive `x` taking the arc | Negative `y` |
-| --- | --- | --- |
-| I.1 | `√(q/w₁(1))` | `√(q w₁(1))` |
-| I.`s`, `s ≥ 2` | `(√(q/w₁(s)), 0)` if `x_j` matched; `(0, √(q/w₀(s)))` if not | `(√(q w₁(s)), √(q w₀(s)))` if `y_j` matched; `(√(q w₁(s)), 0)` if not |
-| II.`s` at `S ∈ V_s(D_1, …, D_{s−1})` | `√(q/w_II(s))` | `ε √(q w_II(s))`, `ε = (−1)^{s+1+Σ_i #D_i}` |
+* stage I.1: `√(q/w₁(1))` for a positive `x` taking the arc, `√(q w₁(1))` for a negative `y`;
+* stage I.`s`, `s ≥ 2`: for `x`, `(√(q/w₁(s)), 0)` if `x_j` is matched and `(0, √(q/w₀(s)))` if
+  not; for `y`, `(√(q w₁(s)), √(q w₀(s)))` if `y_j` is matched and `(√(q w₁(s)), 0)` if not;
+* stage II.`s` at `S ∈ V_s(D_1, …, D_{s−1})`: `√(q/w_II(s))` for `x`, and `ε √(q w_II(s))` for
+  `y`, with `ε = (−1)^{s+1+Σ_i #D_i}`.
 
 A positive input takes the stage-I arcs of each consistent `R`, and for each `s ∈ [1, k]` and each
 `D`-tuple the stage-II arc `(R[D_1←a_1, …, D_{s−1}←a_{s−1}], a_s)`. All other amplitudes are `0`.

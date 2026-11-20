@@ -22,6 +22,15 @@ Proposition 4.4 and the positivity of the strict-input count), the four Theorem 
 endpoints, and for k-distinctness: Claim 6.5, the hard partition and the strict inputs,
 Theorem 5.4, Claim 6.12, Lemma 6.14, (6.17), Corollary 6.7, Theorem 6.15, the relaxed bound,
 Proposition 4.4 for every orbit, and the Theorem 6.16 endpoints.
+
+For the upper bound after [Bel12] (milestone KU2), the audit covers the nine `Upper` modules that
+are fully proved: `Promise`, `Assignment`, `Construction`, `Shown`, `Certificate`, `Lemma9`,
+`PerVertex`, `Normalization` and `Feasibility`. The pins are the promise facts, the structure of
+assignments with `⋆` (the fixed point, prefix stability, monotonicity of disagreement, loading one
+element), the certificate sequence and the inserted vertices, the fault lemma, `I ≠ ∅`, Lemma 9,
+the contribution of one consistent vertex, the normalization and the feasibility theorem
+`Upper.feasible`. `Labels` (`card_level`), `Main`, `Search`, `Restriction` and `Tight` keep the
+`sorry`s of milestones KU3–KU5 and join the audit when they are proved.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -36,7 +45,16 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Lower.Orbit,
     QuantumQueryProblems.KDistinctness.Lower.AntiConcentration,
     QuantumQueryProblems.KDistinctness.Lower.QueryProfile,
-    QuantumQueryProblems.KDistinctness.Lower.KDistinctness]
+    QuantumQueryProblems.KDistinctness.Lower.KDistinctness,
+    QuantumQueryProblems.KDistinctness.Upper.Promise,
+    QuantumQueryProblems.KDistinctness.Upper.Assignment,
+    QuantumQueryProblems.KDistinctness.Upper.Construction,
+    QuantumQueryProblems.KDistinctness.Upper.Shown,
+    QuantumQueryProblems.KDistinctness.Upper.Certificate,
+    QuantumQueryProblems.KDistinctness.Upper.Lemma9,
+    QuantumQueryProblems.KDistinctness.Upper.PerVertex,
+    QuantumQueryProblems.KDistinctness.Upper.Normalization,
+    QuantumQueryProblems.KDistinctness.Upper.Feasibility]
   pins [
     QuantumQueryProblems.KDistinctness.Lower.isKnowledgeSystem_hlKnow,
     QuantumQueryProblems.KDistinctness.Lower.qNormSq_knowOp_mulVec,
@@ -81,4 +99,23 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Lower.theorem_6_16_profile_std_two_thirds,
     QuantumQueryProblems.KDistinctness.Lower.theorem_6_16_zq,
     QuantumQueryProblems.KDistinctness.Lower.theorem_6_16_std,
-    QuantumQueryProblems.KDistinctness.Lower.kd_exponent_eq]
+    QuantumQueryProblems.KDistinctness.Lower.kd_exponent_eq,
+    QuantumQueryProblems.KDistinctness.Upper.KBounded.comp,
+    QuantumQueryProblems.KDistinctness.Upper.kBounded_of_kdFun_eq_false,
+    QuantumQueryProblems.KDistinctness.Upper.IsUniqueKEqual.kBounded,
+    QuantumQueryProblems.KDistinctness.Upper.IsUniqueKEqual.kdFun_eq_true,
+    QuantumQueryProblems.KDistinctness.Upper.kdFun_eq_true_iff_of_kBounded,
+    QuantumQueryProblems.KDistinctness.Upper.mem_shown_iff,
+    QuantumQueryProblems.KDistinctness.Upper.mem_shown_before_iff,
+    QuantumQueryProblems.KDistinctness.Upper.disagree_mono,
+    QuantumQueryProblems.KDistinctness.Upper.shown_update,
+    QuantumQueryProblems.KDistinctness.Upper.exists_certSeq,
+    QuantumQueryProblems.KDistinctness.Upper.isVs_insertCert,
+    QuantumQueryProblems.KDistinctness.Upper.a_mem_shown,
+    QuantumQueryProblems.KDistinctness.Upper.agree_succ_iff,
+    QuantumQueryProblems.KDistinctness.Upper.goodIdx_nonempty,
+    QuantumQueryProblems.KDistinctness.Upper.block_sum,
+    QuantumQueryProblems.KDistinctness.Upper.stageII_block,
+    QuantumQueryProblems.KDistinctness.Upper.stageI_add_stageII,
+    QuantumQueryProblems.KDistinctness.Upper.card_consistent_mul_qNorm,
+    QuantumQueryProblems.KDistinctness.Upper.feasible]

@@ -444,6 +444,10 @@ repository's library revision and manifest before KU2 imports any of it.
 
 Acceptance: `ArcSystem.hasDualOn` and the stage-sum lemma, with `LGFlow` as a corollary.
 
+**Done 2026-11-20** (library loop KD-ARC, approved in round 1; minor findings fixed afterwards):
+`LearningGraph/ArcSystem.lean` and `Quantum/DualAlgorithm.lean`, merged as library PR #11
+(`05b63bf`). This repository pins `05b63bf` since `32fc269`.
+
 ### KU2 The construction and its feasibility
 
 Labels, labelled sets, the order, assignments with `⋆`, the certificate `M(x)`, arcs and
@@ -455,6 +459,30 @@ sizes or weights, so it can be proved before any counting.
 Acceptance: `Upper.feasible` for all `k ≥ 2`, all sizes with `r + k ≤ n`, all positive weights. This is the main
 correctness risk: the paper's argument is short, but the label combinatorics and the recursive
 assignment are where formalization effort concentrates. Test on `k = 2` and `k = 3` instances.
+
+**Proved 2026-11-20** (loop KD-U2): `Upper.feasible`, for all `k ≥ 2`, all sizes with `r + k ≤ n`,
+all positive weights, every positive `KBounded k` input and every negative input (no promise on
+the negative input). The proof follows (F1)–(F7):
+- `Upper/Shown.lean`: `shown` as the fixed point "level `1`, or matched by a shown element of a part
+  read from" (`mem_shown_iff`); (F2) prefix stability (`mem_shown_before_iff`, `assign_before`);
+  the first disagreement has different raw values, one of them shown (`lowest_disagreement`); (F3)
+  monotonicity of disagreement under every extension (`disagree_mono`); loading one element that
+  shows, with no copy of its value in a part reading from its label (`shown_update`).
+- `Upper/Certificate.lean`: the certificate sequence `a_1, …, a_k` of `M(x)` (`exists_certSeq`),
+  key labels and the labels reading from them, `R[D_1←a_1, …]` (`insertCert_apply_a`,
+  `insertCert_apply_of_ne`), membership in `V_s` (`isVs_insertCert`), and that the inserted
+  certificate elements show for an input constant on them (`a_mem_shown`).
+- `Upper/Lemma9.lean`: (F6) the fault lemma (`agree_succ_iff`; the set `I` is `goodIdx`, and
+  `exists_fault_iff` translates "a fault in a part reading from the new key label" into
+  `D_{l+1} ⊄ I`), `I ≠ ∅` by counting copies of `x_{a_1}` in `y` (`goodIdx_nonempty`), and (F7)
+  Lemma 9 by downward induction (`block_sum`, `stageII_block`).
+- `Upper/PerVertex.lean`: (F4) and (F5), the arcs taken from one consistent `R` contribute `q`
+  (`stageI_add_stageII`).
+- `Upper/Normalization.lean`: the number of consistent `R` is `1/q` (relabelling by a permutation
+  taking `M(x)` to `{0, …, k − 1}`; positive for `r + k ≤ n`).
+- `Upper/Feasibility.lean`: (F1) each arc with a nonzero amplitude for `x` is taken from exactly
+  one consistent `R` (`Owns`), the products of amplitudes (`stI_prod`, `stII_prod`), assembly.
+The five promise lemmas of `Promise.lean` are proved in the same loop.
 
 ### KU3 Complexity, parameters and the promise dual
 

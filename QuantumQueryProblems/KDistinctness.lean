@@ -12,6 +12,11 @@ import QuantumQueryProblems.KDistinctness.Upper.Promise
 import QuantumQueryProblems.KDistinctness.Upper.Labels
 import QuantumQueryProblems.KDistinctness.Upper.Assignment
 import QuantumQueryProblems.KDistinctness.Upper.Construction
+import QuantumQueryProblems.KDistinctness.Upper.Shown
+import QuantumQueryProblems.KDistinctness.Upper.Certificate
+import QuantumQueryProblems.KDistinctness.Upper.Lemma9
+import QuantumQueryProblems.KDistinctness.Upper.PerVertex
+import QuantumQueryProblems.KDistinctness.Upper.Normalization
 import QuantumQueryProblems.KDistinctness.Upper.Feasibility
 import QuantumQueryProblems.KDistinctness.Upper.Main
 import QuantumQueryProblems.KDistinctness.Upper.Search
@@ -45,11 +50,15 @@ Quantum query bounds for finding `k` equal elements in an input over `Z_q`.
     that is, with the number of `ℓ`-tuples of equal elements known for every `ℓ < k`.
 
 * **Upper bound** (`QuantumQueryProblems.KDistinctness.Upper`), after Belovs,
-  *Learning-graph-based quantum algorithm for k-distinctness* [Bel12]. **Statements only (KU0 of
-  `docs/kdistinctness/FORMALIZATION_PLAN.md`); the proofs are `sorry`.** The dual adversary
-  solution of [Bel12, Section 6] on the promise `KBounded k` (every value at most `k` times):
-  labels, labelled sets, assignments with `⋆`, arcs and amplitudes (`Upper/Construction.lean`) and
-  its feasibility (`Upper.feasible`). Endpoints, with `β` as above and explicit constants:
+  *Learning-graph-based quantum algorithm for k-distinctness* [Bel12]
+  (`docs/kdistinctness/FORMALIZATION_PLAN.md`). The dual adversary solution of [Bel12, Section 6]
+  on the promise `KBounded k` (every value at most `k` times): labels, labelled sets, assignments
+  with `⋆`, arcs and amplitudes (`Upper/Construction.lean`). **Its feasibility is proved**
+  (`Upper.feasible`, milestone KU2: every positive `KBounded k` input and every negative input
+  satisfy the dual constraint with value `1`, for all part sizes with `r + k ≤ n` and all positive
+  weights; `Upper/Shown.lean`, `Certificate.lean`, `Lemma9.lean`, `PerVertex.lean`,
+  `Normalization.lean`). **The endpoints below are stated and still `sorry`** (milestones
+  KU3–KU5), with `β` as above and explicit constants:
   * `Upper.hasDualOn_kBounded`, `Upper.theorem_8_kBounded`: a promise dual of cost `C_k n^β`, and
     one algorithm with `⌊8192(1 + C_k n^β)⌋` value queries and error `1/16`;
   * `Upper.search_kBounded`, `Upper.search_uniqueKEqual`: finding `k` equal elements with success
