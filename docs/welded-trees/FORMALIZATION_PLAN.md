@@ -74,11 +74,11 @@ c\left(\frac{2^n}{n+1}\right)^{1/3}\le q.
 
 Export both the distributional statement and its worst-case consequence: an algorithm succeeding on every valid input also succeeds on average under the hard distribution. The hard distribution is fixed independently of that algorithm. This does not assert that every possible distribution over single-cycle welded trees is hard.
 
-Retain the paper's even-height hypothesis initially. Extending to odd heights requires a separate oracle reduction; it must not be silently dropped. The paper assumes at least one query throughout. Either retain `q ≥ 1` in the algorithm-level endpoints or prove a zero-query exclusion before exporting a minimum-query-complexity statement. A query-count infimum also requires a concrete successful algorithm witnessing nonemptiness; exhaustive exploration is enough.
+Retain the paper's even-height hypothesis in the existential endpoints. Odd heights were expected to need a separate oracle reduction; the WT8 proof needs none. The explicit-constant endpoints in `Lower/Main.lean` (`theorem_4_1_explicit` and the four others) hold for every height `n ≥ 16`, and the even-height existential endpoints are derived from them (recorded 2026-11-20). The paper assumes at least one query throughout. Either retain `q ≥ 1` in the algorithm-level endpoints or prove a zero-query exclusion before exporting a minimum-query-complexity statement. A query-count infimum also requires a concrete successful algorithm witnessing nonemptiness; exhaustive exploration is enough.
 
 ### Oracle and output corollaries
 
-The primary theorem uses the paper's word-XOR neighbor oracle, with one full neighbor-label response costing one query. Add a value-oracle corollary only through a proved simulation with its overhead stated. Add the conventional adjacency-list formulation through an explicit simulation of the selected port/sentinel convention. Neither corollary should introduce a factor of the label length by replacing a word query with separate Boolean queries.
+The primary theorem uses the paper's word-XOR neighbor oracle, with one full neighbor-label response costing one query. The value-oracle and adjacency-list corollaries are milestone WT9. Add a value-oracle corollary only through a proved simulation with its overhead stated. Add the conventional adjacency-list formulation through an explicit simulation of the selected port/sentinel convention. Neither corollary should introduce a factor of the label length by replacing a word query with separate Boolean queries.
 
 The final pathfinding result should cover label-only paths as well as the paper's color-annotated paths. Loop removal is query-free. Recovering edge colors from labels alone is not: use at most three color queries per tested edge for short outputs, and bound long outputs separately. The precise reduction is an obligation of WT3 and WT8.
 
@@ -318,9 +318,24 @@ Combine noncrossing of the good space, WT3, and WT7. Absorb the verifier's const
 
 Derive the label-only endpoint from the short/long split in WT3. The short branch uses the colored endpoint at `q' ≤ 7q+3`. For the long branch, WT7 applied to the relaxed verifier gives an error of order `q/N + nq²/N`, which fits the target bound for `q ≥ 1`. This avoids paying for colors along an arbitrarily long output.
 
-Choose `ℓ = ⌊2n/3⌋`, prove the optimized success and constant-success bounds, and export the worst-case and oracle-model corollaries. Resolve zero queries and query-count nonemptiness if a complexity wrapper is included.
+Choose `ℓ = ⌊2n/3⌋`, prove the optimized success and constant-success bounds, and export the worst-case corollary.
 
 **Acceptance:** Theorems 4.1 and 1.1 are unconditional apart from their stated parameter/model assumptions, with concrete graph distributions and actual algorithms. No assumed oracle, spectral, coupling, or good-space estimate remains.
+
+The oracle-model corollaries and the optional complexity wrapper moved to WT9 (owner decision, 2026-11-20).
+
+### WT9. Oracle-model corollaries
+
+**Destination:** problems. **Depends on:** WT8. Added 2026-11-20 by owner decision; its own statement review. Project completion requires it.
+
+Conventions chosen by the owner (2026-11-20):
+
+- **Value oracle:** the library's standard query `|i, ⊥⟩ ↔ |i, x(i)⟩` on the label table `Label n × Color → Label n`, `x(l, α) = F_σ(l, α)` (no out-of-range addresses, no bit encoding). Simulation: one value query by two word-XOR queries, with the same success probability on every input.
+- **Adjacency-list oracle:** a value query on `Label n × Fin 3 → Option (Label n)`. Port `j` gives the `j`-th neighbor in increasing label order; `none` for a missing neighbor (the third port at the roots, every port of a label that is not a vertex), sorted after the real neighbors. Simulation: six word-XOR queries per adjacency query (compute the three colored neighbors, sort in the workspace, swap the `j`-th into the output, uncompute). Needs: valid instances have no self-loops, so a missing color is detected by `F(v, α) = v`.
+- **Endpoints, each model:** Theorem 1.1 (label-only walk output `IsWalk`, `D_sing` at `ℓ = ⌊2n/3⌋`), the average-case query bound and the worst-case query bound over valid colored instances, with explicit constants from the overheads (`k = 2`: constant `×8`, `c/2`; `k = 6`: constant `×216`, `c/6`). Plus the two simulation theorems with their overheads.
+- **Optional:** a minimum-query-complexity wrapper (nonemptiness by exhaustive table reading; zero queries by a dummy query).
+
+**Acceptance:** both corollaries proved through explicit simulations with stated overhead, without replacing a word query by Boolean queries; endpoint driver restates them.
 
 ## 6. Dependency order and repository layout
 
@@ -375,6 +390,6 @@ The endpoint driver should restate the complete formulas and hypotheses, includi
 
 Small finite checks should exercise the definitions where modeling errors are likely: missing colors versus out-of-range addresses; root labels; parallel weld edges; conditioning on a single cycle; partial-injection updates and inverses; normalization of completion states; both verifier branches; and the distinction between colored and label-only outputs. These checks support the proofs and do not replace asymptotic estimates.
 
-The correspondence document should record the exact source for each result, numerical constants extracted from every `O(·)`, the even-height scope, output normalizations and their query costs, oracle simulations, and any replacement proof of an imported lemma. Keep construction, correctness, and parameter arithmetic separately reviewable.
+The correspondence document should record the exact source for each result, numerical constants extracted from every `O(·)`, the height scope (even heights for the existential endpoints, every height `n ≥ 16` for the explicit ones), output normalizations and their query costs, oracle simulations, and any replacement proof of an imported lemma. Keep construction, correctness, and parameter arithmetic separately reviewable.
 
-The project is complete when WT8 and the requested model/output corollaries pass those checks on the pinned library, the README accurately states the proved scope, and the audit records identify the accepted commits. Starting implementation should begin with WT0 and the P3 dependency inventory, not with an assumed version of Theorem 4.1.
+The project is complete when WT8 and the requested model/output corollaries (WT9) pass those checks on the pinned library, the README accurately states the proved scope, and the audit records identify the accepted commits. Starting implementation should begin with WT0 and the P3 dependency inventory, not with an assumed version of Theorem 4.1.

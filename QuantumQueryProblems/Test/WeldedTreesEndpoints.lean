@@ -69,13 +69,15 @@ example {ι κ W : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq
   ⟨rfl, rfl, fun _ => rfl⟩
 
 /-- The welded trees input: the word of `F l α` at the address of the label `l`, the zero word at
-the addresses above `M`; the input of `σ` is that of its neighbor function. -/
+every address whose value exceeds `M`; the input of `σ` is that of its neighbor function. -/
 example {n ℓ : ℕ} (F : Label n → Color → Label n) (l : Label n) (α : Color) (w : Word n)
     (σ : WTInput n ℓ) :
     oracleOf F (labelWord l, α) = labelWord (F l α) ∧
-      (wordLabel? w = none → oracleOf F (w, α) = hotZero) ∧
+      (labelMax n < wordVal w → oracleOf F (w, α) = hotZero) ∧
       oracleInput σ = oracleOf (nbLabel σ) := by
-  refine ⟨by simp [oracleOf, wordLabel?_labelWord], fun h => by simp [oracleOf, h], rfl⟩
+  refine ⟨by simp [oracleOf, wordLabel?_labelWord], fun h => ?_, rfl⟩
+  have h' : ¬ wordVal w < labelMax n + 1 := by omega
+  simp [oracleOf, wordLabel?, h']
 
 /-- Walks: a label-only walk from `z` to `e` lists the labels after `z`, each joined to the
 previous one by an edge of some color and different from it; a color-annotated walk also names
