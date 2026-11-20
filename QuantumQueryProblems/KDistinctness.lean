@@ -26,6 +26,8 @@ import QuantumQueryProblems.KDistinctness.Upper.CostBound
 import QuantumQueryProblems.KDistinctness.Upper.Main
 import QuantumQueryProblems.KDistinctness.Upper.SearchProg
 import QuantumQueryProblems.KDistinctness.Upper.Search
+import QuantumQueryProblems.KDistinctness.Upper.Sampling
+import QuantumQueryProblems.KDistinctness.Upper.TotalProg
 import QuantumQueryProblems.KDistinctness.Upper.Restriction
 import QuantumQueryProblems.KDistinctness.Tight
 
@@ -74,9 +76,14 @@ Quantum query bounds for finding `k` equal elements in an input over `Z_q`.
     `C''_k = 2^40 (k+1)^4 C_k`, by a deterministic halving over `k + 1` parts with the amplified
     promise decision algorithm; the latter with the success notion of `theorem_6_16_std`.
 
-  **The endpoint below is stated and still `sorry`** (milestone KU5):
-  * `Upper.theorem_8`: [Bel12, Theorem 8], the total function with error `1/3` in `⌈C'_k n^β⌉`
-    value queries, by random restriction.
+  * `Upper.theorem_8`, `Upper.theorem_8_boundedErrorQQuery`, `Upper.theorem_8_real` (milestone
+    KU5; `Upper/Sampling.lean`, `TotalProg.lean`, `Restriction.lean`): [Bel12, Theorem 8], the
+    total function, for every finite index type, with error `1/3` on every input in
+    `⌈C'_k n^β⌉` value queries, `C'_k = 2^60 · 128^k C_k`, by random restriction: independent
+    sampling at the scales `2^{−i}`, the amplified promise decision algorithm on the samples that
+    are not too large, and `2^{3k+5}` fresh sweeps; on a positive input the good scale gives a
+    positive `KBounded k` restriction with probability at least `2^{−3k−2}`, by an exact product
+    formula across the classes of equal values.
 * **Tight bound** (`QuantumQueryProblems.KDistinctness.theorem_6_16_tight`, proved in KU4): for
   `k ≥ 2`, `n ≥ (8k)^{3k}` and `q ≥ n²`, the least number of value (phase) queries finding the
   unique `k`-subset with success `2/3` is between `n^β/(2(k 2^{k+3})^{k+1})`

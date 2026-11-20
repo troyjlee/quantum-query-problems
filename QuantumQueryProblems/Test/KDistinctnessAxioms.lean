@@ -23,10 +23,11 @@ endpoints, and for k-distinctness: Claim 6.5, the hard partition and the strict 
 Theorem 5.4, Claim 6.12, Lemma 6.14, (6.17), Corollary 6.7, Theorem 6.15, the relaxed bound,
 Proposition 4.4 for every orbit, and the Theorem 6.16 endpoints.
 
-For the upper bound after [Bel12] (milestones KU2–KU4), the audit covers the eighteen `Upper`
-modules that are fully proved: `Promise`, `Labels`, `Assignment`, `Construction`, `Shown`,
-`Certificate`, `Lemma9`, `PerVertex`, `Normalization`, `Feasibility`, `Counting`, `Chains`, `Cost`,
-`Parameters`, `CostBound`, `Main`, `SearchProg` and `Search`, and the two-sided `Tight`. The pins
+For the upper bound after [Bel12] (milestones KU2–KU5), the audit covers all twenty-one
+`Upper` modules: `Promise`, `Labels`, `Assignment`, `Construction`, `Shown`, `Certificate`,
+`Lemma9`, `PerVertex`, `Normalization`, `Feasibility`, `Counting`, `Chains`, `Cost`,
+`Parameters`, `CostBound`, `Main`, `SearchProg`, `Search`, `Sampling`, `TotalProg` and
+`Restriction`, and the two-sided `Tight`. The pins
 are the promise facts, the label count, the structure of assignments with `⋆` (the fixed point,
 prefix stability, monotonicity of disagreement, loading one element), the certificate sequence and
 the inserted vertices, the fault lemma, `I ≠ ∅`, Lemma 9, the contribution of one consistent vertex,
@@ -36,8 +37,11 @@ the per-input cost of each stage, the exponent identities, the constant, the cos
 parameters, and the three endpoints `Upper.hasDualOn_kBounded`, `Upper.theorem_8_kBounded`,
 `Upper.qQueryOn_kBounded_le`; for the search, restrictions and the pigeonhole over the parts, the
 shrinking of a round, the error and the cost of the search program, the two search endpoints, and
-the two-sided `theorem_6_16_tight` and `theorem_6_16_tight_real`. `Restriction` keeps the `sorry`s
-of milestone KU5 and joins the audit when it is proved.
+the two-sided `theorem_6_16_tight` and `theorem_6_16_tight_real`; for the total function, the
+binomial expectations, the product formula for independent sampling, the mean size, Markov, the good
+event and its restriction, the good scale and its probability, the errors and the cost of the
+random-restriction program, and the three endpoints `Upper.theorem_8`,
+`Upper.theorem_8_boundedErrorQQuery`, `Upper.theorem_8_real`.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -71,6 +75,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Upper.Main,
     QuantumQueryProblems.KDistinctness.Upper.SearchProg,
     QuantumQueryProblems.KDistinctness.Upper.Search,
+    QuantumQueryProblems.KDistinctness.Upper.Sampling,
+    QuantumQueryProblems.KDistinctness.Upper.TotalProg,
+    QuantumQueryProblems.KDistinctness.Upper.Restriction,
     QuantumQueryProblems.KDistinctness.Tight]
   pins [
     QuantumQueryProblems.KDistinctness.Lower.isKnowledgeSystem_hlKnow,
@@ -175,4 +182,29 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Upper.search_kBounded,
     QuantumQueryProblems.KDistinctness.Upper.search_uniqueKEqual,
     QuantumQueryProblems.KDistinctness.theorem_6_16_tight,
-    QuantumQueryProblems.KDistinctness.theorem_6_16_tight_real]
+    QuantumQueryProblems.KDistinctness.theorem_6_16_tight_real,
+    QuantumQueryProblems.KDistinctness.Upper.bexp_choose,
+    QuantumQueryProblems.KDistinctness.Upper.bexp_indicator,
+    QuantumQueryProblems.KDistinctness.Upper.bexp_ge_le,
+    QuantumQueryProblems.KDistinctness.Upper.sum_selP_prod,
+    QuantumQueryProblems.KDistinctness.Upper.sum_selP,
+    QuantumQueryProblems.KDistinctness.Upper.sum_selP_card,
+    QuantumQueryProblems.KDistinctness.Upper.markov_cap,
+    QuantumQueryProblems.KDistinctness.Upper.kBounded_restrict,
+    QuantumQueryProblems.KDistinctness.Upper.kdFun_restrict,
+    QuantumQueryProblems.KDistinctness.Upper.quarter_pow_le,
+    QuantumQueryProblems.KDistinctness.Upper.goodProb_ge,
+    QuantumQueryProblems.KDistinctness.Upper.exists_good_scale,
+    QuantumQueryProblems.KDistinctness.Upper.exists_scale_goodCap,
+    QuantumQueryProblems.KDistinctness.Upper.realizes_const_law,
+    QuantumQueryProblems.KDistinctness.Upper.totalProg_true_le,
+    QuantumQueryProblems.KDistinctness.Upper.totalProg_false_le,
+    QuantumQueryProblems.KDistinctness.Upper.one_sub_pow_mul_le,
+    QuantumQueryProblems.KDistinctness.Upper.scales_budget,
+    QuantumQueryProblems.KDistinctness.Upper.totalProg_budget_le,
+    QuantumQueryProblems.KDistinctness.Upper.totalProg_correct,
+    QuantumQueryProblems.KDistinctness.Upper.theorem_8_fin,
+    QuantumQueryProblems.KDistinctness.Upper.kdFun_comp_equiv,
+    QuantumQueryProblems.KDistinctness.Upper.theorem_8,
+    QuantumQueryProblems.KDistinctness.Upper.theorem_8_boundedErrorQQuery,
+    QuantumQueryProblems.KDistinctness.Upper.theorem_8_real]

@@ -13,12 +13,11 @@ hypothesis and constant written out, and each restatement is proved by the theor
 The last section restates the upper bound after [Bel12]: the feasibility of the Section 6 dual
 (proved, milestone KU2 of `docs/kdistinctness/FORMALIZATION_PLAN.md`), the promise dual and
 Theorem 8 on the promise (proved, milestone KU3), the search versions and the tight two-sided
-Theorem 6.16 (proved, milestone KU4), and Theorem 8 for the total function, whose statement was
-frozen in milestone KU0 and whose proof is pending (KU5).
+Theorem 6.16 (proved, milestone KU4), and Theorem 8 for the total function (proved, milestone
+KU5; statement frozen in milestone KU0).
 A change that weakens an endpoint, or changes what it says, breaks this file. The axioms of the
-lower-bound endpoints and of the proved upper-bound modules (KU2–KU4) are checked by
-`KDistinctnessAxioms.lean`; the remaining upper-bound modules join that audit once they are
-proved.
+lower-bound endpoints and of every upper-bound module (KU2–KU5) are checked by
+`KDistinctnessAxioms.lean`.
 
 The input is a string `x : Fin n → ZMod q`; `IsUniqueCollision x` says that exactly one 2-subset
 of `[n]` carries equal values. An output is a subset of `[n]`, valid when it is a pair of equal
@@ -204,7 +203,7 @@ example {n q k : ℕ} [NeZero q] (hk : 2 ≤ k) (hn : (8 * k) ^ (3 * k) ≤ n) (
       ≤ t :=
   theorem_6_16_std hk hn hq A t hA
 
-/-! ## The upper bound after [Bel12] (KU2–KU4 proved; the total function, KU5, pending)
+/-! ## The upper bound after [Bel12] (KU2–KU5 proved)
 
 `KBounded k x`: every value occurs at most `k` times. `KEqualSet k x r`: `r` is a set of `k`
 indices with equal values (over `Z_q` it is `IsKEqual k x r`). Below `β = (3·2^{k−2} − 1)/(2^k − 1)`
@@ -277,7 +276,7 @@ example {k : ℕ} (hk : 2 ≤ k) (n q : ℕ) [NeZero q] :
           id (IsKEqual k) x :=
   search_uniqueKEqual hk n q
 
-/-- **Theorem 8** [Bel12]: the total function, error `1/3` on every input, with
+/-- **Theorem 8** [Bel12] (KU5, proved): the total function, error `1/3` on every input, with
 `⌈2^60 · 128^k · C_k n^β⌉` value queries, for every finite index type and alphabet. -/
 example {k : ℕ} (hk : 2 ≤ k) (ι σ : Type) [Fintype ι] [DecidableEq ι] [Fintype σ]
     [DecidableEq σ] :
@@ -288,8 +287,9 @@ example {k : ℕ} (hk : 2 ≤ k) (ι σ : Type) [Fintype ι] [DecidableEq ι] [F
         (id : (ι → σ) → ι → σ) (kdFun k) (1 / 3) :=
   theorem_8 hk ι σ
 
-/-- **Theorem 8** [Bel12], query complexity: `Q_{1/3}(kdFun k) ≤ ⌈2^60 · 128^k · C_k n^β⌉`, for
-every finite index type (empty included) and alphabet. -/
+/-- **Theorem 8** [Bel12] (KU5, proved), query complexity:
+`Q_{1/3}(kdFun k) ≤ ⌈2^60 · 128^k · C_k n^β⌉`, for every finite index type (empty included) and
+alphabet. -/
 example {k : ℕ} (hk : 2 ≤ k) {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ]
     [DecidableEq σ] :
     boundedErrorQQuery (kdFun (ι := ι) (σ := σ) k)
@@ -297,7 +297,8 @@ example {k : ℕ} (hk : 2 ≤ k) {ι σ : Type} [Fintype ι] [DecidableEq ι] [F
           * (Fintype.card ι : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1))⌉₊ :=
   theorem_8_boundedErrorQQuery hk
 
-/-- **Theorem 8** [Bel12], query complexity, for `n ≥ 1`: `Q_{1/3} ≤ 2^61 · 128^k · C_k n^β`. -/
+/-- **Theorem 8** [Bel12] (KU5, proved), query complexity, for `n ≥ 1`:
+`Q_{1/3} ≤ 2^61 · 128^k · C_k n^β`. -/
 example {k : ℕ} (hk : 2 ≤ k) {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ]
     [DecidableEq σ] (hn : 1 ≤ Fintype.card ι) :
     (boundedErrorQQuery (kdFun (ι := ι) (σ := σ) k) : ℝ)

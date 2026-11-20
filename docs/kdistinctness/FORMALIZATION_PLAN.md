@@ -10,8 +10,9 @@ Status 2026-11-20: KU0 statements written and reviewed (17 `sorry`s, see
 (`Upper.feasible` and the five promise lemmas, see [KU2](#ku2-the-construction-and-its-feasibility));
 KU3 proved (the promise dual, Theorem 8 on the promise and `card_level`, see
 [KU3](#ku3-complexity-parameters-and-the-promise-dual)); KU4 proved (search and the tight two-sided
-Theorem 6.16, see [KU4](#ku4-search-and-the-two-sided-theorem)). 3 `sorry`s remain (the endpoints
-of KU5); KU5 is next.
+Theorem 6.16, see [KU4](#ku4-search-and-the-two-sided-theorem)); KU5 proved (Theorem 8 for the
+total function, see [KU5](#ku5-the-total-function-in-scope-separable)). No `sorry` remains; KU6
+(correspondence, README) is next.
 
 Formalize the query upper bound of Aleksandrs Belovs, *Learning-graph-based quantum algorithm for
 k-distinctness* [Bel12]: for every fixed `k ≥ 2`, k-distinctness on `n` elements has bounded-error
@@ -564,6 +565,40 @@ specialization, and `theorem_6_16_tight`, together with the nonemptiness of the 
 The random-restriction program and `Upper.theorem_8`, with the binomial and product-measure
 lemmas above.
 
+**Proved 2026-11-21** (loop KD-U5): `Upper.theorem_8`, `Upper.theorem_8_boundedErrorQQuery` and
+`Upper.theorem_8_real`, with the frozen constant `C'_k = 2^60 · 128^k C_k`. The route follows the
+section above, with these implemented choices:
+
+- `Upper/Sampling.lean`. Binomial expectations `bexp p c G = E[G(Bin(c, p))]`, defined by
+  conditioning on the last trial. The product formula `sum_selP_prod`: for independent sampling
+  `selP n p T = p^{|T|}(1 − p)^{n−|T|}` and per-value functions of the kept counts, the expectation
+  of the product is the product of the binomial expectations (the classes of equal values are
+  independent; proved by induction on the index set). The good event (every value kept at most `k`
+  times, some value `k` times) has probability at least `½ 4^{−k} μ(p)` at `p = 2^{−i}`, `i ≥ 1`,
+  `μ(p) ≤ 1/2` (`goodProb_ge`), through the disjoint events "value `v` kept exactly `k` times, every
+  other value fewer than `k` times", the union bound `P(Bin(c, p) ≥ k) ≤ C(c, k) p^k`, and
+  `(1 − 2^{−i})^{c−k} ≥ 4^{−k}` (`quarter_pow_le`, from `C(c, k) p^k ≤ 1` and Bernoulli's
+  inequality, with integer exponents only). The good scale `1 ≤ i ≤ n` with
+  `μ ∈ (2^{−k−1}, 1/2]` exists on every positive input (`exists_good_scale`). **The size cap uses
+  Markov, not Chebyshev**: `|T| 2^i ≤ 8^{k+1} n` fails with probability at most `8^{−k−1}`
+  (`markov_cap`), so the good event and the cap hold together with probability at least
+  `2^{−3k−2} − 2^{−3k−3} = 2^{−3k−3}` (`exists_scale_goodCap`). This is the constant of the
+  restriction step: `P(good) ≥ 8^{−k}/4`, and `8^{−k}/8` with the cap.
+- `Upper/TotalProg.lean`. The sampling call is a zero-query mixture of constant algorithms
+  (`realizes_const_law`, library `mixAlg`). The scales are `p_i = 2^{−i}` for `0 ≤ i ≤ n` (no
+  `⌈log₂ n⌉` bound is needed: a sample is tested only when it is nonempty and capped, so scales with
+  `8^{k+1} n 2^{−i} < 1` cost nothing). A test at scale `i` is the KU4 test law at round
+  `i + k + 1`, error `2^{−(4k+2i+6)}`. `J = 2^{3k+5}` sweeps; no special case for `n < k`.
+  Negative inputs: false positives at most `J 2^{−(4k+5)} = 2^{−k}` (`totalProg_true_le`).
+  Positive inputs: rejection at most `(1 − 2^{−3k−4})^J ≤ 1/(1 + J 2^{−3k−4}) = 1/3`
+  (`totalProg_false_le`, `one_sub_pow_mul_le`), the sweeps being fresh because every call's law is
+  conditional on the earlier outcomes. Cost: potential `g_i = 16k + 48 + 8i` with
+  `s_i + (3/4) g_{i+1} = g_i` and `(1/2)^β ≤ 3/4`, total at most
+  `2^{3k+5} · 65536 · (16k + 48) · 8^{k+1} C_k n^β ≤ 2^{7k+30} C_k n^β` (`totalProg_budget_le`).
+- `Upper/Restriction.lean`. `theorem_8_fin` compiles and pads the program on `Fin n`; `theorem_8`
+  moves it to any finite index type along `ι ≃ Fin n` (`Realizes.reindex`, `kdFun_comp_equiv`);
+  the query-complexity forms follow (`qQueryOn_le`; `⌈y⌉ ≤ 2y` for `y = C'_k n^β ≥ 1`).
+
 ### KU6 Documentation and checks
 
 Extend `docs/kdistinctness/PAPER_CORRESPONDENCE.md` with an upper-bound section (classes as for
@@ -586,7 +621,7 @@ and KU3. This is an estimate, not a measurement.
 
 | Location in [Bel12] v2 | Issue | Formal treatment |
 | --- | --- | --- |
-| Section 5, opening paragraph (reduction to a unique `k`-tuple, after Ambainis) | Only sketched. The claim that some scale `T_i` contains a unique `k`-tuple "with probability at least `1/2`" is **false**. Exact counterexample: for `k = 2` and an input of 20 disjoint pairs (`n = 40`), a uniform `m`-subset contains exactly one complete pair with probability `P_m = 20·C(19, m−2)·2^{m−2}/C(40, m)`, maximized at `P_9 = 192/407 ≈ 0.472 < 1/2` over **all** sizes `m`. Asymptotically, when every value occurs exactly `k` times the count is Poisson and the maximum tends to `1/e`; a simulation gives about `0.38`–`0.41`. Harmless: any constant suffices. | KU5 proves the constant `8^{−k}/16` with independent sampling and the `KBounded` promise. Change of proof. |
+| Section 5, opening paragraph (reduction to a unique `k`-tuple, after Ambainis) | Only sketched. The claim that some scale `T_i` contains a unique `k`-tuple "with probability at least `1/2`" is **false**. Exact counterexample: for `k = 2` and an input of 20 disjoint pairs (`n = 40`), a uniform `m`-subset contains exactly one complete pair with probability `P_m = 20·C(19, m−2)·2^{m−2}/C(40, m)`, maximized at `P_9 = 192/407 ≈ 0.472 < 1/2` over **all** sizes `m`. Asymptotically, when every value occurs exactly `k` times the count is Poisson and the maximum tends to `1/e`; a simulation gives about `0.38`–`0.41`. Harmless: any constant suffices. | KU5 proves the constant `8^{−k}/4` (with the size cap, `8^{−k}/8`) for a positive `KBounded k` restriction, with independent sampling and an exact product formula across the classes of equal values (`Upper.goodProb_ge`, `Upper.exists_scale_goodCap`). Change of proof. |
 | Section 5, footnote "Actually, this is an overkill" | Claims that "at most `O(n)` pairs of equal elements" suffices. **False for `k ≥ 4`:** the stage-I.`s` cost needs `O(n)` equal `s`-tuples for every `s ≤ k−1`. Counterexample: two values of multiplicity `d` among `n = d²` entries give `O(n)` pairs but `Θ(n^{3/2})` ordered equal triples. Hiding one value, as the Section 6 footnote suggests, still leaves `Θ(n^{3/2})` triples from the other. | Not used. `KBounded k` gives (C4) directly. Change of statement. |
 | Section 6, footnote on faults ("adjudge that elements in `x` equal to `x_{a_1}` are represented by `⋆`") | Not developed. Input-dependent vectors are allowed in a dual, but this masking breaks the first-disagreement argument when the queried raw letters are equal. Example: `k = 2`, `x = (v, v, v)` with the first two positions marked, `R = {3}`, `y = (u, w, v)`. Then `x` shows `⋆` and `y` shows `v` at position 3, the query there is excluded since `x_3 = y_3`, and the stage-II states already disagree, so the sum is `0`. A different masking rule would need a new feasibility proof and a new cost proof. | Not used; `KBounded k` handles the fault count (choice of `M(x)`). |
 | Section 6, Feasibility: "for `i′ > i`, … `x` and `y` disagree before loading `t_{i′}`", and the first sentence of the proof of Lemma 9 | Persistence of disagreement when elements are added to lower-level parts (the `a_i` inserted at stage II) is asserted, not proved. The paper proves only the prefix case. | Lemma (F3) with a supplied proof (shown values persist; lowest disagreeing level). |
@@ -632,7 +667,9 @@ QuantumQueryProblems/KDistinctness/Upper/
   Cost.lean           -- stage costs, parameters, exponent identities, small n
   Main.lean           -- hasDualOn_kBounded, theorem_8_kBounded
   Search.lean         -- decision → search, search_kBounded
-  Restriction.lean    -- KU5: sampling lemmas, theorem_8
+  Sampling.lean       -- KU5: binomial expectations, independent sampling, the good scale
+  TotalProg.lean      -- KU5: the random-restriction program, errors, cost
+  Restriction.lean    -- KU5: theorem_8 (any finite index type)
 QuantumQueryProblems/KDistinctness/Tight.lean            -- theorem_6_16_tight
 ```
 
