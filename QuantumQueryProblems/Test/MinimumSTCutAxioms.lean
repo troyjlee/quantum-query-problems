@@ -30,7 +30,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.Gain,
     QuantumQueryProblems.MinimumSTCut.Upper.MinorityUnion,
     QuantumQueryProblems.MinimumSTCut.Upper.Polarization,
-    QuantumQueryProblems.MinimumSTCut.Upper.LayerEnergy]
+    QuantumQueryProblems.MinimumSTCut.Upper.LayerEnergy,
+    QuantumQueryProblems.MinimumSTCut.Upper.Acquisition,
+    QuantumQueryProblems.MinimumSTCut.Upper.BoundaryCover,
+    QuantumQueryProblems.MinimumSTCut.Upper.PeelingCredit]
   pins [
     QuantumQueryProblems.MinimumSTCut.stMinCut,
     QuantumQueryProblems.MinimumSTCut.exists_isMinSTShore,
@@ -63,4 +66,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.polarization_sq,
     QuantumQueryProblems.MinimumSTCut.Upper.sum_sq_weighted,
     QuantumQueryProblems.MinimumSTCut.Upper.moved_energy_bounds,
-    QuantumQueryProblems.MinimumSTCut.Upper.gainError_of_record_sandwiches]
+    QuantumQueryProblems.MinimumSTCut.Upper.gainError_of_record_sandwiches,
+    QuantumQueryProblems.MinimumSTCut.Upper.splitPotential_replacement,
+    QuantumQueryProblems.MinimumSTCut.Upper.splitPotential_chain,
+    QuantumQueryProblems.MinimumSTCut.Upper.round_marks_le_cap,
+    QuantumQueryProblems.MinimumSTCut.Upper.nextAtoms_coarsens,
+    QuantumQueryProblems.MinimumSTCut.Upper.peelingCredit_peel]

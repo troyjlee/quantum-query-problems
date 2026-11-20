@@ -1,6 +1,8 @@
 import QuantumQueryProblems.MinimumSTCut.Basic
 import QuantumQueryProblems.MinimumSTCut.Lower.AllSizes
 import QuantumQueryProblems.MinimumSTCut.Upper.Bank
+import QuantumQueryProblems.MinimumSTCut.Upper.BoundaryCover
+import QuantumQueryProblems.MinimumSTCut.Upper.PeelingCredit
 import QuantumQueryProblems.MinimumSTCut.Upper.LayerEnergy
 import QuantumQueryProblems.MinimumSTCut.Upper.MinorityUnion
 
