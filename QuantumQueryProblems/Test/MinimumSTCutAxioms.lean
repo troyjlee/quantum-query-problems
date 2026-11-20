@@ -35,7 +35,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.BoundaryCover,
     QuantumQueryProblems.MinimumSTCut.Upper.PeelingCredit,
     QuantumQueryProblems.MinimumSTCut.Upper.CoarseRefinement,
-    QuantumQueryProblems.MinimumSTCut.Upper.PostPeel]
+    QuantumQueryProblems.MinimumSTCut.Upper.PostPeel,
+    QuantumQueryProblems.MinimumSTCut.Upper.MoveGeometry,
+    QuantumQueryProblems.MinimumSTCut.Upper.ReadAll,
+    QuantumQueryProblems.MinimumSTCut.Upper.GraphRecords]
   pins [
     QuantumQueryProblems.MinimumSTCut.stMinCut,
     QuantumQueryProblems.MinimumSTCut.exists_isMinSTShore,
@@ -80,4 +83,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.terminalCoarse_weight_le,
     QuantumQueryProblems.MinimumSTCut.Upper.minority_residual_geometry,
     QuantumQueryProblems.MinimumSTCut.Upper.minority_residual_internal_le,
-    QuantumQueryProblems.MinimumSTCut.Upper.minority_diagonal_bounds]
+    QuantumQueryProblems.MinimumSTCut.Upper.minority_diagonal_bounds,
+    QuantumQueryProblems.MinimumSTCut.Upper.minority_move_record_lower,
+    QuantumQueryProblems.MinimumSTCut.Upper.shoreRecordWeight_move_gain_compl,
+    QuantumQueryProblems.MinimumSTCut.Upper.readArrayProg_budget_le,
+    QuantumQueryProblems.MinimumSTCut.Upper.exists_exact_readAll,
+    QuantumQueryProblems.MinimumSTCut.Upper.shoreRecordWeight_eq_cutWeight,
+    QuantumQueryProblems.MinimumSTCut.Upper.inert_of_unbanked_nonresidual]
