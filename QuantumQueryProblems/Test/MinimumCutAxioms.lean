@@ -9,7 +9,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/MinimumCutAxioms.lean
 
-Every declaration of the nineteen modules under `QuantumQueryProblems/MinimumCut/` may depend only
+Every declaration of the twenty-two modules under `QuantumQueryProblems/MinimumCut/` may depend only
 on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check,
 including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no
 declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.MinimumCut` only
@@ -33,9 +33,11 @@ amplification (`Upper.Enumeration`); and Proposition 14 and the subroutines of L
 the sparsifier, in the adjacency matrix (LearnContraction, the extreme weights, FindMinStar;
 `Upper.LearnMatrix`) and the adjacency array (LearnContraction, the extreme weights;
 `Upper.LearnArray`); and, for the cut sparsifier, cut projections, the canonical forest packing,
-one sampling round, insertion and filtering, and learning the packing
-(`Upper.Sparsifier.Projection`, `Upper.Sparsifier.Packing`, `Upper.Sparsifier.Sampling`,
-`Upper.Sparsifier.Filter`, `Upper.Sparsifier.LearnPacking`).
+one sampling round, insertion and filtering, learning the packing, the composed sparsifier on a
+table of slots and its adjacency matrix and adjacency array forms with the constant-accuracy U3
+instances (`Upper.Sparsifier.Projection`, `Upper.Sparsifier.Packing`, `Upper.Sparsifier.Sampling`,
+`Upper.Sparsifier.Filter`, `Upper.Sparsifier.LearnPacking`, `Upper.Sparsifier.Main`,
+`Upper.Sparsifier.Matrix`, `Upper.Sparsifier.Array`).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -59,7 +61,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Packing,
     QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Sampling,
     QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Filter,
-    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.LearnPacking]
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.LearnPacking,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Main,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Matrix,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Array]
   pins [
     QuantumQueryProblems.MinimumCut.cutWeight_eq_sum_cutEdges,
     QuantumQueryProblems.MinimumCut.cutWeight_compl,
@@ -209,4 +214,11 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.Sparsifier.coinProb_marks_gt_le,
     QuantumQueryProblems.MinimumCut.Upper.Sparsifier.coinProb_lvl_nonempty_le,
     QuantumQueryProblems.MinimumCut.Upper.Sparsifier.packBudget_le,
-    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.learnPacking]
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.learnPacking,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.learnPacking_lift,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.sparsBudget_le,
+    QuantumQueryProblems.MinimumCut.Upper.Sparsifier.sparsifySlots,
+    QuantumQueryProblems.MinimumCut.Upper.sparsify_matrix,
+    QuantumQueryProblems.MinimumCut.Upper.sparsify_matrix_u3,
+    QuantumQueryProblems.MinimumCut.Upper.sparsify_array,
+    QuantumQueryProblems.MinimumCut.Upper.sparsify_array_u3]

@@ -4,7 +4,7 @@ Formalize the forest-packing proof in `~/TEX/MINCUT/QUANTUM/quantum-cut-sparsifi
 
 ## Status
 
-Status (2026-11-20). Milestones 1, 2, 3 and 5 are proved, in this repository rather than upstream
+Status (2026-11-20). All six milestones are proved, in this repository rather than upstream
 (milestones 1 to 3 depend only on Mathlib and can move unchanged):
 [`Upper/Sparsifier/Projection.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Projection.lean)
 (`card_cutProjections_le`: at most `k nʲ` projections for cuts with `jk ≤ d < (j+1)k`;
@@ -34,8 +34,23 @@ priority order, whose weight-`≥ t` slots form a prefix. Milestone 2 uses a uni
 moment generating function (`coinProb_sign_tail_le`) instead of Mathlib's subgaussian bounds on a
 product measure. Milestone 4 is done by U2: bounded enumeration with records and overflow is
 `Upper.enumUpTo` with `Upper.exists_enum_alg` and `Upper.theorem_11`
-(`Upper/Enumeration.lean`). Remaining: milestone 6 (the rounds composed, the full algorithm) and
-the oracle adapters.
+(`Upper/Enumeration.lean`). Milestone 6:
+[`Upper/Sparsifier/Main.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Main.lean)
+(`sparsifySlots`: one algorithm returns a `(1 + ε)`-cut sparsifier of a table of slots, endpoints and
+weights depending on the slot, as records `(i, s, ℓ)` of weight `2^ℓ · wt i s`, at most
+`L k (n − 1)` of them, every cut both ways and zero cuts included, error `δ`, budget
+`sparsBudget = L · packBudget N n k t`, `sparsBudget_le`; `L = ⌊log₂⌈4N/δ⌉⌋ + 1`, `η = ε/(2L)`,
+`ρ = δ/(4L)`, `k = ⌈4η⁻² ln(4nN²/ρ)⌉`, `2^{−t} < δ/(4L)`; packing calls by `learnPacking_lift`
+with the inactive slots blanked),
+[`Upper/Sparsifier/Matrix.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Matrix.lean)
+(`sparsify_matrix`, slots `Pair n`) and
+[`Upper/Sparsifier/Array.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Array.lean)
+(`sparsify_array`, public `m`: degrees by bounded enumeration with cap `2m` and error `δ/2`, then the
+`2m` list positions numbered by a fixed bijection with `Fin (2m)`, each edge at its smaller
+endpoint), both with
+`IsSparsifierRecs` and the U3 instances `sparsify_matrix_u3`, `sparsify_array_u3` (`ε = 1/100`,
+error `1/16`). Not done: closed polylogarithmic envelopes of the budgets, the paper's additive
+oracles for these upper bounds, and the upstream move.
 
 ## The theorem to pin
 

@@ -15,7 +15,9 @@ what it says, breaks this file. A further section restates the same endpoints fo
 additive oracles; the remaining sections restate the upper-bound results so far: Lemma 2, the
 structural lemma; bounded enumeration (Theorem 11), Proposition 14 and the subroutines of Lemma
 18; and, for the cut sparsifier, cut projections, the canonical forest packing, one sampling
-round, insertion and filtering, and learning the packing.
+round, insertion and filtering, learning the packing, and the composed sparsifier on a table of
+slots with its adjacency matrix and adjacency array forms and their constant-accuracy (U3)
+instances.
 
 Every lower bound holds for every finite workspace `W`, every algorithm `A` on it and every query
 count `q`, in the native value oracle or (`PaperOracles`) the paper's additive oracles; the
@@ -1047,4 +1049,149 @@ example (en : σ → Sym2 V) (wt : σ → ℝ) (k : ℕ) {X : Type} [Fintype X] 
         (fun x => recs (read x) (canon en wt k (read x) Finset.univ)) ((1 / 2) ^ t) :=
   learnPacking en wt k read ht
 
+/-- **Learning the canonical packing of a recoded table**: the slot `i` holding `s` is read as the
+letter `lift i s`; the records keep the original letters. -/
+example {τ : Type} [Fintype τ] [DecidableEq τ] (en : τ → Sym2 V) (wt : τ → ℝ) (k : ℕ)
+    (lift : ι → σ → τ) {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ} (ht : 1 ≤ t) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (Finset (ι × σ)) W),
+      ComputesWithErrorOn A (packBudget (Fintype.card ι) (Fintype.card V) k t) read
+        (fun x => recs (read x) (canon en wt k (fun i => lift i (read x i)) Finset.univ))
+        ((1 / 2) ^ t) :=
+  learnPacking_lift en wt k lift read ht
+
 end SparsifierLearn
+
+/-! ## The cut sparsifier: the rounds composed, and the two oracle models
+
+Milestone 6 of `docs/minimum-cut/CUT_SPARSIFIER_PLAN.md` and U3. A slot `i` holding the letter `s`
+is an edge `en i s` of weight `wt i s` if that weight is positive, a blank otherwise; a record
+`(i, s, ℓ)` has weight `2^ℓ · wt i s`. The definitions are pinned by their unfoldings. -/
+
+section SparsifierMain
+
+open QuantumQueryProblems.MinimumCut.Upper QuantumQueryProblems.MinimumCut.Upper.Sparsifier
+
+variable {V ι σ : Type} [Fintype V] [DecidableEq V] [Fintype ι] [DecidableEq ι] [LinearOrder ι]
+  [Fintype σ] [DecidableEq σ]
+
+example (en : ι → σ → Sym2 V) (wt : ι → σ → ℝ) (a : ι → σ) (S : Finset V) :
+    tableCut en wt a S = ∑ i ∈ Finset.univ.filter
+      (fun i => crosses S (en i (a i)) = true ∧ 0 < wt i (a i)), wt i (a i) := rfl
+
+example (en : ι → σ → Sym2 V) (wt : ι → σ → ℝ) (H : Finset (ι × σ × ℕ)) (S : Finset V) :
+    recCut en wt H S =
+      ∑ h ∈ H.filter (fun h => crosses S (en h.1 h.2.1) = true), 2 ^ h.2.2 * wt h.1 h.2.1 := rfl
+
+example (en : ι → σ → Sym2 V) (wt : ι → σ → ℝ) (ε : ℝ) (M : ℕ) (a : ι → σ)
+    (H : Finset (ι × σ × ℕ)) :
+    IsSlotSparsifier en wt ε M a H ↔
+      (∀ h ∈ H, h.2.1 = a h.1 ∧ 0 < wt h.1 h.2.1) ∧
+      (∀ h ∈ H, ∀ h' ∈ H, h.1 = h'.1 → h = h') ∧ H.card ≤ M ∧
+      ∀ S : Finset V, tableCut en wt a S ≤ (1 + ε) * recCut en wt H S ∧
+        recCut en wt H S ≤ (1 + ε) * tableCut en wt a S := Iff.rfl
+
+example (N : ℕ) (δ : ℝ) : sparsRounds N δ = Nat.log 2 ⌈4 * N / δ⌉₊ + 1 := rfl
+
+example (N n : ℕ) (ε δ : ℝ) : sparsForests N n ε δ =
+    ⌈4 / (ε / (2 * sparsRounds N δ)) ^ 2 *
+      Real.log (4 * n * (N : ℝ) ^ 2 / (δ / (4 * sparsRounds N δ)))⌉₊ := rfl
+
+example (N : ℕ) (δ : ℝ) : sparsConf N δ = Nat.log 2 ⌈4 * sparsRounds N δ / δ⌉₊ + 1 := rfl
+
+example (N n : ℕ) (ε δ : ℝ) : sparsBudget N n ε δ =
+    sparsRounds N δ * packBudget N n (sparsForests N n ε δ) (sparsConf N δ) := rfl
+
+example (N n : ℕ) (ε δ : ℝ) : sparsSize N n ε δ =
+    sparsRounds N δ * (sparsForests N n ε δ * (n - 1)) := rfl
+
+example {C : Type} (dec : C → ℚ) (H : Finset (Sym2 V × C × ℕ)) (S : Finset V) :
+    recWeight dec H S =
+      ∑ h ∈ H.filter (fun h => crosses S h.1 = true), 2 ^ h.2.2 * dec h.2.1 := rfl
+
+example {C : Type} (G : WGraph V) (dec : C → ℚ) (ε : ℝ) (M : ℕ) (H : Finset (Sym2 V × C × ℕ)) :
+    IsSparsifierRecs G dec ε M H ↔
+      (∀ h ∈ H, 0 < G.wPair h.1 ∧ dec h.2.1 = G.wPair h.1) ∧
+      (∀ h ∈ H, ∀ h' ∈ H, h.1 = h'.1 → h = h') ∧ H.card ≤ M ∧
+      ∀ S : Finset V, (cutWeight G S : ℝ) ≤ (1 + ε) * (recWeight dec H S : ℝ) ∧
+        (recWeight dec H S : ℝ) ≤ (1 + ε) * (cutWeight G S : ℝ) := Iff.rfl
+
+example (δ : ℝ) : degConf δ = Nat.log 2 ⌈2 / δ⌉₊ + 1 := rfl
+
+example (n m : ℕ) (ε δ : ℝ) : sparsArrayBudget n m ε δ =
+    4 * degConf δ * enumBudget n (2 * m) + sparsBudget (2 * m) n ε (δ / 2) := rfl
+
+/-- **The budget, explicitly**: `L · 16 t b s · 8192 (1 + 8 √(N (64 b k (n − 1) + 1)))`. -/
+example (N n : ℕ) (ε δ : ℝ) :
+    (sparsBudget N n ε δ : ℝ) ≤ sparsRounds N δ * (16 * sparsConf N δ * packLevels N *
+      packAmp (packLevels N) * (8192 * (1 + 8 * Real.sqrt
+        (N * (64 * packLevels N * (sparsForests N n ε δ * (n - 1) : ℕ) + 1))))) :=
+  sparsBudget_le N n ε δ
+
+/-- **The cut sparsifier on a table of slots** (the note's Theorem `thm:main`): one algorithm, for
+any promise read through `read`, returns a `(1 + ε)`-cut sparsifier of the table with at most
+`sparsSize N n ε δ` records, error at most `δ`, within `sparsBudget N n ε δ` queries. -/
+example (en : ι → σ → Sym2 V) (wt : ι → σ → ℝ) {ε δ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
+    (hδ : 0 < δ) (hδ1 : δ ≤ 1) {X : Type} [Fintype X] (read : X → ι → σ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (Finset (ι × σ × ℕ)) W),
+      SolvesWithErrorOn A (sparsBudget (Fintype.card ι) (Fintype.card V) ε δ) read
+        (fun x H => IsSlotSparsifier en wt ε
+          (sparsSize (Fintype.card ι) (Fintype.card V) ε δ) (read x) H) δ :=
+  sparsifySlots en wt hε hε1 hδ hδ1 read
+
+end SparsifierMain
+
+section SparsifierModels
+
+open QuantumQueryProblems.MinimumCut.Upper QuantumQueryProblems.MinimumCut.Upper.Sparsifier
+
+variable {n : ℕ} {C : Type} [Fintype C] [DecidableEq C] {X : Type} [Fintype X]
+
+/-- **The cut sparsifier, adjacency matrix**: with a decoder of the weights, one algorithm returns
+a `(1 + ε)`-cut sparsifier of every input graph as records, error at most `δ`, within
+`sparsBudget (n choose 2) n ε δ` matrix queries. -/
+example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) {ε δ : ℝ} (hε : 0 < ε)
+    (hε1 : ε ≤ 1) (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Pair n) C (Finset (Sym2 (Fin n) × C × ℕ)) W),
+      SolvesWithErrorOn A (sparsBudget (n.choose 2) n ε δ) (fun x => matrixRead code (G x))
+        (fun x H => IsSparsifierRecs (G x) dec ε (sparsSize (n.choose 2) n ε δ) H) δ :=
+  sparsify_matrix G code dec hdec hε hε1 hδ hδ1
+
+/-- **U3, adjacency matrix**: `ε = 1/100`, error `1/16`. -/
+example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Pair n) C (Finset (Sym2 (Fin n) × C × ℕ)) W),
+      SolvesWithErrorOn A (sparsBudget (n.choose 2) n (1 / 100) (1 / 16))
+        (fun x => matrixRead code (G x))
+        (fun x H => IsSparsifierRecs (G x) dec (1 / 100)
+          (sparsSize (n.choose 2) n (1 / 100) (1 / 16)) H) (1 / 16) :=
+  sparsify_matrix_u3 G code dec hdec
+
+/-- **The cut sparsifier, adjacency array**: with `m` edges, valid neighbour tables in any order
+and a decoder of the weights, one algorithm returns a `(1 + ε)`-cut sparsifier of every input
+graph as records, error at most `δ`, within `sparsArrayBudget n m ε δ` array queries. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (m : ℕ)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hm : ∀ x, (G x).edges.card = m) {ε δ : ℝ}
+    (hε : 0 < ε) (hε1 : ε ≤ 1) (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (Finset (Sym2 (Fin n) × C × ℕ)) W),
+      SolvesWithErrorOn A (sparsArrayBudget n m ε δ) (fun x => arrayRead code (G x) (nb x))
+        (fun x H => IsSparsifierRecs (G x) dec ε (sparsSize (2 * m) n ε (δ / 2)) H) δ :=
+  sparsify_array G nb code dec hdec m hnb hm hε hε1 hδ hδ1
+
+/-- **U3, adjacency array**: `ε = 1/100`, error `1/16`. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (m : ℕ)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hm : ∀ x, (G x).edges.card = m) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (Finset (Sym2 (Fin n) × C × ℕ)) W),
+      SolvesWithErrorOn A (sparsArrayBudget n m (1 / 100) (1 / 16))
+        (fun x => arrayRead code (G x) (nb x))
+        (fun x H => IsSparsifierRecs (G x) dec (1 / 100)
+          (sparsSize (2 * m) n (1 / 100) (1 / 16 / 2)) H) (1 / 16) :=
+  sparsify_array_u3 G nb code dec hdec m hnb hm
+
+end SparsifierModels
