@@ -172,7 +172,7 @@ theorem matched_term_le (hk : 2 ≤ k) (hn : thresh k ≤ n) {z : Fin n → σ} 
   have hMR : ((∑ R ∈ univ.filter (IsV1 (n := n) (k := k) (rPar k n)),
       (univ.filter fun j => R j = some ℓ ∧ Matched z (R.before j) ℓ (z j)).card : ℕ) : ℝ)
         * (n.descFactorial (s + 2) : ℝ)
-      ≤ (n : ℝ) * (k : ℝ) ^ (s + 2) * ((Fintype.card (Label k) : ℝ) ^ (s + 2)
+      ≤ (n : ℝ) * (k : ℝ) ^ (s + 1) * ((Fintype.card (Label k) : ℝ) ^ (s + 2)
         * (((univ.filter (IsV1 (n := n) (k := k) (rPar k n))).card : ℝ)
           * ((∏ i : Fin (s + 2), rPar k n (i.val + 1) : ℕ) : ℝ))) := by exact_mod_cast hM
   have key := matched_algebra hq (Nat.cast_nonneg _) (Nat.cast_nonneg _)
@@ -188,7 +188,7 @@ theorem matched_term_le (hk : 2 ≤ k) (hn : thresh k ≤ n) {z : Fin n → σ} 
     congr 1
     push_cast at hid ⊢
     linarith
-  have hconst : 2 ^ (k + 2 * (s + 2)) * (k : ℝ) ^ (s + 2) * (Fintype.card (Label k) : ℝ) ^ (s + 2)
+  have hconst : 2 ^ (k + 2 * (s + 2)) * (k : ℝ) ^ (s + 1) * (Fintype.card (Label k) : ℝ) ^ (s + 2)
       ≤ 2 ^ (3 * k) * k ^ k * (Fintype.card (Label k) : ℝ) ^ k := by
     have hkR : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
     have hΛR : (1 : ℝ) ≤ Fintype.card (Label k) := by exact_mod_cast hΛ
@@ -226,7 +226,7 @@ theorem stageII_neg_term_le (hk : 2 ≤ k) (hn : thresh k ≤ n) {m : ℕ} (hm :
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
   have hq : 0 ≤ qNorm n k (rPar k n) := qNorm_nonneg n k _
   have hB1 : (1 : ℝ) ≤ thresh k := by exact_mod_cast thresh_pos (by omega : 1 ≤ k)
-  have hF := sum_vs_fibre_none_le (n := n) (rPar k n) hm hD
+  have hF := (sum_vs_fibre_none_mul (n := n) (rPar k n) hm hD).le
   have hFR : ((∑ S ∈ univ.filter (IsVs (n := n) (k := k) (rPar k n) (m + 1) Dt),
         fibre S none : ℕ) : ℝ) * ((∏ i : Fin m, (rPar k n (i.val + 1) + 1) : ℕ) : ℝ)
       ≤ ((univ.filter (IsV1 (n := n) (k := k) (rPar k n))).card : ℝ)

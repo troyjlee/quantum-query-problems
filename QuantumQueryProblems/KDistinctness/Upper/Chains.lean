@@ -14,10 +14,10 @@ The stage-I cost of a matched element is the larger one, so the matched elements
 element at level `s` ends such a chain of length `s` (`exists_chain_of_matched`). So
 (`sum_card_matched_mul_le`), for an input in which every value occurs at most `k` times, the
 matched elements at a label `ℓ` of level `s`, summed over `R ∈ V_1` and multiplied by `(n)_s`,
-are at most `n k^s · Λ^s · #V_1 · r_1 ⋯ r_s`, where `Λ` is the number of labels: there are at most
-`n k^s` tuples of equal values (plan (C4), `card_eqTuples_le`), and each with each choice of
-labels is counted by `card_v1_labels_mul`. A label at level `1` reads from nothing, so nothing is
-matched there (`not_matched_of_level_one`).
+are at most `n k^{s−1} · Λ^s · #V_1 · r_1 ⋯ r_s`, where `Λ` is the number of labels: there are at
+most `n k^{s−1}` tuples of `s` equal values (plan (C4), `card_eqTuples_le`), and each with each
+choice of labels is counted by `card_v1_labels_mul`. A label at level `1` reads from nothing, so
+nothing is matched there (`not_matched_of_level_one`).
 -/
 
 namespace QuantumQueryProblems.KDistinctness.Upper
@@ -83,27 +83,40 @@ theorem exists_chain_of_matched {z : Fin n → σ} {R : LSet n k} {j : Fin n} {�
 def eqTuples (z : Fin n → σ) (m : ℕ) : Finset (Fin (m + 1) → Fin n) :=
   univ.filter fun τ => ∀ i, z (τ i) = z (τ (Fin.last m))
 
-/-- **Equal-value tuples** [plan (C4)]: if every value occurs at most `k` times, there are at most
-`n k^{m+1}` tuples of `m + 1` equal values. -/
-theorem card_eqTuples_le {z : Fin n → σ} (hz : KBounded k z) (m : ℕ) :
-    (eqTuples z m).card ≤ n * k ^ (m + 1) := by
+/-- Tuples whose other entries lie in a set of at most `k` indices determined by the last entry:
+at most `n k^m` (fix the last entry, then choose the `m` others). -/
+theorem card_le_of_last {m : ℕ} (A : Finset (Fin (m + 1) → Fin n)) (F : Fin n → Finset (Fin n))
+    (hF : ∀ t, (F t).card ≤ k) (hA : ∀ τ ∈ A, ∀ i : Fin m, τ i.castSucc ∈ F (τ (Fin.last m))) :
+    A.card ≤ n * k ^ m := by
   classical
-  have hsub : eqTuples z m ⊆ univ.biUnion fun t : Fin n =>
-      Fintype.piFinset fun _ : Fin (m + 1) => univ.filter fun u => z u = z t := by
+  let pre (t : Fin n) := Fintype.piFinset fun _ : Fin m => F t
+  have hsub : A ⊆ univ.biUnion fun t : Fin n =>
+      (pre t).image fun a : Fin m → Fin n => (Fin.snoc a t : Fin (m + 1) → Fin n) := by
     intro τ hτ
-    simp only [eqTuples, mem_filter, mem_univ, true_and] at hτ
-    simp only [mem_biUnion, mem_univ, true_and, Fintype.mem_piFinset, mem_filter]
-    exact ⟨τ (Fin.last m), hτ⟩
-  refine (card_le_card hsub).trans ((card_biUnion_le).trans ?_)
-  calc ∑ t : Fin n, (Fintype.piFinset fun _ : Fin (m + 1) =>
-          univ.filter fun u => z u = z t).card
-      ≤ ∑ _t : Fin n, k ^ (m + 1) := by
-        refine sum_le_sum fun t _ => ?_
+    exact mem_biUnion.mpr ⟨τ (Fin.last m), mem_univ _, mem_image.mpr
+      ⟨Fin.init τ, Fintype.mem_piFinset.mpr (hA τ hτ), Fin.snoc_init_self τ⟩⟩
+  calc A.card ≤ ∑ t : Fin n, ((pre t).image fun a : Fin m → Fin n =>
+          (Fin.snoc a t : Fin (m + 1) → Fin n)).card :=
+        (card_le_card hsub).trans card_biUnion_le
+    _ ≤ ∑ _t : Fin n, k ^ m := by
+        refine sum_le_sum fun t _ => card_image_le.trans ?_
+        simp only [pre]
         rw [Fintype.card_piFinset, prod_const, card_univ, Fintype.card_fin]
-        exact Nat.pow_le_pow_left (hz t) _
-    _ = n * k ^ (m + 1) := by simp
+        exact Nat.pow_le_pow_left (hF t) m
+    _ = n * k ^ m := by simp
 
-/-- The chains of a labelled set ending in the part `ℓ`. -/
+/-- **Equal-value tuples** [plan (C4)]: if every value occurs at most `k` times, there are at most
+`n k^m` tuples of `m + 1` equal values (`n` choices of the last entry, at most `k` for each other
+one). -/
+theorem card_eqTuples_le {z : Fin n → σ} (hz : KBounded k z) (m : ℕ) :
+    (eqTuples z m).card ≤ n * k ^ m :=
+  card_le_of_last _ (fun t => univ.filter fun u => z u = z t) hz
+    fun _ hτ i => mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hτ).2 i.castSucc⟩
+
+/-- **The chains of length `m + 1`** of a labelled set: the tuples whose `i`-th entry lies in a part
+of level `i + 1` and whose values all equal the value of the last entry. The last entry may lie in
+any part of level `m + 1`, so `card_matched_le_card_chains` over-counts the matched elements of one
+part by the chains ending in all parts of that level. -/
 def chains (z : Fin n → σ) (R : LSet n k) (m : ℕ) : Finset (Fin (m + 1) → Fin n) :=
   univ.filter fun τ => (∀ i, R.levelOf (τ i) = i.val + 1) ∧
     ∀ i, z (τ i) = z (τ (Fin.last m))
@@ -182,13 +195,13 @@ theorem card_v1_chain_mul_le (r : ℕ → ℕ) (z : Fin n → σ) {m : ℕ} (τ 
     simp [hempty]
 
 /-- **The matched elements** at a label `ℓ` of level `s + 2`, summed over `R ∈ V_1`, times
-`(n)_{s+2}`: at most `n k^{s+2} Λ^{s+2} #V_1 r_1 ⋯ r_{s+2}`. -/
+`(n)_{s+2}`: at most `n k^{s+1} Λ^{s+2} #V_1 r_1 ⋯ r_{s+2}`. -/
 theorem sum_card_matched_mul_le (r : ℕ → ℕ) {z : Fin n → σ} (hz : KBounded k z) {ℓ : Label k}
     {s : ℕ} (hl : ℓ.level = s + 2) :
     (∑ R ∈ univ.filter (IsV1 (n := n) (k := k) r),
         (univ.filter fun j => R j = some ℓ ∧ Matched z (R.before j) ℓ (z j)).card)
         * n.descFactorial (s + 2)
-      ≤ n * k ^ (s + 2) * (Fintype.card (Label k) ^ (s + 2)
+      ≤ n * k ^ (s + 1) * (Fintype.card (Label k) ^ (s + 2)
           * ((univ.filter (IsV1 (n := n) (k := k) r)).card
             * ∏ i : Fin (s + 2), r (i.val + 1))) := by
   classical

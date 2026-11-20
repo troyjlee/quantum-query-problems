@@ -22,9 +22,9 @@ The counting identities behind the cost of the dual (plan (C1)–(C3)), done exa
   `b` to any other injective tuple `b'` preserves `V_1`, so every `b'` gives the same count, and
   both sides count the pairs `(R, b')`.
 * The consequences: the avoid set (`card_avoid_mul`, the normalization `q`), prescribed labels on
-  an injective tuple (`card_v1_labels_mul`), and the stage-II count (`sum_vs_fibre_none_le`: the
-  pairs `(S, j)` with `S ∈ V_s(D_1, …, D_{s−1})` and `j` unloaded, times `∏_{i<s} (r_i + 1)`, are at
-  most `#V_1 (n − r)_s`, by unloading a tuple through the key parts).
+  an injective tuple (`card_v1_labels_mul`), and the stage-II count (`sum_vs_fibre_none_mul`: the
+  pairs `(S, j)` with `S ∈ V_s(D_1, …, D_{s−1})` and `j` unloaded, times `∏_{i<s} (r_i + 1)`, are
+  exactly `#V_1 (n − r)_s`, by unloading and reloading a tuple through the key parts).
 -/
 
 namespace QuantumQueryProblems.KDistinctness.Upper
@@ -299,15 +299,67 @@ theorem card_filter_eq_of_injective {m : ℕ} {p : Fin m → Option (Label k)}
   · rw [card_eq_zero, filter_eq_empty_iff]
     exact fun i _ hi => h ⟨i, hi⟩
 
+/-- **Reloading**: a vertex `R ∈ V_1` unloaded on an injective tuple `b` comes from the vertex
+`S ∈ V_s(D_1, …, D_m)` that loads `b` with the stage-II pattern (an unloaded index, then one
+element in each key part); unloading `b` from `S` gives `R` back. -/
+theorem exists_reload {r : ℕ → ℕ} {m : ℕ} (hm : m + 1 ≤ k) {Dt : Fin k → Finset (Fin k)}
+    (hD : IsDTuple k (m + 1) Dt) {R : LSet n k} (hR : IsV1 r R) (b : Fin (m + 1) ↪ Fin n)
+    (hN : ∀ i, R (b i) = none) :
+    ∃ S : LSet n k, IsVs r (m + 1) Dt S ∧ (∀ i, S (b i) = keyPattern Dt m i) ∧
+      (fun t => if t ∈ Set.range b then none else S t) = R := by
+  classical
+  let p := keyPattern Dt m
+  let S : LSet n k := fun t => if h : t ∈ Set.range b then p h.choose else R t
+  have onTuple : ∀ i, S (b i) = p i := by
+    intro i
+    have hi : b i ∈ Set.range b := ⟨i, rfl⟩
+    simp only [S, dite_eq_left hi]
+    exact congrArg p (b.injective hi.choose_spec)
+  have offTuple : ∀ t, t ∉ Set.range b → S t = R t := fun t ht => by
+    simp only [S, dite_eq_right ht]
+  refine ⟨S, fun ℓ => ?_, onTuple, ?_⟩
+  · have hparts : (univ.filter fun t => S t = some ℓ)
+        = (univ.filter fun t => R t = some ℓ) ∪ (univ.filter fun i => p i = some ℓ).map b := by
+      ext t
+      simp only [mem_filter, mem_univ, true_and, mem_union, mem_map]
+      by_cases ht : t ∈ Set.range b
+      · obtain ⟨i, rfl⟩ := ht
+        rw [onTuple, hN]
+        constructor
+        · exact fun h => Or.inr ⟨i, h, rfl⟩
+        · rintro (h | ⟨j, hj, he⟩)
+          · cases h
+          · simpa only [b.injective he] using hj
+      · rw [offTuple t ht]
+        exact ⟨Or.inl, fun h => h.elim id fun ⟨j, _, hj⟩ => (ht ⟨j, hj⟩).elim⟩
+    have hdis : Disjoint (univ.filter fun t => R t = some ℓ)
+        ((univ.filter fun i => p i = some ℓ).map b) := by
+      refine disjoint_left.mpr fun t hold he => ?_
+      obtain ⟨i, _, rfl⟩ := mem_map.mp he
+      have heq := (mem_filter.mp hold).2
+      rw [hN i] at heq
+      cases heq
+    change (univ.filter fun t => S t = some ℓ).card = _
+    rw [hparts, card_union_of_disjoint hdis, card_map,
+      card_filter_eq_of_injective (keyPattern_injective hm hD)]
+    simp only [exists_keyPattern_iff]
+    rw [← hR ℓ]
+    rfl
+  · funext t
+    by_cases ht : t ∈ Set.range b
+    · obtain ⟨i, rfl⟩ := ht
+      rw [ite_eq_left (show b i ∈ Set.range b from ⟨i, rfl⟩), hN]
+    · rw [ite_eq_right ht, offTuple t ht]
+
 /-- **The stage-II count** [plan (C3)]: for a `D`-tuple of stage `s = m + 1 ≤ k`, the pairs
-`(S, j)` with `S ∈ V_s(D_1, …, D_m)` and `j` unloaded, times `∏_{i ≤ m} (r_i + 1)`, are at most
+`(S, j)` with `S ∈ V_s(D_1, …, D_m)` and `j` unloaded, times `∏_{i ≤ m} (r_i + 1)`, are exactly
 `#V_1 · (n − r)_s`. Each such `S` with a choice of one element in each key part is unloaded there
-into a vertex of `V_1`, injectively. -/
-theorem sum_vs_fibre_none_le (r : ℕ → ℕ) {m : ℕ} (hm : m + 1 ≤ k) {Dt : Fin k → Finset (Fin k)}
+into a vertex of `V_1` unloaded on an injective tuple; this is a bijection (`exists_reload`). -/
+theorem sum_vs_fibre_none_mul (r : ℕ → ℕ) {m : ℕ} (hm : m + 1 ≤ k) {Dt : Fin k → Finset (Fin k)}
     (hD : IsDTuple k (m + 1) Dt) :
     (∑ S ∈ univ.filter (IsVs (n := n) (k := k) r (m + 1) Dt), fibre S none)
         * ∏ i : Fin m, (r (i.val + 1) + 1)
-      ≤ (univ.filter (IsV1 (n := n) (k := k) r)).card
+      = (univ.filter (IsV1 (n := n) (k := k) r)).card
         * (n - totalSize k r).descFactorial (m + 1) := by
   classical
   set pat := keyPattern Dt m with hpat
@@ -345,7 +397,8 @@ theorem sum_vs_fibre_none_le (r : ℕ → ℕ) {m : ℕ} (hm : m + 1 ≤ k) {Dt 
   -- Unload the tuple.
   let unload : LSet n k × (Fin (m + 1) ↪ Fin n) → LSet n k × (Fin (m + 1) ↪ Fin n) :=
     fun x => (fun t => if t ∈ Set.range x.2 then none else x.1 t, x.2)
-  refine card_le_card_of_injOn unload (fun x hx => ?_) (fun x hx y hy hxy => ?_)
+  refine card_bij (fun x _ => unload x) (fun x hx => ?_) (fun x hx y hy hxy => ?_)
+    (fun y hy => ?_)
   · obtain ⟨hx1, hx2⟩ := mem_filter.mp hx
     have hVs := (mem_filter.mp (mem_product.mp hx1).1).2
     refine mem_filter.mpr ⟨mem_product.mpr ⟨mem_filter.mpr ⟨mem_univ _, fun ℓ => ?_⟩,
@@ -379,5 +432,11 @@ theorem sum_vs_fibre_none_le (r : ℕ → ℕ) {m : ℕ} (hm : m + 1 ≤ k) {Dt 
       have ht' : t ∉ Set.range y.2 := h2 ▸ ht
       simp only [unload, ht, ht', ite_false] at this
       exact this
+  · obtain ⟨hy1, hy2⟩ := mem_filter.mp hy
+    have hV := (mem_filter.mp (mem_product.mp hy1).1).2
+    obtain ⟨S, hS, hSb, hSR⟩ := exists_reload hm hD hV y.2 hy2
+    refine ⟨(S, y.2), mem_filter.mpr ⟨mem_product.mpr ⟨mem_filter.mpr ⟨mem_univ _, hS⟩,
+      mem_univ _⟩, hSb⟩, ?_⟩
+    exact Prod.ext hSR rfl
 
 end QuantumQueryProblems.KDistinctness.Upper

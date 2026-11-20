@@ -504,13 +504,19 @@ Acceptance: both endpoints with explicit constants and thresholds, no hypotheses
 alphabet, and `Label.card_level`. The route, and where it departs from the outline above:
 - `Upper/Counting.lean`: the counts are exact, by symmetry instead of multinomials. For an
   injective tuple `b`, `#{R ∈ V_1 : R ∘ b = p} · (n)_m = ∑_{R ∈ V_1} #{injective b' : R ∘ b' = p}`
-  (`card_v1_tuple_mul`: a permutation taking `b` to `b'` preserves `V_1`), and the inner count is a
-  product of fibre sizes (`tupleCount_cons`). Consequences: `#avoid · (n)_k = #V_1 (n − r)_k`
+  (`card_v1_tuple_mul`: a permutation taking `b` to `b'` preserves `V_1`). The inner count is a
+  product of falling factorials of the fibre sizes, one per value with its multiplicity in `p`
+  (`tupleCount_cons`, peeling off one entry at a time); for pairwise distinct values it is the
+  product of the fibre sizes (`tupleCount_of_injective`), and for unloaded entries only a falling
+  factorial (`tupleCount_none`). Consequences: `#avoid · (n)_k = #V_1 (n − r)_k`
   (`card_avoid_mul`), prescribed distinct labels (`card_v1_labels_mul`, replacing (C2)), and the
-  stage-II count `#{(S, j)} · ∏_{i<s} (r_i + 1) ≤ #V_1 (n − r)_s` (`sum_vs_fibre_none_le`, (C3)
-  as an inequality, by unloading one element of each key part).
+  stage-II count `#{(S, j)} · ∏_{i<s} (r_i + 1) = #V_1 (n − r)_s` (`sum_vs_fibre_none_mul`, (C3);
+  unloading one element of each key part is a bijection onto the vertices of `V_1` unloaded on an
+  injective tuple, `exists_reload`). With `card_avoid_mul` this gives the plan's identity
+  `q #V_s(D) (n − r − s + 1) = (n)_k / ((n − r − s)_{k−s} ∏_{i<s} (r_i + 1))`.
 - `Upper/Chains.lean`: a matched element at level `s` ends a chain of equal values through levels
-  `1, …, s`; equal-value `s`-tuples number at most `n k^s` under `KBounded k` ((C4) with `k^s`).
+  `1, …, s`; equal-value `s`-tuples number at most `n k^{s−1}` under `KBounded k`
+  (`card_eqTuples_le`, (C4) for all tuples, with `k` in place of `k − 1`).
 - `Upper/Cost.lean`: weights are powers of `n` (`w₁ = n^{−e(s)}`, `w₀ = n^{e(s)}`,
   `w_II = n^{−f(s)}`) rather than the `R̃_i`-based weights of the table; the per-arc costs, and the
   per-input cost of a positive and of a negative input stage by stage.

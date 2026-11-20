@@ -136,7 +136,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Upper.card_v1_tuple_mul,
     QuantumQueryProblems.KDistinctness.Upper.card_avoid_mul,
     QuantumQueryProblems.KDistinctness.Upper.card_v1_labels_mul,
-    QuantumQueryProblems.KDistinctness.Upper.sum_vs_fibre_none_le,
+    QuantumQueryProblems.KDistinctness.Upper.sum_vs_fibre_none_mul,
     QuantumQueryProblems.KDistinctness.Upper.exists_chain_of_matched,
     QuantumQueryProblems.KDistinctness.Upper.card_eqTuples_le,
     QuantumQueryProblems.KDistinctness.Upper.sum_card_matched_mul_le,

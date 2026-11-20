@@ -19,11 +19,13 @@ queries and error at most `1/16` (`theorem_8_kBounded`), where
 
     β = β_k = (3·2^{k−2} − 1)/(2^k − 1),    C_k = dualConst k = (4k)^{4k²}.
 
-**Constant.** The constant is explicit and generous: the stage costs of the formalization plan give
-`O((2k)^{k² + 3k})` with the capped parameters `r_i = min(⌈n^{ρ_i}⌉, ⌊n/B⌋)`, `B = 4k ∑_i L_i`, and
-the restriction of the cost-`2n` dual below `B`. `(4k)^{4k²}` is `2^{O(k² log k)}`, as the plan
-requires (the stage-II branch count is already `2^{Θ(k²)}`), with a wide margin. The bound holds for
-every `n`, including `n < B` and `n = 0`.
+**Constant.** The constant is explicit and generous. The proof uses the capped parameters
+`r_i = min(⌈n^{ρ_i}⌉, ⌊n/B⌋)` with the threshold `B = thresh k = 4k(Λ + 1)`, `Λ` the number of
+labels (the plan's outline had `B = 4k ∑_i L_i = 4kΛ`), and the restriction of the cost-`2n` dual
+below `B`. The stage bounds add up to `stageConst k ≤ 2^{2k²+5k+2} k^{k²+3k+1} ≤ (4k)^{4k²}`
+(`stageConst_le`), and `2B ≤ (4k)^{4k²}`. `(4k)^{4k²}` is `2^{O(k² log k)}`, as the plan requires
+(the stage-II branch count is already `2^{Θ(k²)}`). The bound holds for every `n`, including
+`n < B` and `n = 0`.
 
 **Proof** (milestone KU3). For `n < B = thresh k` the library's cost-`2n` dual of any function,
 restricted to the promise, costs `2n ≤ 2B n^β ≤ C_k n^β`. For `n ≥ B` the arc system of
