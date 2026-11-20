@@ -1666,11 +1666,11 @@ to `0`. -/
 example {I W : Type} (a : I → H) (p : I × H × W) : paperQuery a p = (p.1, p.2.1 + a p.1, p.2.2) :=
   rfl
 
-example {I W : Type} [DecidableEq I] :
+example {I W : Type} :
     Function.Bijective (paperControl (I := I) (H := H) (W := W)) :=
   paperControl_bijective
 
-example {I W : Type} [DecidableEq I] (a : I → H) (fallback : I) (i : Option I) (t : Option H)
+example {I W : Type} (a : I → H) (fallback : I) (i : Option I) (t : Option H)
     (w : W) :
     paperQuery a (paperControl (paperQuery a (i.getD fallback, (0 : H), i, t, w))) =
       (i.getD fallback, (0 : H), oracleMap a (i, t, w)) :=
