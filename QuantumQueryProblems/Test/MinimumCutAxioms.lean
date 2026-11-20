@@ -253,4 +253,6 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.theorem_19_matrix,
     QuantumQueryProblems.MinimumCut.Upper.theorem_19_array,
     QuantumQueryProblems.MinimumCut.Upper.theorem_19_matrix_edges,
-    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_edges]
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_edges,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_zero,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_edges_zero]

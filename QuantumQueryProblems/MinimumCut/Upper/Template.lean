@@ -39,9 +39,10 @@ three subroutines answer correctly (`theorem_17_exact`); the quantum composition
 
 Fewer shores give coarser atoms, so the crossing edges of `P` are crossing edges of the atoms of
 `nearCuts G (1/10)` (`crossingEdges_atoms_subset`), and Lemma 2 bounds their number by
-`68 τ n / (9/10)² < 100 τ n` when the ratio of any two positive weights is at most `τ`
-(`card_crossingEdges_tmplPart_le`). No normalization of the weights is needed: Lemma 2 is applied
-with the largest weight `τ a`, where `a` is the smallest positive weight.
+`68 τ n / (9/10)² ≤ 100 τ n` (as `68/(9/10)² < 100`) when the ratio of any two positive weights is
+at most `τ` (`card_crossingEdges_tmplPart_le`). No normalization of the weights is needed: Lemma 2
+is applied with the weight bound `τ a`, where `a` is the smallest positive weight; every weight is
+at most `τ a`, which need not be the largest weight.
 
 ## Main definitions
 
@@ -285,7 +286,8 @@ theorem crossingEdges_atoms_subset {F₁ F₂ : Finset (Finset V)} (hF : F₁ �
 
 /-- **The cap of LearnContraction** [AL, proof of Theorem 17]: if the ratio of any two positive
 weights is at most `τ`, the partition of line 5 of a `(1 + 1/100)`-cut sparsifier has at most
-`⌊100 τ n⌋` crossing edges, by Lemma 2 with `η = 1/10`: `68 τ n / (9/10)² < 100 τ n`. -/
+`⌊100 τ n⌋` crossing edges, by Lemma 2 with `η = 1/10` and the weight bound `τ a` (`a` the least
+positive weight): `68 τ n / (9/10)² ≤ 100 τ n`, since `68/(9/10)² < 100`. -/
 theorem card_crossingEdges_tmplPart_le (hH : IsSparsifierRecs G dec (1 / 100) K H) {τ : ℝ}
     (hτ : 0 ≤ τ)
     (hratio : ∀ u v u' v', 0 < G.w u v → 0 < G.w u' v' → (G.w u v : ℝ) ≤ τ * G.w u' v') :
