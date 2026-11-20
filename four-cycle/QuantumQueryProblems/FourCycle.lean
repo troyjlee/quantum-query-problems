@@ -8,6 +8,8 @@ import QuantumQueryProblems.FourCycle.Lower.RectangleSums
 import QuantumQueryProblems.FourCycle.Lower.QueryError
 import QuantumQueryProblems.FourCycle.Lower.QueryBound
 import QuantumQueryProblems.FourCycle.Lower.Parameters
+import QuantumQueryProblems.FourCycle.Lower.Verifier
+import QuantumQueryProblems.FourCycle.Lower.Finding
 import QuantumQueryProblems.FourCycle.Lower.Masks
 import QuantumQueryProblems.FourCycle.Lower.MaskedFinder
 
@@ -30,9 +32,11 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `QuantumQueryProblems.FourCycle.Lower.StarAverages`); milestone 4, the rectangle sums and the
   query bound for the comparison map `Υ` (`QuantumQueryProblems.FourCycle.Lower.RectangleSums`,
   `QuantumQueryProblems.FourCycle.Lower.QueryError`,
-  `QuantumQueryProblems.FourCycle.Lower.QueryBound`), with the parameter calculations of
-  milestone 5 (`QuantumQueryProblems.FourCycle.Lower.Parameters`); and milestone 6, a finder with
-  `672t` value queries and success at least `49/4096` built from any promised `t`-query decider
-  (`QuantumQueryProblems.FourCycle.Lower.Masks`,
+  `QuantumQueryProblems.FourCycle.Lower.QueryBound`); milestone 5, the parameters and the planted
+  finding bound `√σ ≤ (t + 4)√K n^{-19/18}` for `n ≥ 10⁶`
+  (`QuantumQueryProblems.FourCycle.Lower.Parameters`,
+  `QuantumQueryProblems.FourCycle.Lower.Verifier`, `QuantumQueryProblems.FourCycle.Lower.Finding`);
+  and milestone 6, a finder with `672t` value queries and success at least `49/4096` built from
+  any promised `t`-query decider (`QuantumQueryProblems.FourCycle.Lower.Masks`,
   `QuantumQueryProblems.FourCycle.Lower.MaskedFinder`).
 -/

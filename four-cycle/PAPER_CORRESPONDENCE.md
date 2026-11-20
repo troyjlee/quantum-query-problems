@@ -3,16 +3,15 @@
 This document maps the `FourCycle` library target to *A superlinear quantum query lower bound for
 four-cycle detection* (draft of 19 November 2026, abbreviated [4C]). The target is Theorem 1, an
 `Ω(N^{19/18})` decision lower bound for adjacency queries. The formalization is in progress; the
-plan is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). Milestones 1–4 and 6 are done:
-the rectangle combinatorics of §2 and of Lemma `lem:sums` (milestone 1); the negative and planted
+plan is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). Milestones 1–6 are done: the
+rectangle combinatorics of §2 and of Lemma `lem:sums` (milestone 1); the negative and planted
 laws, Lemma `lem:plant` and the local comparison map of Lemma `lem:local` (milestone 2); the
 resampling estimates of §3, that is the degree tail, Lemma `lem:interact` and the estimates
-(block), (move) and (order) (milestone 3); Lemma `lem:sums` and the query bound of §4, together
-with the parameter calculations of milestone 5 that its constants are stated with (milestone 4);
-and the vertex-mask reduction of the proof of Theorem 1, a promised decider gives a finder at
-constant query cost (milestone 6). The verifier and the planted finding bound of milestone 5, and
-milestone 7 (the endpoints for all graph sizes), remain. Unqualified Lean names are in the
-namespace `QuantumQueryProblems.FourCycle`.
+(block), (move) and (order) (milestone 3); Lemma `lem:sums` and the query bound of §4
+(milestone 4); the parameters, the verifier and the planted finding bound (milestone 5); and the
+vertex-mask reduction of the proof of Theorem 1, a promised decider gives a finder at constant
+query cost (milestone 6). Milestone 7 (the endpoints for all graph sizes) remains. Unqualified
+Lean names are in the namespace `QuantumQueryProblems.FourCycle`.
 
 ## The model
 
@@ -91,6 +90,9 @@ namespace `QuantumQueryProblems.FourCycle`.
 | Parameters: `p = n^{−2/3}/100`, `R = (np)^{2/3}`; for large `n`, `np ≥ 1`, `1/p ≤ n`, `M ≥ n⁴/16` | `pOf`, `qOf`, `pOf_eq`, `ROf`, `n_mul_qOf_p`, `one_le_n_mul_p`, `thousand_mul_le`, `inv_p_le`, `one_le_ROf`, `card_rect_ge` | Explicit threshold `n ≥ 10⁶` (`pOf` uses `max n 1`, so `qOf n` is a density for every `n`) |
 | `b = O(n⁻⁷)` since `np = n^{1/3}/100` | `tailConst` (`2·24!·10⁴⁸`), `tail_le` (via `Real.pow_div_factorial_le_exp` at degree 24) | Explicit constant |
 | `α + mβ = O(n^{−19/9})` with `m = n²` | `alphaShape`, `betaShape`, `finalConst` (`320K₁ + 16·tailConst·K₂`), `alpha_add_beta_le`, `sqrt_alpha_add_beta_le` | Explicit constants |
+| "A verifier checks that the output specifies two vertices in each part, then queries the four cross edges. Its accepting projection annihilates the negative state" | `RectOut`, `rectEdge`, `rectQry`, `rectVerifier`, `rectVerifier_accepts_iff`, `rectVerifier_complete`, `rectVerifier_sound` | As in the paper (outputs have type `Option (Rect …)`, so a valid specification is enforced by the type) |
+| (hybrid): `√σ ≤ (t+4)√(α + mβ)` ([CGZ, Theorem 4.1]) | `finding_bound` (via `theorem_4_1`), `finding_bound_std` (value oracle, `2t + 4`, via `theorem_4_1_std`) | As in the paper |
+| The planted finding bound at the chosen parameters | `finding_bound_params`, `finding_bound_params_std`: `√σ ≤ (t+4)√K n^{−19/18}` (resp. `2t+4`) for `n ≥ 10⁶`, `K = finalConst qbK₁ qbK₂` | Explicit constants |
 | Proof of Theorem 1, the promise and the answer | `presentRects`, `card_presentRects`, `hasRect`, `hasRect_eq_true_iff`, `Promised` | As in the paper |
 | Proof of Theorem 1, a mask `s ∈ {0,1}^{2n}` keeps the edges with both endpoints selected, "leaving other vertices isolated" | `Mask`, `maskIn`, `maskIdx`, `padRead_maskIdx`, `present_maskIn_iff` | As in the paper |
 | "Every masked graph satisfies the promise. Its answer is `a_W(s) = ∏_{w∈W} s_w`" | `card_presentRects_maskIn_le`, `hasRect_maskIn` | As in the paper |
