@@ -313,7 +313,7 @@ theorem theorem_19_array_edges (G : X → WGraph (Fin n)) (nb : X → NbrTable n
 /-! ## The edgeless array -/
 
 /-- On an edgeless graph with at least two vertices, `(0, {0}, ∅)` is a correct answer. -/
-private lemma isMinCutAnswerEdges_edgeless {G : WGraph (Fin n)} (hm : G.edges.card = 0)
+theorem isMinCutAnswerEdges_edgeless {G : WGraph (Fin n)} (hm : G.edges.card = 0)
     (hn : 2 ≤ n) : IsMinCutAnswerEdges G (0, {⟨0, by omega⟩}, ∅) := by
   have he : G.edges = ∅ := card_eq_zero.1 hm
   have hw : ∀ u v, G.w u v = 0 := fun u v => le_antisymm (not_lt.1 fun h => by

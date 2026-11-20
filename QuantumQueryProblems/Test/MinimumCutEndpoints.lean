@@ -18,7 +18,8 @@ structural lemma; bounded enumeration (Theorem 11), Proposition 14 and the subro
 round, insertion and filtering, learning the packing, and the composed sparsifier on a table of
 slots with its adjacency matrix and adjacency array forms and their constant-accuracy (U3)
 instances; and Theorem 17 (the corrected template of Algorithm 6) and Theorem 19 in both models,
-with the cut edges and the read-all caps.
+with the cut edges and the read-all caps, in the native oracle and in the paper's additive
+oracles.
 
 Every lower bound holds for every finite workspace `W`, every algorithm `A` on it and every query
 count `q`, in the native value oracle or (`PaperOracles`) the paper's additive oracles; the
@@ -1497,3 +1498,152 @@ example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (d
   readAll_array G nb code dec hdec m hnb hm
 
 end Theorem19
+
+/-! ## Theorem 19 for the paper's oracles
+
+The paper's oracles add the answer into the answer register: the library's additive oracle over a
+finite abelian group `H`, on the reading `matrixRead bin` (the matrix oracle, XOR of the weight for
+`H = Fin M → ZMod 2`) and on the slot reading `slotRead enc G nb d` with public degrees `d` (the
+array oracle). The output relations and the budgets are written out. -/
+
+section PaperOraclesUpper
+
+open QuantumQueryProblems.MinimumCut.Upper
+
+/-- **The section lookup with a position-dependent lift**: two queries to `a` per query to
+`j ↦ lift j (a j)`, with the same output distribution on every input. -/
+example {ι σ τ W O : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] [Fintype τ]
+    [DecidableEq τ] [Fintype W] [DecidableEq W] [DecidableEq O] (lift : ι → σ → τ)
+    (A : QAlg ι τ O W) (q : ℕ) :
+    ∃ (W' : Type) (_ : Fintype W') (_ : DecidableEq W') (A' : QAlg ι σ O W'),
+      ∀ a o, A'.prob a (2 * q) o = A.prob (fun j => lift j (a j)) q o :=
+  realizes_posLift lift A q
+
+variable {n : ℕ} {H : Type} [AddCommGroup H] [Fintype H] [DecidableEq H] {X : Type} [Fintype X]
+
+/-- The native answers from the slot answers: known degrees, known empty slots, decoded filled
+slots. -/
+example (d : Fin n → ℕ) (v₀ : Fin n) (enc : Fin n → ℚ → H) (de : H → Fin n × ℚ) (v : Fin n)
+    (h : H) : slotLift d v₀ enc de (Sum.inl v) h =
+      Sum.inl ⟨min (d v) n, Nat.lt_succ_of_le (min_le_right _ _)⟩ := rfl
+
+example (d : Fin n → ℕ) (v₀ : Fin n) (enc : Fin n → ℚ → H) (de : H → Fin n × ℚ) (v i : Fin n)
+    (h : H) : slotLift d v₀ enc de (Sum.inr (v, i)) h =
+      if (i : ℕ) < d v then Sum.inr (some ((de h).1, enc v₀ (de h).2)) else Sum.inr none := rfl
+
+/-- **The native array reading through the slot reading.** -/
+example {G : WGraph (Fin n)} {nb : NbrTable n} (enc : Fin n → ℚ → H) (de : H → Fin n × ℚ)
+    (hde : ∀ u a b, de (enc u (G.w a b)) = (u, G.w a b)) {d : Fin n → ℕ} (hnb : IsNbrTable G nb)
+    (hd : ∀ v, G.deg v = d v) (v₀ : Fin n) (s₀ : ArraySlot n d) :
+    arrayRead (enc v₀) G nb =
+      fun q => slotLift d v₀ enc de q (slotRead enc G nb d (slotPos d s₀ q)) :=
+  arrayRead_eq_slotLift enc de hde hnb hd v₀ s₀
+
+/-- **Native array algorithms on the paper's array oracle**, at four additive slot queries per
+native query, for every relation and error. -/
+example {O : Type} [DecidableEq O] (G : X → WGraph (Fin n)) (nb : X → NbrTable n)
+    (enc : Fin n → ℚ → H) (de : H → Fin n × ℚ)
+    (hde : ∀ x u a b, de (enc u ((G x).w a b)) = (u, (G x).w a b)) (d : Fin n → ℕ)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hd : ∀ x v, (G x).deg v = d v) (v₀ : Fin n)
+    (s₀ : ArraySlot n d) {R : X → O → Prop} [∀ x, DecidablePred (R x)] {q : ℕ} {ε : ℝ}
+    (h : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n H) O W),
+      SolvesWithErrorOn A q (fun x => arrayRead (enc v₀) (G x) (nb x)) R ε) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (ArraySlot n d) H O W),
+      AddSolvesWithErrorOn A (4 * q) (fun x => slotRead enc (G x) (nb x) d) R ε :=
+  addSolves_slot_of_solves_array G nb enc de hde d hnb hd v₀ s₀ h
+
+/-- **Theorem 19, the paper's matrix oracle**: twice the native budget, error `1/4`. -/
+example (G : X → WGraph (Fin n)) (bin : ℚ → H) (dec : H → ℚ)
+    (hdec : ∀ x u v, dec (bin ((G x).w u v)) = (G x).w u v) (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Pair n) H (ℚ × Finset (Fin n)) W),
+      AddSolvesWithErrorOn A
+        (2 * min (⌊8192 * (1 + 48 * ((n : ℝ) - 1) * Real.sqrt n)⌋₊
+          + Sparsifier.sparsBudget (n.choose 2) n (1 / 100) (1 / 16)
+          + enumBudget (n.choose 2) ⌊100 * τ * n⌋₊) (n.choose 2))
+        (fun x => matrixRead bin (G x))
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) (1 / 4) :=
+  theorem_19_matrix_add G bin dec hdec hn hτ hratio
+
+/-- **Theorem 19 with the cut edges, the paper's matrix oracle.** -/
+example (G : X → WGraph (Fin n)) (bin : ℚ → H) (dec : H → ℚ)
+    (hdec : ∀ x u v, dec (bin ((G x).w u v)) = (G x).w u v) (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Pair n) H (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+      AddSolvesWithErrorOn A
+        (2 * min (⌊8192 * (1 + 48 * ((n : ℝ) - 1) * Real.sqrt n)⌋₊
+          + Sparsifier.sparsBudget (n.choose 2) n (1 / 100) (1 / 16)
+          + enumBudget (n.choose 2) ⌊100 * τ * n⌋₊
+          + ⌊57344 * (n : ℝ) * Real.sqrt (n * τ)⌋₊) (n.choose 2))
+        (fun x => matrixRead bin (G x))
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧ o.2.2 = cutEdges (G x) o.2.1)
+        (1 / 4) :=
+  theorem_19_matrix_edges_add G bin dec hdec hn hτ hratio
+
+/-- **Theorem 19, the paper's array oracle**: public degrees `d`, `m ≥ 1` edges, every valid
+neighbour order, slot answers decoded by `de`; four times the native budget, error `1/4`. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (enc : Fin n → ℚ → H)
+    (de : H → Fin n × ℚ) (hde : ∀ x u a b, de (enc u ((G x).w a b)) = (u, (G x).w a b))
+    (d : Fin n → ℕ) (m : ℕ) (hnb : ∀ x, IsNbrTable (G x) (nb x))
+    (hd : ∀ x v, (G x).deg v = d v) (hm : ∀ x, (G x).edges.card = m) (hm0 : 1 ≤ m) (hn : 2 ≤ n)
+    {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArraySlot n d) H (ℚ × Finset (Fin n)) W),
+      AddSolvesWithErrorOn A
+        (4 * min (⌊8192 * (1 + 40 * Real.sqrt ((n : ℝ) * (2 * m + 1)))⌋₊
+          + sparsArrayBudget n m (1 / 100) (1 / 16)
+          + arrayBudget n m (2 * ⌊100 * τ * n⌋₊)) (n + 2 * m))
+        (fun x => slotRead enc (G x) (nb x) d)
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) (1 / 4) :=
+  theorem_19_array_add G nb enc de hde d m hnb hd hm hm0 hn hτ hratio
+
+/-- **Theorem 19 with the cut edges, the paper's array oracle.** -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (enc : Fin n → ℚ → H)
+    (de : H → Fin n × ℚ) (hde : ∀ x u a b, de (enc u ((G x).w a b)) = (u, (G x).w a b))
+    (d : Fin n → ℕ) (m : ℕ) (hnb : ∀ x, IsNbrTable (G x) (nb x))
+    (hd : ∀ x v, (G x).deg v = d v) (hm : ∀ x, (G x).edges.card = m) (hm0 : 1 ≤ m) (hn : 2 ≤ n)
+    {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArraySlot n d) H (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+      AddSolvesWithErrorOn A
+        (4 * min (⌊8192 * (1 + 40 * Real.sqrt ((n : ℝ) * (2 * m + 1)))⌋₊
+          + sparsArrayBudget n m (1 / 100) (1 / 16)
+          + arrayBudget n m (2 * ⌊100 * τ * n⌋₊)
+          + ⌊286720 * Real.sqrt (m * n * τ)⌋₊) (n + 2 * m))
+        (fun x => slotRead enc (G x) (nb x) d)
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧ o.2.2 = cutEdges (G x) o.2.1)
+        (1 / 4) :=
+  theorem_19_array_edges_add G nb enc de hde d m hnb hd hm hm0 hn hτ hratio
+
+/-- **The paper's array oracle without edges** (`m = 0`): no query, no error. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (enc : Fin n → ℚ → H) (d : Fin n → ℕ)
+    (hm : ∀ x, (G x).edges.card = 0) (hn : 2 ≤ n) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArraySlot n d) H (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+      AddSolvesWithErrorOn A 0 (fun x => slotRead enc (G x) (nb x) d)
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧ o.2.2 = cutEdges (G x) o.2.1)
+        0 :=
+  theorem_19_array_edges_add_zero G nb enc d hm hn
+
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (enc : Fin n → ℚ → H) (d : Fin n → ℕ)
+    (hm : ∀ x, (G x).edges.card = 0) (hn : 2 ≤ n) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArraySlot n d) H (ℚ × Finset (Fin n)) W),
+      AddSolvesWithErrorOn A 0 (fun x => slotRead enc (G x) (nb x) d)
+        (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) 0 :=
+  theorem_19_array_add_zero G nb enc d hm hn
+
+/-- On an edgeless graph with `n ≥ 2`, `(0, {0}, ∅)` is a correct answer. -/
+example {G : WGraph (Fin n)} (hm : G.edges.card = 0) (hn : 2 ≤ n) :
+    IsMinCutAnswerEdges G (0, {⟨0, by omega⟩}, ∅) :=
+  isMinCutAnswerEdges_edgeless hm hn
+
+end PaperOraclesUpper
