@@ -1539,6 +1539,20 @@ example {G : WGraph (Fin n)} {nb : NbrTable n} (enc : Fin n → ℚ → H) (de :
       fun q => slotLift d v₀ enc de q (slotRead enc G nb d (slotPos d s₀ q)) :=
   arrayRead_eq_slotLift enc de hde hnb hd v₀ s₀
 
+/-- **Native array algorithms on the slots**, at two native slot queries per native array query,
+for every relation and error. -/
+example {O : Type} [DecidableEq O] (G : X → WGraph (Fin n)) (nb : X → NbrTable n)
+    (enc : Fin n → ℚ → H) (de : H → Fin n × ℚ)
+    (hde : ∀ x u a b, de (enc u ((G x).w a b)) = (u, (G x).w a b)) (d : Fin n → ℕ)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hd : ∀ x v, (G x).deg v = d v) (v₀ : Fin n)
+    (s₀ : ArraySlot n d) {R : X → O → Prop} [∀ x, DecidablePred (R x)] {q : ℕ} {ε : ℝ}
+    (h : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (ArrayQuery n) (ArrayAnswer n H) O W),
+      SolvesWithErrorOn A q (fun x => arrayRead (enc v₀) (G x) (nb x)) R ε) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (ArraySlot n d) H O W),
+      SolvesWithErrorOn A (2 * q) (fun x => slotRead enc (G x) (nb x) d) R ε :=
+  solves_slot_of_solves_array G nb enc de hde d hnb hd v₀ s₀ h
+
 /-- **Native array algorithms on the paper's array oracle**, at four additive slot queries per
 native query, for every relation and error. -/
 example {O : Type} [DecidableEq O] (G : X → WGraph (Fin n)) (nb : X → NbrTable n)
@@ -1645,5 +1659,21 @@ example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (enc : Fin n → ℚ 
 example {G : WGraph (Fin n)} (hm : G.edges.card = 0) (hn : 2 ≤ n) :
     IsMinCutAnswerEdges G (0, {⟨0, by omega⟩}, ∅) :=
   isMinCutAnswerEdges_edgeless hm hn
+
+/-- **On the paper's registers**: the paper's query, and two of them around an input-independent
+permutation simulate one native query on the simulated registers, restoring the physical answer
+to `0`. -/
+example {I W : Type} (a : I → H) (p : I × H × W) : paperQuery a p = (p.1, p.2.1 + a p.1, p.2.2) :=
+  rfl
+
+example {I W : Type} [DecidableEq I] :
+    Function.Bijective (paperControl (I := I) (H := H) (W := W)) :=
+  paperControl_bijective
+
+example {I W : Type} [DecidableEq I] (a : I → H) (fallback : I) (i : Option I) (t : Option H)
+    (w : W) :
+    paperQuery a (paperControl (paperQuery a (i.getD fallback, (0 : H), i, t, w))) =
+      (i.getD fallback, (0 : H), oracleMap a (i, t, w)) :=
+  paperQuery_gadget a fallback i t w
 
 end PaperOraclesUpper
