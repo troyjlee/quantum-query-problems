@@ -12,6 +12,7 @@ import QuantumQueryProblems.MinimumSTCut.Upper.ReadAll
 import QuantumQueryProblems.MinimumSTCut.Upper.MinorityUnion
 
 import QuantumQueryProblems.MinimumSTCut.Upper.BucketAccuracy
+import QuantumQueryProblems.MinimumSTCut.Upper.BucketSamplerBudget
 import QuantumQueryProblems.MinimumSTCut.Upper.FiniteBank
 import QuantumQueryProblems.MinimumSTCut.Upper.PhysicalSketch
 import QuantumQueryProblems.MinimumSTCut.Upper.SweepCompile

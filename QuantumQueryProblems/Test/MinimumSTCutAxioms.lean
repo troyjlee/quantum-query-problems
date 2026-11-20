@@ -58,6 +58,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.PhysicalAcquisition,
     QuantumQueryProblems.MinimumSTCut.Upper.AddressAlphabet,
     QuantumQueryProblems.MinimumSTCut.Upper.BucketAccuracy,
+    QuantumQueryProblems.MinimumSTCut.Upper.BucketSamplerBudget,
     QuantumQueryProblems.MinimumSTCut.Upper.FiniteBank,
     QuantumQueryProblems.MinimumSTCut.Upper.HalvingBudget,
     QuantumQueryProblems.MinimumSTCut.Upper.PhysicalSketch,
@@ -97,6 +98,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.Spectral.Whitening]
   pins [
     QuantumQueryProblems.MinimumSTCut.Upper.physicalBucketSketch_budget,
+    QuantumQueryProblems.MinimumSTCut.Upper.physicalBucketSketch_budget_uniform,
     QuantumQueryProblems.MinimumSTCut.Upper.physicalBucketSketch_rational_failure_le,
     QuantumQueryProblems.MinimumSTCut.Upper.bucketAccuracy_sq,
     QuantumQueryProblems.MinimumSTCut.Upper.CodedBank.decode_merge,
