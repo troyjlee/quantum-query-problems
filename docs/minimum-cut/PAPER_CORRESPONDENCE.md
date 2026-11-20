@@ -119,9 +119,11 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   Changes of proof). The library's model is at least as strong as the
   paper's: its index and answer registers have an idle state and a blank state that the oracle
   fixes, and an algorithm of the paper's model uses neither. This inclusion transfers lower
-  bounds. The upper bounds are machine-checked in the library's additive model, whose algorithms
-  use the idle and blank states; their implementation on [AL]'s literal registers at the same cost
-  is described under Changes of proof (the gadget is checked, its assembly is not).
+  bounds. The upper bounds are machine-checked in the library's additive model. In its algorithms
+  built here the physical index may be idle, the physical answer is a group element (the blank
+  answer has amplitude zero throughout), and the simulated native blank is a workspace label. Their
+  implementation on [AL]'s literal registers at the same cost is described under Changes of proof
+  (the gadget is checked, its assembly is not).
 
 ## The correspondence
 
@@ -287,8 +289,9 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   gives one slot algorithm for every `d`; the `n` classical degree queries are not counted. The
   slot answers are decoded by any `de` with `de (enc u w) = (u, w)` for every weight of every input
   (for the paper's `enc u w = (σ u, bin w)`, `de h = (σ⁻¹ h.1, dec h.2)`), and the native
-  algorithm's alphabet is `H` itself with the code `enc v₀`. The theorems for `m ≥ 1` need a slot to
-  exist; `m = 0` is separate (no query).
+  algorithm's alphabet is `H` itself with the code `enc v₀`. The theorems for `m ≥ 1` take a slot
+  from any input of the family (an empty family is answered by a constant without queries);
+  `m = 0` is separate (no query).
 - **Lemma 28 for `k ≤ N/2`.** The paper states it for every `k`; it fails at `k = N`, where the
   support is known without queries. The range `k ≤ N/2` is the one Theorem 29 uses.
 - **The hard graph.** The vertex set is `Fin (7b)` with the paper's labels shifted to start at
@@ -455,16 +458,18 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   `(0, {0}, ∅)` costs no query.
 - **On [AL]'s registers.** These theorems are machine-checked in the library's additive model,
   whose basis has an idle index and a blank answer; the library's simulation keeps the simulated
-  native index, which may be idle, in the index register. [AL]'s registers hold a valid index and
-  an element of `H` in every basis state (`Upper.paperQuery`). The same budgets hold there by the
-  same two queries per native query, applied to the native algorithm: keep the simulated native
-  registers in the workspace, set the physical index to the simulated index (a fixed valid index
-  when it is idle; for the array a slot, which exists for `m ≥ 1`) and the physical answer to `0`;
-  query, negate the physical answer and, unless the simulated index is idle, transpose `⊥ ↔ c` in
-  the simulated answer register (`Upper.paperControl`, a basis permutation independent of the
-  input, `Upper.paperControl_bijective`), and query again. The physical answer returns to `0` and
-  the simulated registers have undergone one native query (`Upper.paperQuery_gadget`, checked on
-  every basis state). The assembly of the gadget into a theorem about an algorithm model on [AL]'s
+  native index, which may be idle, in the index register, keeps the physical answer a group
+  element, and holds the simulated native blank in the workspace. [AL]'s registers hold a valid
+  index and an element of `H` in every basis state (`Upper.paperQuery`). The same budgets hold
+  there by the same two queries per native query, applied to the native algorithm: keep the
+  simulated native registers in the workspace, set the physical index to the simulated index (a
+  fixed valid index when it is idle; for the array a slot, which exists when `m ≥ 1` and the
+  promise family is nonempty; an empty family is answered by a constant without queries) and the
+  physical answer to `0`; query, negate the physical answer and, unless the simulated index is
+  idle, transpose `⊥ ↔ c` in the simulated answer register (`Upper.paperControl`, a basis
+  permutation independent of the input, `Upper.paperControl_bijective`), and query again. The
+  physical answer returns to `0` and the simulated registers have undergone one native query
+  (`Upper.paperQuery_gadget`, checked on every basis state). The assembly of the gadget into a theorem about an algorithm model on [AL]'s
   registers is not formalized.
 
 ## Constants

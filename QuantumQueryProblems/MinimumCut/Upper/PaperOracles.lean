@@ -36,18 +36,22 @@ finite abelian group `H` (`Lower/PaperOracles.lean`, `Oracle.lean`).
   `theorem_19_array_add_zero` and `theorem_19_array_edges_add_zero`.
 
 **The machine-checked model** is the library's additive model: the basis `QBasis ι H W` has an idle
-index state and a blank answer state, both fixed by the oracle, and the algorithms built here use
-them (the library's simulation keeps the simulated native index, which may be idle, in the index
-register). [AL]'s registers have neither: every basis state is `|i⟩|h⟩|w⟩` with a valid index
-`i` and `h ∈ H`, and the query is `paperQuery`. The same budgets hold there, by the same two
-queries per native query (`paperQuery_gadget`, a basis-level identity checked here; the
-assembly into a model-level theorem on [AL]'s registers is not formalized): keep the simulated
-native registers in the workspace, set the physical index to the simulated index (a fixed valid
-index `fallback` when it is idle; for the array, some slot, which exists for `m ≥ 1`) and the
-physical answer to `0`; query, apply the input-independent `paperControl` (negate the physical
-answer and, unless the simulated index is idle, transpose `⊥ ↔ c` in the simulated answer
-register), and query again. The physical answer returns to `0`, and the simulated registers have
-undergone one native query. The edgeless case makes no query.
+index state and a blank answer state, both fixed by the oracle. In the algorithms built here the
+physical index may be idle (the library's simulation keeps the simulated native index in the index
+register); the physical answer is a group element (`simTransAddAlg` keeps it at `some 0` between
+simulated queries, so the blank answer has amplitude zero throughout); and the simulated native
+blank `⊥` is a label in the workspace. [AL]'s registers have no idle index and no blank answer:
+every basis state is `|i⟩|h⟩|w⟩` with a valid index `i` and `h ∈ H`, and the query is
+`paperQuery`. The same budgets hold there, by the same two queries per native query
+(`paperQuery_gadget`, a basis-level identity checked here; the assembly into a model-level theorem
+on [AL]'s registers is not formalized): keep the simulated native registers in the workspace, set
+the physical index to the simulated index (a fixed valid index `fallback` when it is idle; for the
+array, some slot, which exists when `m ≥ 1` and the promise family is nonempty; an empty family is
+answered by a constant without queries, as in the endpoints) and the physical answer to `0`;
+query, apply the input-independent `paperControl` (negate the physical answer and, unless the
+simulated index is idle, transpose `⊥ ↔ c` in the simulated answer register), and query again.
+The physical answer returns to `0`, and the simulated registers have undergone one native query.
+The edgeless case makes no query.
 -/
 
 namespace QuantumQueryProblems.MinimumCut.Upper
