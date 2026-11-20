@@ -39,7 +39,8 @@ Statements:
 * [WT26, (13)]: `iso_productState_uniform` (`I_s |T_⊥⟩ = |⊥⟩`), `supportedOn_iso_of_level` and
   `supportedOn_iso_of_orthogonal` (`Π_{≤r,I} I_s = I_s Π_{s,≤r}`, in support form).
 * [WT26, (18)]: `norm_cpQuery_iso_sub_le`, with the explicit constant `4/√s` for `4(t + 1) ≤ s`
-  (from Kim's `conditioning_bound` and `lifted_query_error_le`).
+  (from Kim's `FiniteSoundness.conditioning_bound` and `ConditioningLocalBound.ordinary_error_le`,
+  applied slice by slice over the workspace).
 * **[WT26, Lemma 2.8]**: `isSelfAdjoint_exactCpQuery`, `norm_exactCpQuery_le`,
   `exactCpQuery_iso`, `isBanded_exactCpQuery`, and (15) as `norm_exactCpQuery_sub_le`: the
   explicit constant `8/√s` for `4(t + 2) ≤ s` (the paper assumes `4(t + 4) ≤ s`). Inverse queries
@@ -625,8 +626,10 @@ theorem norm_ordinary_iso_sub_le {N t : ℕ} (encode : Encoding (N + 1) w) (inv 
   convert he using 1
   ring
 
-/-- **[WT26, (18)]** (Kim's `conditioning_bound` and `lifted_query_error_le`): on `H_{s,≤t}` with
-`4(t + 1) ≤ s`, `‖(cpO_x I_s − I_s O_x) ψ‖ ≤ (4/√s) ‖ψ‖`, for every direction and workspace. -/
+/-- **[WT26, (18)]** (Kim's `FiniteSoundness.conditioning_bound` and
+`ConditioningLocalBound.ordinary_error_le`, applied slice by slice over the workspace): on
+`H_{s,≤t}` with `4(t + 1) ≤ s`, `‖(cpO_x I_s − I_s O_x) ψ‖ ≤ (4/√s) ‖ψ‖`, for every direction and
+workspace. -/
 theorem norm_cpQuery_iso_sub_le (encode : Encoding s w) (inv : Bool) (x : Fin s) {t : ℕ}
     (ht : 4 * (t + 1) ≤ s) {ψ : EuclideanSpace ℂ ((Aux × Bits w) × Equiv.Perm (Fin s))}
     (hψ : WorkspaceKnowledge.Supported (levelLE s t) ψ) :

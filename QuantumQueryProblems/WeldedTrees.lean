@@ -44,7 +44,9 @@ import QuantumQueryProblems.WeldedTrees.Lower.OracleModels
 The quantum query lower bound for pathfinding in welded trees graphs, after Carolan, Childs,
 Coudron, Gilani, Miloschewsky and Podder, *Algorithmic Wave-Particle Duality: Pathfinding in
 Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
-`docs/welded-trees/FORMALIZATION_PLAN.md`.
+`docs/welded-trees/FORMALIZATION_PLAN.md`; the correspondence with the paper, result by result, is
+`docs/welded-trees/PAPER_CORRESPONDENCE.md`, and small instances of the definitions are checked in
+`Test/WeldedTreesExamples.lean`.
 
 * Word-XOR queries (`WordOracle`): the execution of a library algorithm with an oracle that XORs a
   whole answer word, and its relational success (the prototype of a library interface).
