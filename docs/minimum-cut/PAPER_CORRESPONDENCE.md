@@ -10,17 +10,19 @@ Proposition 14), the following are proved: Lemma 2 (the weight of the contractio
 near-minimum non-star cuts, with Claims 15 and 16); bounded enumeration (Theorem 11);
 Proposition 14 in both models; and the subroutines of Lemma 18 other than the sparsifier
 (LearnContraction, FindMaxWeight and the smallest positive weight in both models, FindMinStar in
-the adjacency matrix). FindMinStar in the adjacency array, the sparsifier (Theorem 13),
-Theorem 17 and Theorem 19 are not formalized yet; see
-[`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). For the sparsifier, which replaces Theorem 13 by
-the forest-packing proof of [`CUT_SPARSIFIER_PLAN.md`](CUT_SPARSIFIER_PLAN.md), the cut-counting
-step, the canonical forest packing, one sampling round, insertion and filtering, and the quantum
-algorithm that learns the packing are proved (`Upper.Sparsifier.Projection`,
-`Upper.Sparsifier.Packing`, `Upper.Sparsifier.Sampling`, `Upper.Sparsifier.Filter`,
-`Upper.Sparsifier.LearnPacking`). `learnPacking` builds on the exact recovery of
-`Upper.Sparsifier.Filter` and on bounded enumeration (Theorem 11), and halves the slots by
-independent coins instead of the note's fixed-size subsets (see Changes of proof). The composed
-sparsifier and the Theorem 13 endpoint built from it are pending.
+the adjacency matrix); and the sparsifier (Theorem 13), by the forest-packing proof of the note
+`quantum-cut-sparsification.tex` ([`CUT_SPARSIFIER_PLAN.md`](CUT_SPARSIFIER_PLAN.md)) in place of
+the cited spectral algorithm of [AdW20]: one algorithm returns a `(1 + ε)`-cut sparsifier of a
+table of slots (`Upper.Sparsifier.sparsifySlots`), of a graph in the adjacency matrix
+(`Upper.sparsify_matrix`) and in the adjacency array with a public number of edges
+(`Upper.sparsify_array`), with the constant-accuracy instances of U3 (`ε = 1/100`,
+`Upper.sparsify_matrix_u3`, `Upper.sparsify_array_u3`). It is assembled from the cut-counting step,
+the canonical forest packing, one sampling round, insertion and filtering, and the quantum
+algorithm that learns the packing (`Upper.Sparsifier.Projection`, `Upper.Sparsifier.Packing`,
+`Upper.Sparsifier.Sampling`, `Upper.Sparsifier.Filter`, `Upper.Sparsifier.LearnPacking`); the
+packing lemma halves the slots by independent coins instead of the note's fixed-size subsets (see
+Changes of proof). FindMinStar in the adjacency array, Theorem 17 and Theorem 19 are not
+formalized yet; see [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
 
 The counting bounds (Theorem 27, Lemma 28) and the transfer of adversary bounds through local
 readings are general. They live in this repository for now (`Lower/Counting.lean`,
@@ -56,8 +58,13 @@ prefixed `Upper.Sparsifier.` are in modules
 [`Upper/Sparsifier/Projection`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Projection.lean),
 [`Upper/Sparsifier/Packing`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Packing.lean),
 [`Upper/Sparsifier/Sampling`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Sampling.lean),
-[`Upper/Sparsifier/Filter`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Filter.lean)
-and [`Upper/Sparsifier/LearnPacking`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/LearnPacking.lean).
+[`Upper/Sparsifier/Filter`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Filter.lean),
+[`Upper/Sparsifier/LearnPacking`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/LearnPacking.lean)
+and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Main.lean)
+(which also holds `recWeight` and `IsSparsifierRecs`); `Upper.sparsify_matrix*` and
+`Upper.sparsify_array*` are in
+[`Upper/Sparsifier/Matrix`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Matrix.lean) and
+[`Upper/Sparsifier/Array`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Array.lean).
 
 ## The model
 
@@ -142,9 +149,22 @@ and [`Upper/Sparsifier/LearnPacking`](../../QuantumQueryProblems/MinimumCut/Uppe
 | Algorithm 4 and Lemma 18, LearnContraction | `learnContraction`; `Upper.learnContraction_matrix` (`⌊8192(1 + 8√(binom(n,2)(M+1)))⌋`), `Upper.learnContraction_array` (`⌊8192(1 + 8(√(n(2m+1)) + √((2m+1)(2M+1))))⌋`) | Change of statement (the cap; see below) |
 | Algorithm 5 and Lemma 18, FindMaxWeight; the smallest weight in the proof of Theorem 19 | `maxWeight`, `minWeight`; `Upper.findMaxWeight_matrix`, `Upper.findMinWeight_matrix` (`⌊8192(1 + 24√binom(n,2))⌋`); `Upper.findMaxWeight_array`, `Upper.findMinWeight_array` (`⌊8192(1 + 24n)⌋`) | Explicit constant (matrix); change of statement (array; see below) |
 | Algorithm 1 and Lemma 18, FindMinStar | `starMin`, `starMin_spec`, `starMin_least`; `Upper.findMinStar_matrix` (`⌊8192(1 + 48(n − 1)√n)⌋`). The adjacency array version (dyadic degree buckets) is not formalized yet. | Explicit constant (matrix) |
-| Theorem 13, the sparsifier, by the note's forest packing: its Lemma `lem:packing`, learning the canonical packing in `Õ(√(Nr))` queries, `r = k(n − 1)` | `Upper.Sparsifier.canon`, `Upper.Sparsifier.recs`; `Upper.Sparsifier.learnPacking` (error `2^{−t}`, `packBudget N n k t` queries), `Upper.Sparsifier.packBudget_le` (`Õ(t√(Nr))` for `N, r ≥ 1`). The composed sparsifier and the Theorem 13 endpoint are not formalized yet. | Change of proof (independent coins; see below) |
+| Theorem 13 [AdW20], an `ε`-cut sparsifier with `Õ(n/ε²)` edges in `Õ(√(mn)/ε)` array or `Õ(n^{3/2}/ε)` matrix queries; proved by the note's forest packing, its Lemma `lem:packing` (learning the canonical packing in `Õ(√(Nr))` queries, `r = k(n − 1)`) and Theorem `thm:main` | `Upper.Sparsifier.canon`, `Upper.Sparsifier.recs`; `Upper.Sparsifier.learnPacking`, `Upper.Sparsifier.learnPacking_lift` (error `2^{−t}`, `packBudget N n k t` queries), `Upper.Sparsifier.packBudget_le` (`Õ(t√(Nr))` for `N, r ≥ 1`); `Upper.Sparsifier.tableCut`, `Upper.Sparsifier.recCut`, `Upper.Sparsifier.IsSlotSparsifier`, `Upper.Sparsifier.sparsifySlots` (error `δ`, `sparsBudget N n ε δ` queries, at most `sparsSize N n ε δ = L k (n − 1)` records), `Upper.Sparsifier.sparsBudget_le`; `recWeight`, `IsSparsifierRecs`, `Upper.sparsify_matrix` (`N = n(n − 1)/2`), `Upper.sparsify_array` (`sparsArrayBudget n m ε δ`), `Upper.sparsify_matrix_u3`, `Upper.sparsify_array_u3` (`ε = 1/100`, error `1/16`) | Change of statement (stronger lower bound, records, explicit budgets; the array with public `m`; see below); change of proof (see below) |
 
 ## Changes of statement
+
+- **The sparsifier (Theorem 13, Definition 7).** Definition 7 asks for
+  `(1 − ε) w(Δ_G(X)) ≤ w'(Δ_H(X)) ≤ (1 + ε) w(Δ_G(X))` on shores; `IsSparsifierRecs` asks for
+  `w(Δ_G(S)) ≤ (1 + ε) w'(Δ_H(S))` and `w'(Δ_H(S)) ≤ (1 + ε) w(Δ_G(S))` for every `S` (zero cuts
+  included), which is stronger since `1/(1 + ε) ≥ 1 − ε`. `H` is given explicitly as records
+  `(e, c, ℓ)`: an edge `e` of `G`, the code `c` of its weight and an exponent `ℓ`, so `H` gives `e`
+  the weight `2^ℓ w(e)`; no edge is recorded twice, and there are at most
+  `sparsSize N n ε δ = L k (n − 1)` records, with `L = O(log(N/δ))` and
+  `k = O(L² ε⁻² log(nNL/δ))` (the note's `Õ(n/ε²)`). The error is any `0 < δ ≤ 1` and the query
+  budgets are explicit functions (`sparsBudget`, `sparsArrayBudget`; `sparsBudget_le` displays the
+  factors), with no closed polylogarithmic envelope derived. In the adjacency array the number of
+  edges `m` is public, as in Proposition 14 (the note instead learns it from the degrees, with
+  doubling capacities); with `m = 0` the budget still charges the degree stage.
 
 - **Rational weights.** The paper's weights are real numbers given in binary fixed point. Here
   they are rationals, which contain every fixed-point weight exactly; the oracles read a weight
@@ -290,8 +310,27 @@ and [`Upper/Sparsifier/LearnPacking`](../../QuantumQueryProblems/MinimumCut/Uppe
   the argument: `b = ⌊log₂ 64N⌋ + 1` levels (the note: `⌈log₂ 2N⌉`), caps `min(N, 64br)` (the
   note: `min(M, 8br)`), per-call error `2^{−s}` with `s = ⌊log₂ 64b⌋ + 1` (the note: `1/(8b)`),
   so an attempt errs with probability at most `3/64` (the note: `1/4`), and `4t` attempts with a
-  plurality vote give error `2^{−t}`. The note's rounds that compose these packings into the
-  sparsifier, and the Theorem 13 endpoint, are pending.
+  plurality vote give error `2^{−t}`.
+- **The rounds** (the note's Section "Putting the rounds together", `Upper.Sparsifier.sparsifySlots`).
+  As in the note, the coins of all `L` rounds are drawn in advance (`ξ : Fin L × ι → Bool`, a
+  mixture over coin tables), and a slot active in round `ℓ` carries `2^ℓ` times its weight. Each
+  round's packing call is `learnPacking_lift` on the table recoded by `(i, s) ↦ (i, s, i ∈ act)`,
+  which blanks the inactive slots through their weight. A round fails with probability at most
+  `ρ = δ/(4L)` for each fixed history: the active slots depend only on the earlier rows of `ξ`, and
+  re-drawing row `ℓ` alone is a bijection of coin tables (a counting form of conditioning), so the
+  one-round lemma applies. The potential (records so far plus active slots) moves by a factor in
+  `[1 − η, 1 + η]` per round, `η = ε/(2L)`; then `(1 − η)^L ≥ 1 − ε/2 ≥ 1/(1 + ε)` and, by
+  `(1 + η)(1 − η) ≤ 1`, `(1 + η)^L ≤ 1/(1 − ε/2) ≤ 1 + ε`. Parameters
+  `L = ⌊log₂ ⌈4N/δ⌉⌋ + 1` (the note: `⌈log₂(4N/δ)⌉`), `k = ⌈4η⁻² ln(4nN²/ρ)⌉`, packing error
+  `2^{−t} < δ/(4L)`; round failures, packing errors and surviving slots each cost less than
+  `δ/4`. The note's shortcut of reading the whole table when `N ≤ k(n − 1)` is not used (it only
+  affects the budget).
+- **The two models.** The matrix slots are the pairs. In the adjacency array the degrees are found
+  first by bounded enumeration over the `n` degree queries (cap `2m`, error `δ/2`), the `2m` list
+  positions are numbered by a fixed bijection with `Fin (2m)` (the note uses prefix sums), and
+  each edge is kept at its smaller endpoint (the
+  reverse entry is a blank), as in the note; the slot algorithm then reads list positions through
+  `Realizes.reindex`.
 
 ## Constants
 
@@ -317,7 +356,7 @@ and [`Upper/Sparsifier/LearnPacking`](../../QuantumQueryProblems/MinimumCut/Uppe
 
 ## Checks
 
-- `Test/MinimumCutAxioms.lean`: every declaration of the nineteen modules under
+- `Test/MinimumCutAxioms.lean`: every declaration of the twenty-two modules under
   `QuantumQueryProblems/MinimumCut/` depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins of the results above.
 - `Test/MinimumCutEndpoints.lean`: the endpoints restated in full (promises expanded), each

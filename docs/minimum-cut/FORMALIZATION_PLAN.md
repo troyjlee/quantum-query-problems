@@ -440,10 +440,14 @@ Acceptance: all of Lemma 18 except cut sparsification, together with Proposition
 
 ### U3 A constant accuracy quantum sparsifier
 
-Status (2026-11-20): milestones 1, 2, 3 and 5 of the companion plan are proved (cut projections,
-one sampling round, the canonical forest packing with insertion and filtering, and the quantum
-algorithm learning the packing, `Upper/Sparsifier/`), and its milestone 4 is U2's
-bounded enumeration; see [the companion plan's status](CUT_SPARSIFIER_PLAN.md#status).
+Status (2026-11-20): done. All milestones of the companion plan are proved (`Upper/Sparsifier/`;
+its milestone 4 is U2's bounded enumeration): the sparsifier for every `0 < ε ≤ 1` and error
+`0 < δ ≤ 1` on a table of slots (`Upper.Sparsifier.sparsifySlots`) and in both models
+(`Upper.sparsify_matrix`, `Upper.sparsify_array`), and U3 itself, `ε₀ = 1/100` at error `1/16`
+(`Upper.sparsify_matrix_u3`, `sparsBudget (n choose 2) n …` matrix queries, `Õ(n^(3/2))`;
+`Upper.sparsify_array_u3`, `sparsArrayBudget n m …` array queries, `Õ(√(mn))` for `m ≥ 1`), with the
+output as explicit records (`IsSparsifierRecs`). The budgets are explicit; closed polylogarithmic
+envelopes are not derived. See [the companion plan's status](CUT_SPARSIFIER_PLAN.md#status).
 
 The only required accuracy is `ε₀=1/100`. Prove an unconditional theorem producing
 an explicit finite description of an `ε₀`-cut sparsifier, with controlled failure

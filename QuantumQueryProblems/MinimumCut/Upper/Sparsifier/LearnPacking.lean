@@ -437,7 +437,10 @@ theorem packBudget_le (N n k t : ℕ) :
 
 section Attempt
 
-variable (s₀ : σ)
+/- The attempt reads the oracle table `a : ι → σ` but packs the recoded table
+`fun i => lift i (a i)` of letters in `τ`, with endpoints `en'` and weights `wt'`. -/
+variable {τ : Type} [Fintype τ] [DecidableEq τ] (en' : τ → Sym2 V) (wt' : τ → ℝ)
+  (lift : ι → σ → τ) (s₀ : σ)
 
 /-- The table of the records `D`, with the letter `s₀` at the other slots. -/
 private noncomputable def tabOf (D : Finset (ι × σ)) (i : ι) : σ :=
@@ -476,15 +479,17 @@ private lemma recs_congr {a y : ι → σ} {A : Finset ι} (h : ∀ i ∈ A, a i
 
 /-- The marking predicate of level `ℓ` given the records `D` of the packing of level `ℓ + 1`: a
 slot of the level-`ℓ` sample, outside the level-`ℓ + 1` sample, that enters the packing of the
-known records together with itself. -/
+known records (recoded) together with itself. -/
 private noncomputable def markOf {b : ℕ} (c : Fin b × ι → Bool) (ℓ : ℕ) (D : Finset (ι × σ)) :
     ι → σ → Bool := fun e x =>
   decide (e ∈ lvl c ℓ ∧ coinAt c ℓ e = false ∧
-    e ∈ canon en wt k (Function.update (tabOf s₀ D) e x) (insert e (D.image Prod.fst)))
+    e ∈ canon en' wt' k (Function.update (fun i => lift i (tabOf s₀ D i)) e (lift e x))
+      (insert e (D.image Prod.fst)))
 
-/-- The records of the packing of the known records `D ∪ M`. -/
+/-- The records of the packing of the known records `D ∪ M` (recoded). -/
 private noncomputable def nextOf (D M : Finset (ι × σ)) : Finset (ι × σ) :=
-  recs (tabOf s₀ (D ∪ M)) (canon en wt k (tabOf s₀ (D ∪ M)) ((D ∪ M).image Prod.fst))
+  recs (tabOf s₀ (D ∪ M))
+    (canon en' wt' k (fun i => lift i (tabOf s₀ (D ∪ M) i)) ((D ∪ M).image Prod.fst))
 
 /-- **One attempt** with the coin table `c`, as an adaptive program: `attemptProg c ℓ D` starts
 from the records `D` of the packing of level `ℓ` and at levels `ℓ − 1, …, 0` enumerates the marks
@@ -494,56 +499,71 @@ private noncomputable def attemptProg (Qc : ℕ)
     (hP : ∀ mk, Realizes (id : (ι → σ) → ι → σ) Qc (P mk)) {b : ℕ} (c : Fin b × ι → Bool) :
     ℕ → Finset (ι × σ) → Prog ι σ (Finset (ι × σ))
   | 0, D => .ret D
-  | ℓ + 1, D => .call (Option (Finset (ι × σ))) Qc (P (markOf en wt k s₀ c ℓ D)) (hP _)
-      fun o => o.elim (.ret ∅) fun M => attemptProg Qc P hP c ℓ (nextOf en wt k s₀ D M)
+  | ℓ + 1, D =>
+    .call (Option (Finset (ι × σ))) Qc (P (markOf k en' wt' lift s₀ c ℓ D)) (hP _)
+      fun o => o.elim (.ret ∅) fun M =>
+        attemptProg Qc P hP c ℓ (nextOf k en' wt' lift s₀ D M)
 
 private lemma attemptProg_budget_le (Qc : ℕ) (P) (hP) {b : ℕ} (c : Fin b × ι → Bool) :
-    ∀ ℓ D, (attemptProg en wt k s₀ Qc P hP c ℓ D).budget ≤ ℓ * Qc
+    ∀ ℓ D, (attemptProg k en' wt' lift s₀ Qc P hP c ℓ D).budget ≤ ℓ * Qc
   | 0, D => by simp [attemptProg, Prog.budget]
   | ℓ + 1, D => by
     have hsup : (univ.sup fun o : Option (Finset (ι × σ)) =>
         (o.elim (.ret ∅) fun M =>
-          attemptProg en wt k s₀ Qc P hP c ℓ (nextOf en wt k s₀ D M)).budget) ≤ ℓ * Qc := by
+          attemptProg k en' wt' lift s₀ Qc P hP c ℓ
+            (nextOf k en' wt' lift s₀ D M)).budget) ≤ ℓ * Qc := by
       refine Finset.sup_le fun o _ => ?_
       cases o with
       | none => simp [Prog.budget]
       | some M => exact attemptProg_budget_le Qc P hP c ℓ _
-    have h := Prog.budget_call (Option (Finset (ι × σ))) Qc (P (markOf en wt k s₀ c ℓ D)) (hP _)
-      fun o => o.elim (.ret ∅) fun M => attemptProg en wt k s₀ Qc P hP c ℓ (nextOf en wt k s₀ D M)
+    have h := Prog.budget_call (Option (Finset (ι × σ))) Qc
+      (P (markOf k en' wt' lift s₀ c ℓ D)) (hP _)
+      fun o => o.elim (.ret ∅) fun M =>
+        attemptProg k en' wt' lift s₀ Qc P hP c ℓ (nextOf k en' wt' lift s₀ D M)
     change (Prog.call _ Qc _ _ _).budget ≤ (ℓ + 1) * Qc
     rw [h]
     nlinarith
 
-/-- With the true records of level `ℓ + 1`, the marking predicate marks exactly the marks. -/
+/-- With the true records of level `ℓ + 1`, the marking predicate marks exactly the marks of the
+recoded table. -/
 private lemma markedSet_markOf (a : ι → σ) {b : ℕ} (c : Fin b × ι → Bool) (ℓ : ℕ) :
-    markedSet (markOf en wt k s₀ c ℓ (recs a (canon en wt k a (lvl c (ℓ + 1))))) a =
-      marks en wt k a c ℓ := by
-  set B₁ := canon en wt k a (lvl c (ℓ + 1))
+    markedSet (markOf k en' wt' lift s₀ c ℓ
+        (recs a (canon en' wt' k (fun i => lift i (a i)) (lvl c (ℓ + 1))))) a =
+      marks en' wt' k (fun i => lift i (a i)) c ℓ := by
+  set B₁ := canon en' wt' k (fun i => lift i (a i)) (lvl c (ℓ + 1))
   ext e
   simp only [markedSet, marks, mem_filter, mem_univ, true_and, markOf, decide_eq_true_eq,
     image_fst_recs]
-  have hcongr : canon en wt k (Function.update (tabOf s₀ (recs a B₁)) e (a e)) (insert e B₁) =
-      canon en wt k a (insert e B₁) := by
-    refine canon_congr en wt k fun i hi => ?_
+  have hcongr : canon en' wt' k (Function.update (fun i => lift i (tabOf s₀ (recs a B₁) i)) e
+      (lift e (a e))) (insert e B₁) = canon en' wt' k (fun i => lift i (a i)) (insert e B₁) := by
+    refine canon_congr en' wt' k fun i hi => ?_
     rcases eq_or_ne i e with rfl | hie
     · simp
-    · rw [Function.update_of_ne hie, tabOf_recs s₀ ((mem_insert.1 hi).resolve_left hie)]
+    · simp only [Function.update_of_ne hie,
+        tabOf_recs s₀ ((mem_insert.1 hi).resolve_left hie)]
   rw [hcongr]
 
 /-- With the true records of level `ℓ + 1` and the marks, the next records are those of level
 `ℓ` (exact recovery). -/
 private lemma nextOf_eq (a : ι → σ) {b : ℕ} (c : Fin b × ι → Bool) (ℓ : ℕ) :
-    nextOf en wt k s₀ (recs a (canon en wt k a (lvl c (ℓ + 1)))) (recs a (marks en wt k a c ℓ)) =
-      recs a (canon en wt k a (lvl c ℓ)) := by
-  have hunion : recs a (canon en wt k a (lvl c (ℓ + 1))) ∪ recs a (marks en wt k a c ℓ) =
-      recs a (canon en wt k a (lvl c (ℓ + 1)) ∪ marks en wt k a c ℓ) := by
+    nextOf k en' wt' lift s₀
+        (recs a (canon en' wt' k (fun i => lift i (a i)) (lvl c (ℓ + 1))))
+        (recs a (marks en' wt' k (fun i => lift i (a i)) c ℓ)) =
+      recs a (canon en' wt' k (fun i => lift i (a i)) (lvl c ℓ)) := by
+  set L : ι → τ := fun i => lift i (a i) with hL
+  have hunion : recs a (canon en' wt' k L (lvl c (ℓ + 1))) ∪ recs a (marks en' wt' k L c ℓ) =
+      recs a (canon en' wt' k L (lvl c (ℓ + 1)) ∪ marks en' wt' k L c ℓ) := by
     unfold recs
     rw [image_union]
-  have hagree : ∀ i ∈ canon en wt k a (lvl c (ℓ + 1)) ∪ marks en wt k a c ℓ,
-      tabOf s₀ (recs a (canon en wt k a (lvl c (ℓ + 1)) ∪ marks en wt k a c ℓ)) i = a i :=
+  have hagree : ∀ i ∈ canon en' wt' k L (lvl c (ℓ + 1)) ∪ marks en' wt' k L c ℓ,
+      tabOf s₀ (recs a (canon en' wt' k L (lvl c (ℓ + 1)) ∪ marks en' wt' k L c ℓ)) i = a i :=
     fun i hi => tabOf_recs s₀ hi
-  have hMk : marks en wt k a c ℓ = (lvl c ℓ \ lvl c (ℓ + 1)).filter fun e =>
-      e ∈ canon en wt k a (insert e (canon en wt k a (lvl c (ℓ + 1)))) := by
+  have hagree' : ∀ i ∈ canon en' wt' k L (lvl c (ℓ + 1)) ∪ marks en' wt' k L c ℓ,
+      lift i (tabOf s₀ (recs a (canon en' wt' k L (lvl c (ℓ + 1)) ∪ marks en' wt' k L c ℓ)) i) =
+        L i :=
+    fun i hi => by rw [hagree i hi]
+  have hMk : marks en' wt' k L c ℓ = (lvl c ℓ \ lvl c (ℓ + 1)).filter fun e =>
+      e ∈ canon en' wt' k L (insert e (canon en' wt' k L (lvl c (ℓ + 1)))) := by
     ext e
     rw [marks, mem_filter, mem_filter, mem_sdiff, mem_lvl_succ]
     constructor
@@ -552,25 +572,27 @@ private lemma nextOf_eq (a : ι → σ) {b : ℕ} (c : Fin b × ι → Bool) (�
     · rintro ⟨⟨h1, h2⟩, h3⟩
       exact ⟨h1, by simpa [h1] using h2, h3⟩
   have hsub : lvl c (ℓ + 1) ⊆ lvl c ℓ := fun i hi => ((mem_lvl_succ c ℓ i).1 hi).1
-  have hrec : canon en wt k a (canon en wt k a (lvl c (ℓ + 1)) ∪ marks en wt k a c ℓ) =
-      canon en wt k a (lvl c ℓ) := by
+  have hrec : canon en' wt' k L (canon en' wt' k L (lvl c (ℓ + 1)) ∪ marks en' wt' k L c ℓ) =
+      canon en' wt' k L (lvl c ℓ) := by
     rw [hMk]
-    exact canonOn_recover _ (prio_nodup wt a) k hsub
+    exact canonOn_recover _ (prio_nodup wt' L) k hsub
   unfold nextOf
-  rw [hunion, image_fst_recs, canon_congr en wt k hagree, hrec]
+  rw [hunion, image_fst_recs, canon_congr en' wt' k hagree', hrec]
   refine recs_congr fun i hi => hagree i ?_
   rw [← hrec] at hi
   exact canonOn_subset _ _ k _ hi
 
 /-- **Correctness of one attempt** for a fixed coin table: if every enumeration call errs with
 probability at most `β` and every level has at most `q` marks, then from the true records of
-level `ℓ` the attempt returns the records of `B(all slots)` except with probability `ℓ β`. -/
+level `ℓ` the attempt returns the records of `B(all slots)` of the recoded table except with
+probability `ℓ β`. -/
 private lemma attempt_bad_le (a : ι → σ) (q Qc : ℕ) (P) (hP) {β : ℝ} (hβ : 0 ≤ β)
     (herr : ∀ mk, ∑ o, (if o = enumUpTo mk q a then 0 else P mk a o) ≤ β)
     {b : ℕ} (c : Fin b × ι → Bool) :
-    ∀ ℓ, (∀ m < ℓ, (marks en wt k a c m).card ≤ q) →
-      ∑ o, (if o = recs a (canon en wt k a univ) then 0 else
-        (attemptProg en wt k s₀ Qc P hP c ℓ (recs a (canon en wt k a (lvl c ℓ)))).law a o) ≤
+    ∀ ℓ, (∀ m < ℓ, (marks en' wt' k (fun i => lift i (a i)) c m).card ≤ q) →
+      ∑ o, (if o = recs a (canon en' wt' k (fun i => lift i (a i)) univ) then 0 else
+        (attemptProg k en' wt' lift s₀ Qc P hP c ℓ
+          (recs a (canon en' wt' k (fun i => lift i (a i)) (lvl c ℓ)))).law a o) ≤
           ℓ * β
   | 0, _ => by
     have h0 : lvl c 0 = univ := by
@@ -580,23 +602,25 @@ private lemma attempt_bad_le (a : ι → σ) (q Qc : ℕ) (P) (hP) {β : ℝ} (h
     simp only [attemptProg, Prog.law]
     rw [Nat.cast_zero, zero_mul]
     refine le_of_eq (sum_eq_zero fun o _ => ?_)
-    by_cases h : o = recs a (canon en wt k a univ) <;> simp [h]
+    by_cases h : o = recs a (canon en' wt' k (fun i => lift i (a i)) univ) <;> simp [h]
   | ℓ + 1, hgood => by
     have hcard := hgood ℓ (Nat.lt_succ_self ℓ)
-    have henum : enumUpTo (markOf en wt k s₀ c ℓ (recs a (canon en wt k a (lvl c (ℓ + 1))))) q a =
-        some (recs a (marks en wt k a c ℓ)) := by
+    have henum : enumUpTo (markOf k en' wt' lift s₀ c ℓ
+        (recs a (canon en' wt' k (fun i => lift i (a i)) (lvl c (ℓ + 1))))) q a =
+        some (recs a (marks en' wt' k (fun i => lift i (a i)) c ℓ)) := by
       unfold enumUpTo
       rw [markedSet_markOf]
       rw [ite_eq_left hcard]
       rfl
     have ih := attempt_bad_le a q Qc P hP hβ herr c ℓ fun m hm => hgood m (by omega)
-    have key : ∑ o, (if o = recs a (canon en wt k a univ) then 0 else
-        (attemptProg en wt k s₀ Qc P hP c (ℓ + 1)
-          (recs a (canon en wt k a (lvl c (ℓ + 1))))).law a o) ≤ β + ℓ * β := by
+    have key : ∑ o, (if o = recs a (canon en' wt' k (fun i => lift i (a i)) univ) then 0 else
+        (attemptProg k en' wt' lift s₀ Qc P hP c (ℓ + 1)
+          (recs a (canon en' wt' k (fun i => lift i (a i)) (lvl c (ℓ + 1))))).law a o) ≤
+          β + ℓ * β := by
       refine Prog.bad_call_le a
-        (fun o' => o' = enumUpTo (markOf en wt k s₀ c ℓ
-          (recs a (canon en wt k a (lvl c (ℓ + 1))))) q a)
-        (fun o => o = recs a (canon en wt k a univ))
+        (fun o' => o' = enumUpTo (markOf k en' wt' lift s₀ c ℓ
+          (recs a (canon en' wt' k (fun i => lift i (a i)) (lvl c (ℓ + 1))))) q a)
+        (fun o => o = recs a (canon en' wt' k (fun i => lift i (a i)) univ))
         (mul_nonneg (Nat.cast_nonneg _) hβ) (herr _) fun o' ho' => ?_
       rw [ho', henum]
       simp only [Option.elim]
@@ -609,22 +633,26 @@ end Attempt
 
 /-! ## Learning the packing -/
 
-/-- **Learning the canonical packing** [the note, Lemma `lem:packing`]: one algorithm, for any
-promise `X` read through `read`, returns the records of the canonical packing `B` of all slots
-(`k` forests, endpoints `en`, weights `wt`) with error at most `2^{−t}` within
-`packBudget N n k t` queries, `N = |ι|`, `n = |V|`: `Õ(t √(N k n))` for `N, k ≥ 1` and `n ≥ 2`
-(`packBudget_le`). -/
-theorem learnPacking {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ} (ht : 1 ≤ t) :
+/-- **Learning the canonical packing of a recoded table**: the slot `i` holding the letter `s` is
+read as the letter `lift i s` of `τ`, with endpoints `en` and weights `wt` on `τ` (for instance
+`τ = ι × σ`, when endpoints and weights depend on the slot as well). One algorithm, for any promise
+`X` read through `read`, returns the records `(i, read x i)` of the canonical packing of the
+recoded table with error at most `2^{−t}` within `packBudget N n k t` queries, `N = |ι|`,
+`n = |V|`. -/
+theorem learnPacking_lift {τ : Type} [Fintype τ] [DecidableEq τ] (en : τ → Sym2 V) (wt : τ → ℝ)
+    (k : ℕ) (lift : ι → σ → τ) {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ} (ht : 1 ≤ t) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (Finset (ι × σ)) W),
       ComputesWithErrorOn A (packBudget (Fintype.card ι) (Fintype.card V) k t) read
-        (fun x => recs (read x) (canon en wt k (read x) univ)) ((1 / 2) ^ t) := by
+        (fun x => recs (read x) (canon en wt k (fun i => lift i (read x i)) univ))
+        ((1 / 2) ^ t) := by
   classical
   rcases isEmpty_or_nonempty σ with hσ | ⟨⟨s₀⟩⟩
   · -- no letters: no slots either, and the packing is empty
     refine queryCounts_upward (mem_queryCounts (computesWithErrorOn_const read ∅ (fun x => ?_)
       (by positivity))) (Nat.zero_le _)
     have : IsEmpty ι := ⟨fun i => hσ.false (read x i)⟩
-    have h0 : canon en wt k (read x) ∅ = ∅ := subset_empty.1 (canonOn_subset _ _ k ∅)
+    have h0 : canon en wt k (fun i => lift i (read x i)) ∅ = ∅ :=
+      subset_empty.1 (canonOn_subset _ _ k ∅)
     simp [recs, univ_eq_empty, h0]
   set N := Fintype.card ι with hN
   set r := k * (Fintype.card V - 1) with hr
@@ -659,7 +687,7 @@ theorem learnPacking {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ} (
     linarith
   -- one attempt for each coin table, and their mixture
   let prog : (Fin b × ι → Bool) → Prog ι σ (Finset (ι × σ)) :=
-    fun c => attemptProg en wt k s₀ Qc P hP c b ∅
+    fun c => attemptProg k en wt lift s₀ Qc P hP c b ∅
   have hreal : ∀ c, Realizes (id : (ι → σ) → ι → σ) (prog c).budget
       (fun a o => (prog c).law a o) := fun c => (prog c).realizes
   choose AW hAW hAW' AA hAA using hreal
@@ -670,7 +698,7 @@ theorem learnPacking {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ} (
     (fun _ => 1 / (Fintype.card (Fin b × ι → Bool) : ℝ)) (fun _ => by positivity)
     (by rw [sum_const, card_univ, nsmul_eq_mul]; field_simp)
     (fun c => (prog c).budget) (b * Qc)
-    (fun c => attemptProg_budget_le en wt k s₀ Qc P hP c b ∅) AA
+    (fun c => attemptProg_budget_le k en wt lift s₀ Qc P hP c b ∅) AA
   -- the parameters
   have hpowN : (64 * N : ℝ) < 2 ^ b := by
     have := Nat.lt_pow_succ_log_self (by norm_num : 1 < 2) (64 * N)
@@ -688,16 +716,16 @@ theorem learnPacking {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ} (
     linarith
   clear_value Qc q s b
   have hmain : ComputesWithErrorOn B (b * Qc) (id : (ι → σ) → ι → σ)
-      (fun a => recs a (canon en wt k a univ)) (1 / 16) := by
+      (fun a => recs a (canon en wt k (fun i => lift i (a i)) univ)) (1 / 16) := by
     intro a
     simp only [id]
-    set T := recs a (canon en wt k a univ) with hT
+    set T := recs a (canon en wt k (fun i => lift i (a i)) univ) with hT
     have hmarks : ∀ m < b, coinProb (fun c : Fin b × ι → Bool =>
-        q < (marks en wt k a c m).card) ≤ 1 / (64 * b) := by
+        q < (marks en wt k (fun i => lift i (a i)) c m).card) ≤ 1 / (64 * b) := by
       intro m hm
       by_cases hcap : 64 * b * r ≤ N
       · have hq' : q = 64 * b * r := by rw [hq]; exact min_eq_right hcap
-        refine (coinProb_marks_gt_le en wt k a m hm q).trans ?_
+        refine (coinProb_marks_gt_le en wt k (fun i => lift i (a i)) m hm q).trans ?_
         rw [← hr, hq', div_le_div_iff₀ (by positivity) (by positivity)]
         push_cast
         nlinarith
@@ -722,29 +750,34 @@ theorem learnPacking {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ} (
       · exact Prog.law_nonneg a _ o
       · exact le_rfl
     set good : (Fin b × ι → Bool) → Prop :=
-      fun c => lvl c b = ∅ ∧ ∀ m < b, (marks en wt k a c m).card ≤ q with hgood
+      fun c => lvl c b = ∅ ∧ ∀ m < b, (marks en wt k (fun i => lift i (a i)) c m).card ≤ q
+      with hgood
     have hbadgood : ∀ c, good c → bad c ≤ b * (1 / 2) ^ s := by
       rintro c ⟨hempty, hgd⟩
-      have h := attempt_bad_le en wt k s₀ a q Qc P hP (by positivity) (herr a) c b hgd
-      have hD : recs a (canon en wt k a (lvl c b)) = ∅ := by
-        rw [hempty, show canon en wt k a ∅ = ∅ from subset_empty.1 (canonOn_subset _ _ k ∅)]
+      have h := attempt_bad_le k en wt lift s₀ a q Qc P hP (by positivity) (herr a) c b hgd
+      have hD : recs a (canon en wt k (fun i => lift i (a i)) (lvl c b)) = ∅ := by
+        rw [hempty, show canon en wt k (fun i => lift i (a i)) ∅ = ∅ from
+          subset_empty.1 (canonOn_subset _ _ k ∅)]
         simp [recs]
       rw [hD] at h
       exact h
     have hnotgood : coinProb (fun c => ¬ good c) ≤ 1 / 64 + 1 / 64 := by
       refine (coinProb_le_add (p := fun c : Fin b × ι → Bool => (lvl c b).Nonempty)
-        (q := fun c => ∃ m ∈ range b, q < (marks en wt k a c m).card) fun c hc => ?_).trans ?_
+        (q := fun c => ∃ m ∈ range b, q < (marks en wt k (fun i => lift i (a i)) c m).card)
+        fun c hc => ?_).trans ?_
       · by_cases hne : (lvl c b).Nonempty
         · exact Or.inl hne
         · right
           have hempty : lvl c b = ∅ := not_nonempty_iff_eq_empty.1 hne
-          have hng : ¬ ∀ m < b, (marks en wt k a c m).card ≤ q := fun h => hc ⟨hempty, h⟩
+          have hng : ¬ ∀ m < b, (marks en wt k (fun i => lift i (a i)) c m).card ≤ q :=
+            fun h => hc ⟨hempty, h⟩
           push Not at hng
           obtain ⟨m, hm, hlt⟩ := hng
           exact ⟨m, mem_range.2 hm, hlt⟩
       · refine add_le_add hsurv ?_
         refine (coinProb_le_sum (range b) _ fun c hc => hc).trans ?_
-        calc ∑ m ∈ range b, coinProb (fun c : Fin b × ι → Bool => q < (marks en wt k a c m).card)
+        calc ∑ m ∈ range b, coinProb (fun c : Fin b × ι → Bool =>
+              q < (marks en wt k (fun i => lift i (a i)) c m).card)
             ≤ ∑ _m ∈ range b, 1 / (64 * (b : ℝ)) :=
               sum_le_sum fun m hm => hmarks m (mem_range.1 hm)
           _ = 1 / 64 := by
@@ -783,11 +816,23 @@ theorem learnPacking {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ} (
       linarith
     linarith
   have hread : ComputesWithErrorOn B (b * Qc) read
-      (fun x => recs (read x) (canon en wt k (read x) univ)) (1 / 16) := fun x => hmain (read x)
+      (fun x => recs (read x) (canon en wt k (fun i => lift i (read x i)) univ)) (1 / 16) :=
+    fun x => hmain (read x)
   have hbud : packBudget N (Fintype.card V) k t = 4 * t * (b * Qc) := by
     rw [hQc, hq, hs, hb, hr]
     rfl
   rw [hbud]
   exact exists_alg_amplify ⟨W', hW', hW'', B, hread⟩ ht
+
+/-- **Learning the canonical packing** [the note, Lemma `lem:packing`]: one algorithm, for any
+promise `X` read through `read`, returns the records of the canonical packing `B` of all slots
+(`k` forests, endpoints `en`, weights `wt`) with error at most `2^{−t}` within
+`packBudget N n k t` queries, `N = |ι|`, `n = |V|`: `Õ(t √(N k n))` for `N, k ≥ 1` and `n ≥ 2`
+(`packBudget_le`). -/
+theorem learnPacking {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ} (ht : 1 ≤ t) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (Finset (ι × σ)) W),
+      ComputesWithErrorOn A (packBudget (Fintype.card ι) (Fintype.card V) k t) read
+        (fun x => recs (read x) (canon en wt k (read x) univ)) ((1 / 2) ^ t) :=
+  learnPacking_lift en wt k (fun _ s => s) read ht
 
 end QuantumQueryProblems.MinimumCut.Upper.Sparsifier
