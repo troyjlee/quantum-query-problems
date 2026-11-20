@@ -10,9 +10,10 @@ set_option linter.unusedFintypeInType false
 /-!
 # The comparison map and the structure of the query error
 
-The comparison map of the paper's Section 2 ("A local comparison map": "Set `(Υf)_C = T_C F_C f`")
-averages first, with the four-star average `F_C` (`rectAvg`), and applies the five-point local
-comparison `T_C` (`fiveMap`) afterwards. With `M` the number of rectangles, in the ket
+The comparison map of the paper's Section 3 ("Resampling the four vertex stars": "Set
+`(Υf)_C = T_C F_C f`") averages first, with the four-star average `F_C` (`rectAvg`, Section 3), and
+applies the five-point local comparison `T_C` (`fiveMap`, Section 2, "A local comparison map")
+afterwards. With `M` the number of rectangles, in the ket
 representation of the labelled positive law `μ⁺` (`posMix`),
 
   `Υ f = M^{-1/2} ∑_C ∑_{y ∈ supp μ_C} √μ_C(y) (T_C F_C f)ʸ ⊗ |C, y⟩`   (`upsilon`).
@@ -51,7 +52,7 @@ theorem posDist_mass_pos_of_posMix [Nonempty (Rect (Fin n) (Fin n))] (cy : (posM
     0 < (posDist n q cy.1.1).mass cy.1.2 :=
   ((FinDist.mass_pos_mixture_iff _ _ cy.1.1 cy.1.2).mp cy.2).2
 
-/-- **The comparison map** `Υ : X → Y`, `(Υf)_C = T_C F_C f` (paper, Section 2): the block of
+/-- **The comparison map** `Υ : X → Y`, `(Υf)_C = T_C F_C f` (paper, Section 3): the block of
 `(C, y)` is `M^{-1/2}` times row `y` of `T_C F_C`, where `M` is the number of rectangles. -/
 noncomputable def upsilon [Nonempty (Rect (Fin n) (Fin n))] (R : ℝ) :
     Matrix (posMix n q).Supp (negDist n q).Supp ℂ :=

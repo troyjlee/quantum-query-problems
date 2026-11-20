@@ -45,9 +45,10 @@ Throughout, `e = (u, v)` is the queried edge, `g_C = (Q⁺ₑT_CF_C − T_CF_CQ�
 
 **Constants.** The three families give
 `∑_𝒜 ‖g_C‖² ≤ (15000nR/p + 1300n²/R + 14000n²/R²)‖f‖² + 320000n⁶b‖f‖∞²` and, for each of
-`𝓑_u`, `𝓑_v`, `∑ ‖g_C‖² ≤ (70000n²/R + 12000n³p/R²)‖f‖² + 3·10⁶ n⁶b‖f‖∞²`. So
-`Mα ≤ 1.6·10⁵ (nR/p + n²/R + n²/R² + n³p/R²)` and `Mβ ≤ 6.4·10⁶ n⁶b` already; `10¹²` leaves
-ample room. The coefficients come from:
+`𝓑_u`, `𝓑_v`, `∑ ‖g_C‖² ≤ (70000n²/R + 12000n³p/R²)‖f‖² + 3·10⁶ n⁶b‖f‖∞²`. Summing the three
+families, the criterion would already hold with `K₁ = 141300` (the coefficient of `n²/R`,
+`1300 + 2·70000`, is the largest) and `K₂ = 6320000` (`320000 + 2·3·10⁶`); `queryBound` states
+it with `K₁ = K₂ = 10¹²`, which leaves ample room. The coefficients come from:
 * `r_C ≤ 17` (`rC_le`);
 * `‖Kₑ‖² ≤ 4p`, `‖Kₑ f‖∞² ≤ 4‖f‖∞²`, `‖[Dᵢ, Kₑ]‖² ≤ 4p²` (`i ≠ e`) and
   `‖[Qₑ, F_C]‖² ≤ 4h_C(e)²p/R²`;

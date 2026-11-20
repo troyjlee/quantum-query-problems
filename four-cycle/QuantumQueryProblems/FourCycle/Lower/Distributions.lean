@@ -41,10 +41,12 @@ of the paper, with outside coordinates `z` and present edges `U ⊆ C`, is `setC
 * `Z_pos`, `ZC_pos`, `probOf_uniqueRect_pos` — the conditioning denominators are positive.
 * `posDist_mass` — `μ_C` agrees with the paper's definition.
 * `one_sub_le_probOf_plantOK` — **Lemma "Planting"**: `μ(G_C) ≥ 1 − 4(n − 1)²p³ − 4(n − 1)p²`.
-  Domination bounds `μ` of the increasing event "some second rectangle has its edges outside `C`
-  present" by its `ν`-probability, and a union bound over the `4(n − 2)²` rectangles sharing one
-  edge with `C` (three outside edges each) and the `4(n − 2)` sharing two (two outside edges each)
-  finishes the proof.
+  Under `μ` no rectangle is present, so if filling `C` creates a second rectangle, that rectangle
+  shares an edge with `C` and has all its edges outside `C` present. Domination bounds `μ` of this
+  increasing event ("some rectangle `C' ≠ C` sharing an edge with `C` has all its edges outside
+  `C` present") by its `ν`-probability, and a union bound over the `4(n − 2)²` rectangles sharing
+  one edge with `C` (three outside edges each) and the `4(n − 2)` sharing two (two outside edges
+  each) finishes the proof.
 * `probOf_plantOK_eq`, `rC_eq`, `rC_le` — the identities in the proof of Lemma "local": on `G_C`
   exactly the fifteen proper subsets of `C` give negative inputs, so `μ(G_C) = (1 − p⁴) Z_C / Z`
   and `r_C = (1 − p⁴) / ((1 − p)⁴ μ(G_C))`; in the parameter range `np ≥ 1`, `1000 n²p³ ≤ 1` of
