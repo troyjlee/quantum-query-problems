@@ -1,29 +1,28 @@
 # Minimum cut: correspondence with the paper
 
-This document maps the `MinimumCut` library target to Simon Apers and Troy Lee, *Quantum
-complexity of minimum cut* [AL]. The lower bounds of Section 6 are complete: Theorem 27
-(exact counting), Lemma 28 (support recovery), Lemma 30 (the cuts of the hard graphs),
-Theorem 29 (value, shore and approximate cut edges in the ordered adjacency array model) and
-Corollary 31 (adjacency arrays and the adjacency matrix), for the library's native value oracle
-and for the paper's additive oracles (Section 2.3). Of the upper bounds (Theorem 19,
-Proposition 14), the following are proved: Lemma 2 (the weight of the contraction of the
-near-minimum non-star cuts, with Claims 15 and 16); bounded enumeration (Theorem 11);
-Proposition 14 in both models; and the subroutines of Lemma 18 other than the sparsifier
-(LearnContraction, FindMaxWeight and the smallest positive weight in both models, FindMinStar in
-the adjacency matrix); and the query bounds of the sparsifier (Theorem 13; its running-time bounds
-are outside this query formalization), by the forest-packing proof of the note
+This document maps the `MinimumCut` library target to Simon Apers and Troy Lee, *Quantum complexity
+of minimum cut* [AL]. The lower bounds of Section 6 are complete: Theorem 27 (exact counting), Lemma
+28 (support recovery), Lemma 30 (the cuts of the hard graphs), Theorem 29 (value, shore and
+approximate cut edges in the ordered adjacency array model) and Corollary 31 (adjacency arrays and
+the adjacency matrix), for the library's native value oracle and for the paper's additive oracles
+(Section 2.3). Of the upper bounds (Theorem 19, Proposition 14), the following are proved: Lemma 2
+(the weight of the contraction of the near-minimum non-star cuts, with Claims 15 and 16); bounded
+enumeration (Theorem 11); Proposition 14 in both models; and the subroutines of Lemma 18 other than
+the sparsifier (LearnContraction, FindMaxWeight, the smallest positive weight and FindMinStar, in
+both models); and the query bounds of the sparsifier (Theorem 13; its running-time bounds are
+outside this query formalization), by the forest-packing proof of the note
 `quantum-cut-sparsification.tex` ([`CUT_SPARSIFIER_PLAN.md`](CUT_SPARSIFIER_PLAN.md)) in place of
-the cited spectral algorithm of [AdW20]: one algorithm returns a `(1 + ε)`-cut sparsifier of a
-table of slots (`Upper.Sparsifier.sparsifySlots`), of a graph in the adjacency matrix
+the cited spectral algorithm of [AdW20]: one algorithm returns a `(1 + ε)`-cut sparsifier of a table
+of slots (`Upper.Sparsifier.sparsifySlots`), of a graph in the adjacency matrix
 (`Upper.sparsify_matrix`) and in the adjacency array with a public number of edges
 (`Upper.sparsify_array`), with the constant-accuracy instances of U3 (`ε = 1/100`,
 `Upper.sparsify_matrix_u3`, `Upper.sparsify_array_u3`). It is assembled from the cut-counting step,
-the canonical forest packing, one sampling round, insertion and filtering, and the quantum
-algorithm that learns the packing (`Upper.Sparsifier.Projection`, `Upper.Sparsifier.Packing`,
+the canonical forest packing, one sampling round, insertion and filtering, and the quantum algorithm
+that learns the packing (`Upper.Sparsifier.Projection`, `Upper.Sparsifier.Packing`,
 `Upper.Sparsifier.Sampling`, `Upper.Sparsifier.Filter`, `Upper.Sparsifier.LearnPacking`); the
 packing lemma halves the slots by independent coins instead of the note's fixed-size subsets (see
-Changes of proof). FindMinStar in the adjacency array, Theorem 17 and Theorem 19 are not
-formalized yet; see [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
+Changes of proof). Theorem 17 and Theorem 19 are not formalized yet; see
+[`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
 
 The counting bounds (Theorem 27, Lemma 28) and the transfer of adversary bounds through local
 readings are general. They live in this repository for now (`Lower/Counting.lean`,
@@ -149,7 +148,7 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 | Proposition 14, adjacency array, `O(√(mnτ))` queries | `Upper.proposition_14_array` (`⌊286720 √(mnτ)⌋`, error `1/16`); `Upper.exists_arcEnum_alg` | Change of proof (see below) |
 | Algorithm 4 and Lemma 18, LearnContraction | `learnContraction`; `Upper.learnContraction_matrix` (`⌊8192(1 + 8√(binom(n,2)(M+1)))⌋`), `Upper.learnContraction_array` (`⌊8192(1 + 8(√(n(2m+1)) + √((2m+1)(2M+1))))⌋`) | Change of statement (the cap; see below) |
 | Algorithm 5 and Lemma 18, FindMaxWeight; the smallest weight in the proof of Theorem 19 | `maxWeight`, `minWeight`; `Upper.findMaxWeight_matrix`, `Upper.findMinWeight_matrix` (`⌊8192(1 + 24√binom(n,2))⌋`); `Upper.findMaxWeight_array`, `Upper.findMinWeight_array` (`⌊8192(1 + 24n)⌋`) | Explicit constant (matrix); change of statement (array; see below) |
-| Algorithm 1 and Lemma 18, FindMinStar | `starMin`, `starMin_spec`, `starMin_least`; `Upper.findMinStar_matrix` (`⌊8192(1 + 48(n − 1)√n)⌋`). The adjacency array version (dyadic degree buckets) is not formalized yet. | Explicit constant (matrix) |
+| Algorithm 1 and Lemma 18, FindMinStar | `starMin`, `starMin_spec`, `starMin_least`; `Upper.findMinStar_matrix` (`⌊8192(1 + 48(n − 1)√n)⌋`); `Upper.nzDegMark`, `Upper.decDeg`, `Upper.decDeg_enum`, `Upper.findMinStar_array` (`⌊8192(1 + 40√(n(2m + 1)))⌋`, `m` public) | Explicit constant (matrix); change of proof (array; see below) |
 | Theorem 13 [AdW20], an `ε`-cut sparsifier with `Õ(n/ε²)` edges in `Õ(√(mn)/ε)` array or `Õ(n^{3/2}/ε)` matrix queries; the query part is proved (the running-time bounds are not formalized), by the note's forest packing, its Lemma `lem:packing` (learning the canonical packing in `Õ(√(Nr))` queries, `r = k(n − 1)`) and Theorem `thm:main` | `Upper.Sparsifier.canon`, `Upper.Sparsifier.recs`; `Upper.Sparsifier.learnPacking`, `Upper.Sparsifier.learnPacking_lift` (error `2^{−t}`, `packBudget N n k t` queries), `Upper.Sparsifier.packBudget_le` (`Õ(t√(Nr))` for `N, r ≥ 1`); `Upper.Sparsifier.tableCut`, `Upper.Sparsifier.recCut`, `Upper.Sparsifier.IsSlotSparsifier`, `Upper.Sparsifier.sparsifySlots` (error `δ`, `sparsBudget N n ε δ` queries, at most `sparsSize N n ε δ = L k (n − 1)` records), `Upper.Sparsifier.sparsBudget_le`; `recWeight`, `IsSparsifierRecs`, `Upper.sparsify_matrix` (`N = n(n − 1)/2`), `Upper.sparsify_array` (`sparsArrayBudget n m ε δ`), `Upper.sparsify_matrix_u3`, `Upper.sparsify_array_u3` (`ε = 1/100`, error `1/16`) | Change of statement (stronger lower bound, records, explicit budgets; the array with public `m`; see below); change of proof (see below) |
 
 ## Changes of statement
@@ -299,6 +298,22 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   adversary duals for maximum finding (cost `24√q`, over any finite linear order) and for
   composition with shared inputs (`HasDual.max'`). A weighted degree is a function of `n − 1`
   matrix entries (dual cost `2(n − 1)`), so the minimum star has a dual of cost `48(n − 1)√n`.
+- **FindMinStar in the adjacency array** (`Upper.findMinStar_array`). Lemma 18 reads the degrees
+  and runs minimum finding separately in dyadic degree buckets. Here a single adversary dual does
+  the whole job, so there is one extraction at error `1/16` and no union bound over buckets.
+  - The descriptor is bounded enumeration of the nonzero degrees, cap `2m`, over the `n` degree
+    queries (dual cost `8√(n(2m + 1))`), shared with the sparsifier's array adapter
+    (`Upper.decDeg`).
+  - When every decoded degree `d v` lies in `[1, n]` and they sum to at most `2m`, the branch is one
+    maximum finding over the vertices. The order is the dual lexicographic order of (the weighted
+    degree read from the slots `i < d v`, the label). It uses the library's weighted
+    maximum-finding dual (cost `16√(∑ c_v²)`) with `c_v = 2 d v`, so the cost is
+    `32√(∑ d v²) ≤ 32√(2mn)`. Other descriptors get a constant branch.
+  - The library's adaptive call (`HasDual.adaptiveCall`) charges `8√(n(2m + 1)) + 32√(2mn)` for
+    the joint output.
+  - If some degree is `0`, the answer is `(0, least isolated vertex)`, computed without further
+    queries.
+  - There is no logarithmic factor.
 - **The packing lemma with independent coins.** The note's `lem:packing` halves the current slot
   set by a uniformly random subset of `⌊M/2⌋` slots and bounds the expected number of marks by
   conditioning on `T ∪ {e}`. Here a table of coins `c : Fin b × ι → Bool` fixes all halvings at

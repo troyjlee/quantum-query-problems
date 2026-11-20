@@ -1,4 +1,5 @@
 import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Main
+import QuantumQueryProblems.MinimumCut.Upper.LearnArray
 import QuantumQueryProblems.MinimumCut.Oracle
 import QuantumQueryComplexity.Quantum.IndexCopy
 import QuantumQueryComplexity.Quantum.AdaptiveRun
@@ -123,60 +124,14 @@ private lemma half_pow_degConf_le {δ : ℝ} (hδ : 0 < δ) : (1 / 2 : ℝ) ^ de
   rw [div_pow, one_pow, div_le_iff₀ h3]
   linarith
 
-/-! ## The degree stage -/
+/-! ## The degree stage
 
-/-- The degree queries mark the vertices of nonzero degree. -/
-private def degMark : Fin n → ArrayAnswer n C → Bool := fun _ a => decide (a ≠ Sum.inl 0)
-
-/-- The degree recorded in a degree answer (`0` for a slot answer). -/
-private def ansDeg : ArrayAnswer n C → ℕ
-  | .inl k => k
-  | .inr _ => 0
-
-/-- The degrees decoded from the outcome of the degree stage (all `0` on an overflow). -/
-private def decDeg : Option (Finset (Fin n × ArrayAnswer n C)) → Fin n → ℕ
-  | none => fun _ => 0
-  | some R => fun v => ∑ p ∈ R, if p.1 = v then ansDeg p.2 else 0
+The degree stage is the shared bounded enumeration of the nonzero degrees of `Upper/LearnArray.lean`
+(`nzDegMark`, `decDeg`, `decDeg_enum`). -/
 
 /-- A degree is at most `n`. -/
 private lemma deg_le (G : WGraph (Fin n)) (v : Fin n) : G.deg v ≤ n :=
   Nat.lt_succ_iff.1 (G.deg_lt_succ v)
-
-/-- **The degree stage is correct when it does not overflow**: on the degree answers of `G`,
-bounded enumeration with cap `t ≥ 2 |E|` decodes to the degrees. -/
-private lemma decDeg_enum (G : WGraph (Fin n)) (nb : NbrTable n) (code : ℚ → C) {t : ℕ}
-    (ht : 2 * G.edges.card ≤ t) :
-    decDeg (enumUpTo degMark t (arrayRead code G nb ∘ Sum.inl)) = G.deg := by
-  have hx : (arrayRead code G nb ∘ Sum.inl : Fin n → ArrayAnswer n C)
-      = fun v => Sum.inl (degAnswer G v) := rfl
-  have hmk : ∀ v, degMark v (Sum.inl (degAnswer G v) : ArrayAnswer n C)
-      = decide (G.deg v ≠ 0) := by
-    intro v
-    simp [degMark, degAnswer, Fin.ext_iff]
-  have hM : markedSet degMark (fun v => (Sum.inl (degAnswer G v) : ArrayAnswer n C))
-      = univ.filter fun v => G.deg v ≠ 0 := by
-    ext v
-    simp [markedSet, hmk]
-  have hcard : (markedSet degMark
-      (fun v => (Sum.inl (degAnswer G v) : ArrayAnswer n C))).card ≤ t := by
-    rw [hM]
-    refine le_trans ?_ ht
-    rw [← WGraph.sum_deg_eq_two_mul, Finset.card_filter]
-    refine Finset.sum_le_sum fun v _ => ?_
-    split_ifs with h0
-    · exact Nat.one_le_iff_ne_zero.2 h0
-    · exact Nat.zero_le _
-  rw [hx]
-  unfold enumUpTo
-  rw [ite_eq_left hcard]
-  funext v
-  simp only [decDeg]
-  rw [Finset.sum_image (fun a _ b _ hab => (Prod.mk.inj hab).1)]
-  rw [Finset.sum_ite_eq']
-  rw [hM]
-  by_cases h0 : G.deg v = 0
-  · simp [h0]
-  · simp [h0, ansDeg, degAnswer]
 
 /-! ## The slot table -/
 
@@ -440,7 +395,7 @@ private lemma degree_stage (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (c
         (4 * degConf δ * enumBudget n (2 * m)) P ∧
       ∀ x, 1 - δ / 2 ≤ P (arrayRead code (G x) (nb x)) (fun v => degAnswer (G x) v) := by
   obtain ⟨W₁, hW₁, hW₁', A₁, hA₁⟩ := theorem_11 (ι := Fin n) (σ := ArrayAnswer n C)
-    (X := Fin n → ArrayAnswer n C) id degMark (2 * m) (s := degConf δ) (Nat.le_add_left 1 _)
+    (X := Fin n → ArrayAnswer n C) id nzDegMark (2 * m) (s := degConf δ) (Nat.le_add_left 1 _)
   rw [Fintype.card_fin] at hA₁
   have hA := hA₁.postcomp decVec
   refine ⟨fun z o => (A₁.postcomp decVec).prob (z ∘ Sum.inl)
@@ -448,7 +403,7 @@ private lemma degree_stage (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (c
     fun x => ?_⟩
   have h := hA (arrayRead code (G x) (nb x) ∘ Sum.inl)
   have hdeg := decDeg_enum (G x) (nb x) code (t := 2 * m) (by rw [hm x])
-  have hv : decVec (enumUpTo degMark (2 * m) (arrayRead code (G x) (nb x) ∘ Sum.inl))
+  have hv : decVec (enumUpTo nzDegMark (2 * m) (arrayRead code (G x) (nb x) ∘ Sum.inl))
       = fun v => degAnswer (G x) v := by
     funext v
     apply Fin.ext
