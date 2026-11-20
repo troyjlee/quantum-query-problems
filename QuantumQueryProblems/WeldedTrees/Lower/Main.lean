@@ -52,9 +52,9 @@ restriction to even heights. The constants come from the imported estimates as f
 * The query bound: `c = 1/(3C)` for Theorem 1.1's `C` (`queries_ge_of_two_thirds_le`); the worst
   case through the average over `D_sing` (`twoThirds_le_avg_of_worstCase`).
 
-The oracle is the paper's word-XOR neighbor oracle, one query per full answer word. Value-oracle
-and adjacency-list corollaries, through proved simulations with stated overhead, are milestone WT9
-of the formalization plan.
+The oracle is the paper's word-XOR neighbor oracle, one query per full answer word. The
+value-oracle and adjacency-list versions, through proved simulations with stated overhead, are in
+`Lower/OracleModels.lean` (milestone WT9).
 -/
 
 namespace QuantumQueryProblems.WeldedTrees

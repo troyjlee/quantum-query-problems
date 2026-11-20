@@ -116,5 +116,6 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   `Test/WeldedTreesEndpoints.lean`.
 * Other oracle models (`WordSim`, generic; `Lower/OracleModels`): value queries simulated by
   word-XOR queries; Theorem 1.1 and the query bounds for the value oracle on the label table and
-  for the adjacency-list oracle, with explicit constants (milestone WT9).
+  for the adjacency-list oracle, with explicit constants (milestone WT9). These are restated in
+  full in `Test/WeldedTreesEndpoints.lean` too.
 -/

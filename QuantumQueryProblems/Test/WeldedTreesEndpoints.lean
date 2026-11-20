@@ -30,6 +30,15 @@ for the existential endpoints, as in the paper; every height for the explicit on
 `2 ≤ ℓ ≤ n − 4`, and `q ≥ 1` queries. The constants: `10¹²` (Theorem 4.1, color-annotated
 outputs), `2 · 10¹⁵` (label-only outputs), `6 · 10¹⁵` (Theorem 1.1, `ℓ = ⌊2n/3⌋`), and
 `c = 1/(18 · 10¹⁵)` in the query bounds.
+
+**Other oracle models (milestone WT9).** The last section restates the generic simulation of value
+queries by word-XOR queries, the value-oracle and adjacency-list simulations (`2` and `6` word
+queries per query), and Theorem 1.1 and the query bounds (average and worst case) for the value
+oracle on the label table (`48 · 10¹⁵`, `c = 1/(36 · 10¹⁵)`) and for the adjacency-list oracle
+(`1296 · 10¹⁵`, `c = 1/(108 · 10¹⁵)`). There the algorithm makes the library's standard queries
+`|i, ⊥⟩ ↔ |i, y i⟩` (`QAlg.state`, the swap oracle `oracleMap`) to the table `y`, and the average
+is the library's `FinDist.avgSuccessProb`; the section first unfolds that model and the adjacency
+list.
 -/
 
 open Matrix QuantumQueryComplexity QuantumQueryProblems.WeldedTrees
@@ -202,3 +211,156 @@ example :
           2 / 3 ≤ wordSuccessProb A q (oracleOf F) (fun p => IsWalk F 0 p e)) →
         c * ((2 : ℝ) ^ n / (n + 1)) ^ ((1 : ℝ) / 3) ≤ q :=
   query_lower_bound_worstCase
+
+/-! ## Other oracle models (milestone WT9) -/
+
+/-! ### The standard query model, unfolded -/
+
+/-- The library's average success probability is the `ρ`-average of the success probabilities on
+the inputs `read ω`. -/
+example {Ω ι σ O W : Type} [Fintype Ω] [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    [Fintype W] [DecidableEq W] (ρ : FinDist Ω) (A : QAlg ι σ O W) (q : ℕ) (read : Ω → ι → σ)
+    (G : Ω → O → Prop) [∀ ω, DecidablePred (G ω)] :
+    ρ.avgSuccessProb A q read G =
+      ∑ ω, ρ.mass ω * goodProb A.readout (G ω) (A.state (read ω) q) :=
+  rfl
+
+/-- The state after `t` value queries: `U_t O_y ⋯ O_y U_0 |init⟩`, with `O_y` the swap oracle. -/
+example {ι σ O W : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    [Fintype W] [DecidableEq W] (A : QAlg ι σ O W) (y : ι → σ) (t : ℕ) :
+    A.state y 0 = A.step 0 *ᵥ A.init ∧
+      A.state y (t + 1) = A.step (t + 1) *ᵥ (oracleMat y *ᵥ A.state y t) ∧
+      oracleMat (W := W) y = qPerm (oraclePerm y) :=
+  ⟨rfl, rfl, rfl⟩
+
+/-- One value query swaps the blank answer `none` with the value `y i`, and fixes every other
+answer and the idle index. -/
+example {ι σ W : Type} [DecidableEq σ] (y : ι → σ) (i : ι) (v : σ) (w : W) :
+    oracleMap y ((some i, none, w) : QBasis ι σ W) = (some i, some (y i), w) ∧
+      oracleMap y ((some i, some (y i), w) : QBasis ι σ W) = (some i, none, w) ∧
+      (v ≠ y i → oracleMap y ((some i, some v, w) : QBasis ι σ W) = (some i, some v, w)) ∧
+      ∀ t : Option σ, oracleMap y ((none, t, w) : QBasis ι σ W) = (none, t, w) := by
+  refine ⟨by simp [oracleMap], by simp [oracleMap], fun hv => ?_, fun _ => rfl⟩
+  have hv' : (some v : Option σ) ≠ some (y i) := by simpa using hv
+  simp [oracleMap, Equiv.swap_apply_of_ne_of_ne (Option.some_ne_none v) hv']
+
+/-- The neighbors of `v` are the labels `F v α` other than `v`; port `j` of the adjacency list
+is the `j`-th of them in increasing label order, `none` past the degree. -/
+example {n : ℕ} (F : Label n → Color → Label n) (v u : Label n) (j : Fin 3) :
+    (u ∈ nbrSet F v ↔ (∃ α, F v α = u) ∧ u ≠ v) ∧
+      adjOf F (v, j) = ((nbrSet F v).sort (· ≤ ·))[(j : ℕ)]? := by
+  refine ⟨?_, rfl⟩
+  simp [nbrSet, and_comm]
+
+/-- A label without edges has no neighbors: every port is `none`. -/
+example {n : ℕ} (F : Label n → Color → Label n) (v : Label n) (hv : ∀ α, F v α = v)
+    (j : Fin 3) : adjOf F (v, j) = none := by
+  have : nbrSet F v = ∅ := by
+    ext u
+    simp [nbrSet, hv, eq_comm]
+  simp [adjOf, this]
+
+/-- Height `1` (labels `0, …, 4`): label `0` with the edges `0 —3— 3` (color `0`) and
+`0 —1— 1` (color `1`) and no edge of color `2` has ports `1, 3, none`; the colors are not
+revealed. -/
+example : adjOf (n := 1) (fun v α => if v = 0 then ![3, 1, 0] α else v) (0, 0) = some 1 ∧
+    adjOf (n := 1) (fun v α => if v = 0 then ![3, 1, 0] α else v) (0, 1) = some 3 ∧
+    adjOf (n := 1) (fun v α => if v = 0 then ![3, 1, 0] α else v) (0, 2) = none := by
+  have h : nbrSet (n := 1) (fun v α => if v = 0 then ![3, 1, 0] α else v) 0 =
+      ({1, 3} : Finset (Label 1)) := by
+    decide
+  have hs : ({1, 3} : Finset (Label 1)).sort (· ≤ ·) = [1, 3] := by
+    rw [Finset.sort_insert (r := (· ≤ ·)) (by decide) (by decide), Finset.sort_singleton]
+  simp only [adjOf, h, hs]
+  decide
+
+/-! ### The simulations -/
+
+/-- **Value queries by word-XOR queries** (generic): if every value is a decoding `d i` of `k ≥ 1`
+word answers `x (e i j)`, one algorithm `B`, fixed before the input, reproduces the success
+probability of `q` value queries with `2kq` word-XOR queries, for every `q`, input and relation. -/
+example {ι κ W ι' σ O : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+    [Fintype W] [DecidableEq W] [Fintype ι'] [DecidableEq ι'] [Fintype σ] [DecidableEq σ]
+    {k : ℕ} (hk : 0 < k) (e : ι' → Fin k → ι) (d : ι' → (Fin k → Hot κ) → σ)
+    (A : QAlg ι' σ O W) :
+    ∃ (W' : Type) (_ : Fintype W') (_ : DecidableEq W') (B : QAlg ι (Hot κ) O W'),
+      ∀ (q : ℕ) (x : ι → Hot κ) (G : O → Prop) [DecidablePred G],
+        wordSuccessProb B (2 * k * q) x G =
+          goodProb A.readout G (A.state (fun i => d i fun j => x (e i j)) q) :=
+  exists_wordSim hk e d A
+
+/-- **One value query costs two word-XOR queries**, for every neighbor function `F`. -/
+example {n : ℕ} {O W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Label n × Color) (Label n) O W) :
+    ∃ (W' : Type) (_ : Fintype W') (_ : DecidableEq W') (B : QAlg (Query n) (Word n) O W'),
+      ∀ (q : ℕ) (F : Label n → Color → Label n) (G : O → Prop) [DecidablePred G],
+        wordSuccessProb B (2 * q) (oracleOf F) G =
+          goodProb A.readout G (A.state (Function.uncurry F) q) :=
+  value_simulation A
+
+/-- **One adjacency-list query costs six word-XOR queries**, for every neighbor function `F`. -/
+example {n : ℕ} {O W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Label n × Fin 3) (Option (Label n)) O W) :
+    ∃ (W' : Type) (_ : Fintype W') (_ : DecidableEq W') (B : QAlg (Query n) (Word n) O W'),
+      ∀ (q : ℕ) (F : Label n → Color → Label n) (G : O → Prop) [DecidablePred G],
+        wordSuccessProb B (6 * q) (oracleOf F) G =
+          goodProb A.readout G (A.state (adjOf F) q) :=
+  adjacency_simulation A
+
+/-! ### The value oracle: the label table `(l, α) ↦ F l α` -/
+
+/-- **Theorem 1.1 for the value oracle with `C = 48 · 10¹⁵`**. -/
+example {n : ℕ} (hn : 16 ≤ n) (W : Type) [Fintype W] [DecidableEq W]
+    (A : QAlg (Label n × Color) (Label n) (List (Label n)) W) {q : ℕ} (hq : 1 ≤ q) :
+    (Dsing n (2 * n / 3)).avgSuccessProb A q (fun σ => Function.uncurry (nbLabel σ))
+        (fun σ p => IsWalk (nbLabel σ) 0 p (exitLabel σ)) ≤
+      48 * 10 ^ 15 * ((q : ℝ) / (2 : ℝ) ^ ((n : ℝ) / 3) + n * (q : ℝ) ^ 3 / 2 ^ n) :=
+  theorem_1_1_value hn W A hq
+
+/-- **The value-oracle query bound with `c = 1/(36 · 10¹⁵)`**: average success at least `2/3`
+under `D_sing n ⌊2n/3⌋`. -/
+example {n : ℕ} (hn : 16 ≤ n) (W : Type) [Fintype W] [DecidableEq W]
+    (A : QAlg (Label n × Color) (Label n) (List (Label n)) W) {q : ℕ} (hq : 1 ≤ q)
+    (hA : 2 / 3 ≤ (Dsing n (2 * n / 3)).avgSuccessProb A q
+      (fun σ => Function.uncurry (nbLabel σ))
+      (fun σ p => IsWalk (nbLabel σ) 0 p (exitLabel σ))) :
+    1 / (36 * 10 ^ 15) * ((2 : ℝ) ^ n / (n + 1)) ^ ((1 : ℝ) / 3) ≤ q :=
+  query_lower_bound_value hn W A hq hA
+
+/-- **The value-oracle worst case with `c = 1/(36 · 10¹⁵)`**: success at least `2/3` on every
+valid labelled welded trees graph of height `n` with entrance `0`. -/
+example {n : ℕ} (hn : 16 ≤ n) (W : Type) [Fintype W] [DecidableEq W]
+    (A : QAlg (Label n × Color) (Label n) (List (Label n)) W) {q : ℕ} (hq : 1 ≤ q)
+    (hA : ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+      2 / 3 ≤ goodProb A.readout (fun p => IsWalk F 0 p e) (A.state (Function.uncurry F) q)) :
+    1 / (36 * 10 ^ 15) * ((2 : ℝ) ^ n / (n + 1)) ^ ((1 : ℝ) / 3) ≤ q :=
+  query_lower_bound_worstCase_value hn W A hq hA
+
+/-! ### The adjacency-list oracle `adjOf F` -/
+
+/-- **Theorem 1.1 for the adjacency-list oracle with `C = 1296 · 10¹⁵`**. -/
+example {n : ℕ} (hn : 16 ≤ n) (W : Type) [Fintype W] [DecidableEq W]
+    (A : QAlg (Label n × Fin 3) (Option (Label n)) (List (Label n)) W) {q : ℕ} (hq : 1 ≤ q) :
+    (Dsing n (2 * n / 3)).avgSuccessProb A q (fun σ => adjOf (nbLabel σ))
+        (fun σ p => IsWalk (nbLabel σ) 0 p (exitLabel σ)) ≤
+      1296 * 10 ^ 15 * ((q : ℝ) / (2 : ℝ) ^ ((n : ℝ) / 3) + n * (q : ℝ) ^ 3 / 2 ^ n) :=
+  theorem_1_1_adjacency hn W A hq
+
+/-- **The adjacency-list query bound with `c = 1/(108 · 10¹⁵)`**: average success at least `2/3`
+under `D_sing n ⌊2n/3⌋`. -/
+example {n : ℕ} (hn : 16 ≤ n) (W : Type) [Fintype W] [DecidableEq W]
+    (A : QAlg (Label n × Fin 3) (Option (Label n)) (List (Label n)) W) {q : ℕ} (hq : 1 ≤ q)
+    (hA : 2 / 3 ≤ (Dsing n (2 * n / 3)).avgSuccessProb A q (fun σ => adjOf (nbLabel σ))
+      (fun σ p => IsWalk (nbLabel σ) 0 p (exitLabel σ))) :
+    1 / (108 * 10 ^ 15) * ((2 : ℝ) ^ n / (n + 1)) ^ ((1 : ℝ) / 3) ≤ q :=
+  query_lower_bound_adjacency hn W A hq hA
+
+/-- **The adjacency-list worst case with `c = 1/(108 · 10¹⁵)`**: success at least `2/3` on every
+valid labelled welded trees graph of height `n` with entrance `0`, seen through its adjacency
+list. -/
+example {n : ℕ} (hn : 16 ≤ n) (W : Type) [Fintype W] [DecidableEq W]
+    (A : QAlg (Label n × Fin 3) (Option (Label n)) (List (Label n)) W) {q : ℕ} (hq : 1 ≤ q)
+    (hA : ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+      2 / 3 ≤ goodProb A.readout (fun p => IsWalk F 0 p e) (A.state (adjOf F) q)) :
+    1 / (108 * 10 ^ 15) * ((2 : ℝ) ^ n / (n + 1)) ^ ((1 : ℝ) / 3) ≤ q :=
+  query_lower_bound_worstCase_adjacency hn W A hq hA

@@ -12,9 +12,9 @@ every CI run:
 Every declaration of the model modules, of the WT7 modules and of the P2–P4 modules
 (`Operator`, `PermOracle/*`), of the WT2 modules (`Compressed/*`), of the WT3 modules
 (`PostQuery`, `Verifier`, `Compressed/Recording`), of the WT4, WT5 and WT6 modules
-(`Good/*`) and of the WT8 modules (`Lower/Assembly`, `Lower/Main`, the endpoints of [WT26]
-Theorems 4.1 and 1.1) under `QuantumQueryProblems/WeldedTrees/` may depend only on
-`propext`, `Classical.choice` and
+(`Good/*`), of the WT8 modules (`Lower/Assembly`, `Lower/Main`, the endpoints of [WT26]
+Theorems 4.1 and 1.1) and of the WT9 modules (`WordSim`, `Lower/OracleModels`) under
+`QuantumQueryProblems/WeldedTrees/` may depend only on `propext`, `Classical.choice` and
 `Quot.sound`, transitively. Any other axiom fails the check, including `sorryAx`,
 `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no declaration also
 fails, as does a missing pin. The endpoints are restated in full in `WeldedTreesEndpoints.lean`.
@@ -52,7 +52,11 @@ and Proposition 4.12 for the exact compressed oracle, with explicit constants. M
 assembles [WT26] Section 4.5: the leakage bound (75), the crossing probability, the transfer to
 `D_sing` through the verifiers and Lemma 4.13, the complementary regime of (49), label-only outputs
 by the short/long split, and the endpoints Theorem 4.1 (both output forms), Theorem 1.1 and the
-query bounds (average and worst case), with explicit constants and in existential form.
+query bounds (average and worst case), with explicit constants and in existential form. Milestone
+WT9 adds the generic simulation of value queries by word-XOR queries (one simulated query is a fixed
+routine of `2k` word queries acting as the value query on parked states) and, for the value oracle
+on the label table and for the adjacency-list oracle, the simulations (overheads `2` and `6`),
+Theorem 1.1 and the query bounds (average and worst case), with explicit constants.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -94,7 +98,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Good.ClassLocal,
     QuantumQueryProblems.WeldedTrees.Good.ExactQuery,
     QuantumQueryProblems.WeldedTrees.Lower.Assembly,
-    QuantumQueryProblems.WeldedTrees.Lower.Main]
+    QuantumQueryProblems.WeldedTrees.Lower.Main,
+    QuantumQueryProblems.WeldedTrees.WordSim,
+    QuantumQueryProblems.WeldedTrees.Lower.OracleModels]
   pins [
     QuantumQueryProblems.WeldedTrees.wordOracleMap_involutive,
     QuantumQueryProblems.WeldedTrees.wordOracleMat_mem_unitaryGroup,
@@ -261,4 +267,16 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.theorem_4_1_labels,
     QuantumQueryProblems.WeldedTrees.theorem_1_1,
     QuantumQueryProblems.WeldedTrees.query_lower_bound,
-    QuantumQueryProblems.WeldedTrees.query_lower_bound_worstCase]
+    QuantumQueryProblems.WeldedTrees.query_lower_bound_worstCase,
+    QuantumQueryProblems.WeldedTrees.WordSim.block_basis,
+    QuantumQueryProblems.WeldedTrees.WordSim.block_real,
+    QuantumQueryProblems.WeldedTrees.exists_wordSim,
+    QuantumQueryProblems.WeldedTrees.adjPort_oracleOf,
+    QuantumQueryProblems.WeldedTrees.value_simulation,
+    QuantumQueryProblems.WeldedTrees.adjacency_simulation,
+    QuantumQueryProblems.WeldedTrees.theorem_1_1_value,
+    QuantumQueryProblems.WeldedTrees.query_lower_bound_value,
+    QuantumQueryProblems.WeldedTrees.query_lower_bound_worstCase_value,
+    QuantumQueryProblems.WeldedTrees.theorem_1_1_adjacency,
+    QuantumQueryProblems.WeldedTrees.query_lower_bound_adjacency,
+    QuantumQueryProblems.WeldedTrees.query_lower_bound_worstCase_adjacency]
