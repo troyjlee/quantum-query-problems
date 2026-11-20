@@ -3,13 +3,16 @@
 This document maps the `FourCycle` library target to *A superlinear quantum query lower bound for
 four-cycle detection* (draft of 19 November 2026, abbreviated [4C]). The target is Theorem 1, an
 `Ω(N^{19/18})` decision lower bound for adjacency queries. The formalization is in progress; the
-plan is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). Milestones 1, 2, 3 and 6 are done:
+plan is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). Milestones 1–4 and 6 are done:
 the rectangle combinatorics of §2 and of Lemma `lem:sums` (milestone 1); the negative and planted
 laws, Lemma `lem:plant` and the local comparison map of Lemma `lem:local` (milestone 2); the
 resampling estimates of §3, that is the degree tail, Lemma `lem:interact` and the estimates
-(block), (move) and (order) (milestone 3); and the vertex-mask reduction of the proof of Theorem
-1, a promised decider gives a finder at constant query cost (milestone 6). Milestones 4, 5 and 7
-remain. Unqualified Lean names are in the namespace `QuantumQueryProblems.FourCycle`.
+(block), (move) and (order) (milestone 3); Lemma `lem:sums` and the query bound of §4, together
+with the parameter calculations of milestone 5 that its constants are stated with (milestone 4);
+and the vertex-mask reduction of the proof of Theorem 1, a promised decider gives a finder at
+constant query cost (milestone 6). The verifier and the planted finding bound of milestone 5, and
+milestone 7 (the endpoints for all graph sizes), remain. Unqualified Lean names are in the
+namespace `QuantumQueryProblems.FourCycle`.
 
 ## The model
 
@@ -25,7 +28,7 @@ remain. Unqualified Lean names are in the namespace `QuantumQueryProblems.FourCy
   `Pair α` the two-element finsets), identified with its four edges `Rect.edges C = rows × cols`.
   `Rect.Present C x`: all four edges are present.
 - The laws live on `I = Fin n × Fin n`. `Density` is an edge density `0 < p ≤ 1/2` (the paper's
-  `p = n^{-2/3}/100` is fixed only in milestone 5). `prior n q` is `ν`, and `negDist n q` is
+  `p = n^{-2/3}/100` is fixed only in milestone 5, as `qOf n`). `prior n q` is `ν`, and `negDist n q` is
   `μ = ν( · | no rectangle)`, realized as the library's conditioned Bernoulli distribution
   `negCB n q` with the rectangles' edge sets as forbidden sets, so that the library's Lemmas 4.2,
   4.5, 4.6 of [CGZ] and its domination lemma apply.
@@ -78,6 +81,16 @@ remain. Unqualified Lean names are in the namespace `QuantumQueryProblems.FourCy
 | §3, "for large `n`": `D ≤ 5np`, `pD² ≤ 1/10`, `d ≤ 4n`, `pd < 2/5` | `dThr_le` (`D ≤ 5np`), `p_mul_dThr_sq_le` (`pD² ≤ 1/10`), `six_mul_dThr_sq_le` (`d = 6D² ≤ 4n`), `six_mul_p_mul_dThr_sq_le` (`pd = 6pD² ≤ 2/5`, the non-strict form that `CondBern.lemma_4_6` requires), under `np ≥ 1` and `1000 n²p³ ≤ 1` | Explicit hypotheses (the paper's `p` gives `n²p³ = 10⁻⁶`; `np ≥ 1` for `n ≥ 10⁶`) |
 | (block): `∑_{j∈B_w} ⟨Dⱼf, F_wDⱼf⟩ ≤ 3R‖f‖² + nb‖f‖∞²` | `starAvg_block` (via `CondBern.lemma_4_5`) | As in the paper |
 | (move): `‖DᵢF_Cf‖² ≤ 4‖F_CDᵢf‖² + (p/R)‖f‖² + O(n²b)‖f‖∞²` | `rectAvg_move` (via `CondBern.lemma_4_6`), with the coefficient `64p²(4n)²b/R²` written out | Explicit constant |
+| Lemma `lem:sums`, the families `𝒜`, `𝓑_u`, `𝓑_v` and `h_C(e) = 2, 1, 1, 0` on them | `rectThrough`, `mem_rectThrough`, `card_rectThrough`, `card_rectThrough_le`, `card_oneEndRow_le`, `card_oneEndCol_le`, `hC_eq_two_of_mem_rectThrough`, `hC_eq_one_of_mem_oneEndRow`, `hC_eq_one_of_mem_oneEndCol`, `notMem_edges_of_mem_oneEndRow`, `notMem_edges_of_mem_oneEndCol`, `hC_eq_zero_of_notMem` | As in the paper |
+| Lemma `lem:sums`, (sa) and (sb) | `rectangle_sums_through` and `rectangle_sums_through_le` (`(36nR + 3n²p/R)‖f‖² + 780n⁴b‖f‖∞²`); `rectangle_sums_oneEndRow`, `rectangle_sums_oneEndCol` and their `_le` forms (`(24n²R + 2n³p/R)‖f‖² + 520n⁵b‖f‖∞²`) | Explicit constants; the `_le`-free forms keep the coefficient of (move); `𝓑_v` is proved directly rather than by transposition |
+| (res): `[Q_e, F_C] = (h_C(e)/R) F_C K_e F_C` | `rectAvg_phase_comm` (the library's `FinDist.phaseOp_comm_resolvent`) | As in the paper |
+| §4, `(Υf)_C = T_C F_C f`; it preserves constants; the norm on positive inputs is `M⁻¹∑_C‖g_C‖²` | `upsilon`, `posDist_mass_pos_of_posMix`, `wvec_upsilon_mul`, `upsilon_mulVec_ket`, `jNormSq_phaseComm_upsilon` | As in the paper |
+| §4, `g_C = (Q_e⁺T_C − T_CQ_e)F_C f + T_C[Q_e, F_C]f`; "it vanishes when `C` avoids both endpoints" | `phaseComm_fiveMap_rectAvg`, `phaseComm_fiveMap_rectAvg_eq_zero` | As in the paper |
+| §4, (a) and (b) | `sum_rectThrough_le` (`(15000nR/p + 1300n²/R + 14000n²/R²)‖f‖² + 320000n⁶b‖f‖∞²`), `sum_oneEndRow_le`, `sum_oneEndCol_le` (`(70000n²/R + 12000n³p/R²)‖f‖² + 3·10⁶n⁶b‖f‖∞²`) | Explicit constants; the tail terms are stated with `n⁶b`, and the `𝓑` sums use the variance form of (local) |
+| §4, (criterion) with `α ≲ M⁻¹(nR/p + n²/R + n²/R² + n³p/R²)`, `β ≲ n⁶b/M` | `queryBound`: the library's `CompBound` for `upsilon n q R` with `α = alphaShape qbK₁ n q R`, `β = betaShape qbK₂ n b`, for every finite workspace | Explicit constants `qbK₁ = qbK₂ = 10¹²` (the proof needs about `1.4·10⁵` and `6.3·10⁶`) |
+| Parameters: `p = n^{−2/3}/100`, `R = (np)^{2/3}`; for large `n`, `np ≥ 1`, `1/p ≤ n`, `M ≥ n⁴/16` | `pOf`, `qOf`, `pOf_eq`, `ROf`, `n_mul_qOf_p`, `one_le_n_mul_p`, `thousand_mul_le`, `inv_p_le`, `one_le_ROf`, `card_rect_ge` | Explicit threshold `n ≥ 10⁶` (`pOf` uses `max n 1`, so `qOf n` is a density for every `n`) |
+| `b = O(n⁻⁷)` since `np = n^{1/3}/100` | `tailConst` (`2·24!·10⁴⁸`), `tail_le` (via `Real.pow_div_factorial_le_exp` at degree 24) | Explicit constant |
+| `α + mβ = O(n^{−19/9})` with `m = n²` | `alphaShape`, `betaShape`, `finalConst` (`320K₁ + 16·tailConst·K₂`), `alpha_add_beta_le`, `sqrt_alpha_add_beta_le` | Explicit constants |
 | Proof of Theorem 1, the promise and the answer | `presentRects`, `card_presentRects`, `hasRect`, `hasRect_eq_true_iff`, `Promised` | As in the paper |
 | Proof of Theorem 1, a mask `s ∈ {0,1}^{2n}` keeps the edges with both endpoints selected, "leaving other vertices isolated" | `Mask`, `maskIn`, `maskIdx`, `padRead_maskIdx`, `present_maskIn_iff` | As in the paper |
 | "Every masked graph satisfies the promise. Its answer is `a_W(s) = ∏_{w∈W} s_w`" | `card_presentRects_maskIn_le`, `hasRect_maskIn` | As in the paper |
@@ -91,8 +104,9 @@ remain. Unqualified Lean names are in the namespace `QuantumQueryProblems.FourCy
 | "Measurement therefore returns `W` with probability at least `(1/8 − 2√η)² > 1/100`"; "this search algorithm uses `O(q)` queries" | `maskedFinder`, `maskedFinder_prob` (`≥ 49/4096` after `672t` value queries, on every input whose only rectangle is `C`), `maskedFinder_successProbOn` (the witness relation, on every input with exactly one rectangle) | Explicit constants |
 
 The "number of stars" column of the table (`2`, `n-1`, `1`, `n-1`) is not stated separately: it
-is the number of choices of the shared endpoint or of the other row, and enters only when the
-sums of milestone 4 are assembled.
+is the number of choices of the shared endpoint or of the other row, and enters when the sums
+are assembled in `Lower/RectangleSums.lean` (sums of `‖F_C D_i f‖²` at most `3n` times the star
+bound for `𝒜` and `2n²` times it for `𝓑_u`, `𝓑_v`).
 
 This correspondence was prepared with AI assistance and checked against the [4C] draft and the
 Lean statements; that review was AI-assisted, not independent.
