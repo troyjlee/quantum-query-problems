@@ -107,6 +107,30 @@ theorem failureMass_seq_le [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq 
       Finset.sum_le_sum fun a _ => h a
     _ = _ := by rw [Finset.sum_add_distrib, ← Finset.sum_mul, p.sum_law x, one_mul]
 
+/-- Null-probability outcomes need no continuation warranty. -/
+theorem failureMass_seq_le_support [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
+    (x : ι → σ) (p : Prog ι σ A) (k : A → Prog ι σ B) {G : A → Prop} {H : B → Prop}
+    {ε : ℝ} (hε : 0 ≤ ε) (hk : ∀ a, G a → 0 < p.law x a → failureMass x (k a) H ≤ ε) :
+    failureMass x (seqProg k p) H ≤ failureMass x p G + ε := by
+  classical
+  rw [failureMass_seq, failureMass]
+  have h (a : A) : p.law x a * failureMass x (k a) H ≤
+      (if G a then 0 else p.law x a) + p.law x a * ε := by
+    by_cases ha : G a
+    · by_cases hpos : 0 < p.law x a
+      · simpa [ha] using mul_le_mul_of_nonneg_left (hk a ha hpos) (Prog.law_nonneg x p a)
+      · have hz := le_antisymm (le_of_not_gt hpos) (Prog.law_nonneg x p a)
+        simp [ha, hz]
+    · have h0 := mul_le_mul_of_nonneg_left (failureMass_le_one x (k a) H)
+          (Prog.law_nonneg x p a)
+      rw [mul_one] at h0
+      simp only [ha, ite_false]
+      exact h0.trans (le_add_of_nonneg_right (mul_nonneg (Prog.law_nonneg x p a) hε))
+  calc
+    _ ≤ ∑ a, ((if G a then 0 else p.law x a) + p.law x a * ε) :=
+      Finset.sum_le_sum fun a _ => h a
+    _ = _ := by rw [Finset.sum_add_distrib, ← Finset.sum_mul, p.sum_law x, one_mul]
+
 theorem failureMass_ret [Fintype A] [DecidableEq A]
     (x : ι → σ) (a : A) (good : A → Prop) (hg : good a) :
     failureMass x (.ret a) good = 0 := by

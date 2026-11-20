@@ -174,6 +174,41 @@ private theorem answerDegree_fill (code : ℚ → C) (G : WGraph (Fin n)) (nb : 
   funext v
   simp [answerDegree, fill_apply, degreeList, arrayRead, degAnswer]
 
+private theorem answerDegree_le (a : ArrayTranscript n C) (v : Fin n) :
+    answerDegree a v ≤ n := by
+  unfold answerDegree
+  split
+  · exact Nat.le_of_lt_succ (Fin.isLt _)
+  · exact Nat.zero_le _
+
+/-- Scan only the ordinary degrees, then run an arbitrary input-independent
+continuation. The continuation also receives a size proof for malformed transcripts. -/
+noncomputable def degreeScanProg {O : Type}
+    (k : (d : Fin n → ℕ) → (∀ v, d v ≤ n) → Prog (ArrayQuery n) (ArrayAnswer n C) O) :
+    Prog (ArrayQuery n) (ArrayAnswer n C) O :=
+  scan (fun _ => none) (fun a => k (answerDegree a) (answerDegree_le a)) (degreeList n)
+
+theorem degreeScanProg_budget_le {O : Type}
+    (k : (d : Fin n → ℕ) → (∀ v, d v ≤ n) → Prog (ArrayQuery n) (ArrayAnswer n C) O)
+    {b : ℕ} (hb : ∀ d hd, (k d hd).budget ≤ b) :
+    (degreeScanProg k).budget ≤ n + b := by
+  unfold degreeScanProg
+  exact (budget_scan_le _ _ _ (fun a => hb (answerDegree a) (answerDegree_le a))).trans
+    (by simp [degreeList])
+
+theorem degreeScanProg_law_actual {O : Type} [DecidableEq O]
+    (k : (d : Fin n → ℕ) → (∀ v, d v ≤ n) → Prog (ArrayQuery n) (ArrayAnswer n C) O)
+    (code : ℚ → C) (G : WGraph (Fin n)) (nb : NbrTable n) (hD : ∀ v, G.deg v ≤ n) (o : O) :
+    (degreeScanProg k).law (arrayRead code G nb) o =
+      (k G.deg hD).law (arrayRead code G nb) o := by
+  unfold degreeScanProg
+  rw [law_scan]
+  let f : ArrayTranscript n C := fill (arrayRead code G nb) (fun _ => none) (degreeList n)
+  have h : (⟨answerDegree f, answerDegree_le f⟩ : {d : Fin n → ℕ // ∀ v, d v ≤ n}) =
+      ⟨G.deg, hD⟩ := Subtype.ext (answerDegree_fill code G nb)
+  exact congrArg (fun d : {d : Fin n → ℕ // ∀ v, d v ≤ n} =>
+    (k d.val d.property).law (arrayRead code G nb) o) h
+
 private theorem fill_actualTranscript (code : ℚ → C) (G : WGraph (Fin n)) (nb : NbrTable n) :
     fill (arrayRead code G nb) (fill (arrayRead code G nb) (fun _ => none) (degreeList n))
       (slotList G.deg) = actualTranscript code G nb := by
@@ -247,12 +282,12 @@ abbrev JointSTAnswer (n : ℕ) (C : Type) := Finset (Fin n) × CutValueCode n C
 def decodeCutValue (dec : C → ℚ) (c : CutValueCode n C) : ℚ :=
   ∑ e ∈ c, dec e.2.2
 
-private def valueCodeOf (code : ℚ → C) (G : WGraph (Fin n)) (S : Finset (Fin n)) :
+def valueCodeOf (code : ℚ → C) (G : WGraph (Fin n)) (S : Finset (Fin n)) :
     CutValueCode n C :=
   ((S ×ˢ Sᶜ).filter fun e => 0 < G.w e.1 e.2).image
     fun e => (e.1, e.2, code (G.w e.1 e.2))
 
-private theorem decode_valueCodeOf (code : ℚ → C) (dec : C → ℚ) (G : WGraph (Fin n))
+theorem decode_valueCodeOf (code : ℚ → C) (dec : C → ℚ) (G : WGraph (Fin n))
     (hd : ∀ u v, 0 < G.w u v → dec (code (G.w u v)) = G.w u v) (S : Finset (Fin n)) :
     decodeCutValue dec (valueCodeOf code G S) = cutWeight G S := by
   unfold decodeCutValue valueCodeOf cutWeight
@@ -315,7 +350,7 @@ theorem finishReadAll_correct (code : ℚ → C) (dec : C → ℚ)
   exact Eq.mp (congrArg (fun H => IsMinSTShore H s t S ∧
     IsValueOutput (decodeCutValue dec) H s t c) eqG) correct
 
-private theorem degreeSum (G : WGraph (Fin n)) :
+theorem degreeSum (G : WGraph (Fin n)) :
     ∑ v, G.deg v = 2 * G.edges.card := by
   let L : SimpleGraph (Fin n) :=
     { Adj := fun u v => 0 < G.w u v

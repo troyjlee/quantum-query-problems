@@ -17,6 +17,8 @@ import QuantumQueryProblems.MinimumSTCut.Upper.FiniteBank
 import QuantumQueryProblems.MinimumSTCut.Upper.PhysicalSketch
 import QuantumQueryProblems.MinimumSTCut.Upper.SweepCompile
 
+import QuantumQueryProblems.MinimumSTCut.Upper.DenseBounds
+
 /-!
 # Weighted minimum cut with fixed terminals
 
