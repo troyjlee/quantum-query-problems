@@ -2,16 +2,22 @@
 
 This document maps the `FourCycle` library target to *A superlinear quantum query lower bound for
 four-cycle detection* (draft of 19 November 2026, abbreviated [4C]). The target is Theorem 1, an
-`Ω(N^{19/18})` decision lower bound for adjacency queries. The formalization is in progress; the
-plan is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). Milestones 1–6 are done: the
-rectangle combinatorics of §2 and of Lemma `lem:sums` (milestone 1); the negative and planted
-laws, Lemma `lem:plant` and the local comparison map of Lemma `lem:local` (milestone 2); the
-resampling estimates of §3, that is the degree tail, Lemma `lem:interact` and the estimates
-(block), (move) and (order) (milestone 3); Lemma `lem:sums` and the query bound of §4
-(milestone 4); the parameters, the verifier and the planted finding bound (milestone 5); and the
+`Ω(N^{19/18})` decision lower bound for adjacency queries, formalized as
+`Lower.detection_lower` (every graph on `Fin N`) and `Lower.unique_bipartite_detection_lower`
+(public bipartition, at most one four-cycle), each with a value-oracle version, for `N ≥ 10⁴⁵`
+with `C = 10⁴⁸`. The plan is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md); all seven
+milestones are done: the rectangle combinatorics of §2 and of Lemma `lem:sums` (milestone 1); the
+negative and planted laws, Lemma `lem:plant` and the local comparison map of Lemma `lem:local`
+(milestone 2); the resampling estimates of §3, that is the degree tail, Lemma `lem:interact` and
+the estimates (block), (move) and (order) (milestone 3); Lemma `lem:sums` and the query bound of
+§4 (milestone 4); the parameters, the verifier and the planted finding bound (milestone 5); the
 vertex-mask reduction of the proof of Theorem 1, a promised decider gives a finder at constant
-query cost (milestone 6). Milestone 7 (the endpoints for all graph sizes) remains. Unqualified
-Lean names are in the namespace `QuantumQueryProblems.FourCycle`.
+query cost (milestone 6); and the transport to all graph sizes (milestone 7). Unqualified Lean
+names are in the namespace `QuantumQueryProblems.FourCycle`; `Lower.x` is
+`QuantumQueryProblems.FourCycle.Lower.x` (the endpoint module `Lower/Main.lean`). The endpoints are
+restated in full in [`Test/Endpoints.lean`](QuantumQueryProblems/FourCycle/Test/Endpoints.lean),
+and [`Test/Axioms.lean`](QuantumQueryProblems/FourCycle/Test/Axioms.lean) audits the axioms of
+every declaration.
 
 ## The model
 
@@ -20,8 +26,8 @@ Lean names are in the namespace `QuantumQueryProblems.FourCycle`.
   as in Theorem 1. `fourCycles G` is the finset of the edge sets `{ab, bc, cd, da}`, so a cycle is
   counted once, not once per traversal.
 - The hard inputs live on `K_{n,n}` with public parts `L`, `U`. In Lean the parts are any finite
-  types `α`, `β` (the paper's square case is `α = β = Fin n`; odd `N` will need parts of sizes
-  `N/2` and `N/2 + 1`). An input is `x : α × β → Bool`, the bits of the possible edges
+  types `α`, `β` (the paper's square case is `α = β = Fin n`; the bipartite endpoint has parts
+  `Fin (N/2)` and `Fin (N − N/2)`, so for odd `N` one part has an extra vertex). An input is `x : α × β → Bool`, the bits of the possible edges
   `I = L × U`, and `bipGraph x` is the graph it describes on `α ⊕ β`.
 - A **rectangle** is a pair of rows and a pair of columns (`Rect α β = Pair α × Pair β`, with
   `Pair α` the two-element finsets), identified with its four edges `Rect.edges C = rows × cols`.
@@ -42,6 +48,14 @@ Lean names are in the namespace `QuantumQueryProblems.FourCycle`.
   `XorComputesWithErrorOn A t (·.1) (hasRect ·.1) (1/3)` on `Promised n`. The finder built from it
   is a value-oracle algorithm (`QAlg` with the library's value oracle), as `theorem_4_1_std`
   expects.
+- The endpoints. An `N`-vertex graph `G : SimpleGraph (Fin N)` is read in the unordered adjacency
+  model (`Lower.adjRead`: index type `Sym2 (Fin N)`, the bit at `s(u, v)` is `1` iff `uv` is an
+  edge, diagonal pairs read `0`), as in the repository's triangle endpoint. The answer is
+  `Lower.fourCycleAnswer G` (`true` iff `HasFourCycle G`). The bipartite endpoint reads the
+  cross-edge bits `x : Fin (N/2) × Fin (N − N/2) → Bool` of `bipGraph x` on the subtype
+  `Lower.PromisedBip` (at most one four-cycle). "Success probability at least `2/3` on every
+  input" is the library's `XorComputesWithErrorOn` (XOR oracle) or `ComputesWithErrorOn` (value
+  oracle) at error `1/3`, for every finite workspace.
 
 ## The correspondence
 
@@ -104,11 +118,22 @@ Lean names are in the namespace `QuantumQueryProblems.FourCycle`.
 | "The ideal amplitude at the indicator of `W` is … `= −1/8`" | `walshCoeff_rectMask` | As in the paper |
 | "The bipartition determines the four edges from `W`" | `rectMask`, `decode`, `decode_rectMask`, `finderReadout` | As in the paper |
 | "Measurement therefore returns `W` with probability at least `(1/8 − 2√η)² > 1/100`"; "this search algorithm uses `O(q)` queries" | `maskedFinder`, `maskedFinder_prob` (`≥ 49/4096` after `672t` value queries, on every input whose only rectangle is `C`), `maskedFinder_successProbOn` (the witness relation, on every input with exactly one rectangle) | Explicit constants |
+| "… so `q = Ω(n^{19/18})`" | `Lower.promised_square_bound` (a `t`-query XOR decider on `Promised n` gives `7/64 ≤ (1344t + 4)√K n^{−19/18}` for `n ≥ 10⁶`, by `maskedFinder_successProbOn` on the support of `posMix` and `finding_bound_params_std` at `2·672t + 4` queries), `Lower.sqrt_finalConst_le` (`√K ≤ 5·10⁴²`) | Explicit constants |
+| "Taking `n = ⌊N/2⌋` and adding one isolated vertex for odd `N`", bipartite case | `Lower.padIdx` (columns `j ≥ n` of `Fin (N − N/2)` are known zeros), `Lower.widen`, `Lower.present_widen_iff`, `Lower.exists_widen_of_present`, `Lower.card_present_padRead_le`, `Lower.hasFourCycle_padRead_iff`, `Lower.promised_of_bip` (restriction along `padIdx` with the same query count, the library's `QAlg.restrictIdx`) | As in the paper |
+| Theorem 1, "the same bound holds when `G` is bipartite with a given bipartition and contains at most one four-cycle" | `Lower.PromisedBip`, `Lower.fourCycleAnswer`, `Lower.fourCycleAnswer_eq_true_iff`, `Lower.unique_bipartite_detection_lower` (`N^{19/18}/10⁴⁸ ≤ t` for `N ≥ 10⁴⁵`, XOR oracle on the cross-edge bits), `Lower.unique_bipartite_detection_lower_std` (value oracle, `2·10⁴⁸`) | Explicit constants (the queries are to the cross-edge bits, the adjacency queries that are not known zeros for a public bipartition) |
+| Theorem 1: `N`-vertex simple graph, adjacency-matrix oracle, success at least `2/3` on every input needs `Ω(N^{19/18})` queries | `Lower.adjRead`, `Lower.bipEmb`, `Lower.liftBip`, `Lower.crossIdx`, `Lower.adjRead_liftBip`, `Lower.hasFourCycle_map_iff`, `Lower.detection_lower` (`N^{19/18}/10⁴⁸ ≤ t` for `N ≥ 10⁴⁵`, XOR oracle), `Lower.detection_lower_std` (value oracle, `2·10⁴⁸`) | Explicit constants (a decider correct on every graph restricts, with the same query count, to a decider for the bipartite promise problem, whose inputs are graphs on `Fin N` with the parts `{0, …, N/2 − 1}` and `{N/2, …, N − 1}`) |
 
 The "number of stars" column of the table (`2`, `n-1`, `1`, `n-1`) is not stated separately: it
 is the number of choices of the shared endpoint or of the other row, and enters when the sums
 are assembled in `Lower/RectangleSums.lean` (sums of `‖F_C D_i f‖²` at most `3n` times the star
 bound for `𝒜` and `2n²` times it for `𝓑_u`, `𝓑_v`).
+
+**Constants of Theorem 1.** The planted finding bound holds with `K = finalConst qbK₁ qbK₂ =
+320·10¹² + 32·24!·10⁶⁰ ≈ 1.99·10⁸⁵` (`√K ≤ 5·10⁴²`), from `qbK₁ = qbK₂ = 10¹²` and the tail
+constant `2·24!·10⁴⁸`. With `n = N/2 ≥ 5·10⁴⁴`, the verifier cost `4` is absorbed and
+`N ≤ 3n`, `3^{19/18} ≤ 4` give `N^{19/18}/10⁴⁸ ≤ t` for `N ≥ 10⁴⁵`. The plan's recipe,
+`N₀ = 2 max(n₀, ⌈80√K⌉)` and `C = 26880·3^{19/18}√K`, gives about `7.1·10⁴⁴` and `3.8·10⁴⁷`,
+below the round values used.
 
 This correspondence was prepared with AI assistance and checked against the [4C] draft and the
 Lean statements; that review was AI-assisted, not independent.

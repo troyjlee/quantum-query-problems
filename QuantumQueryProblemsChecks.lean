@@ -1,11 +1,14 @@
 import QuantumQueryProblems.Test.TriangleAxioms
 import QuantumQueryProblems.Test.TriangleEndpoints
+import QuantumQueryProblems.FourCycle.Test.Axioms
+import QuantumQueryProblems.FourCycle.Test.Endpoints
 
 /-!
 # Regression checks
 
-The default build compiles the checks in `QuantumQueryProblems/Test/`: for each problem, an
-axiom audit of every declaration and the endpoint statements restated in full. Compiling a check
+The default build compiles the checks in `QuantumQueryProblems/Test/` and, for four-cycle
+detection, in `four-cycle/QuantumQueryProblems/FourCycle/Test/`: for each problem, an axiom audit
+of every declaration and the endpoint statements restated in full. Compiling a check
 runs it, so `lake build` fails if a check fails. CI also runs each check directly with
 `lake env lean --trust=0`.
 -/
