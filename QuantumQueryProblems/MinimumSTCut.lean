@@ -11,6 +11,11 @@ import QuantumQueryProblems.MinimumSTCut.Upper.PhysicalAcquisition
 import QuantumQueryProblems.MinimumSTCut.Upper.ReadAll
 import QuantumQueryProblems.MinimumSTCut.Upper.MinorityUnion
 
+import QuantumQueryProblems.MinimumSTCut.Upper.BucketAccuracy
+import QuantumQueryProblems.MinimumSTCut.Upper.FiniteBank
+import QuantumQueryProblems.MinimumSTCut.Upper.PhysicalSketch
+import QuantumQueryProblems.MinimumSTCut.Upper.SweepCompile
+
 /-!
 # Weighted minimum cut with fixed terminals
 
