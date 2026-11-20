@@ -40,7 +40,8 @@ the paper is square, `α = β = Fin n`.
     `u' ≠ u`, `v' ≠ v` in `b-2` (`card_oneEndRow_mem_other`).
 
   The transposed family `𝓑_v` (`oneEndCol u v`) is the image of `𝓑_u` under `Rect.swap`
-  (`oneEndCol_eq_map_swap`).
+  (`oneEndCol_eq_map_swap`). The square-case forms of the table are `card_mem_edges_adj_row_fin`,
+  `card_mem_edges_adj_col_fin`, `card_oneEndRow_mem_row_fin` and `card_oneEndRow_mem_other_fin`.
 -/
 
 namespace QuantumQueryProblems.FourCycle
@@ -629,5 +630,38 @@ theorem card_oneEndCol_mem_other {u u' : α} {v v' : β} (hu : u' ≠ u) (hv : v
     Pair.card_mem_mem hv.symm, mul_one]
 
 end Counting
+
+/-! ### The multiplicity table in the square case
+
+The "copies per edge" column of the paper's table: `n-1`, `1`, `(n-1)(n-2)`, `n-2`. The entry
+`1` (an edge opposite to `e`) is `card_mem_edges_opp` itself. -/
+
+section Square
+
+variable {n : ℕ}
+
+/-- `𝒜`, an edge adjacent to `e` at the shared endpoint `u`: `n - 1` copies. -/
+theorem card_mem_edges_adj_row_fin (u : Fin n) {v v' : Fin n} (hv : v ≠ v') :
+    #(univ.filter fun C : Rect (Fin n) (Fin n) => (u, v) ∈ C.edges ∧ (u, v') ∈ C.edges) =
+      n - 1 := by
+  rw [card_mem_edges_adj_row u hv, Fintype.card_fin]
+
+/-- `𝒜`, an edge adjacent to `e` at the shared endpoint `v`: `n - 1` copies. -/
+theorem card_mem_edges_adj_col_fin {u u' : Fin n} (v : Fin n) (hu : u ≠ u') :
+    #(univ.filter fun C : Rect (Fin n) (Fin n) => (u, v) ∈ C.edges ∧ (u', v) ∈ C.edges) =
+      n - 1 := by
+  rw [card_mem_edges_adj_col v hu, Fintype.card_fin]
+
+/-- `𝓑_u`, an edge in row `u`: `(n - 1)(n - 2)` copies. -/
+theorem card_oneEndRow_mem_row_fin (u : Fin n) {v v' : Fin n} (hv : v' ≠ v) :
+    #((oneEndRow u v).filter fun C => (u, v') ∈ C.edges) = (n - 1) * (n - 2) := by
+  rw [card_oneEndRow_mem_row u hv, Fintype.card_fin]
+
+/-- `𝓑_u`, an edge in the other row: `n - 2` copies. -/
+theorem card_oneEndRow_mem_other_fin {u u' v v' : Fin n} (hu : u' ≠ u) (hv : v' ≠ v) :
+    #((oneEndRow u v).filter fun C => (u', v') ∈ C.edges) = n - 2 := by
+  rw [card_oneEndRow_mem_other hu hv, Fintype.card_fin]
+
+end Square
 
 end QuantumQueryProblems.FourCycle
