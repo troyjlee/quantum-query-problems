@@ -35,13 +35,15 @@ the paper is square, `α = β = Fin n`.
   - an edge adjacent to `e` lies in `a-1` (sharing `u`) or `b-1` (sharing `v`) rectangles through
     `e` (`card_mem_edges_adj_row`, `card_mem_edges_adj_col`);
   - an edge opposite to `e` lies in exactly one (`card_mem_edges_opp`);
-  - among the rectangles `𝓑_u` containing `u` and avoiding `v` (`oneEndRow u v`), an edge in row
-    `u` lies in `(a-1)(b-2)` of them (`card_oneEndRow_mem_row`), and an edge `(u', v')` with
-    `u' ≠ u`, `v' ≠ v` in `b-2` (`card_oneEndRow_mem_other`).
+  - among the rectangles `𝓑_u` containing `u` and avoiding `v` (`oneEndRow u v`), an edge
+    `(u, v')` in row `u` with `v' ≠ v` lies in `(a-1)(b-2)` of them (`card_oneEndRow_mem_row`),
+    and an edge `(u', v')` with `u' ≠ u`, `v' ≠ v` in `b-2` (`card_oneEndRow_mem_other`).
 
-  The transposed family `𝓑_v` (`oneEndCol u v`) is the image of `𝓑_u` under `Rect.swap`
-  (`oneEndCol_eq_map_swap`). The square-case forms of the table are `card_mem_edges_adj_row_fin`,
-  `card_mem_edges_adj_col_fin`, `card_oneEndRow_mem_row_fin` and `card_oneEndRow_mem_other_fin`.
+  The family `𝓑_v` (`oneEndCol u v`: the rectangles containing `v` and avoiding `u`) is the row
+  family of the transposed instance, carried back by transposition:
+  `oneEndCol u v = (oneEndRow v u).image Rect.swap` (`oneEndCol_eq_map_swap`). The square-case
+  forms of the table are `card_mem_edges_adj_row_fin`, `card_mem_edges_adj_col_fin`,
+  `card_oneEndRow_mem_row_fin` and `card_oneEndRow_mem_other_fin`.
 -/
 
 namespace QuantumQueryProblems.FourCycle
