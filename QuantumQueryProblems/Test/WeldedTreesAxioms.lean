@@ -11,13 +11,13 @@ every CI run:
 
 Every declaration of the model modules, of the WT7 modules and of the P2–P4 modules
 (`Operator`, `PermOracle/*`), of the WT2 modules (`Compressed/*`), of the WT3 modules
-(`PostQuery`, `Verifier`, `Compressed/Recording`) and of the WT4, WT5 and WT6 modules
-(`Good/*`) under `QuantumQueryProblems/WeldedTrees/` may depend only on
+(`PostQuery`, `Verifier`, `Compressed/Recording`), of the WT4, WT5 and WT6 modules
+(`Good/*`) and of the WT8 modules (`Lower/Assembly`, `Lower/Main`, the endpoints of [WT26]
+Theorems 4.1 and 1.1) under `QuantumQueryProblems/WeldedTrees/` may depend only on
 `propext`, `Classical.choice` and
 `Quot.sound`, transitively. Any other axiom fails the check, including `sorryAx`,
 `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no declaration also
-fails, as does a missing pin. (`WeldedTrees/Lower/Main.lean`, the endpoints of [WT26]
-Theorems 4.1 and 1.1, is not audited yet: its proofs come in later milestones.)
+fails, as does a missing pin. The endpoints are restated in full in `WeldedTreesEndpoints.lean`.
 
 The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pins are the results
 of [WT26] Section 3.1 formalized so far (milestone WT1): the word-XOR oracle is an involution and
@@ -48,7 +48,11 @@ constants. Milestone WT5 adds [WT26] Section 4.2: the small-parameter assumption
 consequences, the coefficient representation of good vectors, the insertion and deletion estimates
 (63), the block estimate (64), Lemmas 4.6–4.8 and Theorem 4.9 with explicit constants. Milestone WT6
 adds [WT26] Section 4.3: Lemma 4.10 (boundary adjustment), Lemma 4.11 (class-local preservation)
-and Proposition 4.12 for the exact compressed oracle, with explicit constants.
+and Proposition 4.12 for the exact compressed oracle, with explicit constants. Milestone WT8
+assembles [WT26] Section 4.5: the leakage bound (75), the crossing probability, the transfer to
+`D_sing` through the verifiers and Lemma 4.13, the complementary regime of (49), label-only outputs
+by the short/long split, and the endpoints Theorem 4.1 (both output forms), Theorem 1.1 and the
+query bounds (average and worst case), with explicit constants and in existential form.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -88,7 +92,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Good.Preservation,
     QuantumQueryProblems.WeldedTrees.Good.BoundaryAdjust,
     QuantumQueryProblems.WeldedTrees.Good.ClassLocal,
-    QuantumQueryProblems.WeldedTrees.Good.ExactQuery]
+    QuantumQueryProblems.WeldedTrees.Good.ExactQuery,
+    QuantumQueryProblems.WeldedTrees.Lower.Assembly,
+    QuantumQueryProblems.WeldedTrees.Lower.Main]
   pins [
     QuantumQueryProblems.WeldedTrees.wordOracleMap_involutive,
     QuantumQueryProblems.WeldedTrees.wordOracleMat_mem_unitaryGroup,
@@ -234,4 +240,25 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.WeldedTrees.Good.ExactSmall.mono,
     QuantumQueryProblems.WeldedTrees.Good.exactSmall_of_eq49,
     QuantumQueryProblems.WeldedTrees.Good.proposition_4_12,
-    QuantumQueryProblems.WeldedTrees.Good.proposition_4_12_of_eq49]
+    QuantumQueryProblems.WeldedTrees.Good.proposition_4_12_of_eq49,
+    QuantumQueryProblems.WeldedTrees.eq_75,
+    QuantumQueryProblems.WeldedTrees.crossProb_le_of_eq49,
+    QuantumQueryProblems.WeldedTrees.coloredSuccess_le_verAccept,
+    QuantumQueryProblems.WeldedTrees.coloredSuccess_le_of_eq49,
+    QuantumQueryProblems.WeldedTrees.one_le_bound_of_not_eq49,
+    QuantumQueryProblems.WeldedTrees.labelSuccess_le_split,
+    QuantumQueryProblems.WeldedTrees.labelSuccess_short_le,
+    QuantumQueryProblems.WeldedTrees.labelSuccess_long_le,
+    QuantumQueryProblems.WeldedTrees.bound_4_1_le_bound_1_1,
+    QuantumQueryProblems.WeldedTrees.queries_ge_of_two_thirds_le,
+    QuantumQueryProblems.WeldedTrees.twoThirds_le_avg_of_worstCase,
+    QuantumQueryProblems.WeldedTrees.theorem_4_1_explicit,
+    QuantumQueryProblems.WeldedTrees.theorem_4_1_labels_explicit,
+    QuantumQueryProblems.WeldedTrees.theorem_1_1_explicit,
+    QuantumQueryProblems.WeldedTrees.query_lower_bound_explicit,
+    QuantumQueryProblems.WeldedTrees.query_lower_bound_worstCase_explicit,
+    QuantumQueryProblems.WeldedTrees.theorem_4_1,
+    QuantumQueryProblems.WeldedTrees.theorem_4_1_labels,
+    QuantumQueryProblems.WeldedTrees.theorem_1_1,
+    QuantumQueryProblems.WeldedTrees.query_lower_bound,
+    QuantumQueryProblems.WeldedTrees.query_lower_bound_worstCase]

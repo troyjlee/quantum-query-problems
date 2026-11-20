@@ -52,8 +52,9 @@ restriction to even heights. The constants come from the imported estimates as f
 * The query bound: `c = 1/(3C)` for Theorem 1.1's `C` (`queries_ge_of_two_thirds_le`); the worst
   case through the average over `D_sing` (`twoThirds_le_avg_of_worstCase`).
 
-The oracle is the paper's word-XOR neighbor oracle, one query per full answer word; value-oracle
-and adjacency-list corollaries are to be added through proved simulations.
+The oracle is the paper's word-XOR neighbor oracle, one query per full answer word. Value-oracle
+and adjacency-list corollaries, through proved simulations with stated overhead, are milestone WT9
+of the formalization plan.
 -/
 
 namespace QuantumQueryProblems.WeldedTrees
@@ -61,6 +62,45 @@ namespace QuantumQueryProblems.WeldedTrees
 open QuantumQueryComplexity
 
 variable {n ℓ : ℕ}
+
+/-! ### Arithmetic for the constants -/
+
+/-- The constant of Theorem 4.1 under (49): with `u, v, w` standing for `1/N_ℓ`, `ε_ℓ`, `1/N`,
+the bound of `coloredSuccess_le_of_eq49` is at most `10¹²` times the target for `q ≥ 1` (the
+difference is a polynomial with nonnegative coefficients in `q − 1`). -/
+private theorem color_constants {q n u v w : ℝ} (hq : 1 ≤ q) (hn : 0 ≤ n)
+    (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w) :
+    4 * (20000000000 * (q ^ 2 * v + 6 * n * q ^ 3 * w)) +
+      2400 * (2 * q + 1) * u + 32 * n * (7 * q + 3) ^ 2 * w ≤
+      10 ^ 12 * (q * u + q ^ 2 * v + n * q ^ 3 * w) := by
+  obtain ⟨d, hd, rfl⟩ := exists_nonneg_add_of_le hq
+  rw [← sub_nonneg]
+  ring_nf
+  positivity
+
+/-- The constant for label-only outputs: Theorem 4.1 at `7q + 3` queries plus the long-output
+term is at most `2 · 10¹⁵` times the target for `q ≥ 1`, `n ≥ 1` (a polynomial with nonnegative
+coefficients in `q − 1` and `n − 1`). -/
+private theorem label_constants {q n u v w : ℝ} (hq : 1 ≤ q) (hn : 1 ≤ n)
+    (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w) :
+    10 ^ 12 * ((7 * q + 3) * u + (7 * q + 3) ^ 2 * v + n * (7 * q + 3) ^ 3 * w) +
+      (800 * (2 * q + 1) * w + 32 * n * (7 * q + 3) ^ 2 * w) ≤
+      2 * 10 ^ 15 * (q * u + q ^ 2 * v + n * q ^ 3 * w) := by
+  obtain ⟨d, hd, rfl⟩ := exists_nonneg_add_of_le hq
+  obtain ⟨e, he, rfl⟩ := exists_nonneg_add_of_le hn
+  rw [← sub_nonneg]
+  ring_nf
+  positivity
+
+/-- If `4 (4q + 5) > M`, then (49) fails (its first conjunct `10⁵ (q + 1) ≤ N_ℓ ≤ M` does), so the
+complementary regime covers the case where `longAccept_le` does not apply. -/
+private theorem not_eq49_of_labelMax_lt {q : ℕ} (hM : ¬ 4 * (4 * q + 5) ≤ labelMax n) :
+    ¬ Good.Eq49 n ℓ q := by
+  intro h
+  have hpow : (2 : ℕ) ^ (n - ℓ) ≤ 2 ^ (2 * n) := Nat.pow_le_pow_right (by decide) (by omega)
+  have hfirst := h.1
+  unfold labelMax at hM
+  omega
 
 /-! ### Explicit constants -/
 
@@ -73,7 +113,13 @@ theorem theorem_4_1_explicit (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ �
     avgWordSuccessProb (Dsing n ℓ) A q oracleInput
         (fun σ p => IsColoredWalk (nbLabel σ) 0 p (exitLabel σ)) ≤
       10 ^ 12 * ((q : ℝ) / 2 ^ (n - ℓ) + (q : ℝ) ^ 2 / 2 ^ ℓ + n * (q : ℝ) ^ 3 / 2 ^ n) := by
-  sorry
+  by_cases h : Good.Eq49 n ℓ q
+  · apply (coloredSuccess_le_of_eq49 hn hℓ2 hℓn hq h A).trans
+    simp only [div_eq_mul_inv]
+    exact color_constants (by exact_mod_cast hq) (by positivity)
+      (by positivity) (by positivity) (by positivity)
+  · exact (avgWordSuccessProb_le_one _ _ _ _ _).trans
+      (one_le_bound_of_not_eq49 hn hℓ2 hℓn hq h)
 
 /-- **Theorem 4.1 for label-only outputs with `C = 2 · 10¹⁵`**. -/
 theorem theorem_4_1_labels_explicit (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n - 4)
@@ -82,7 +128,21 @@ theorem theorem_4_1_labels_explicit (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (hℓn :
     avgWordSuccessProb (Dsing n ℓ) A q oracleInput
         (fun σ p => IsWalk (nbLabel σ) 0 p (exitLabel σ)) ≤
       2 * 10 ^ 15 * ((q : ℝ) / 2 ^ (n - ℓ) + (q : ℝ) ^ 2 / 2 ^ ℓ + n * (q : ℝ) ^ 3 / 2 ^ n) := by
-  sorry
+  by_cases hM : 4 * (4 * q + 5) ≤ labelMax n
+  · -- Short walks through the colored bound at `7q + 3` queries, long outputs by WT3 and WT7.
+    have hs := labelSuccess_le_split (by omega : 2 ≤ n) (Dsing n ℓ) (q := q) A
+    obtain ⟨W', instF, instD, A', hshort⟩ :=
+      labelSuccess_short_le (Dsing n ℓ) (q := q) (A.postcomp loopEraseL)
+    have hc := theorem_4_1_explicit hn hℓ2 hℓn W' A' (by omega : 1 ≤ 7 * q + 3)
+    have hl := labelSuccess_long_le (ℓ := ℓ) (by omega : 2 ≤ n) hM (A.postcomp loopEraseL)
+    apply (hs.trans (add_le_add (hshort.trans hc) hl)).trans
+    push_cast
+    simp only [div_eq_mul_inv]
+    exact label_constants (by exact_mod_cast hq)
+      (by exact_mod_cast (show 1 ≤ n by omega)) (by positivity) (by positivity) (by positivity)
+  · have h := one_le_bound_of_not_eq49 hn hℓ2 hℓn hq (not_eq49_of_labelMax_lt hM)
+    apply ((avgWordSuccessProb_le_one _ _ _ _ _).trans h).trans
+    exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 
 /-- **Theorem 1.1 with `C = 6 · 10¹⁵`** [WT26]: with `ℓ = ⌊2n/3⌋`, the probability of outputting an
 entrance–exit walk is at most `6 · 10¹⁵ (q/2^{n/3} + n q³/2^n)`, for every `n ≥ 16`. -/
@@ -91,7 +151,11 @@ theorem theorem_1_1_explicit (hn : 16 ≤ n) (W : Type) [Fintype W] [DecidableEq
     avgWordSuccessProb (Dsing n (2 * n / 3)) A q oracleInput
         (fun σ p => IsWalk (nbLabel σ) 0 p (exitLabel σ)) ≤
       6 * 10 ^ 15 * ((q : ℝ) / (2 : ℝ) ^ ((n : ℝ) / 3) + n * (q : ℝ) ^ 3 / 2 ^ n) := by
-  sorry
+  apply (theorem_4_1_labels_explicit (ℓ := 2 * n / 3) hn (by omega) (by omega) W A hq).trans
+  calc
+    _ ≤ (2 * 10 ^ 15) * (3 * ((q : ℝ) / (2 : ℝ) ^ ((n : ℝ) / 3) + n * (q : ℝ) ^ 3 / 2 ^ n)) :=
+      mul_le_mul_of_nonneg_left (bound_4_1_le_bound_1_1 (by omega : 1 ≤ n) q) (by norm_num)
+    _ = _ := by ring
 
 /-- **Constant success needs `(2^n/(n + 1))^{1/3}/(18 · 10¹⁵)` queries**: success at least `2/3`
 on average over `D_sing n ⌊2n/3⌋`, for every `n ≥ 16`. -/
@@ -100,7 +164,10 @@ theorem query_lower_bound_explicit (hn : 16 ≤ n) (W : Type) [Fintype W] [Decid
     (hA : 2 / 3 ≤ avgWordSuccessProb (Dsing n (2 * n / 3)) A q oracleInput
       (fun σ p => IsWalk (nbLabel σ) 0 p (exitLabel σ))) :
     1 / (18 * 10 ^ 15) * ((2 : ℝ) ^ n / (n + 1)) ^ ((1 : ℝ) / 3) ≤ q := by
-  sorry
+  have h := queries_ge_of_two_thirds_le (C := 6 * 10 ^ 15) (by norm_num)
+    (hA.trans (theorem_1_1_explicit hn W A hq))
+  convert h using 2
+  norm_num
 
 /-- **The worst case with `c = 1/(18 · 10¹⁵)`**: an algorithm that outputs an entrance–exit walk
 with probability at least `2/3` on every valid labelled welded trees graph of height `n ≥ 16` with
@@ -110,7 +177,8 @@ theorem query_lower_bound_worstCase_explicit (hn : 16 ≤ n) (W : Type) [Fintype
     (hA : ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
       2 / 3 ≤ wordSuccessProb A q (oracleOf F) (fun p => IsWalk F 0 p e)) :
     1 / (18 * 10 ^ 15) * ((2 : ℝ) ^ n / (n + 1)) ^ ((1 : ℝ) / 3) ≤ q := by
-  sorry
+  exact query_lower_bound_explicit hn W A hq
+    (twoThirds_le_avg_of_worstCase (by omega : 2 ≤ n) A hA)
 
 /-! ### The endpoints -/
 
