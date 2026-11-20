@@ -153,8 +153,10 @@ simulations are useful constructions, but neither already identifies the paper's
 multibit oracle. State the padding and inverse-query conventions and prove the
 bridges on arbitrary superpositions, with clean ancillas.
 
-For arrays, fixing `m` is part of the public size promise; the degrees and neighbor
-orders remain unknown. The paper's initial `n` degree queries are absorbed when
+For arrays in the native model, fixing `m` is part of the public size promise; the degrees and
+neighbor orders remain unknown. (The paper's slot oracle of MC8 takes the degrees as public, since
+its query set depends on them; supplying them by a classical scan of the degrees costs `n`
+further queries, which matters in the sparse case.) The paper's initial `n` degree queries are absorbed when
 `m ≥ n/2`. If `0 < m < n/2`, there is an isolated vertex, which quantum search with
 degree queries can find in `O(√n)` queries, within `O(√(mnτ))`. For known `m = 0`,
 return a singleton shore and value zero without queries. This closes the sparse
@@ -525,9 +527,12 @@ closed polylogarithmic envelope is derived (as for U3). MC8 (`Upper/PaperOracles
 matrix bounds carry over to the paper's XOR oracle by the library's two-query simulation
 (`theorem_19_matrix_add`, `theorem_19_matrix_edges_add`); the array bounds carry over to the
 paper's slot oracle with public degrees (the `n` classical degree queries of the paper are not
-counted) at four times the budget, by a section lookup with a position-dependent lift
-(`realizes_posLift`) and a reindexing of the queries (`theorem_19_array_add`,
-`theorem_19_array_edges_add`; `m = 0` without queries).
+counted; a classical scan supplying them costs `n` more) at four times the budget, by a section
+lookup with a position-dependent lift (`realizes_posLift`) and a reindexing of the queries
+(`theorem_19_array_add`, `theorem_19_array_edges_add`; `m = 0` without queries). These are checked
+in the library's additive model (idle index, blank answer); the same-cost implementation on [AL]'s
+literal registers is the two-query gadget `paperQuery_gadget`, whose assembly into a model-level
+theorem is not formalized.
 
 Formalize Theorem 17 using the following corrected threshold:
 

@@ -25,8 +25,9 @@ Changes of proof). Theorem 17, with the threshold of Algorithm 6, line 5, correc
 and Theorem 19 are proved in both models, for the value with a minimum-cut shore and with its cut
 edges, within the smaller of the budget of Algorithm 6 and the read-all cap
 (`Upper.theorem_19_matrix`, `Upper.theorem_19_array` and their `_edges` forms), and for the
-paper's additive oracles at twice (matrix) and four times (array, public degrees) the native
-budgets (`Upper.theorem_19_matrix_add`, `Upper.theorem_19_array_add` and their `_edges` forms).
+paper's additive oracles, in the library's additive model, at twice (matrix) and four times
+(array, public degrees) the native budgets (`Upper.theorem_19_matrix_add`,
+`Upper.theorem_19_array_add` and their `_edges` forms).
 Not formalized: the running-time bounds and closed polylogarithmic envelopes of the explicit
 budgets; see [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
 
@@ -117,7 +118,10 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   one slot answer, which carries them over to the slot oracle at four times the budget (see
   Changes of proof). The library's model is at least as strong as the
   paper's: its index and answer registers have an idle state and a blank state that the oracle
-  fixes, and an algorithm of the paper's model uses neither.
+  fixes, and an algorithm of the paper's model uses neither. This inclusion transfers lower
+  bounds. The upper bounds are machine-checked in the library's additive model, whose algorithms
+  use the idle and blank states; their implementation on [AL]'s literal registers at the same cost
+  is described under Changes of proof (the gadget is checked, its assembly is not).
 
 ## The correspondence
 
@@ -171,7 +175,7 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 | Theorem 17 | `Upper.theorem_17_exact` (correct subroutine outputs give `λ(G)` and a minimum-cut shore); `Upper.solves_seq`; `Upper.theorem_17` (any oracle; error `1/16` per subroutine, `3/16` in all; the sum of the budgets) | Change of statement (no FindMaxWeight, error `1/16` per subroutine, `n ≥ 2`; see below); change of proof (see below) |
 | Theorem 19, the value and the shores, `Õ(n^{3/2}√τ)` matrix and `Õ(√(mnτ))` array queries, success `3/4` | `IsMinCutAnswer`; `Upper.mcBudgetMatrix`, `Upper.mcBudgetArray`; `Upper.theorem_19_matrix` (`min(mcBudgetMatrix n τ, binom(n,2))`, error `1/4`), `Upper.theorem_19_array` (`min(mcBudgetArray n m τ, n + 2m)`, error `1/4`, `m` public; `Õ(√(mnτ))` for `m ≥ 1`), `Upper.theorem_19_array_zero` (`m = 0`: no query, no error) | Change of statement (explicit budgets and read-all caps, `τ` public, `n ≥ 2`; see below); change of proof (no normalization; see below) |
 | Theorem 19 and Proposition 14, the cut edges of a minimum cut | `IsMinCutAnswerEdges`, `IsMinCutAnswerEdges.isApproxCutEdges`; `Upper.solves_append_cutEdges`; `Upper.theorem_19_matrix_edges` (adds `⌊57344 n√(nτ)⌋`), `Upper.theorem_19_array_edges` (adds `⌊286720 √(mnτ)⌋`), `Upper.theorem_19_array_edges_zero` (`m = 0`: no query, no error) | Change of statement (as for Theorem 19) |
-| §2.3 and Theorem 19, the paper's oracles | `slotLift`, `slotPos`, `Upper.arrayRead_eq_slotLift`; `Upper.realizes_posLift`, `Upper.solves_slot_of_solves_array`, `Upper.addSolves_slot_of_solves_array`; `Upper.theorem_19_matrix_add`, `Upper.theorem_19_matrix_edges_add` (twice the native budget), `Upper.theorem_19_array_add`, `Upper.theorem_19_array_edges_add` (public degrees, `m ≥ 1`, four times the native budget), `Upper.theorem_19_array_add_zero`, `Upper.theorem_19_array_edges_add_zero` (`m = 0`: no query); `Upper.isMinCutAnswerEdges_edgeless` | Change of statement (public degrees; see below); change of proof (see below) |
+| §2.3 and Theorem 19, the paper's oracles | `Upper.slotLift`, `Upper.slotPos`, `Upper.arrayRead_eq_slotLift`; `Upper.realizes_posLift`, `Upper.solves_slot_of_solves_array`, `Upper.addSolves_slot_of_solves_array`; `Upper.theorem_19_matrix_add`, `Upper.theorem_19_matrix_edges_add` (twice the native budget), `Upper.theorem_19_array_add`, `Upper.theorem_19_array_edges_add` (public degrees, `m ≥ 1`, four times the native budget), `Upper.theorem_19_array_add_zero`, `Upper.theorem_19_array_edges_add_zero` (`m = 0`: no query); `Upper.isMinCutAnswerEdges_edgeless`; on [AL]'s registers: `Upper.paperQuery`, `Upper.paperControl`, `Upper.paperControl_bijective`, `Upper.paperQuery_gadget` | Change of statement (public degrees; see below); change of proof (see below) |
 | Lemma 18, the trivial cases (`τ ≥ n`, `m < n`): read the whole input | `canonAnswer`, `canonAnswer_spec`; `Upper.readAll_matrix` (`binom(n,2)` queries, no error), `Upper.readAll_array` (`n + 2m` queries, no error) | Change of proof (see below) |
 
 ## Changes of statement
@@ -440,7 +444,8 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   valid slots, `enc u (w(v, u))` at the slot `(v, i)` holding `u`. With the public degrees `d` and a
   decoder `de (enc u w) = (u, w)`, the native array reading with the code `enc v₀` is recovered
   position by position (`Upper.arrayRead_eq_slotLift`): a degree query answers `d v`, an empty
-  slot answers `none`, and a filled slot decodes its slot's answer (`slotLift`, `slotPos`). A
+  slot answers `none`, and a filled slot decodes its slot's answer (`Upper.slotLift`,
+  `Upper.slotPos`). A
   native algorithm runs on the slots by the library's section lookup with the lookup also
   controlled on the index register, so that the lift may depend on the position (query,
   controlled transposition, query: `Upper.realizes_posLift`; the library's `AlphabetSimulation`
@@ -448,6 +453,19 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   the additive oracle by `simTransAddAlg`: four additive queries per native query
   (`Upper.addSolves_slot_of_solves_array`). With `m = 0` there is no slot, and the answer
   `(0, {0}, ∅)` costs no query.
+- **On [AL]'s registers.** These theorems are machine-checked in the library's additive model,
+  whose basis has an idle index and a blank answer; the library's simulation keeps the simulated
+  native index, which may be idle, in the index register. [AL]'s registers hold a valid index and
+  an element of `H` in every basis state (`Upper.paperQuery`). The same budgets hold there by the
+  same two queries per native query, applied to the native algorithm: keep the simulated native
+  registers in the workspace, set the physical index to the simulated index (a fixed valid index
+  when it is idle; for the array a slot, which exists for `m ≥ 1`) and the physical answer to `0`;
+  query, negate the physical answer and, unless the simulated index is idle, transpose `⊥ ↔ c` in
+  the simulated answer register (`Upper.paperControl`, a basis permutation independent of the
+  input, `Upper.paperControl_bijective`), and query again. The physical answer returns to `0` and
+  the simulated registers have undergone one native query (`Upper.paperQuery_gadget`, checked on
+  every basis state). The assembly of the gadget into a theorem about an algorithm model on [AL]'s
+  registers is not formalized.
 
 ## Constants
 

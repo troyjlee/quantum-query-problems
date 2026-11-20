@@ -35,9 +35,19 @@ finite abelian group `H` (`Lower/PaperOracles.lean`, `Oracle.lean`).
   `theorem_19_array_edges_add`, and for `m = 0`, where there is no slot, the zero-query answers
   `theorem_19_array_add_zero` and `theorem_19_array_edges_add_zero`.
 
-The library's additive model is at least as strong as the paper's model (its answer register has a
-blank state that the oracle fixes, and its index register an idle state); the algorithms built
-here use the blank and idle states, as every algorithm compiled by the library does.
+**The machine-checked model** is the library's additive model: the basis `QBasis ι H W` has an idle
+index state and a blank answer state, both fixed by the oracle, and the algorithms built here use
+them (the library's simulation keeps the simulated native index, which may be idle, in the index
+register). [AL]'s registers have neither: every basis state is `|i⟩|h⟩|w⟩` with a valid index
+`i` and `h ∈ H`, and the query is `paperQuery`. The same budgets hold there, by the same two
+queries per native query (`paperQuery_gadget`, a basis-level identity checked here; the
+assembly into a model-level theorem on [AL]'s registers is not formalized): keep the simulated
+native registers in the workspace, set the physical index to the simulated index (a fixed valid
+index `fallback` when it is idle; for the array, some slot, which exists for `m ≥ 1`) and the
+physical answer to `0`; query, apply the input-independent `paperControl` (negate the physical
+answer and, unless the simulated index is idle, transpose `⊥ ↔ c` in the simulated answer
+register), and query again. The physical answer returns to `0`, and the simulated registers have
+undergone one native query. The edgeless case makes no query.
 -/
 
 namespace QuantumQueryProblems.MinimumCut.Upper
@@ -324,10 +334,10 @@ end Slots
 
 variable {n : ℕ} {H X : Type} [AddCommGroup H] [Fintype H] [DecidableEq H] [Fintype X]
 
-/-- **Theorem 19, the paper's matrix oracle** [AL, Section 2.3 and Theorem 19]: with the weights
-added into the answer register through `bin : ℚ → H` (XOR of an `M`-bit weight for
-`H = Fin M → ZMod 2`), `λ(G)` and a minimum-cut shore with error at most `1/4`, with at most twice
-the native budget `min (mcBudgetMatrix n τ) (n(n − 1)/2)` additive queries. -/
+/-- **Theorem 19, the paper's matrix oracle** [AL, Section 2.3 and Theorem 19], in the library's
+additive model: with the weights added into the answer register through `bin : ℚ → H` (XOR of an
+`M`-bit weight for `H = Fin M → ZMod 2`), `λ(G)` and a minimum-cut shore with error at most `1/4`,
+with at most twice the native budget `min (mcBudgetMatrix n τ) (n(n − 1)/2)` additive queries. -/
 theorem theorem_19_matrix_add (G : X → WGraph (Fin n)) (bin : ℚ → H) (dec : H → ℚ)
     (hdec : ∀ x u v, dec (bin ((G x).w u v)) = (G x).w u v) (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
     (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
@@ -364,11 +374,11 @@ private lemma slot_nonempty {G : WGraph (Fin n)} {d : Fin n → ℕ} (hd : ∀ v
   simp only [hd, h0, sum_const_zero] at hs
   omega
 
-/-- **Theorem 19, the paper's array oracle** [AL, Section 2.3 and Theorem 19]: with public
-degrees `d` (the paper reads them classically first; those `n` queries are not counted), `m ≥ 1`
-edges, every valid neighbour order and slot answers `enc u (w(v, u))` decoded by `de`, `λ(G)` and a
-minimum-cut shore with error at most `1/4`, with at most four times the native budget
-`min (mcBudgetArray n m τ) (n + 2m)` additive slot queries. -/
+/-- **Theorem 19, the paper's array oracle** [AL, Section 2.3 and Theorem 19], in the library's
+additive model: with public degrees `d` (the paper reads them classically first; those `n` queries
+are not counted), `m ≥ 1` edges, every valid neighbour order and slot answers `enc u (w(v, u))`
+decoded by `de`, `λ(G)` and a minimum-cut shore with error at most `1/4`, with at most four times
+the native budget `min (mcBudgetArray n m τ) (n + 2m)` additive slot queries. -/
 theorem theorem_19_array_add (G : X → WGraph (Fin n)) (nb : X → NbrTable n)
     (enc : Fin n → ℚ → H) (de : H → Fin n × ℚ)
     (hde : ∀ x u a b, de (enc u ((G x).w a b)) = (u, (G x).w a b)) (d : Fin n → ℕ) (m : ℕ)
@@ -449,5 +459,43 @@ theorem theorem_19_array_add_zero (G : X → WGraph (Fin n)) (nb : X → NbrTabl
       have he := isMinCutAnswerEdges_edgeless (hm x) hn
       exact ⟨he.1, he.2.1⟩
   exact ⟨_, inferInstance, inferInstance, _, h'.simTransAddAlg⟩
+
+/-! ## On the paper's registers -/
+
+section PaperRegisters
+
+variable {I W : Type}
+
+/-- **The paper's additive query on its literal registers**: a valid index `i` and an answer
+`h ∈ H`, `|i⟩|h⟩|w⟩ ↦ |i⟩|h + aᵢ⟩|w⟩` [AL, Section 2.3]. -/
+def paperQuery (a : I → H) (p : I × H × W) : I × H × W :=
+  (p.1, p.2.1 + a p.1, p.2.2)
+
+/-- The input-independent step between the two queries of the gadget: negate the physical answer
+`c` and, unless the simulated index (in the workspace) is idle, transpose `⊥ ↔ c` in the simulated
+answer register. -/
+def paperControl : I × H × QBasis I H W → I × H × QBasis I H W
+  | (j, c, none, t, w) => (j, -c, none, t, w)
+  | (j, c, some i, t, w) => (j, -c, some i, Equiv.swap none (some c) t, w)
+
+private def paperControlInv : I × H × QBasis I H W → I × H × QBasis I H W
+  | (j, c, none, t, w) => (j, -c, none, t, w)
+  | (j, c, some i, t, w) => (j, -c, some i, Equiv.swap none (some (-c)) t, w)
+
+/-- The step is a permutation of the basis, hence a unitary independent of the input. -/
+theorem paperControl_bijective : Function.Bijective (paperControl (I := I) (H := H) (W := W)) := by
+  refine Function.bijective_iff_has_inverse.2 ⟨paperControlInv, ?_, ?_⟩ <;>
+    rintro ⟨j, c, (_ | i), t, w⟩ <;> simp [paperControl, paperControlInv]
+
+/-- **Two queries on the paper's registers simulate one native query**: with the physical index
+set to the simulated index (`fallback` when it is idle) and the physical answer `0`, query,
+`paperControl`, query returns the physical answer to `0` and applies the native oracle to the
+simulated registers. -/
+theorem paperQuery_gadget (a : I → H) (fallback : I) (i : Option I) (t : Option H) (w : W) :
+    paperQuery a (paperControl (paperQuery a (i.getD fallback, (0 : H), i, t, w))) =
+      (i.getD fallback, (0 : H), oracleMap a (i, t, w)) := by
+  cases i <;> simp [paperQuery, paperControl, Option.getD, oracleMap]
+
+end PaperRegisters
 
 end QuantumQueryProblems.MinimumCut.Upper
