@@ -41,7 +41,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.GraphRecords,
     QuantumQueryProblems.MinimumSTCut.Upper.RecordSums,
     QuantumQueryProblems.MinimumSTCut.Upper.MinorityCertificate,
-    QuantumQueryProblems.MinimumSTCut.Upper.Round]
+    QuantumQueryProblems.MinimumSTCut.Upper.Round,
+    QuantumQueryProblems.MinimumSTCut.Upper.ResidualLayers,
+    QuantumQueryProblems.MinimumSTCut.Upper.LayerGraph,
+    QuantumQueryProblems.MinimumSTCut.Upper.SuccessfulRound]
   pins [
     QuantumQueryProblems.MinimumSTCut.stMinCut,
     QuantumQueryProblems.MinimumSTCut.exists_isMinSTShore,
@@ -97,4 +100,12 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.outside_record_sum,
     QuantumQueryProblems.MinimumSTCut.Upper.internalBank_cutWeight_eq,
     QuantumQueryProblems.MinimumSTCut.Upper.graph_minority_volume_certificate,
-    QuantumQueryProblems.MinimumSTCut.Upper.graph_round_marks_le_cap]
+    QuantumQueryProblems.MinimumSTCut.Upper.graph_round_marks_le_cap,
+    QuantumQueryProblems.MinimumSTCut.Upper.cutWeight_eq_bank_add_residual,
+    QuantumQueryProblems.MinimumSTCut.Upper.GraphLayerData.trueGain_error,
+    QuantumQueryProblems.MinimumSTCut.Upper.GraphLayerData.cut_agreement,
+    QuantumQueryProblems.MinimumSTCut.Upper.GraphLayerData.passing_minority_gain_le,
+    QuantumQueryProblems.MinimumSTCut.Upper.optimum_mem_retainedCuts,
+    QuantumQueryProblems.MinimumSTCut.Upper.successful_nextAtoms_preserves_optimum,
+    QuantumQueryProblems.MinimumSTCut.Upper.successful_nextAtoms_coarsens,
+    QuantumQueryProblems.MinimumSTCut.Upper.successful_round_marks_le_cap]

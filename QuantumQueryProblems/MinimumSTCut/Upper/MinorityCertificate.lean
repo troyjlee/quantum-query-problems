@@ -133,7 +133,8 @@ theorem graph_minority_volume_certificate (G : WGraph V) (B : EdgeBank V) (hB : 
     (∑ e ∈ residualEdges G B old,
       G.wPair e * incidenceCharge (minorityUnion retained P) (recordEnds e).1 (recordEnds e).2) ≤
       4 * ∑ e ∈ G.edges,
-        G.wPair e * outgoingCharge P (minorityUnion retained P) (recordEnds e).1 (recordEnds e).2 := by
+        G.wPair e * outgoingCharge P (minorityUnion retained P)
+          (recordEnds e).1 (recordEnds e).2 := by
   classical
   let pieces := retained.image (minority P)
   have hUnion : pieces.biUnion id = minorityUnion retained P := by

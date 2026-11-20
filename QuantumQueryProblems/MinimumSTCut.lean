@@ -5,7 +5,7 @@ import QuantumQueryProblems.MinimumSTCut.Upper.CoarseRefinement
 import QuantumQueryProblems.MinimumSTCut.Upper.PeelingCredit
 import QuantumQueryProblems.MinimumSTCut.Upper.PostPeel
 import QuantumQueryProblems.MinimumSTCut.Upper.LayerEnergy
-import QuantumQueryProblems.MinimumSTCut.Upper.Round
+import QuantumQueryProblems.MinimumSTCut.Upper.SuccessfulRound
 import QuantumQueryProblems.MinimumSTCut.Upper.ReadAll
 import QuantumQueryProblems.MinimumSTCut.Upper.MinorityUnion
 
