@@ -4,8 +4,10 @@ This document maps the `FourCycle` library target to *A superlinear quantum quer
 four-cycle detection* (draft of 19 November 2026, abbreviated [4C]). The target is Theorem 1, an
 `Ω(N^{19/18})` decision lower bound for adjacency queries. The formalization is in progress; the
 plan is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). So far it covers milestone 1, the
-rectangle combinatorics of §2 and of Lemma `lem:sums` (Rectangle multiplicities). Unqualified
-Lean names are in the namespace `QuantumQueryProblems.FourCycle`.
+rectangle combinatorics of §2 and of Lemma `lem:sums` (Rectangle multiplicities); the negative
+law `μ` of §2; and milestone 3, the resampling estimates of §3 (the degree tail, Lemma
+`lem:interact` and the estimates (block), (move) and (order)). Unqualified Lean names are in the
+namespace `QuantumQueryProblems.FourCycle`.
 
 ## The model
 
@@ -20,6 +22,15 @@ Lean names are in the namespace `QuantumQueryProblems.FourCycle`.
 - A **rectangle** is a pair of rows and a pair of columns (`Rect α β = Pair α × Pair β`, with
   `Pair α` the two-element finsets), identified with its four edges `Rect.edges C = rows × cols`.
   `Rect.Present C x`: all four edges are present.
+- The laws live on `I = Fin n × Fin n`. `Density` is an edge density `0 < p ≤ 1/2` (the paper's
+  `p = n^{-2/3}/100` is fixed only in milestone 5). `prior n q` is `ν`, and `negDist n q` is
+  `μ = ν( · | no rectangle)`, realized as the library's conditioned Bernoulli distribution
+  `negCB n q` with the rectangles' edge sets as forbidden sets, so that the library's Lemmas 4.2,
+  4.5, 4.6 of [CGZ] and its domination lemma apply.
+- Vertices of `K_{n,n}` are `Vert n = Fin n ⊕ Fin n` (rows `inl u`, columns `inr v`); `star w` is
+  `B_w`, `degIn x w` is `deg_x(w)`, `maxDegIn x` is `max_w deg_x(w)`, and `dThr n q = ⌈4np⌉` is
+  `D`. The paper's `b = Pr_μ[max_w deg_x(w) > D]` enters the estimates as any upper bound `b` on
+  that probability.
 
 ## The correspondence
 
@@ -39,6 +50,18 @@ Lean names are in the namespace `QuantumQueryProblems.FourCycle`.
 | Lemma `lem:sums`, table: `𝒜`, opposite edge, `1` copy | `card_mem_edges_opp` | As in the paper |
 | Lemma `lem:sums`, table: `𝓑_u`, edge in row `u`, `(n-1)(n-2)` copies | `card_oneEndRow_mem_row` (`(a-1)(b-2)`), `card_oneEndRow_mem_row_fin`; for `𝓑_v`: `card_oneEndCol_mem_col` | As in the paper |
 | Lemma `lem:sums`, table: `𝓑_u`, edge in row `a ≠ u`, `n-2` copies | `card_oneEndRow_mem_other` (`b-2`), `card_oneEndRow_mem_other_fin`; for `𝓑_v`: `card_oneEndCol_mem_other` | As in the paper |
+| §2, the negative law `μ`, "`ν` conditioned on avoiding every rectangle" | `Density`, `prior`, `negDist`, `negCB`, `rectSets`, `avoids_negCB_iff` (allowed = no four-cycle in `bipGraph x`) | As in the paper |
+| §3, "two distinct edges `i, j` interact" ([CGZ, (4.16)]) | the library's `CondBern.Interact` for `negCB n q`; `interact_negCB_iff` | As in the paper (the library's predicate also allows `i = j`; every count below is over `j ≠ i`) |
+| §3, `D = ⌈4np⌉`, `b ≤ 2n exp(−Ω(np))` | `dThr`, `cTail` (`c₀ = 4 log 4 − 3`), `one_le_cTail`, `prior_probOf_degIn_ge`, `negDist_probOf_maxDegIn_gt` (`b ≤ 2n exp(−c₀ np)`) | Explicit constant |
+| Lemma `lem:interact`, first part: `≤ 3D²` interacting edges under `max_w deg_x(w) ≤ D` | `card_interact_le` | As in the paper |
+| Lemma `lem:interact`, second part: `≤ D²` interacting edges of `B_w`, uniformly over the settings of `B_w` | `outStar`, `outStar_congr`, `maxDegIn_outStar_le`, `blockInteract_star_le` | As in the paper (the hypothesis is on `outStar w x`, which ignores the coordinates of `B_w`) |
+| §3, `h_C(j) = \|V(j) ∩ V(C)\|`, `h_C ≤ 2`, `∑ⱼ h_C(j) = 4n`, interacting weight `≤ d = 6D²` | `rectVerts`, `hC`, `hC_eq`, `hC_le_two`, `sum_hC`, `sum_hC_interact_le` | As in the paper |
+| §3, `L_w`, `F_w`, `H_C = ∑_{w∈V(C)} L_w`, `F_C` | `starOp`, `starAvg`, `rectOp`, `rectOp_eq_sum_starOp`, `rectAvg` | As in the paper |
+| §3, `F_C` preserves constants and contracts both norms ([CGZ, Lemma 4.2]) | `rectAvg_mulVec_ket`, `infNormSq_rectAvg_mul_le`, `jNormSq_rectAvg_mul_le` | As in the paper |
+| §3, (order): `‖F_C Dᵢ f‖² ≤ ⟨Dᵢ f, F_w Dᵢ f⟩` for `w ∈ V(C)` | `rectAvg_le_starAvg`, `rectAvg_sq_le_rectAvg`, `jNormSq_rectAvg_condDiff_le` | As in the paper |
+| §3, "for large `n`": `D ≤ 5np`, `pD² ≤ 1/10`, `d ≤ 4n`, `pd < 2/5` | `dThr_le`, `p_mul_dThr_sq_le`, `six_mul_dThr_sq_le`, `six_mul_p_mul_dThr_sq_le`, under `np ≥ 1` and `1000 n²p³ ≤ 1` | Explicit hypotheses (the paper's `p` gives `n²p³ = 10⁻⁶`; `np ≥ 1` for `n ≥ 10⁶`) |
+| (block): `∑_{j∈B_w} ⟨Dⱼf, F_wDⱼf⟩ ≤ 3R‖f‖² + nb‖f‖∞²` | `starAvg_block` (via `CondBern.lemma_4_5`) | As in the paper |
+| (move): `‖DᵢF_Cf‖² ≤ 4‖F_CDᵢf‖² + (p/R)‖f‖² + O(n²b)‖f‖∞²` | `rectAvg_move` (via `CondBern.lemma_4_6`), with the coefficient `64p²(4n)²b/R²` written out | Explicit constant |
 
 The "number of stars" column of the table (`2`, `n-1`, `1`, `n-1`) is not stated separately: it
 is the number of choices of the shared endpoint or of the other row, and enters only when the
