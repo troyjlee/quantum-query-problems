@@ -59,7 +59,7 @@ namespace `QuantumQueryProblems.FourCycle`.
 | §3, `L_w`, `F_w`, `H_C = ∑_{w∈V(C)} L_w`, `F_C` | `starOp`, `starAvg`, `rectOp`, `rectOp_eq_sum_starOp`, `rectAvg` | As in the paper |
 | §3, `F_C` preserves constants and contracts both norms ([CGZ, Lemma 4.2]) | `rectAvg_mulVec_ket`, `infNormSq_rectAvg_mul_le`, `jNormSq_rectAvg_mul_le` | As in the paper |
 | §3, (order): `‖F_C Dᵢ f‖² ≤ ⟨Dᵢ f, F_w Dᵢ f⟩` for `w ∈ V(C)` | `rectAvg_le_starAvg`, `rectAvg_sq_le_rectAvg`, `jNormSq_rectAvg_condDiff_le` | As in the paper |
-| §3, "for large `n`": `D ≤ 5np`, `pD² ≤ 1/10`, `d ≤ 4n`, `pd < 2/5` | `dThr_le`, `p_mul_dThr_sq_le`, `six_mul_dThr_sq_le`, `six_mul_p_mul_dThr_sq_le`, under `np ≥ 1` and `1000 n²p³ ≤ 1` | Explicit hypotheses (the paper's `p` gives `n²p³ = 10⁻⁶`; `np ≥ 1` for `n ≥ 10⁶`) |
+| §3, "for large `n`": `D ≤ 5np`, `pD² ≤ 1/10`, `d ≤ 4n`, `pd < 2/5` | `dThr_le` (`D ≤ 5np`), `p_mul_dThr_sq_le` (`pD² ≤ 1/10`), `six_mul_dThr_sq_le` (`d = 6D² ≤ 4n`), `six_mul_p_mul_dThr_sq_le` (`pd = 6pD² ≤ 2/5`, the non-strict form that `CondBern.lemma_4_6` requires), under `np ≥ 1` and `1000 n²p³ ≤ 1` | Explicit hypotheses (the paper's `p` gives `n²p³ = 10⁻⁶`; `np ≥ 1` for `n ≥ 10⁶`) |
 | (block): `∑_{j∈B_w} ⟨Dⱼf, F_wDⱼf⟩ ≤ 3R‖f‖² + nb‖f‖∞²` | `starAvg_block` (via `CondBern.lemma_4_5`) | As in the paper |
 | (move): `‖DᵢF_Cf‖² ≤ 4‖F_CDᵢf‖² + (p/R)‖f‖² + O(n²b)‖f‖∞²` | `rectAvg_move` (via `CondBern.lemma_4_6`), with the coefficient `64p²(4n)²b/R²` written out | Explicit constant |
 
