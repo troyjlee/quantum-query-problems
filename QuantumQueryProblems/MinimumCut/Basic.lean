@@ -2,6 +2,7 @@ import Mathlib.Data.Finset.Sym
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Basic.Real.Basic
 
 set_option linter.style.header false
@@ -17,7 +18,8 @@ Simon Apers and Troy Lee, *Quantum complexity of minimum cut* [AL], Section 2.1.
 A weighted graph on a finite vertex type `V` is a symmetric, loopless, nonnegative weight function
 `w : V → V → ℚ` (`WGraph`). Weight `0` means that there is no edge, so the edges are the
 unordered pairs of positive weight (`WGraph.edges`). Rational weights cover the paper's binary
-fixed-point weights exactly.
+fixed-point weights exactly. The degrees sum to twice the number of edges
+(`WGraph.sum_deg_eq_two_mul`).
 
 A **shore** is a set `S` with `∅ ≠ S ≠ V` (`IsShore`); its cut `Δ(S)` consists of the edges with
 exactly one endpoint in `S` (`cutEdges`), of weight `w(Δ(S)) = ∑_{u ∈ S, v ∉ S} w(u, v)`
@@ -72,6 +74,25 @@ def wPair : Sym2 V → ℚ := Sym2.lift ⟨G.w, G.symm⟩
 def edges : Finset (Sym2 V) := univ.filter fun e => 0 < G.wPair e
 
 @[simp] lemma wPair_mk (u v : V) : G.wPair s(u, v) = G.w u v := rfl
+
+/-- **The handshake lemma**: the degrees sum to twice the number of edges (via the `SimpleGraph`
+of the positive weights). -/
+theorem sum_deg_eq_two_mul : ∑ v, G.deg v = 2 * G.edges.card := by
+  let H : SimpleGraph V :=
+    { Adj := fun u v => 0 < G.w u v
+      symm := ⟨fun u v h => by simpa only [G.symm u v] using h⟩
+      loopless := ⟨fun v h => by simp [G.loopless v] at h⟩ }
+  let _ : DecidableRel H.Adj := fun u v => inferInstanceAs (Decidable (0 < G.w u v))
+  have hdeg : ∀ v, H.degree v = G.deg v := by
+    intro v
+    rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
+    rfl
+  have hE : H.edgeFinset = G.edges := by
+    ext e
+    induction e using Sym2.ind with
+    | _ u v => simp [H, WGraph.edges]
+  rw [← hE, ← SimpleGraph.sum_degrees_eq_twice_card_edges]
+  simp only [hdeg]
 
 end WGraph
 

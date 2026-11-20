@@ -1,5 +1,4 @@
 import QuantumQueryProblems.MinimumCut.Upper.LearnMatrix
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -444,25 +443,6 @@ private lemma arcTree_unpreds_le (mark : Fin n → Fin n → C → Bool) (t m : 
 
 /-! ## The output of the tree on a valid input -/
 
-/-- The handshake lemma for a weighted graph, via the `SimpleGraph` of its positive weights. -/
-private lemma sum_deg_eq_two_mul' {V : Type} [Fintype V] [DecidableEq V] (G : WGraph V) :
-    ∑ v, G.deg v = 2 * G.edges.card := by
-  let H : SimpleGraph V :=
-    { Adj := fun u v => 0 < G.w u v
-      symm := ⟨fun u v h => by simpa only [G.symm u v] using h⟩
-      loopless := ⟨fun v h => by simp [G.loopless v] at h⟩ }
-  let _ : DecidableRel H.Adj := fun u v => inferInstanceAs (Decidable (0 < G.w u v))
-  have hdeg : ∀ v, H.degree v = G.deg v := by
-    intro v
-    rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
-    rfl
-  have hE : H.edgeFinset = G.edges := by
-    ext e
-    induction e using Sym2.ind with
-    | _ u v => simp [H, WGraph.edges]
-  rw [← hE, ← SimpleGraph.sum_degrees_eq_twice_card_edges]
-  simp only [hdeg]
-
 private lemma degMark_inl (code : ℚ → C) (G : WGraph (Fin n)) (nb : NbrTable n) (v : Fin n) :
     degMark (Sum.inl v) (arrayRead code G nb (Sum.inl v)) = decide (G.deg v ≠ 0) := by
   simp [degMark, arrayRead_inl, degAnswer, Fin.ext_iff]
@@ -564,7 +544,7 @@ private lemma arcTree_eval (code : ℚ → C) (mark : Fin n → Fin n → C → 
     have h := card_le_univ (G.nbrs v)
     rw [Fintype.card_fin] at h
     exact h
-  have hsum : ∑ v, G.deg v = 2 * m := by rw [sum_deg_eq_two_mul', hm]
+  have hsum : ∑ v, G.deg v = 2 * m := by rw [WGraph.sum_deg_eq_two_mul, hm]
   -- phase 1 records at most `2m` nonzero degrees
   have hlen₁ : (markedList degMark y ((List.finRange n).map Sum.inl)).length ≤ 2 * m := by
     rw [← List.toFinset_card_of_nodup (nodup_markedList' _ _ hl₁nd)]

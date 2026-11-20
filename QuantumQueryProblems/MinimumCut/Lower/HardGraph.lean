@@ -1,6 +1,5 @@
 import QuantumQueryProblems.MinimumCut.Oracle
 import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
@@ -302,25 +301,6 @@ private lemma sum_half (hb : 2 ∣ b) :
 private lemma two_mul_choose_two (n : ℕ) : 2 * n.choose 2 = n * (n - 1) := by
   rw [Nat.choose_two_right, Nat.two_mul_div_two_of_even (Nat.even_mul_pred_self n)]
 
-/-- The handshake lemma for a weighted graph, via the `SimpleGraph` of its positive weights. -/
-private lemma sum_deg_eq_two_mul {V : Type} [Fintype V] (G : WGraph V) :
-    ∑ v, G.deg v = 2 * G.edges.card := by
-  let H : SimpleGraph V :=
-    { Adj := fun u v => 0 < G.w u v
-      symm := ⟨fun u v h => by simpa only [G.symm u v] using h⟩
-      loopless := ⟨fun v h => by simp [G.loopless v] at h⟩ }
-  let _ : DecidableRel H.Adj := fun u v => inferInstanceAs (Decidable (0 < G.w u v))
-  have hdeg : ∀ v, H.degree v = G.deg v := by
-    intro v
-    rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
-    rfl
-  have hE : H.edgeFinset = G.edges := by
-    ext e
-    induction e using Sym2.ind with
-    | _ u v => simp [H, WGraph.edges]
-  rw [← hE, ← SimpleGraph.sum_degrees_eq_twice_card_edges]
-  simp only [hdeg]
-
 /-- **The degrees are public**: the swaps preserve the degree of every vertex, so it does not
 depend on `M` (for `τ ≥ 1`). -/
 theorem deg_hardGraph_eq {τ : ℕ} (hτ : 1 ≤ τ) (M M' : Fin b × Fin b → Bool) (v : Fin (7 * b)) :
@@ -331,7 +311,7 @@ theorem deg_hardGraph_eq {τ : ℕ} (hτ : 1 ≤ τ) (M M' : Fin b × Fin b → 
 `2 binom(3b, 2) + binom(b, 2) + b/2` edges. -/
 theorem card_edges_hardGraph {τ : ℕ} (hτ : 1 ≤ τ) (hb : 2 ∣ b) (M : Fin b × Fin b → Bool) :
     (hardGraph b τ M).edges.card = 2 * (3 * b).choose 2 + b.choose 2 + b / 2 := by
-  have h2 := sum_deg_eq_two_mul (hardGraph b τ M)
+  have h2 := WGraph.sum_deg_eq_two_mul (hardGraph b τ M)
   rw [sum_deg hτ M, sum_block] at h2
   simp only [degF, eB, cB, Finset.sum_add_distrib, sum_const, card_univ, Fintype.card_fin,
     smul_eq_mul, sum_half hb] at h2
