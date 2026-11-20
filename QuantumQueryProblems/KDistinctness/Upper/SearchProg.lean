@@ -31,9 +31,11 @@ the program returns `∅`. When `|I| ≤ k` it returns `I`. `searchProg hk f t I
 rounds.
 
 **Errors** (`searchProg_bad`). On an input with every value at most `k` times and `k` equal
-elements inside `I`, the outputs that are not sets of `k` equal elements have probability at most
-`1/(3(t+1))`: round `t` adds at most `(k+1) 2^{−s_t} ≤ 1/(3(t+1)(t+2))` (`bad_call_le`; every call's
-guarantee holds conditionally on the earlier outcomes).
+elements inside `I`, given enough fuel, `|I| ≤ f + k`, the outputs of `searchProg hk f t I` that
+are not sets of `k` equal elements have probability at most `1/(3(t+1))`: round `t` adds at most
+`(k+1) 2^{−s_t} ≤ 1/(3(t+1)(t+2))` (`bad_call_le`; every call's guarantee holds conditionally on
+the earlier outcomes). The fuel suffices because each round removes at least one element; at
+`f = 0` it forces `|I| ≤ k`. `search_kBounded` runs `searchProg hk n 0 univ`, so `f = n`.
 
 **Cost** (`searchProg_budget`). Every path costs at most `c g_t |I|^β` with
 `c = 4(k+1) · 16384 C_k` and `g_t = 40(k+1)² + 8(k+1)t`: a round costs at most `c s_t |I|^β`
@@ -373,7 +375,7 @@ theorem tryParts_bad (hk : 2 ≤ k) {x : Fin n → σ} (hx : KBounded k x) (t : 
           fun j'' hj'' => hcont j'' (List.mem_cons_of_mem _ hj'')
 
 /-- **The error of the search program**: at most `1/(3(t+1))`, if `I` contains `k` equal elements
-and there is enough fuel. -/
+and there is enough fuel, `|I| ≤ f + k`. -/
 theorem searchProg_bad (hk : 2 ≤ k) {x : Fin n → σ} (hx : KBounded k x) :
     ∀ (f t : ℕ) (I : Finset (Fin n)), PosOn k x I → I.card ≤ f + k →
       badMass k x (searchProg hk f t I) ≤ 1 / (3 * (t + 1)) := by
