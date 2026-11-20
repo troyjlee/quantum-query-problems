@@ -15,13 +15,6 @@ open MinimumCut QuantumQueryComplexity
 
 variable {n : ℕ} {C O : Type} [Fintype C] [DecidableEq C]
 
-/-- While reading a row, the bank is frozen; eligibility pays for every prefix
-of the scan without relying on correctness of later quantum calls. -/
-theorem peeling_prefix_paid {D P M d k j : ℕ} (h : PeelingCredit D P M)
-    (hk : k ≤ P) (he : 2 * d ≤ 3 * k) (hj : j ≤ d) : D + j ≤ 6 * M := by
-  unfold PeelingCredit at h
-  omega
-
 /-- The transcript uses one finite alphabet symbol per queried physical slot. -/
 abbrev PeelRow (n : ℕ) (C : Type) := Fin n → Option (ArrayAnswer n C)
 
@@ -66,7 +59,7 @@ private def replayPeel (a : ArrayQuery n → ArrayAnswer n C) (v : Fin n) :
   | [], row => row
   | i :: is, row => replayPeel a v is (Function.update row i (some (a (.inr (v, i)))))
 
-theorem peelScan_budget_le (v : Fin n) (k : PeelRow n C →
+private theorem peelScan_budget_le (v : Fin n) (k : PeelRow n C →
     Prog (ArrayQuery n) (ArrayAnswer n C) O) (l : List (Fin n))
     (row : PeelRow n C) {b : ℕ} (hk : ∀ r, (k r).budget ≤ b) :
     (peelScan v k l row).budget ≤ l.length + b := by
@@ -117,7 +110,8 @@ theorem peelRowProg_budget_le (v : Fin n) {d b : ℕ} (hd : d ≤ n)
     (k : PeelRow n C → Prog (ArrayQuery n) (ArrayAnswer n C) O)
     (hk : ∀ r, (k r).budget ≤ b) : (peelRowProg v d k).budget ≤ d + b := by
   unfold peelRowProg
-  simpa only [length_peelIndices d hd] using peelScan_budget_le v k (peelIndices n d) (fun _ => none) hk
+  simpa only [length_peelIndices d hd] using
+    peelScan_budget_le v k (peelIndices n d) (fun _ => none) hk
 
 theorem peelRowProg_law [DecidableEq O] (a : ArrayQuery n → ArrayAnswer n C)
     (v : Fin n) (d : ℕ) (k : PeelRow n C → Prog (ArrayQuery n) (ArrayAnswer n C) O)
@@ -361,5 +355,110 @@ theorem peelDelta_actual_incidences (code : ℚ → C) (dec : C → ℚ)
     · exact hcopy _ h
     · simpa only [WGraph.nbrs, Finset.mem_filter, Finset.mem_univ, true_and,
         D.graph.symm b a] using hcopy _ h
+
+
+/-- All physical neighbors of every previously peeled vertex are in the bank. -/
+def RowsCovered (G : WGraph (Fin n)) (B : EdgeBank (Fin n)) (U : Finset (Fin n)) : Prop :=
+  ∀ v ∉ U, ∀ u ∈ G.nbrs v, (B.record s(v,u)).isSome
+
+/-- A valid physical oracle reaches a fully paid fixed point. Induction
+preserves the credit of the actual exact bank, not a predicted sketch outcome. -/
+theorem peelResult_valid (code : ℚ → C) (dec : C → ℚ)
+    {G : WGraph (Fin n)} {nb : NbrTable n} (hnb : IsNbrTable G nb)
+    (hdec : ∀ u w, 0 < G.w u w → dec (code (G.w u w)) = G.w u w)
+    (fuel cap D M : ℕ) (U : Finset (Fin n)) (B : EdgeBank (Fin n))
+    (hfuel : U.card ≤ fuel) (hcap : D + cap = 6 * M)
+    (hB : B.ExactFor G) (hrows : RowsCovered G B U)
+    (hcredit : PeelingCredit D (liveIncidences (bankIncidences B) Uᶜ).card M) :
+    ∃ (U' : Finset (Fin n)) (B' : EdgeBank (Fin n)) (cap' D' : ℕ),
+      peelResult (arrayRead code G nb) dec G.deg fuel cap U B = some (U', B', cap') ∧
+      U' ⊆ U ∧ BankExtends B' B ∧ B'.ExactFor G ∧ RowsCovered G B' U' ∧
+      (peelEligible G.deg U' B').Nonempty = False ∧
+      D' + cap' = 6 * M ∧
+      PeelingCredit D' (liveIncidences (bankIncidences B') U'ᶜ).card M := by
+  classical
+  induction fuel generalizing cap D U B with
+  | zero =>
+    have hu : U = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hfuel)
+    have he : ¬(peelEligible G.deg U B).Nonempty := by simp [peelEligible, hu]
+    exact ⟨U, B, cap, D, by simp [peelResult, he], Finset.Subset.rfl,
+      fun _ _ h => h, hB, hrows, propext ⟨he, False.elim⟩, hcap, hcredit⟩
+  | succ fuel ih =>
+    by_cases he : (peelEligible G.deg U B).Nonempty
+    · let v := (peelEligible G.deg U B).min' he
+      have hm : v ∈ peelEligible G.deg U B := Finset.min'_mem _ _
+      have hv : v ∈ U := (Finset.mem_filter.mp hm).1
+      have ht : 2 * G.deg v ≤ 3 * (B.graph.nbrs v).card := (Finset.mem_filter.mp hm).2
+      have hv' : v ∉ Uᶜ := by simpa using hv
+      have hrowCost : D + G.deg v ≤ 6 * M :=
+        peelingCredit_partial_row hcredit (known_bank_card_le_live B _ v hv') ht le_rfl
+      have hvCap : G.deg v ≤ cap := by omega
+      let delta := peelDelta dec v (actualPeelRow (arrayRead code G nb) v (G.deg v))
+      have hde : delta.ExactFor G := peelDelta_actual_exact code dec hnb hdec v
+      have hcard : (U.erase v).card ≤ fuel := by
+        rw [Finset.card_erase_of_mem hv]
+        omega
+      have hcap' : D + G.deg v + (cap - G.deg v) = 6 * M := by omega
+      have hr : (U.erase v)ᶜ = insert v Uᶜ := by
+        ext u
+        by_cases h : u = v <;> simp [h]
+      have hc' := bankPeelingCredit_merge_row G B delta Uᶜ v hv' hB hde
+        (peelDelta_actual_incidences code dec hnb hdec v) hcredit ht
+      have hrows' : RowsCovered G (mergeBank B delta) (U.erase v) := by
+        intro u hu w hw
+        by_cases huv : u = v
+        · subst u
+          exact mergeBank_covers_delta B delta _
+            (peelDelta_actual_contains code dec hnb hdec v w hw)
+        · have hu' : u ∉ U := fun hh => hu (Finset.mem_erase.mpr ⟨huv,hh⟩)
+          obtain ⟨val, hval⟩ := Option.isSome_iff_exists.mp (hrows u hu' w hw)
+          simp [(mergeBank_extends B delta) _ _ hval]
+      obtain ⟨U', B', cap', D', hh, hU, hExt, hE, hR, hF, hC, hCr⟩ :=
+        ih (cap - G.deg v) (D + G.deg v) (U.erase v) (mergeBank B delta)
+          hcard hcap' (mergeBank_exact G hB hde) hrows' (by rwa [hr])
+      refine ⟨U',B',cap',D',?_,hU.trans (Finset.erase_subset _ _),
+        fun e a h => hExt e a ((mergeBank_extends B delta) e a h),hE,hR,hF,hC,hCr⟩
+      rw [peelResult, dite_eq_left he]
+      change (if G.deg v ≤ cap then _ else none) = _
+      exact (ite_eq_left hvCap).trans hh
+    · exact ⟨U, B, cap, D, by simp [peelResult, he], Finset.Subset.rfl,
+        fun _ _ h => h, hB, hrows, propext ⟨he, False.elim⟩, hcap, hcredit⟩
+
+
+/-- The physically attained fixed point supplies the exact strict trigger
+hypothesis consumed by the minority certificate in a successful round. -/
+theorem peel_fixedPoint_strict {G : WGraph (Fin n)} {U : Finset (Fin n)}
+    {B : EdgeBank (Fin n)} (hB : B.ExactFor G) (hrows : RowsCovered G B U)
+    (hfixed : (peelEligible G.deg U B).Nonempty = False)
+    (old : Partition (Fin n)) (v : Fin n) (hv : (residualNeighbors G B old v).Nonempty) :
+    3 * (knownNeighbors G B v).card < 2 * G.deg v := by
+  classical
+  obtain ⟨u, hu⟩ := hv
+  obtain ⟨huG, huB, _⟩ := Finset.mem_filter.mp hu
+  have hvU : v ∈ U := by
+    by_contra hn
+    have hc := hrows v hn u huG
+    rw [Sym2.eq_swap] at hc
+    simp [huB] at hc
+  have hknown : knownNeighbors G B v = B.graph.nbrs v := by
+    ext x
+    rw [knownNeighbors, Finset.mem_filter]
+    simp only [WGraph.nbrs, Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [Sym2.eq_swap (a := x) (b := v)]
+    cases he : B.record s(v,x) with
+    | none =>
+      have hz : B.graph.w v x = 0 := by simp [EdgeBank.graph, he]
+      simp [hz]
+    | some a =>
+      have hh := hB _ _ he
+      rw [WGraph.wPair_mk] at hh
+      have hw : B.graph.w v x = a := by simp [EdgeBank.graph, he]
+      simp [hh, hw]
+  rw [hknown]
+  apply Nat.lt_of_not_ge
+  intro ht
+  have hne : (peelEligible G.deg U B).Nonempty :=
+    ⟨v, Finset.mem_filter.mpr ⟨hvU, ht⟩⟩
+  rwa [hfixed] at hne
 
 end QuantumQueryProblems.MinimumSTCut.Upper

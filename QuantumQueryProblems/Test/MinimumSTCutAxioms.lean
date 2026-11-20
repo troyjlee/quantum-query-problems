@@ -50,7 +50,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.BandCoverage,
     QuantumQueryProblems.MinimumSTCut.Upper.PhysicalMarks,
     QuantumQueryProblems.MinimumSTCut.Upper.BankUpdate,
-    QuantumQueryProblems.MinimumSTCut.Upper.PhysicalEnergy]
+    QuantumQueryProblems.MinimumSTCut.Upper.PhysicalEnergy,
+    QuantumQueryProblems.MinimumSTCut.Upper.IncidenceLedger,
+    QuantumQueryProblems.MinimumSTCut.Upper.PeelTranscript]
   pins [
     QuantumQueryProblems.MinimumSTCut.stMinCut,
     QuantumQueryProblems.MinimumSTCut.exists_isMinSTShore,
@@ -126,4 +128,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.mergeBank_exact,
     QuantumQueryProblems.MinimumSTCut.Upper.coveredBefore_merge_buckets,
     QuantumQueryProblems.MinimumSTCut.Upper.paddedSlotEnergy_eq_keptBucketEdges,
-    QuantumQueryProblems.MinimumSTCut.Upper.physicalLayerData_good]
+    QuantumQueryProblems.MinimumSTCut.Upper.physicalLayerData_good,
+    QuantumQueryProblems.MinimumSTCut.Upper.peelClosure_budget_le,
+    QuantumQueryProblems.MinimumSTCut.Upper.peelClosure_law,
+    QuantumQueryProblems.MinimumSTCut.Upper.peelDelta_actual_incidences,
+    QuantumQueryProblems.MinimumSTCut.Upper.peelResult_valid,
+    QuantumQueryProblems.MinimumSTCut.Upper.peel_fixedPoint_strict]
