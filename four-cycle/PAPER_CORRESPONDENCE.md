@@ -3,12 +3,13 @@
 This document maps the `FourCycle` library target to *A superlinear quantum query lower bound for
 four-cycle detection* (draft of 19 November 2026, abbreviated [4C]). The target is Theorem 1, an
 `Ω(N^{19/18})` decision lower bound for adjacency queries. The formalization is in progress; the
-plan is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). So far it covers milestone 1, the
-rectangle combinatorics of §2 and of Lemma `lem:sums` (Rectangle multiplicities); the negative
-law `μ` of §2; and milestone 3, the resampling estimates of §3 (the degree tail, Lemma
-`lem:interact` and the estimates (block), (move) and (order)). Unqualified Lean names are in the
-namespace `QuantumQueryProblems.FourCycle`. Milestone 6, the vertex-mask reduction of the proof of
-Theorem 1 (a promised decider gives a finder at constant query cost), is also done.
+plan is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). Milestones 1, 2, 3 and 6 are done:
+the rectangle combinatorics of §2 and of Lemma `lem:sums` (milestone 1); the negative and planted
+laws, Lemma `lem:plant` and the local comparison map of Lemma `lem:local` (milestone 2); the
+resampling estimates of §3, that is the degree tail, Lemma `lem:interact` and the estimates
+(block), (move) and (order) (milestone 3); and the vertex-mask reduction of the proof of Theorem
+1, a promised decider gives a finder at constant query cost (milestone 6). Milestones 4, 5 and 7
+remain. Unqualified Lean names are in the namespace `QuantumQueryProblems.FourCycle`.
 
 ## The model
 
@@ -59,6 +60,13 @@ Theorem 1 (a promised decider gives a finder at constant query cost), is also do
 | Lemma `lem:sums`, table: `𝓑_u`, edge in row `u`, `(n-1)(n-2)` copies | `card_oneEndRow_mem_row` (`(a-1)(b-2)`), `card_oneEndRow_mem_row_fin`; for `𝓑_v`: `card_oneEndCol_mem_col` | As in the paper |
 | Lemma `lem:sums`, table: `𝓑_u`, edge in row `a ≠ u`, `n-2` copies | `card_oneEndRow_mem_other` (`b-2`), `card_oneEndRow_mem_other_fin`; for `𝓑_v`: `card_oneEndCol_mem_other` | As in the paper |
 | §2, the negative law `μ`, "`ν` conditioned on avoiding every rectangle" | `Density`, `prior`, `negDist`, `negCB`, `rectSets`, `avoids_negCB_iff` (allowed = no four-cycle in `bipGraph x`) | As in the paper |
+| §2, `G_C`, the positive law `μ_C` ("outside coordinates conditioned on `G_C`, then fill `C`"), uniform labels | `setC` (the input `(z, U)`), `UniqueRect`, `PlantOK` (`G_C`), `uniqueRect_iff`, `probOf_uniqueRect_pos` (all-zero outside coordinates lie in `G_C`), `posDist`, `mass_pos_posDist_iff`, `posMix`, `mass_pos_negDist_iff` | As in the paper (`μ_C` is `ν` conditioned on `C` being the unique rectangle, which is the same law) |
+| Lemma `lem:plant`: `μ(G_C) ≥ 1 − 4(n−1)²p³ − 4(n−1)p²` | `one_sub_le_probOf_plantOK` | As in the paper (the proof uses the exact counts `4(n−2)²`, `4(n−2)` and domination, `CondBern.probOf_le_prior`) |
+| Proof of Lemma `lem:local`: `Z`, `Z_C`, `μ(G_C) = (1−p⁴)Z_C/Z`, `r_C = Z/((1−p)⁴Z_C) = (1−p⁴)/((1−p)⁴μ(G_C)) = O(1)` | `Z`, `ZC`, `rC`, `Z_eq`, `Z_pos`, `ZC_pos`, `rC_pos`, `probOf_uniqueRect_eq`, `posDist_mass`, `probOf_plantOK_eq`, `rC_eq`, `rC_le` (`r_C ≤ 17` when `np ≥ 1` and `1000n²p³ ≤ 1`) | Explicit constant |
+| "These five inputs are negative"; the positive weight of `z` is `r_C` times the negative weight of `(z, ∅)` | `mass_pos_negDist_setC`, `posDist_mass_eq` | As in the paper |
+| §2, `T_C f = f₀ + ∑_{i∈C}(f_i − f₀)`, constant-preserving | `fZero`, `fOne`, `fiveMap`, `wvec_fiveMap_mul`, `fiveMap_mul_eq`, `fiveMap_mulVec_ket` | As in the paper |
+| Lemma `lem:local`, (local): `E‖f₀‖² ≤ r_C‖f‖²`, `E‖f_i − f₀‖² ≤ r_C‖D_i f‖²/p`, `‖T_C f‖² ≲ ‖f‖² + p⁻¹∑_{i∈C}‖D_i f‖²`, `‖T_C‖² ≲ p⁻¹` | `jNormSq_fZero_le`, `jNormSq_fOne_sub_fZero_le`, `jNormSq_fiveMap_mul_le` (constant `5r_C`), `jNormSq_fiveMap_mul_le_div` (`25r_C/p`) | Explicit constants |
+| Lemma `lem:local`, (localphase), and "for `e ∉ C` the local query discrepancy vanishes" | `phaseComm_fiveMap_mul_of_mem` (`−2∑_{i∈C∖{e}}(f_i − f₀)`), `jNormSq_phaseComm_fiveMap_mul_le` (`12r_C/p`), `phaseComm_fiveMap_of_not_mem` | Explicit constants |
 | §3, "two distinct edges `i, j` interact" ([CGZ, (4.16)]) | the library's `CondBern.Interact` for `negCB n q`; `interact_negCB_iff` | As in the paper (the library's predicate also allows `i = j`; every count below is over `j ≠ i`) |
 | §3, `D = ⌈4np⌉`, `b ≤ 2n exp(−Ω(np))` | `dThr`, `cTail` (`c₀ = 4 log 4 − 3`), `one_le_cTail`, `prior_probOf_degIn_ge`, `negDist_probOf_maxDegIn_gt` (`b ≤ 2n exp(−c₀ np)`) | Explicit constant |
 | Lemma `lem:interact`, first part: `≤ 3D²` interacting edges under `max_w deg_x(w) ≤ D` | `card_interact_le` | As in the paper |
