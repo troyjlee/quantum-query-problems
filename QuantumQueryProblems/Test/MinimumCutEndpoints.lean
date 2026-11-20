@@ -988,16 +988,15 @@ example (ends : ι → Sym2 V) {L : List ι} (hL : L.Nodup) (k : ℕ) {T A : Fin
     {x : ι} (hxT : x ∈ T) (hx : x ∉ canonOn ends L k T) : x ∉ canonOn ends L k A :=
   notMem_canonOn_of_subset ends hL k hTA hxT hx
 
-/-- **Deletion**: `B(A) ⊆ A' ⊆ A` implies `B(A') = B(A)`. -/
-example (ends : ι → Sym2 V) {L : List ι} (hL : L.Nodup) (k : ℕ) {A A' : Finset ι}
+/-- **Deletion**: `B(A) ⊆ A' ⊆ A` implies `B(A') = B(A)`, for every list `L`. -/
+example (ends : ι → Sym2 V) {L : List ι} (k : ℕ) {A A' : Finset ι}
     (h₁ : canonOn ends L k A ⊆ A') (h₂ : A' ⊆ A) : canonOn ends L k A' = canonOn ends L k A :=
-  canonOn_eq_of_subset ends hL k h₁ h₂
+  canonOn_eq_of_subset ends k h₁ h₂
 
-/-- **The filter identity**: `B(B(T) ∪ {e}) = B(T ∪ {e})` for `e ∉ T`. -/
-example (ends : ι → Sym2 V) {L : List ι} (hL : L.Nodup) (k : ℕ) {T : Finset ι} {e : ι}
-    (he : e ∉ T) :
+/-- **The filter identity**: `B(B(T) ∪ {e}) = B(T ∪ {e})`, for every `e` (the note: `e ∉ T`). -/
+example (ends : ι → Sym2 V) {L : List ι} (hL : L.Nodup) (k : ℕ) {T : Finset ι} {e : ι} :
     canonOn ends L k (insert e (canonOn ends L k T)) = canonOn ends L k (insert e T) :=
-  canonOn_insert ends hL k he
+  canonOn_insert ends hL k
 
 /-- **Exact recovery** from `B(T)` and the marked slots of `A \ T`. -/
 example (ends : ι → Sym2 V) {L : List ι} (hL : L.Nodup) (k : ℕ) {T A : Finset ι} (hTA : T ⊆ A) :

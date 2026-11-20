@@ -199,9 +199,9 @@ private lemma coinProb_eq' {κ : Type} [Fintype κ] [DecidableEq κ] (p : (κ �
   push_cast
   congr
 
-private lemma canon_insert (a : ι → σ) {T : Finset ι} {e : ι} (he : e ∉ T) :
+private lemma canon_insert (a : ι → σ) {T : Finset ι} {e : ι} :
     canon en wt k a (insert e (canon en wt k a T)) = canon en wt k a (insert e T) :=
-  canonOn_insert _ (prio_nodup wt a) k he
+  canonOn_insert _ (prio_nodup wt a) k
 
 private lemma coinAt_update {b : ℕ} (c : Fin b × ι → Bool) {ℓ : ℕ} (hℓ : ℓ < b) (e : ι)
     (v : Bool) (m : ℕ) (i : ι) :
@@ -268,11 +268,8 @@ private lemma sum_card_marks_le (a : ι → σ) {b : ℕ} {ℓ : ℕ} (hℓ : �
           rw [sum_filter]
           refine sum_congr rfl fun c _ => ?_
           by_cases hc : c x = false
-          · have heT : e ∉ lvl c (ℓ + 1) := by
-              rw [mem_lvl_succ, hcx]
-              simp [hc]
-            simp only [marks, mem_filter, hcx, hc, true_and, canon_insert en wt k a heT,
-              ↓reduceIte]
+          · simp only [marks, mem_filter, hcx, hc, true_and,
+              canon_insert en wt k a (T := lvl c (ℓ + 1)) (e := e), ↓reduceIte]
           · simp [marks, mem_filter, hcx, hc]
       _ = ∑ c ∈ univ.filter (fun c : Fin b × ι → Bool => c x = true),
             if e ∈ lvl c ℓ ∧ e ∈ canon en wt k a (lvl c (ℓ + 1)) then 1 else 0 := by

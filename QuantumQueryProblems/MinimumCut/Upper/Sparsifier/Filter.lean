@@ -294,11 +294,9 @@ theorem notMem_canonOn_of_subset {L : List ι} (hL : L.Nodup) (k : ℕ) {T A : F
   · intro h
     exact hxL (List.mem_filter.1 (List.mem_toFinset.1 (packing_subset_list ends _ k h))).1
 
--- The hypothesis `L.Nodup` is not needed here; it is kept for uniformity with the other lemmas.
-set_option linter.unusedVariables false in
 /-- **Deleting slots outside the packing preserves it**: `B(A) ⊆ A' ⊆ A` implies
-`B(A') = B(A)`. (This holds for every list `L`.) -/
-theorem canonOn_eq_of_subset {L : List ι} (hL : L.Nodup) (k : ℕ) {A A' : Finset ι}
+`B(A') = B(A)`, for every list `L`. -/
+theorem canonOn_eq_of_subset {L : List ι} (k : ℕ) {A A' : Finset ι}
     (h₁ : canonOn ends L k A ⊆ A') (h₂ : A' ⊆ A) : canonOn ends L k A' = canonOn ends L k A := by
   unfold canonOn at h₁ ⊢
   rw [filter_filter_mem h₂]
@@ -329,13 +327,11 @@ theorem canonOn_eq_of_subset {L : List ι} (hL : L.Nodup) (k : ℕ) {A A' : Fins
   rw [key j hj'.le]
   exact kruskal_filter_eq ends _ _ (hrej j hj')
 
--- The hypothesis `e ∉ T` of the note is not needed here; it is kept as in the note.
-set_option linter.unusedVariables false in
-/-- **The filter identity** [the note, (`eq:filter`)]: for `e ∉ T`,
-`B(B(T) ∪ {e}) = B(T ∪ {e})`. (The identity holds for every `e`.) -/
-theorem canonOn_insert {L : List ι} (hL : L.Nodup) (k : ℕ) {T : Finset ι} {e : ι} (he : e ∉ T) :
+/-- **The filter identity** [the note, (`eq:filter`)]: `B(B(T) ∪ {e}) = B(T ∪ {e})`. The note
+states it for `e ∉ T`; it holds for every `e`. -/
+theorem canonOn_insert {L : List ι} (hL : L.Nodup) (k : ℕ) {T : Finset ι} {e : ι} :
     canonOn ends L k (insert e (canonOn ends L k T)) = canonOn ends L k (insert e T) := by
-  refine canonOn_eq_of_subset ends hL k (fun x hx => ?_)
+  refine canonOn_eq_of_subset ends k (fun x hx => ?_)
     (insert_subset_insert e (canonOn_subset ends L k T))
   rcases eq_or_ne x e with rfl | hxe
   · exact mem_insert_self _ _
@@ -350,7 +346,7 @@ theorem canonOn_recover {L : List ι} (hL : L.Nodup) (k : ℕ) {T A : Finset ι}
     canonOn ends L k (canonOn ends L k T ∪
         (A \ T).filter fun e => e ∈ canonOn ends L k (insert e (canonOn ends L k T))) =
       canonOn ends L k A := by
-  refine canonOn_eq_of_subset ends hL k (fun x hx => ?_)
+  refine canonOn_eq_of_subset ends k (fun x hx => ?_)
     (union_subset ((canonOn_subset ends L k T).trans hTA) ((filter_subset _ _).trans sdiff_subset))
   have hxA := canonOn_subset ends L k A hx
   by_cases hxT : x ∈ T
@@ -358,7 +354,7 @@ theorem canonOn_recover {L : List ι} (hL : L.Nodup) (k : ℕ) {T A : Finset ι}
     by_contra hxD
     exact notMem_canonOn_of_subset ends hL k hTA hxT hxD hx
   · refine mem_union_right _ (mem_filter.2 ⟨mem_sdiff.2 ⟨hxA, hxT⟩, ?_⟩)
-    rw [canonOn_insert ends hL k hxT]
+    rw [canonOn_insert ends hL k]
     by_contra hxB
     exact notMem_canonOn_of_subset ends hL k (insert_subset hxA hTA) (mem_insert_self x T) hxB hx
 
