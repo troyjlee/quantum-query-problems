@@ -1,10 +1,14 @@
 # k-distinctness upper bound formalization plan
 
-Prepared 2026-11-19. Status: KU0 statements written 2026-11-20 (17 `sorry`s, see
-[KU0](#ku0-statements-for-review)), not yet reviewed; nothing is proved. Revised 2026-11-20 after a Codex review (verdict REVISE: one blocker, six major and
-three minor findings, all checked and incorporated). The review is kept locally (not committed,
-like the other audits) in `audits/AUDIT-KD-UPPER-PLAN-2026-11-20.md` of the main worktree.
-Approved 2026-11-20 with the total function (KU5) in scope; KU0 is next.
+Prepared 2026-11-19. Revised 2026-11-20 after a Codex review (verdict REVISE: one blocker, six
+major and three minor findings, all checked and incorporated). The review is kept locally (not
+committed, like the other audits) in `audits/AUDIT-KD-UPPER-PLAN-2026-11-20.md` of the main
+worktree. Approved 2026-11-20 with the total function (KU5) in scope.
+
+Status 2026-11-20: KU0 statements written and reviewed (17 `sorry`s, see
+[KU0](#ku0-statements-for-review)); KU1 merged in the library (PR #11); KU2 proved
+(`Upper.feasible` and the five promise lemmas, see [KU2](#ku2-the-construction-and-its-feasibility)).
+11 `sorry`s remain (`Labels.card_level` and the endpoints of KU3–KU5); KU3 is next.
 
 Formalize the query upper bound of Aleksandrs Belovs, *Learning-graph-based quantum algorithm for
 k-distinctness* [Bel12]: for every fixed `k ≥ 2`, k-distinctness on `n` elements has bounded-error
@@ -383,7 +387,7 @@ amplitudes, weights, parameters) and the endpoint statements of
 [Required theorem contracts](#required-theorem-contracts), with `sorry` proofs and the decisions
 below settled. Restate the endpoints in `Test/KDistinctnessEndpoints.lean`.
 
-**Written 2026-11-20** (awaiting review), in `KDistinctness/Upper/` and `KDistinctness/Tight.lean`:
+**Written 2026-11-20** (reviewed the same day, see below), in `KDistinctness/Upper/` and `KDistinctness/Tight.lean`:
 
 - `Promise.lean`: `KBounded` (stated through indices, so decidable over any alphabet),
   `KEqualSet` (`= IsKEqual` over `Z_q`), restriction, negatives and `IsUniqueKEqual` inputs are
@@ -476,12 +480,13 @@ the negative input). The proof follows (F1)–(F7):
   `exists_fault_iff` translates "a fault in a part reading from the new key label" into
   `D_{l+1} ⊄ I`), `I ≠ ∅` by counting copies of `x_{a_1}` in `y` (`goodIdx_nonempty`), and (F7)
   Lemma 9 by downward induction (`block_sum`, `stageII_block`).
-- `Upper/PerVertex.lean`: (F4) and (F5), the arcs taken from one consistent `R` contribute `q`
+- `Upper/PerVertex.lean`: (F4) and (F5), the arcs in the group of one consistent `R` contribute `q`
   (`stageI_add_stageII`).
 - `Upper/Normalization.lean`: the number of consistent `R` is `1/q` (relabelling by a permutation
   taking `M(x)` to `{0, …, k − 1}`; positive for `r + k ≤ n`).
-- `Upper/Feasibility.lean`: (F1) each arc with a nonzero amplitude for `x` is taken from exactly
-  one consistent `R` (`Owns`), the products of amplitudes (`stI_prod`, `stII_prod`), assembly.
+- `Upper/Feasibility.lean`: (F1) the arcs grouped by base vertex (`Owns`): no arc is in the groups
+  of two consistent `R`, and an arc in none has zero amplitude for `x`; the products of amplitudes
+  (`stI_prod`, `stII_prod`), assembly.
 The five promise lemmas of `Promise.lean` are proved in the same loop.
 
 ### KU3 Complexity, parameters and the promise dual

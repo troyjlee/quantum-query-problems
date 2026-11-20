@@ -31,9 +31,10 @@ fault lemma (F6) and the inclusion–exclusion of Lemma 9 (F7).
 The proof here assembles them: `Shown.lean` ((F2), (F3)), `Certificate.lean` (the certificate
 sequence and the inserted vertices), `Lemma9.lean` ((F6), (F7)), `PerVertex.lean` ((F4), (F5):
 each consistent `R` contributes `q`), `Normalization.lean` (there are `1/q` consistent `R`). Below,
-`sum_arc` splits the arc sum by constructor, `Owns R e` says that `e` is an arc taken from `R`
-(each arc with a nonzero amplitude for `x` is taken from exactly one consistent `R`: (F1)), and
-`stI_prod`, `stII_prod` evaluate the products of amplitudes.
+`sum_arc` splits the arc sum by constructor, `Owns R e` groups the arcs by base vertex (`e` starts
+at `R`, or at `R` with certificate elements inserted), and `stI_prod`, `stII_prod` evaluate the
+products of amplitudes. (F1) is used as: no arc lies in the groups of two consistent `R`, and an
+arc in no such group has zero amplitude for `x`.
 -/
 
 namespace QuantumQueryProblems.KDistinctness.Upper
@@ -148,8 +149,10 @@ theorem sum_arc (g : Arc n k → ℝ) :
   simp only [Fintype.sum_prod_type]
   rfl
 
-/-- `e` is an arc taken from `R` by the positive input `x`: a stage-I arc of `R`, or a stage-II
-arc from `R[D_1←a_1, …, D_{s−1}←a_{s−1}]`. -/
+/-- `e` is in the group of `R`: a stage-I arc starting at `R`, or a stage-II arc starting at
+`R[D_1←a_1, …, D_{s−1}←a_{s−1}]` (the `a_i` from the certificate of `x`). This groups arcs by
+their base vertex only; it does not say that `x` gives `e` a nonzero amplitude, which also
+depends on the loaded element (and, in stage II, on the D-tuple). -/
 def Owns (k : ℕ) (x : Fin n → σ) (R : LSet n k) : Arc n k → Prop
   | .stI R' _ => R' = R
   | .stII s Dt S _ => S = insertCert k x Dt (s.val - 1) R
@@ -179,7 +182,7 @@ theorem feasible (hk : 2 ≤ k) (r : ℕ → ℕ) (hr : totalSize k r + k ≤ n)
   set C := univ.filter (Consistent k r x) with hC
   have hRa : ∀ R, Consistent k r x R → ∀ i, 1 ≤ i → i ≤ k → R (a i) = none :=
     fun R hR i h1 h2 => hR.2 _ ((hcx _).mpr ((hxv _).mpr ⟨i, h1, h2, rfl⟩))
-  -- (F1) Each arc is taken from at most one consistent `R` …
+  -- (F1) Each arc is in the group of at most one consistent `R` …
   have huniq : ∀ e, ∀ R₁ ∈ C, ∀ R₂ ∈ C, Owns k x R₁ e → Owns k x R₂ e → R₁ = R₂ := by
     intro e R₁ h₁ R₂ h₂ o₁ o₂
     cases e with
@@ -196,7 +199,7 @@ theorem feasible (hk : 2 ≤ k) (r : ℕ → ℕ) (hr : totalSize k r + k ≤ n)
         have := congrFun ((o₁ : S = _).symm.trans (o₂ : S = _)) t
         rwa [insertCert_apply_of_ne ha hm (fun i h1 h2 => hA i h1 (by omega)),
           insertCert_apply_of_ne ha hm (fun i h1 h2 => hA i h1 (by omega))] at this
-  -- … and an arc taken from none has zero amplitude for `x`.
+  -- … and an arc in no such group has zero amplitude for `x`.
   have hzero : ∀ e, (¬ ∃ R ∈ C, Owns k x R e) → term k r w x y e = 0 := by
     intro e hno
     have hamp : ∀ c, amp k r w x e c = 0 := by
@@ -224,7 +227,7 @@ theorem feasible (hk : 2 ≤ k) (r : ℕ → ℕ) (hr : totalSize k r + k ≤ n)
         (fun h => absurd hR₀ h), ite_eq_left ho]
     · rw [hzero e hex]
       exact (sum_eq_zero fun R _ => by split_ifs <;> rfl).symm
-  -- The arcs taken from one consistent `R` contribute `q (stageI + stageII) = q`.
+  -- The arcs in the group of one consistent `R` contribute `q (stageI + stageII) = q`.
   have hB : ∀ R ∈ C, (∑ e, if Owns k x R e then term k r w x y e else 0)
       = qNorm n k r * (stageI x y R + stageII x y a R) := by
     intro R hRC
