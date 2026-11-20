@@ -260,6 +260,12 @@ mask sector. -/
 abbrev FinderWS (n : ℕ) (W : Type) [Fintype W] [DecidableEq W] : Type :=
   Σ _ : Mask n, PowWork (Fin n × Fin n) Bool (BankWS n W) 168
 
+/-- Decidable equality on the finder's workspace, found once with `W` abstract. When `W` is a
+concrete nested type (for example the workspace of a converted read-all decider), the default
+instance search can otherwise run out of budget on `DecidableEq (FinderWS n W)`, which
+`(maskedFinder A t).prob` needs. -/
+instance instDecidableEqFinderWS : DecidableEq (FinderWS n W) := inferInstance
+
 /-- **The finder's schedule**: coherent selection of the signed routines over the masks, then the
 Walsh transform of the mask register. `672t` queries. -/
 noncomputable def finderRoutine (A : QAlg (Fin n × Fin n) Bool Bool W) (t : ℕ) :
