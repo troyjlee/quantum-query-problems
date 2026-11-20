@@ -7,7 +7,8 @@ plan is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md). So far it covers miles
 rectangle combinatorics of §2 and of Lemma `lem:sums` (Rectangle multiplicities); the negative
 law `μ` of §2; and milestone 3, the resampling estimates of §3 (the degree tail, Lemma
 `lem:interact` and the estimates (block), (move) and (order)). Unqualified Lean names are in the
-namespace `QuantumQueryProblems.FourCycle`.
+namespace `QuantumQueryProblems.FourCycle`. Milestone 6, the vertex-mask reduction of the proof of
+Theorem 1 (a promised decider gives a finder at constant query cost), is also done.
 
 ## The model
 
@@ -31,6 +32,13 @@ namespace `QuantumQueryProblems.FourCycle`.
   `B_w`, `degIn x w` is `deg_x(w)`, `maxDegIn x` is `max_w deg_x(w)`, and `dThr n q = ⌈4np⌉` is
   `D`. The paper's `b = Pr_μ[max_w deg_x(w) > D]` enters the estimates as any upper bound `b` on
   that probability.
+- The decision problem on the square instance: `presentRects x` are the rectangles present in
+  `x` (as many as the four-cycles of `bipGraph x`, `card_presentRects`), `hasRect x` is the
+  answer (`hasRect_eq_true_iff`: `bipGraph x` has a four-cycle), and `Promised n` is the subtype
+  of inputs with at most one rectangle. A decider is an XOR-oracle algorithm `A` with
+  `XorComputesWithErrorOn A t (·.1) (hasRect ·.1) (1/3)` on `Promised n`. The finder built from it
+  is a value-oracle algorithm (`QAlg` with the library's value oracle), as `theorem_4_1_std`
+  expects.
 
 ## The correspondence
 
@@ -62,6 +70,17 @@ namespace `QuantumQueryProblems.FourCycle`.
 | §3, "for large `n`": `D ≤ 5np`, `pD² ≤ 1/10`, `d ≤ 4n`, `pd < 2/5` | `dThr_le` (`D ≤ 5np`), `p_mul_dThr_sq_le` (`pD² ≤ 1/10`), `six_mul_dThr_sq_le` (`d = 6D² ≤ 4n`), `six_mul_p_mul_dThr_sq_le` (`pd = 6pD² ≤ 2/5`, the non-strict form that `CondBern.lemma_4_6` requires), under `np ≥ 1` and `1000 n²p³ ≤ 1` | Explicit hypotheses (the paper's `p` gives `n²p³ = 10⁻⁶`; `np ≥ 1` for `n ≥ 10⁶`) |
 | (block): `∑_{j∈B_w} ⟨Dⱼf, F_wDⱼf⟩ ≤ 3R‖f‖² + nb‖f‖∞²` | `starAvg_block` (via `CondBern.lemma_4_5`) | As in the paper |
 | (move): `‖DᵢF_Cf‖² ≤ 4‖F_CDᵢf‖² + (p/R)‖f‖² + O(n²b)‖f‖∞²` | `rectAvg_move` (via `CondBern.lemma_4_6`), with the coefficient `64p²(4n)²b/R²` written out | Explicit constant |
+| Proof of Theorem 1, the promise and the answer | `presentRects`, `card_presentRects`, `hasRect`, `hasRect_eq_true_iff`, `Promised` | As in the paper |
+| Proof of Theorem 1, a mask `s ∈ {0,1}^{2n}` keeps the edges with both endpoints selected, "leaving other vertices isolated" | `Mask`, `maskIn`, `maskIdx`, `padRead_maskIdx`, `present_maskIn_iff` | As in the paper |
+| "Every masked graph satisfies the promise. Its answer is `a_W(s) = ∏_{w∈W} s_w`" | `card_presentRects_maskIn_le`, `hasRect_maskIn` | As in the paper |
+| "A query to the masked graph uses at most two original queries, coherently in `s`" | `maskDecider` (`QAlg.restrictIdx` along `maskIdx s`: an exact `t`-query XOR simulation with erased edges as known zeros; then `QAlg.simToStd`: two value queries per XOR query), `maskRoutine`, `maskDecider_init`, `maskDecider_readout` (all masks share the initial vector and the readout) | Change of proof (index restriction instead of computing and uncomputing the masked bit; the same two queries per query) |
+| "Amplify the decider to error `η = 2^{-14}` using a constant number of repetitions … apply a sign for acceptance, and uncompute" | `signedRoutine` (168 copies by `powRoutine`, `maj_twelve_le` at `14`, `signMat` of the majority bit, `QRoutine.conjFixed`), `signedRoutine_len` (`2 · 168 · 2t = 672t`) | Explicit constant (168 copies) |
+| "For each mask the resulting state is within `2√η` … of the ideal phase `(−1)^{a_W(s)}` on clean ancillas" | `qNormSq_signedRun_sub_le` (squared distance `≤ 4 · 2^{-14}`) | As in the paper |
+| "The same error bound holds on a uniform superposition because different masks remain orthogonal" | `QRoutine.sig` (one invocation costs the common length `672t`), `finderInit`, `finderRoutine` | As in the paper |
+| "Apply a Hadamard transform to the mask" | `walshSign`, `sum_walshSign_mul`, `walsh`, `walsh_mem_unitaryGroup`, `maskWalsh`, `maskWalsh_mem_unitaryGroup`, `maskWalsh_mulVec_sum` | As in the paper (character orthogonality proved directly rather than through `ZqFourier`) |
+| "The ideal amplitude at the indicator of `W` is … `= −1/8`" | `walshCoeff_rectMask` | As in the paper |
+| "The bipartition determines the four edges from `W`" | `rectMask`, `decode`, `decode_rectMask`, `finderReadout` | As in the paper |
+| "Measurement therefore returns `W` with probability at least `(1/8 − 2√η)² > 1/100`"; "this search algorithm uses `O(q)` queries" | `maskedFinder`, `maskedFinder_prob` (`≥ 49/4096` after `672t` value queries, on every input whose only rectangle is `C`), `maskedFinder_successProbOn` (the witness relation, on every input with exactly one rectangle) | Explicit constants |
 
 The "number of stars" column of the table (`2`, `n-1`, `1`, `n-1`) is not stated separately: it
 is the number of choices of the shared endpoint or of the other row, and enters only when the

@@ -3,6 +3,8 @@ import QuantumQueryProblems.FourCycle.Lower.Rectangles
 import QuantumQueryProblems.FourCycle.Lower.Distributions
 import QuantumQueryProblems.FourCycle.Lower.Interactions
 import QuantumQueryProblems.FourCycle.Lower.StarAverages
+import QuantumQueryProblems.FourCycle.Lower.Masks
+import QuantumQueryProblems.FourCycle.Lower.MaskedFinder
 
 /-!
 # Four-cycle detection
@@ -19,5 +21,8 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   (`QuantumQueryProblems.FourCycle.Lower.Distributions`, the part of milestone 2 that milestone 3
   needs); and milestone 3, the degree tail, the interaction counts and the star estimates (block)
   and (move) (`QuantumQueryProblems.FourCycle.Lower.Interactions`,
-  `QuantumQueryProblems.FourCycle.Lower.StarAverages`).
+  `QuantumQueryProblems.FourCycle.Lower.StarAverages`); and milestone 6, a finder with `672t`
+  value queries and success at least `49/4096` built from any promised `t`-query decider
+  (`QuantumQueryProblems.FourCycle.Lower.Masks`,
+  `QuantumQueryProblems.FourCycle.Lower.MaskedFinder`).
 -/
