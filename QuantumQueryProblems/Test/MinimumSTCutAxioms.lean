@@ -132,6 +132,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumSTCut.Upper.coveredBefore_merge_buckets,
     QuantumQueryProblems.MinimumSTCut.Upper.paddedSlotEnergy_eq_keptBucketEdges,
     QuantumQueryProblems.MinimumSTCut.Upper.physicalLayerData_good,
+    QuantumQueryProblems.MinimumSTCut.Upper.bankPeelingCredit_merge_acquisition,
     QuantumQueryProblems.MinimumSTCut.Upper.peelClosure_budget_le,
     QuantumQueryProblems.MinimumSTCut.Upper.peelClosure_law,
     QuantumQueryProblems.MinimumSTCut.Upper.peelDelta_actual_incidences,

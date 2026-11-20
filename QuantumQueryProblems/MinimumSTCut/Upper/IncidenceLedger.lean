@@ -2,6 +2,7 @@ import QuantumQueryProblems.MinimumSTCut.Upper.BankUpdate
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Fintype.Prod
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import QuantumQueryProblems.MinimumSTCut.Upper.PeelingCredit
 
 set_option linter.style.header false
@@ -174,6 +175,46 @@ theorem bankPeelingCredit_merge_row (G : WGraph V) (B delta : EdgeBank V)
       (liveIncidences (bankIncidences (mergeBank B delta)) (insert v R)).card M := by
   rw [bankIncidences_merge_exact G B delta hB hD, hrow]
   exact peelingCredit_peel h heligible (liveIncidences_bank_peel B G R v hv hB)
+
+/-- An exact rational bank counts every positive unordered edge twice. -/
+theorem bankIncidences_card (B : EdgeBank V) :
+    (bankIncidences B).card = 2 * B.graph.edges.card := by
+  let L : SimpleGraph V :=
+    { Adj := fun u v => 0 < B.graph.w u v
+      symm := ⟨fun u v h => by simpa only [B.graph.symm u v] using h⟩
+      loopless := ⟨fun v h => by simp [B.graph.loopless v] at h⟩ }
+  let _ : DecidableRel L.Adj := fun u v => inferInstanceAs (Decidable (0 < B.graph.w u v))
+  let E : (bankIncidences B) ≃ L.Dart :=
+    { toFun := fun p => ⟨p.val, (mem_filter.mp p.prop).2⟩
+      invFun := fun a => ⟨a.toProd, mem_filter.mpr ⟨mem_univ _, a.adj⟩⟩
+      left_inv := fun _ => rfl
+      right_inv := fun a => SimpleGraph.Dart.ext _ _ rfl }
+  have he : L.edgeFinset = B.graph.edges := by
+    ext e
+    induction e using Sym2.ind with
+    | _ u v => simp [L, WGraph.edges]
+  rw [← he, ← SimpleGraph.dart_card_eq_twice_card_edges, ← Fintype.card_coe]
+  exact Fintype.card_congr E
+
+/-- Exact acquisition cannot introduce more than two live incidences per
+validated undirected record, even on an incomplete enumeration outcome. -/
+theorem liveIncidences_merge_bank_le (G : WGraph V) (B delta : EdgeBank V)
+    (R : Finset V) (hB : B.ExactFor G) (hD : delta.ExactFor G) :
+    (liveIncidences (bankIncidences (mergeBank B delta)) R).card ≤
+      (liveIncidences (bankIncidences B) R).card + 2 * delta.graph.edges.card := by
+  rw [bankIncidences_merge_exact G B delta hB hD, liveIncidences, filter_union]
+  refine (card_union_le _ _).trans (Nat.add_le_add_left ?_ _)
+  rw [← bankIncidences_card]
+  exact card_filter_le _ _
+
+/-- Charge the public worst-case cap (which may exceed the acquired count). -/
+theorem bankPeelingCredit_merge_acquisition (G : WGraph V) (B delta : EdgeBank V)
+    (R : Finset V) (hB : B.ExactFor G) (hD : delta.ExactFor G)
+    {D M cap : ℕ} (hc : delta.graph.edges.card ≤ cap)
+    (h : PeelingCredit D (liveIncidences (bankIncidences B) R).card M) :
+    PeelingCredit D (liveIncidences (bankIncidences (mergeBank B delta)) R).card (M + cap) :=
+  peelingCredit_acquire h ((liveIncidences_merge_bank_le G B delta R hB hD).trans
+    (Nat.add_le_add_left (Nat.mul_le_mul_left _ hc) _))
 
 end Graph
 
