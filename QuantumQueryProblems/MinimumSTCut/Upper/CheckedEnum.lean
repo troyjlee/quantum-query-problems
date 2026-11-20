@@ -205,4 +205,36 @@ theorem exists_checked_enum_prog (φ : κ → ι) (mark : κ → σ → Bool) (t
         (Prog.law_nonneg x _ _)
     simp [hz] at h
 
+/-- Convert an integer product certificate to a linear upper bound for the fixed
+verified-enumeration cost. The rereads are absorbed since the cap is at most
+the domain size. -/
+theorem checked_enum_budget_le_of_product (N t s B : ℕ)
+    (ht : t ≤ N) (hs : 1 ≤ s) (hB : 1 ≤ B) (hprod : N * (t + 1) ≤ B ^ 2) :
+    4 * s * enumBudget N t + t ≤ 294913 * s * B := by
+  have hprodR : (N : ℝ) * ((t : ℝ) + 1) ≤ (B : ℝ) ^ 2 := by exact_mod_cast hprod
+  have hsqrt : Real.sqrt ((N : ℝ) * ((t : ℝ) + 1)) ≤ B :=
+    Real.sqrt_le_iff.mpr ⟨by positivity, hprodR⟩
+  have hraw : (enumBudget N t : ℝ) ≤ 73728 * (B : ℝ) := by
+    rw [enumBudget]
+    refine (Nat.floor_le (by positivity)).trans ?_
+    have hBR : (1 : ℝ) ≤ B := by exact_mod_cast hB
+    linarith
+  have hbudget : enumBudget N t ≤ 73728 * B := by exact_mod_cast hraw
+  have htt : (t : ℝ) ^ 2 ≤ (B : ℝ) ^ 2 := by
+    have htr : (t : ℝ) ≤ N := by exact_mod_cast ht
+    have h₂ := mul_le_mul_of_nonneg_right htr (show 0 ≤ (t : ℝ) by positivity)
+    nlinarith only [h₂, hprodR, show (0 : ℝ) ≤ N by positivity]
+  have htB : t ≤ B := by
+    have h : (t : ℝ) ≤ B := by
+      by_contra! hh
+      have hp := mul_pos (sub_pos.mpr hh)
+        (show 0 < (t : ℝ) + B by positivity)
+      nlinarith only [hp, htt]
+    exact_mod_cast h
+  calc
+    _ ≤ 4 * s * (73728 * B) + B := add_le_add (Nat.mul_le_mul_left _ hbudget) htB
+    _ ≤ 4 * s * (73728 * B) + s * B :=
+      Nat.add_le_add_left (by simpa using Nat.mul_le_mul_right B hs) _
+    _ = _ := by ring
+
 end QuantumQueryProblems.MinimumSTCut.Upper
