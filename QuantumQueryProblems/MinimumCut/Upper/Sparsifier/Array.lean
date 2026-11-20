@@ -2,7 +2,6 @@ import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Main
 import QuantumQueryProblems.MinimumCut.Oracle
 import QuantumQueryComplexity.Quantum.IndexCopy
 import QuantumQueryComplexity.Quantum.AdaptiveRun
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -139,26 +138,6 @@ private def decDeg : Option (Finset (Fin n × ArrayAnswer n C)) → Fin n → �
   | none => fun _ => 0
   | some R => fun v => ∑ p ∈ R, if p.1 = v then ansDeg p.2 else 0
 
-/-- The handshake lemma for a weighted graph (a copy of `sum_deg_eq_two_mul'` of
-`Upper/LearnArray.lean`). -/
-private lemma arr_sum_deg_eq_two_mul {V : Type} [Fintype V] [DecidableEq V] (G : WGraph V) :
-    ∑ v, G.deg v = 2 * G.edges.card := by
-  let H : SimpleGraph V :=
-    { Adj := fun u v => 0 < G.w u v
-      symm := ⟨fun u v h => by simpa only [G.symm u v] using h⟩
-      loopless := ⟨fun v h => by simp [G.loopless v] at h⟩ }
-  let _ : DecidableRel H.Adj := fun u v => inferInstanceAs (Decidable (0 < G.w u v))
-  have hdeg : ∀ v, H.degree v = G.deg v := by
-    intro v
-    rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
-    rfl
-  have hE : H.edgeFinset = G.edges := by
-    ext e
-    induction e using Sym2.ind with
-    | _ u v => simp [H, WGraph.edges]
-  rw [← hE, ← SimpleGraph.sum_degrees_eq_twice_card_edges]
-  simp only [hdeg]
-
 /-- A degree is at most `n`. -/
 private lemma deg_le (G : WGraph (Fin n)) (v : Fin n) : G.deg v ≤ n :=
   Nat.lt_succ_iff.1 (G.deg_lt_succ v)
@@ -182,7 +161,7 @@ private lemma decDeg_enum (G : WGraph (Fin n)) (nb : NbrTable n) (code : ℚ →
       (fun v => (Sum.inl (degAnswer G v) : ArrayAnswer n C))).card ≤ t := by
     rw [hM]
     refine le_trans ?_ ht
-    rw [← arr_sum_deg_eq_two_mul, Finset.card_filter]
+    rw [← WGraph.sum_deg_eq_two_mul, Finset.card_filter]
     refine Finset.sum_le_sum fun v _ => ?_
     split_ifs with h0
     · exact Nat.one_le_iff_ne_zero.2 h0
@@ -528,7 +507,7 @@ private lemma slot_stage (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (cod
     apply h
     rw [card_slotsOf (fun v => (hd v).trans_le (deg_le (G x) v))]
     simp only [hd]
-    rw [arr_sum_deg_eq_two_mul, hm x]
+    rw [WGraph.sum_deg_eq_two_mul, hm x]
 
 /-! ## The sparsifier -/
 

@@ -615,9 +615,11 @@ placing the whole sparsifier in one file.
 | MC8 | Public oracle-model corollaries, full checks, correspondence, and README integration. | MC2, MC7 |
 
 MC2 is complete, and so is MC3's contraction lemma; MC3's preservation inclusions remain (see the
-status above). MC4 is complete except FindMinStar in the adjacency array. These are useful results while sparsification is being developed.
-MC6 is the main completion risk for the upper bound. A conditional template at
-MC3/MC4 is an intermediate result, not completion of Theorem 19.
+status above). MC4 is complete except FindMinStar in the adjacency array. MC5 and MC6 are complete
+(U3 above): the canonical forest packing is learned quantumly, the weighted all-cuts sampling
+theorem is proved, and the constant-accuracy sparsifier has explicit query budgets in both models.
+MC7 (Theorem 19) is next. A conditional template at MC3/MC4 is an intermediate result, not
+completion of Theorem 19.
 
 ## Verification and completion criteria
 
