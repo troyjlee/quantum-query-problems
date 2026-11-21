@@ -11,8 +11,8 @@ Status 2026-11-20: KU0 statements written and reviewed (17 `sorry`s, see
 KU3 proved (the promise dual, Theorem 8 on the promise and `card_level`, see
 [KU3](#ku3-complexity-parameters-and-the-promise-dual)); KU4 proved (search and the tight two-sided
 Theorem 6.16, see [KU4](#ku4-search-and-the-two-sided-theorem)); KU5 proved (Theorem 8 for the
-total function, see [KU5](#ku5-the-total-function-in-scope-separable)). No `sorry` remains; KU6
-(correspondence, README) is next.
+total function, see [KU5](#ku5-the-total-function-in-scope-separable)); KU6 done (the
+correspondence and the README, see [KU6](#ku6-documentation-and-checks)). No `sorry` remains.
 
 Formalize the query upper bound of Aleksandrs Belovs, *Learning-graph-based quantum algorithm for
 k-distinctness* [Bel12]: for every fixed `k ≥ 2`, k-distinctness on `n` elements has bounded-error
@@ -603,6 +603,14 @@ section above, with these implemented choices:
 
 Extend `docs/kdistinctness/PAPER_CORRESPONDENCE.md` with an upper-bound section (classes as for
 the lower bound), the README row, the axiom driver (new modules and pins) and the endpoint driver.
+
+**Done 2026-11-21** (loop KD-U6). `PAPER_CORRESPONDENCE.md` now has three parts: the lower bound
+after [Bel26] (unchanged apart from its checks), the upper bound after [Bel12] (endpoints with
+constants, the correspondence table with classes, the library results used, changes of statement
+and of proof, the source corrections of the table below, constants), and the two-sided
+`theorem_6_16_tight`. The README row gives the tight bound, Theorem 8 and the promise results. The
+axiom driver (all ten `Lower` and twenty-one `Upper` modules and `Tight`, with pins) and the
+endpoint driver were extended milestone by milestone in KU2–KU5.
 
 | Milestone | Deliverable | Depends on |
 | --- | --- | --- |
