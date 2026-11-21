@@ -30,3 +30,14 @@ jobs:
             lake env lean --trust=0 "$check"
             echo "::endgroup::"
           done
+      # Each paper reader's verification file restates the theorems its page shows and checks
+      # their axioms. Its imports may include library modules outside the default targets, so
+      # they are built first.
+      - name: Check the paper readers' verification files
+        run: |
+          for verify in papers/*/VerifyHeadlineTheorems.lean; do
+            echo "::group::$verify"
+            lake build $(sed -n 's/^import //p' "$verify")
+            lake env lean "$verify"
+            echo "::endgroup::"
+          done
