@@ -79,10 +79,11 @@ theorem exit_finding (n : ℕ) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (A : QAlg (Label n × Fin 3) (Option (Label n)) (Label n) W),
       ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
-        2 / 3 ≤ goodProb A.readout (fun l => l = e) (A.state (adjOf F) (exitBudget n))
+        2 / 3 ≤ goodProb A.readout (fun l => l = e) (A.state (adjOf F) (10 ^ 4 * (n + 1)))
 ```
 
-Here `exitBudget n = 7680 (n + 1) + 6 ≤ 10⁴ (n + 1)`; the count is derived in §3.5.
+The construction uses `exitBudget n = 7680 (n + 1) + 6 ≤ 10⁴ (n + 1)` queries (§3.5) and is padded with idle
+queries to the headline count in the statement, so the frozen statement does not depend on the internal accounting.
 
 ### Pathfinding
 
@@ -91,12 +92,26 @@ theorem path_finding (n : ℕ) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (A : QAlg (Label n × Fin 3) (Option (Label n)) (List (Label n)) W),
       ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
-        2 / 3 ≤ goodProb A.readout (fun p => IsWalk F 0 p e) (A.state (adjOf F) (pathBudget n))
+        2 / 3 ≤ goodProb A.readout (fun p => IsShortestWalk F 0 p e)
+          (A.state (adjOf F) ⌊(10 : ℝ) ^ 4 * (n + 1) * (2 : ℝ) ^ ((n : ℝ) / 3)⌋₊)
 ```
 
-Here `pathBudget n` is an explicit natural number with `(pathBudget n : ℝ) ≤ 10⁴ (n + 1) · 2^{n/3}`, a real power, as
-in the lower bound (§3.6). The success notion is the lower bound's: `IsWalk` on label-only outputs. The output is in
-fact a shortest path, with `2n + 1` labels; an optional strengthening records this (`p.length = 2n + 1` and `p.Nodup`).
+where
+
+```lean
+def IsShortestWalk (F : Label n → Color → Label n) (z : Label n) (p : List (Label n)) (e : Label n) : Prop :=
+  IsWalk F z p e ∧ ∀ p' : List (Label n), IsWalk F z p' e → p.length ≤ p'.length
+```
+
+The construction uses `pathBudget n` queries, an explicit natural number with
+`(pathBudget n : ℝ) ≤ 10⁴ (n + 1) · 2^{n/3}` (a real power, as in the lower bound, §3.6), so `pathBudget n` is at most
+the floor in the statement, and the algorithm is padded to it. The output is a **shortest** entrance–exit walk (owner decision, 2026-11-21), on label-only
+outputs. Shortness is defined intrinsically, against every walk, so the statement does not rely on knowing the
+distance. UB3 proves the distance is `2n + 1` (§3.1), and the algorithm outputs exactly `2n + 1` labels. A shortest
+walk is also a simple path (`p.Nodup`), recorded as a corollary. `IsShortestWalk` quantifies over all lists, so the
+`DecidablePred` that `goodProb` needs comes from the classical instance; `goodProb` does not depend on the choice of
+instance. This matches [WT26, §1]: the sketched algorithm
+"produces a shortest entrance-exit path by joining two root-to-leaf paths across a single weld edge".
 
 ### Other oracle models and tightness
 
@@ -106,10 +121,12 @@ fact a shortest path, with `2n + 1` labels; an optional strengthening records th
 - **Value oracle** (`Function.uncurry F`): a new simulation, case `k = 3` of G2 in §4, turns each adjacency-list
   algorithm into a value-oracle algorithm with `6q` queries. An adjacency answer is a fixed function of the three
   values `F v α`.
-- **Tightness:** for each model, two statements with the same success notion (`2/3` on every valid instance). The
-  lower bound is `query_lower_bound_worstCase_*`: `q ≥ c (2^n/(n + 1))^{1/3}` for `n ≥ 16` and `q ≥ 1`. The upper bound
-  is an algorithm with at most `C (n + 1) 2^{n/3}` queries, where `C = 10⁴`, or `6 · 10⁴` for the word-XOR and value
-  models. Optional: a minimum-query-complexity wrapper. The upper bound gives its nonemptiness; the two-exit argument
+- **Tightness:** for each model, two statements at probability `2/3` on every valid instance. The lower bound is
+  `query_lower_bound_worstCase_*`, for outputs that are any entrance–exit walk: `q ≥ c (2^n/(n + 1))^{1/3}` for
+  `n ≥ 16` and `q ≥ 1`. The upper bound is an algorithm with at most `C (n + 1) 2^{n/3}` queries, where `C = 10⁴`, or
+  `6 · 10⁴` for the word-XOR and value models, whose output is a shortest walk. Since a shortest walk is a walk, both
+  bounds apply to both tasks. Finding any walk and finding a shortest one then cost `2^{n/3}` queries up to a factor
+  polynomial in `n`, as [WT26, §1] remarks. Optional: a minimum-query-complexity wrapper. The upper bound gives its nonemptiness; the two-exit argument
   recorded in `FORMALIZATION_PLAN.md` (milestone WT9) excludes zero-query success.
 
 ## 3. The mathematics
@@ -139,6 +156,10 @@ are to be proved in milestone UB3.
   columns `n` and `n + 1`.
 - **The weld.** Each vertex of column `n` has two neighbors in column `n + 1`, and each vertex of column `n + 1` two
   in column `n`. Double counting gives `|N(S) ∩ S_{n+1}| ≥ |S|` for every `S ⊆ S_n` (Hall's condition).
+- **Distance.** Edges join adjacent columns only, and an `IsWalk` step moves along an edge, so each step changes the
+  column by exactly `1`. A walk from `0` (column `0`) to `e` (column `2n + 1`) therefore has at least `2n + 1` labels,
+  and a walk with exactly `2n + 1` labels satisfies `IsShortestWalk`. This also holds at height `0`, where the
+  output `[1]` has one label.
 
 ### 3.2 Belovs's walk and its transduction
 
@@ -273,7 +294,8 @@ distinct column-`n` leaves `x_b` with their paths (§3.1).
 **Stage 3.** Recompute the walk `r` and the matching stored leaf (`3(n + 1)` queries, G1). `IsWalk` lists omit the
 starting root, so let `L` be the `n` step labels of the left walk from `0` (ending at the matched leaf `x_b`) and `R`
 the `n` step labels of the right walk from `e` (ending at `y_r`). The output is `L ++ (e :: R).reverse`: the left walk,
-then `y_r`, then the right walk back up to `e`. This is a walk from `0` to `e` with `2n + 1` labels (§3.1). The literal
+then `y_r`, then the right walk back up to `e`. This is a walk from `0` to `e` with `2n + 1` labels, hence a shortest
+one (§3.1). The literal
 splice `L ++ [y_r] ++ R.reverse` would repeat `y_r` and omit `e`.
 
 **Success.** At least `(207/256) · (8/9) > 0.718 ≥ 2/3`.
@@ -342,9 +364,13 @@ pull request), and this repository re-pins the merged library revision before UB
 
 ### UB0. Freeze the endpoint contracts
 
-- **Statements:** the endpoint statements of §2: `exit_finding`, `path_finding`, the word-XOR and value transfers, and
-  the tightness pairs.
-- **Budgets:** the definitions `exitBudget` and `pathBudget`, with their real bounds.
+- **Statements** (`Upper/Main.lean`): `IsShortestWalk`; `exit_finding`, `path_finding`; the word-XOR and value
+  transfers; the tightness pairs `pathfinding_tight_adjacency`, `_value`, `_word`. The word-XOR transfers follow from
+  the adjacency-list statements by `adjacency_simulation`, and the tightness pairs from the upper bounds and the
+  worst-case lower bounds, so only `exit_finding`, `path_finding`, `exit_finding_value` and `path_finding_value` stay
+  `sorry`.
+- **Budgets:** the statements carry the headline counts `10⁴ (n + 1)` and `⌊10⁴ (n + 1) 2^{n/3}⌋` (times `6` for the
+  other models); `exitBudget` and `pathBudget`, with their bounds, are internal to UB5 and UB6.
 - **Acceptance:** an owner decision on the open choices of §8.
 
 ### UB1. Transducers (T), in the library
@@ -362,6 +388,7 @@ pull request), and this repository re-pins the merged library revision before UB
 ### UB3. Valid instances as layered graphs
 
 All of §3.1: no parallel edges at positive height; column and layer sizes; degrees; the characterization of the exit;
+the distance `2n + 1` and `IsShortestWalk` for walks of that length;
 nonbacktracking walks and their bijections with bit strings; Hall's condition for the weld.
 
 ### UB4. Belovs's transduction
@@ -385,13 +412,13 @@ nonbacktracking walks and their bijections with bit strings; Hall's condition fo
 
 - **Stages:** stages 1–3 of §3.6, with G1 and G2; the derived marked oracle; the count of marked strings; `searchAlg`
   and `firstOf`.
-- **Assembly:** `Realizes.bind` with exit finding, the assembled walk and its validity, and `path_finding` with
+- **Assembly:** `Realizes.bind` with exit finding, the assembled walk with its validity and shortness, and `path_finding` with
   `pathBudget`.
 
 ### UB7. Transfers and tightness
 
-The word-XOR and value-oracle versions, and the tightness pairs. Optional: the minimum-query-complexity wrapper, and
-the shortest-path strengthening.
+The word-XOR and value-oracle versions (shortest walks, `6×` the queries), and the tightness pairs. Optional: the
+minimum-query-complexity wrapper.
 
 ### UB8. Completion
 
@@ -474,7 +501,7 @@ Decisions for the owner:
 
 1. **Primary oracle model:** decided (2026-11-21): the adjacency list, with transfers to word-XOR and value.
 2. **Success notion:** `2/3` on every valid instance, for every height (recommended; height `1` is vacuous and height
-   `0` trivial, §2); and whether to add the shortest-path strengthening.
+   `0` trivial, §2). Decided (2026-11-21): the pathfinding output is a shortest walk (`IsShortestWalk`).
 3. **Scope:** exit finding, pathfinding, transfers and tightness (recommended). Optional: the minimum-query-complexity
    wrapper, now meaningful in both directions.
 4. **Placement of T, G0, G1, G2:** decided (2026-11-21): in the library `quantum-query-complexity`, through its own

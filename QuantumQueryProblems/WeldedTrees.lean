@@ -37,6 +37,7 @@ import QuantumQueryProblems.WeldedTrees.Lower.Assembly
 import QuantumQueryProblems.WeldedTrees.Lower.Main
 import QuantumQueryProblems.WeldedTrees.WordSim
 import QuantumQueryProblems.WeldedTrees.Lower.OracleModels
+import QuantumQueryProblems.WeldedTrees.Upper.Main
 
 /-!
 # Welded trees
@@ -120,4 +121,8 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   word-XOR queries; Theorem 1.1 and the query bounds for the value oracle on the label table and
   for the adjacency-list oracle, with explicit constants (milestone WT9). These are restated in
   full in `Test/WeldedTreesEndpoints.lean` too.
+* The upper bounds (`Upper/Main`, plan `docs/welded-trees/UPPER_BOUND_PLAN.md`): exit finding with
+  `10⁴ (n + 1)` and shortest-path finding with `⌊10⁴ (n + 1) 2^{n/3}⌋` adjacency-list queries on
+  every valid instance, their word-XOR and value-oracle versions, and the tightness against the
+  lower bounds. Statements of milestone UB0; the four core statements are proved in UB5–UB7.
 -/
