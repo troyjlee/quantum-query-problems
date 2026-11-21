@@ -24,7 +24,10 @@ in both models, for the value with a shore and with its cut edges, with the read
 (`Upper/Compose.lean`, `Upper/ReadAll.lean`, `Upper/Main.lean`). Status (2026-11-20): MC8 is done:
 Theorem 19 for the paper's additive oracles, at twice the native budget for the matrix XOR oracle
 and four times for the array slot oracle with public degrees (`Upper/PaperOracles.lean`).
-Status (2026-11-21): MC9 is done: the budgets of Theorem 19 in closed polylogarithmic form with
+Status (2026-11-21): the library is pinned at `aeaa801` (its `main` after PR #12);
+`exists_alg_of_hasDualOn` and `exists_alg_amplify`, first proved in `Upper/Enumeration.lean`, now
+come from the library (`Quantum/DualAlgorithm.lean`, library PR #11) and the local copies are
+deleted. Status (2026-11-21): MC9 is done: the budgets of Theorem 19 in closed polylogarithmic form with
 explicit constants, `mcBudgetMatrix n τ ≤ 470000 n^{3/2}√τ + 5.5·10¹⁰ n^{3/2} λ⁴(8 + log₂ λ)²`
 (`λ = log₂ n + 3`) and `mcBudgetArray n m τ ≤ 1.7·10⁶ √(mnτ) + 1.2·10¹¹ √(mn) μ⁴(9 + log₂ μ)²`
 (`μ = log₂ n + 4`, `1 ≤ m ≤ binom(n,2)`), for all `n ≥ 2`, `τ ≥ 1`, and Theorem 19 restated

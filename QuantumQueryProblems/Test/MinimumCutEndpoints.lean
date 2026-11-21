@@ -603,15 +603,15 @@ example {X ι σ : Type} [Fintype X] [Fintype ι] [DecidableEq ι] [Fintype σ] 
         (fun x => Upper.enumUpTo mark t (read x)) ((1 / 2) ^ s) :=
   Upper.theorem_11 read mark t hs
 
-/-- **Amplification**: error `1/16` with `q` queries gives error `2^{-s}` with `4sq` queries, for
-any output type. -/
+/-- **Amplification** (the library's `exists_alg_amplify`, first proved for this bound): error
+`1/16` with `q` queries gives error `2^{-s}` with `4sq` queries, for any output type. -/
 example {X ι σ O : Type} [Fintype X] [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
     [DecidableEq O] [Nonempty O] {read : X → ι → σ} {f : X → O} {q : ℕ}
     (h : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ O W),
       ComputesWithErrorOn A q read f (1 / 16)) {s : ℕ} (hs : 1 ≤ s) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ O W),
       ComputesWithErrorOn A (4 * s * q) read f ((1 / 2) ^ s) :=
-  Upper.exists_alg_amplify h hs
+  exists_alg_amplify h hs
 
 /-- **A minimum cut has at most `(n − 1)τ` edges** when the edge-weight ratio is at most `τ`. -/
 example {G : WGraph V} {S : Finset V} (hS : IsMinShore G S) {τ : ℝ} (hτ : 0 ≤ τ)
