@@ -13,11 +13,25 @@ real-weighted formalization. Of MC3, the corrected cut-preservation inclusions r
 every non-star minimum-cut shore of `G` belongs to `T_H` (the optimum survives), `T_H` is
 included in `nearCuts G (1/10)` (the edge budget), crossing edges under refinement of partitions
 (refinement of atoms under inclusion of families is `Upper.AL.atomise_refines`), and lifting a
-quotient shore with its cut weight, the one-block case separately. Status (2026-11-19): U2 is done
-except FindMinStar in the adjacency array: bounded enumeration (Theorem 11) without a logarithmic
-factor at constant error, from the library's prediction-tree dual (`Upper/Enumeration.lean`);
-Proposition 14, LearnContraction and the extreme weights in both models, and FindMinStar in the
-adjacency matrix (`Upper/LearnMatrix.lean`, `Upper/LearnArray.lean`).
+quotient shore with its cut weight, the one-block case separately. Status (2026-11-20): U2 is done:
+bounded enumeration (Theorem 11) without a logarithmic factor at constant error, from the library's
+prediction-tree dual (`Upper/Enumeration.lean`); Proposition 14, LearnContraction, the extreme
+weights and FindMinStar in both models (`Upper/LearnMatrix.lean`, `Upper/LearnArray.lean`).
+Status (2026-11-20): U4's MC7 is done: MC3's preservation inclusions (every non-star minimum-cut
+shore of `G` is in `T_H`, `T_H ⊆ nearCuts G (1/10)`, crossing edges under refinement, lifting a
+quotient shore with its cut weight; `Upper/Template.lean`), Theorem 17 for any oracle and Theorem 19
+in both models, for the value with a shore and with its cut edges, with the read-all caps
+(`Upper/Compose.lean`, `Upper/ReadAll.lean`, `Upper/Main.lean`). Status (2026-11-20): MC8 is done:
+Theorem 19 for the paper's additive oracles, at twice the native budget for the matrix XOR oracle
+and four times for the array slot oracle with public degrees (`Upper/PaperOracles.lean`).
+Status (2026-11-21): the library is pinned at `aeaa801` (its `main` after PR #12);
+`exists_alg_of_hasDualOn` and `exists_alg_amplify`, first proved in `Upper/Enumeration.lean`, now
+come from the library (`Quantum/DualAlgorithm.lean`, library PR #11) and the local copies are
+deleted. Status (2026-11-21): MC9 is done: the budgets of Theorem 19 in closed polylogarithmic form with
+explicit constants, `mcBudgetMatrix n τ ≤ 470000 n^{3/2}√τ + 5.5·10¹⁰ n^{3/2} λ⁴(8 + log₂ λ)²`
+(`λ = log₂ n + 3`) and `mcBudgetArray n m τ ≤ 1.7·10⁶ √(mnτ) + 1.2·10¹¹ √(mn) μ⁴(9 + log₂ μ)²`
+(`μ = log₂ n + 4`, `1 ≤ m ≤ binom(n,2)`), for all `n ≥ 2`, `τ ≥ 1`, and Theorem 19 restated
+through them in both models and for the paper's oracles (`Upper/Closed.lean`).
 
 Formalize the query upper bounds of Theorem 19 and Proposition 14, and the lower
 bounds of Theorem 29 and Corollary 31, in Simon Apers and Troy Lee, *Quantum
@@ -147,8 +161,10 @@ simulations are useful constructions, but neither already identifies the paper's
 multibit oracle. State the padding and inverse-query conventions and prove the
 bridges on arbitrary superpositions, with clean ancillas.
 
-For arrays, fixing `m` is part of the public size promise; the degrees and neighbor
-orders remain unknown. The paper's initial `n` degree queries are absorbed when
+For arrays in the native model, fixing `m` is part of the public size promise; the degrees and
+neighbor orders remain unknown. (The paper's slot oracle of MC8 takes the degrees as public, since
+its query set depends on them; supplying them by a classical scan of the degrees costs `n`
+further queries, which matters in the sparse case.) The paper's initial `n` degree queries are absorbed when
 `m ≥ n/2`. If `0 < m < n/2`, there is an isolated vertex, which quantum search with
 degree queries can find in `O(√n)` queries, within `O(√(mnτ))`. For known `m = 0`,
 return a singleton shore and value zero without queries. This closes the sparse
@@ -379,7 +395,7 @@ assumption is needed for this milestone.
 
 ### U2 Enumeration, extrema, and learning a contraction
 
-Done 2026-11-19, except FindMinStar in the adjacency array model. Bounded enumeration is
+Done 2026-11-20 (FindMinStar in the adjacency array on 2026-11-20). Bounded enumeration is
 `Upper.enumUpTo` with `Upper.exists_enum_alg` (`⌊8192(1 + 8√(N(t+1)))⌋` queries at error `1/16`)
 and `Upper.theorem_11` (error `2^{-s}` at `4s` times the queries). It does not follow the schedule
 below: the classical scan that predicts every letter unmarked is a prediction tree with at most
@@ -390,12 +406,15 @@ enumeration Proposition 14 needs. Proposition 14 is `Upper.proposition_14_matrix
 normalization (`Upper.card_cutEdges_le`). LearnContraction is `Upper.learnContraction_matrix` and
 `Upper.learnContraction_array`, with the cap on original crossing edges; the extreme weights are
 `Upper.findMaxWeight_*` and `Upper.findMinWeight_*` (the array versions search over all `n²`
-slots, `O(n)` queries, enough when `m ≥ n/2`); FindMinStar is `Upper.findMinStar_matrix`. Every result
+slots, `O(n)` queries, enough when `m ≥ n/2`); FindMinStar is `Upper.findMinStar_matrix` and
+`Upper.findMinStar_array` (`⌊8192(1 + 40√(n(2m + 1)))⌋` array queries). Every result
 is one algorithm with a fixed budget for an arbitrary finite promise family, and
-`Upper.exists_alg_amplify` lowers any error `1/16` to `2^{-s}`. **Remaining:** FindMinStar in the
-adjacency array with the dyadic degree buckets below. The buckets depend on the degrees, which the
-algorithm reads first, so the composition is adaptive (read the degrees, then run the bucket
-minimum findings); the library's maximum-finding dual alone ranges over a fixed index set.
+`Upper.exists_alg_amplify` lowers any error `1/16` to `2^{-s}`. FindMinStar in the adjacency
+array does not use the dyadic degree buckets below. One adversary dual covers both steps. Its
+descriptor is bounded enumeration of the nonzero degrees (cap `2m`). The library's adaptive call
+(`HasDual.adaptiveCall`) then pays only for the branch taken: one weighted maximum finding over
+the vertices, where a vertex of degree `d` costs `2d`, for `32√(∑ d²) ≤ 32√(2mn)`. An isolated
+vertex is handled in post-processing.
 
 Prove Theorem 11 as an actual algorithm with a fixed worst-case query budget.
 For a support cap `t`, return either the exact marked set or an overflow flag,
@@ -440,9 +459,15 @@ Acceptance: all of Lemma 18 except cut sparsification, together with Proposition
 
 ### U3 A constant accuracy quantum sparsifier
 
-Status (2026-11-19): milestones 1 and 3 (first part) of the companion plan are proved (cut
-projections and the canonical forest packing, `Upper/Sparsifier/`), and its milestone 4 is U2's
-bounded enumeration; see [the companion plan's status](CUT_SPARSIFIER_PLAN.md#status).
+Status (2026-11-20): done. All milestones of the companion plan are proved (`Upper/Sparsifier/`;
+its milestone 4 is U2's bounded enumeration): the sparsifier for every `0 < ε ≤ 1` and error
+`0 < δ ≤ 1` on a table of slots (`Upper.Sparsifier.sparsifySlots`) and in both models
+(`Upper.sparsify_matrix`, `Upper.sparsify_array`), and U3 itself, `ε₀ = 1/100` at error `1/16`
+(`Upper.sparsify_matrix_u3`, `sparsBudget (n choose 2) n …` matrix queries, `Õ(n^(3/2))`;
+`Upper.sparsify_array_u3`, `sparsArrayBudget n m …` array queries, `Õ(√(mn))` for `m ≥ 1`), with the
+output as explicit records (`IsSparsifierRecs`). The budgets are explicit; closed polylogarithmic
+envelopes for general `ε`, `δ` are not derived (MC9 bounds the instances used by Theorem 19).
+See [the companion plan's status](CUT_SPARSIFIER_PLAN.md#status).
 
 The only required accuracy is `ε₀=1/100`. Prove an unconditional theorem producing
 an explicit finite description of an `ε₀`-cut sparsifier, with controlled failure
@@ -494,6 +519,29 @@ The companion plan also targets the general `ε` query bound of Theorem 13. The
 minimum-cut application takes its constant-accuracy corollary.
 
 ### U4 Corrected template and final upper bounds
+
+Status (2026-11-20): MC7 and MC8 done. `Upper/Template.lean` defines line 5 (`tmplCuts`,
+`tmplPart`, threshold `1 + 3/100`) and lines 7–8 (`tmplOut`: the least cut of the learned crossing
+edges over the shores respecting `P`, compared with the star) and proves them correct
+(`theorem_17_exact`). `Upper.theorem_17` composes FindMinStar, the U3 sparsifier and
+LearnContraction for any oracle (error `3/16`, `Upper.solves_seq`); `Upper.theorem_19_matrix`,
+`Upper.theorem_19_array` and their `_edges` forms (Proposition 14 after the shore) have error `1/4`
+within `min(budget of Algorithm 6, read-all cap)`, caps `binom(n,2)` and `n + 2m`
+(`Upper.readAll_matrix`, `Upper.readAll_array`, exact). Decisions: `τ` is a public bound on the
+ratio of positive weights, so neither FindMaxWeight nor normalization is used (Lemma 2 is applied
+with the weight bound `τa`, `a` the least positive weight); each subroutine has error `1/16`; for
+`m = 0` the array answer `(0, {0})` costs no query (`Upper.theorem_19_array_zero`,
+`Upper.theorem_19_array_edges_zero`); the statements are for `n ≥ 2`; closed polylogarithmic
+forms of the budgets are MC9's (`Upper/Closed.lean`). MC8 (`Upper/PaperOracles.lean`): the
+matrix bounds carry over to the paper's XOR oracle by the library's two-query simulation
+(`theorem_19_matrix_add`, `theorem_19_matrix_edges_add`); the array bounds carry over to the
+paper's slot oracle with public degrees (the `n` classical degree queries of the paper are not
+counted; a classical scan supplying them costs `n` more) at four times the budget, by a section
+lookup with a position-dependent lift (`realizes_posLift`) and a reindexing of the queries
+(`theorem_19_array_add`, `theorem_19_array_edges_add`; `m = 0` without queries). These are checked
+in the library's additive model (idle index, blank answer); the same-cost implementation on [AL]'s
+literal registers is the two-query gadget `paperQuery_gadget`, whose assembly into a model-level
+theorem is not formalized.
 
 Formalize Theorem 17 using the following corrected threshold:
 
@@ -609,10 +657,12 @@ placing the whole sparsifier in one file.
 | MC7 | Compiled Theorem 19 and edge-output bounds, including normalization and error accounting. | MC3, MC4, MC6 |
 | MC8 | Public oracle-model corollaries, full checks, correspondence, and README integration. | MC2, MC7 |
 
-MC2 is complete, and so is MC3's contraction lemma; MC3's preservation inclusions remain (see the
-status above). MC4 is complete except FindMinStar in the adjacency array. These are useful results while sparsification is being developed.
-MC6 is the main completion risk for the upper bound. A conditional template at
-MC3/MC4 is an intermediate result, not completion of Theorem 19.
+MC2, MC3 and MC4 are complete. MC5 and MC6 are complete
+(U3 above): the canonical forest packing is learned quantumly, the weighted all-cuts sampling
+theorem is proved, and the constant-accuracy sparsifier has explicit query budgets in both models.
+MC7 is complete (U4 above): Theorem 17 and Theorem 19 in both models, with the edge outputs and the
+read-all caps, unconditionally. MC8 is complete: Theorem 19 for the paper's additive oracles,
+with the checks, the correspondence and the README.
 
 ## Verification and completion criteria
 

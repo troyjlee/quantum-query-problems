@@ -4,21 +4,53 @@ Formalize the forest-packing proof in `~/TEX/MINCUT/QUANTUM/quantum-cut-sparsifi
 
 ## Status
 
-Status (2026-11-19). Milestone 1 and the deterministic part of milestone 3 are proved, in this
-repository rather than upstream (they depend only on Mathlib and can move unchanged):
+Status (2026-11-20). All six milestones are proved, in this repository rather than upstream
+(milestones 1 to 3 depend only on Mathlib and can move unchanged):
 [`Upper/Sparsifier/Projection.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Projection.lean)
 (`card_cutProjections_le`: at most `k nʲ` projections for cuts with `jk ≤ d < (j+1)k`;
-`crossing_eq_empty_of_card_lt`: every cut with `d < k` has empty projection) and
+`crossing_eq_empty_of_card_lt`: every cut with `d < k` has empty projection),
 [`Upper/Sparsifier/Packing.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Packing.lean)
 (Kruskal's forest of a priority list, the packing of `k` forests: disjoint, at most `k(n−1)`
 slots, every residual slot spanned by every forest, the packing of a prefix is the packing cut to
-the prefix, `packing_threshold_reachable`, `card_cutProjections_packing_le`). Slots carry
-unordered endpoint pairs; weights enter only through the priority order, whose weight-`≥ t` slots
-form a prefix. Milestone 4 is done by U2: bounded enumeration with records and overflow is
+the prefix, `packing_threshold_reachable`, `card_cutProjections_packing_le`),
+[`Upper/Sparsifier/Sampling.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Sampling.lean)
+(milestone 2: `halfSample_allCuts`, the note's one-round lemma for `k ≥ 4η⁻² ln(4nN²/ρ)`, from the
+shell bound `halfSample_allCuts_shell`, the unit-weight bound `coinProb_round_unit_le` and the
+threshold identity `sum_mul_eq_sum_gap`; `halfSample_allCuts_packing` for the canonical packing),
+[`Upper/Sparsifier/Filter.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Filter.lean)
+(milestone 3, second part, for the packing `canonOn` of a set in a global priority order:
+`notMem_canonOn_of_subset`, rejection is permanent; `canonOn_eq_of_subset`, deletion outside the
+packing; `canonOn_insert`, the filter identity; `canonOn_recover`, exact recovery) and
+[`Upper/Sparsifier/LearnPacking.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/LearnPacking.lean)
+(milestone 5: `learnPacking`, one algorithm returning the records of the canonical packing `canon`
+of a table, ordered by decreasing weight with ties by index, with error `2^{−t}` in
+`packBudget N n k t` queries, `packBudget_le`: at most `16 t b s · 8192 (1 + 8 √(N (64 b r + 1)))`
+with `b = ⌊log₂ 64N⌋ + 1`, `s = ⌊log₂ 64b⌋ + 1`; independent half-samples by coins,
+`coinProb_marks_gt_le` for the marks and `coinProb_lvl_nonempty_le` for the bottom level; caps
+`q = min(N, 64br)`, per-call error `2^{−s}`, attempt error `≤ 3/64`, then plurality).
+Slots carry unordered endpoint pairs; in milestones 1 and 3 weights enter only through the
+priority order, whose weight-`≥ t` slots form a prefix. Milestone 2 uses a uniform coin table
+(`coinProb`, the fraction of the `2^N` tables) and proves Hoeffding for fair signs from the finite
+moment generating function (`coinProb_sign_tail_le`) instead of Mathlib's subgaussian bounds on a
+product measure. Milestone 4 is done by U2: bounded enumeration with records and overflow is
 `Upper.enumUpTo` with `Upper.exists_enum_alg` and `Upper.theorem_11`
-(`Upper/Enumeration.lean`). Remaining: milestone 2 (one sampling round), the insertion and
-filtering lemmas of milestone 3 (needed by milestone 5), milestones 5 and 6, and the oracle
-adapters.
+(`Upper/Enumeration.lean`). Milestone 6:
+[`Upper/Sparsifier/Main.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Main.lean)
+(`sparsifySlots`: one algorithm returns a `(1 + ε)`-cut sparsifier of a table of slots, endpoints and
+weights depending on the slot, as records `(i, s, ℓ)` of weight `2^ℓ · wt i s`, at most
+`L k (n − 1)` of them, every cut both ways and zero cuts included, error `δ`, budget
+`sparsBudget = L · packBudget N n k t`, `sparsBudget_le`; `L = ⌊log₂⌈4N/δ⌉⌋ + 1`, `η = ε/(2L)`,
+`ρ = δ/(4L)`, `k = ⌈4η⁻² ln(4nN²/ρ)⌉`, `2^{−t} < δ/(4L)`; packing calls by `learnPacking_lift`
+with the inactive slots blanked),
+[`Upper/Sparsifier/Matrix.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Matrix.lean)
+(`sparsify_matrix`, slots `Pair n`) and
+[`Upper/Sparsifier/Array.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Array.lean)
+(`sparsify_array`, public `m`: degrees by bounded enumeration with cap `2m` and error `δ/2`, then the
+`2m` list positions numbered by a fixed bijection with `Fin (2m)`, each edge at its smaller
+endpoint), both with
+`IsSparsifierRecs` and the U3 instances `sparsify_matrix_u3`, `sparsify_array_u3` (`ε = 1/100`,
+error `1/16`). Not done: closed polylogarithmic envelopes of the budgets, the paper's additive
+oracles for these upper bounds, and the upstream move.
 
 ## The theorem to pin
 
@@ -59,7 +91,7 @@ $$
   \sum_{\substack{e\in D\\w_e\ge a_i}} b_e .
 $$
 
-Apply it with $b_e=1$ and with the round's multipliers $b_e\in\{0,1,2\}$. This implements the integral in the note by telescoping finite sums. All thresholds use the same coin table.
+Apply it with $b_e=1$ and with the round's multipliers $b_e\in\{0,1,2\}$. This is the finite identity displayed in the note, a sum over consecutive weight gaps; `sum_mul_eq_sum_gap` formalizes it. All thresholds use the same coin table.
 
 **3. Define Kruskal once.** Sort by decreasing decoded weight, breaking ties by original slot ID. Prove by prefix induction that the greedy forest preserves the reachability of the processed prefix. An accepted edge joins different components. The pinned Mathlib provides `SimpleGraph.IsAcyclic.sup_edge_of_not_reachable` and `SimpleGraph.IsTree.card_edgeFinset`. Iterate greedy removal $k$ times to get disjointness, the bound $r=k(n-1)$, and the threshold connectivity required by milestone 2.
 
@@ -71,7 +103,7 @@ This implements the note's bounded enumeration primitive with the library's pred
 
 **5. Prove the recursive half-sample filter.** Given an independent half-sample $T$, mark each outside edge $e$ satisfying $e\in B(B(T)\cup\{e\})$. Toggling its coin pairs the event “outside and marked” with “inside and in $B(T)$”. Summation gives $\mathbb E[|\mathrm{marks}(T)|]=\mathbb E[|B(T)|]\le r$.
 
-Use that expectation to simplify the tail proof. For one attempt take $b=\lceil\log_2(16(N+1))\rceil$ recursive levels and enumeration cap $q=\min(N,16b(r+1))$ per level. The bottom contains an original slot with probability at most $N2^{-b}\le1/16$. If $q<N$, Markov bounds overflow by $1/(16b)$ per level. If $q=N$, overflow is impossible. Allow another $1/(16b)$ per enumeration call. Define the mark-count events using the *ideal* packing of each subproblem, and apply correctness on histories with successful deeper calls. A union bound gives an exact packing with probability at least $13/16$ in one attempt.
+Use that expectation to simplify the tail proof. As implemented (`LearnPacking.lean`), one attempt draws a coin table for $b=\lfloor\log_2 64N\rfloor+1$ nested levels and enumerates the marks of each level with cap $q=\min(N,64br)$ and per-call error $2^{-s}$, $s=\lfloor\log_2 64b\rfloor+1$. The bottom contains an original slot with probability at most $N2^{-b}\le1/64$. If $q<N$, Markov bounds overflow by $r/(q+1)\le1/(64b)$ per level. If $q=N$, overflow is impossible. Each enumeration call errs with probability at most $1/(64b)$. Define the mark-count events using the *ideal* packing of each subproblem, and apply correctness on histories with successful deeper calls. A union bound gives an exact packing with probability at least $61/64$ in one attempt. (The original proposal here was $b=\lceil\log_2(16(N+1))\rceil$ levels, cap $q=\min(N,16b(r+1))$, per-level and per-call errors $1/(16b)$, and success $13/16$.)
 
 Amplify the **canonical packing function** by independent attempts and plurality to error $\gamma$. This costs logarithms in $N$ and $1/\gamma$ and gives $\widetilde O(\sqrt{N(r+1)})$ queries. Public caps must also hold on branches with malformed intermediate results. Amplification here has a unique correct output because the tie-breaking is fixed. The final sparsifier has multiple valid outputs.
 

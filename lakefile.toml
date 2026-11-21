@@ -6,7 +6,7 @@ defaultTargets = ["Triangle", "KDistinctness", "GraphCollision", "MinimumCut", "
 [[require]]
 name = "QuantumQueryComplexity"
 git = "https://github.com/troyjlee/quantum-query-complexity"
-rev = "0214083a7c0f6909190971b63be2a733a49263a0"
+rev = "aeaa801a2d92b534cb0fa3597c5b85524d3b6a82"
 
 # One library target per problem. Build a single problem with `lake build <Name>`.
 

@@ -32,8 +32,8 @@ and `(j + 1) k − 1` slots have at most `k nʲ` projections on the residual slo
 (`card_cutProjections_packing_le`), and cuts crossing fewer than `k` slots cross no residual slot
 (`crossing_resid_eq_empty`), for the whole list and for every prefix.
 
-The insertion and filtering properties of milestone 3 (`B(T ∪ {e}) = B(B(T) ∪ {e})`) are used by
-the learning algorithm of milestone 5 and are not formalized here.
+The insertion and filtering properties of milestone 3 (`B(T ∪ {e}) = B(B(T) ∪ {e})`), used by
+the learning algorithm of milestone 5, are in `Filter.lean`.
 -/
 
 namespace QuantumQueryProblems.MinimumCut.Upper.Sparsifier
@@ -72,47 +72,55 @@ section Helpers
 
 variable {ends}
 
-private lemma slotGraph_mono {F G : Finset ι} (h : F ⊆ G) :
+/-- The slot graph is monotone in the set of slots. -/
+theorem slotGraph_mono {F G : Finset ι} (h : F ⊆ G) :
     slotGraph ends F ≤ slotGraph ends G :=
   SimpleGraph.fromEdgeSet_mono fun _ ⟨i, hi, he⟩ => ⟨i, h hi, he⟩
 
-private lemma spans_mono {F G : Finset ι} {e : Sym2 V} (h : F ⊆ G) (hF : Spans ends F e) :
+/-- Spanning is monotone in the set of slots. -/
+theorem spans_mono {F G : Finset ι} {e : Sym2 V} (h : F ⊆ G) (hF : Spans ends F e) :
     Spans ends G e :=
   fun u v huv => (hF u v huv).mono (slotGraph_mono h)
 
 /-- A slot of `F` is spanned by `F`. -/
-private lemma spans_of_mem {F : Finset ι} {i : ι} (hi : i ∈ F) : Spans ends F (ends i) := by
+theorem spans_of_mem {F : Finset ι} {i : ι} (hi : i ∈ F) : Spans ends F (ends i) := by
   intro u v huv
   by_cases h : u = v
   · subst h
     exact SimpleGraph.Reachable.refl u
   · exact SimpleGraph.Adj.reachable ((SimpleGraph.fromEdgeSet_adj _).2 ⟨⟨i, hi, huv⟩, h⟩)
 
-private lemma kruskalStep_of_spans {F : Finset ι} {i : ι} (h : Spans ends F (ends i)) :
+/-- A spanned slot is rejected. -/
+theorem kruskalStep_of_spans {F : Finset ι} {i : ι} (h : Spans ends F (ends i)) :
     kruskalStep ends F i = F := by
   simp [kruskalStep, h]
 
-private lemma kruskalStep_of_not_spans {F : Finset ι} {i : ι} (h : ¬ Spans ends F (ends i)) :
+/-- A slot that is not spanned is accepted. -/
+theorem kruskalStep_of_not_spans {F : Finset ι} {i : ι} (h : ¬ Spans ends F (ends i)) :
     kruskalStep ends F i = insert i F := by
   simp [kruskalStep, h]
 
-private lemma subset_kruskalStep (F : Finset ι) (i : ι) : F ⊆ kruskalStep ends F i := by
+/-- A Kruskal step only adds a slot. -/
+theorem subset_kruskalStep (F : Finset ι) (i : ι) : F ⊆ kruskalStep ends F i := by
   by_cases h : Spans ends F (ends i)
   · rw [kruskalStep_of_spans h]
   · rw [kruskalStep_of_not_spans h]
     exact subset_insert i F
 
-private lemma kruskalStep_subset (F : Finset ι) (i : ι) : kruskalStep ends F i ⊆ insert i F := by
+/-- A Kruskal step adds at most the scanned slot. -/
+theorem kruskalStep_subset (F : Finset ι) (i : ι) : kruskalStep ends F i ⊆ insert i F := by
   by_cases h : Spans ends F (ends i)
   · rw [kruskalStep_of_spans h]
     exact subset_insert i F
   · rw [kruskalStep_of_not_spans h]
 
-private lemma subset_foldl : ∀ (l : List ι) (F : Finset ι), F ⊆ l.foldl (kruskalStep ends) F
+/-- The Kruskal scan only adds slots. -/
+theorem subset_foldl : ∀ (l : List ι) (F : Finset ι), F ⊆ l.foldl (kruskalStep ends) F
   | [], _ => subset_rfl
   | i :: l, F => (subset_kruskalStep F i).trans (subset_foldl l _)
 
-private lemma foldl_subset :
+/-- The Kruskal scan adds only scanned slots. -/
+theorem foldl_subset :
     ∀ (l : List ι) (F : Finset ι), l.foldl (kruskalStep ends) F ⊆ F ∪ l.toFinset
   | [], F => by simp
   | i :: l, F => by
@@ -123,7 +131,8 @@ private lemma foldl_subset :
         · exact mem_union_left _ hx
       · exact mem_union_right _ (by simp [List.mem_toFinset.1 hx])
 
-private lemma spans_foldl :
+/-- The Kruskal scan spans every scanned slot. -/
+theorem spans_foldl :
     ∀ (l : List ι) (F : Finset ι), ∀ i ∈ l, Spans ends (l.foldl (kruskalStep ends) F) (ends i)
   | [], _, _, hi => absurd hi List.not_mem_nil
   | j :: l, F, i, hi => by
@@ -224,7 +233,7 @@ private lemma card_le_of_kinv {F : Finset ι} (h : KInv (ends := ends) F) :
   exact forest_card_le' _ h.1
 
 /-- Membership in the residual list. -/
-private lemma mem_resid (l : List ι) :
+theorem mem_resid (l : List ι) :
     ∀ (j : ℕ) (i : ι), i ∈ resid ends l j ↔ i ∈ l ∧ ∀ j' < j, i ∉ forest ends l j'
   | 0, i => by simp [resid]
   | j + 1, i => by
@@ -238,7 +247,8 @@ private lemma mem_resid (l : List ι) :
       · rintro ⟨hl, hj⟩
         exact ⟨⟨hl, fun j' hj' => hj j' (Nat.lt_succ_of_lt hj')⟩, hj j (Nat.lt_succ_self j)⟩
 
-private lemma resid_sublist (l : List ι) : ∀ j, (resid ends l j).Sublist l
+/-- The residual list is a sublist. -/
+theorem resid_sublist (l : List ι) : ∀ j, (resid ends l j).Sublist l
   | 0 => List.Sublist.refl l
   | j + 1 => List.filter_sublist.trans (resid_sublist l j)
 
