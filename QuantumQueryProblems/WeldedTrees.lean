@@ -38,6 +38,7 @@ import QuantumQueryProblems.WeldedTrees.Lower.Main
 import QuantumQueryProblems.WeldedTrees.WordSim
 import QuantumQueryProblems.WeldedTrees.Lower.OracleModels
 import QuantumQueryProblems.WeldedTrees.Upper.Main
+import QuantumQueryProblems.WeldedTrees.Upper.Layers
 
 /-!
 # Welded trees
@@ -125,4 +126,7 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   `10⁴ (n + 1)` and shortest-path finding with `⌊10⁴ (n + 1) 2^{n/3}⌋` adjacency-list queries on
   every valid instance, their word-XOR and value-oracle versions, and the tightness against the
   lower bounds. Statements of milestone UB0; the four core statements are proved in UB5–UB7.
+  Valid instances as layered graphs (`Upper/Layers`, milestone UB3): no parallel edges, columns,
+  degrees and layers, the exit test, the distance `2n + 1`, nonbacktracking walks to the leaves,
+  Hall's condition for the weld, and the assembled shortest path.
 -/
