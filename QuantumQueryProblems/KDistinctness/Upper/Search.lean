@@ -9,11 +9,11 @@ set_option linter.unusedFintypeInType false
 /-!
 # k-distinctness upper bound: the search version
 
-Finding `k` equal elements on the promise `KBounded k`, by a deterministic halving over `k + 1`
-parts (formalization plan, "Search on the promise"; the program is `SearchProg.lean`): keep an
-index set `I` on which the restriction is positive; while `|I| > k`, split `I` into `k + 1` parts
-by rank modulo `k + 1`; the `k` equal elements miss one of them, so deleting some part keeps the
-restriction positive; test the `k + 1` deletions in order with the promise decision algorithm of
+Finding `k` equal elements on the promise `KBounded k`, by deleting one of `k + 1` deterministic
+parts at a time (formalization plan, "Search on the promise"; the program is `SearchProg.lean`):
+keep an index set `I` on which the restriction is positive; while `|I| > k`, split `I` into `k + 1`
+parts by rank modulo `k + 1`; the `k` equal elements miss one of them, so deleting some part keeps
+the restriction positive; test the `k + 1` deletions in order with the promise decision algorithm of
 `theorem_8_kBounded` on the restriction (`Realizes.reindex`), amplified to error `2^{−s_t}`,
 `s_t = 2k + 2t + 4`, in round `t`; recurse on the first accepted one; when `|I| ≤ k`, return `I`
 (a positive restriction to at most `k` indices is a set of `k` equal elements). Every branch

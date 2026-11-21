@@ -73,8 +73,9 @@ Quantum query bounds for finding `k` equal elements in an input over `Z_q`.
     `1/16`.
   * `Upper.search_kBounded`, `Upper.search_uniqueKEqual` (milestone KU4; `Upper/SearchProg.lean`,
     `Search.lean`): finding `k` equal elements with success `2/3` in `⌈C''_k n^β⌉` value queries,
-    `C''_k = 2^40 (k+1)^4 C_k`, by a deterministic halving over `k + 1` parts with the amplified
-    promise decision algorithm; the latter with the success notion of `theorem_6_16_std`.
+    `C''_k = 2^40 (k+1)^4 C_k`, by deleting one of `k + 1` deterministic parts at a time, chosen by
+    the amplified promise decision algorithm; the latter with the success notion of
+    `theorem_6_16_std`.
 
   * `Upper.theorem_8`, `Upper.theorem_8_boundedErrorQQuery`, `Upper.theorem_8_real` (milestone
     KU5; `Upper/Sampling.lean`, `TotalProg.lean`, `Restriction.lean`): [Bel12, Theorem 8], the

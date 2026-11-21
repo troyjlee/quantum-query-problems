@@ -21,7 +21,7 @@ The promise is chosen so that both reductions stay inside it:
   (`IsUniqueKEqual.kBounded`), so the search upper bound pairs with the search lower bound of
   [Bel26, Theorem 6.16];
 * `KBounded k` is closed under restriction to a subset of the indices (`KBounded.comp`), which the
-  decision-to-search halving and the random restriction for the total function both use.
+  decision-to-search reduction and the random restriction for the total function both use.
 
 It replaces the paper's assumption of a unique `k`-tuple, which [Bel12] uses twice. In the cost of
 stage `I.s` it bounds the number of `s`-tuples of equal elements by `O(n)`; `KBounded k` gives at

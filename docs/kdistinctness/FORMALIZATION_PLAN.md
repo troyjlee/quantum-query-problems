@@ -5,7 +5,7 @@ major and three minor findings, all checked and incorporated). The review is kep
 committed, like the other audits) in `audits/AUDIT-KD-UPPER-PLAN-2026-11-20.md` of the main
 worktree. Approved 2026-11-20 with the total function (KU5) in scope.
 
-Status 2026-11-20: KU0 statements written and reviewed (17 `sorry`s, see
+Status 2026-11-21: KU0 statements written and reviewed (17 `sorry`s, see
 [KU0](#ku0-statements-for-review)); KU1 merged in the library (PR #11); KU2 proved
 (`Upper.feasible` and the five promise lemmas, see [KU2](#ku2-the-construction-and-its-feasibility));
 KU3 proved (the promise dual, Theorem 8 on the promise and `card_level`, see
@@ -218,7 +218,7 @@ Fix a positive `x` and a negative `y`, both `KBounded k`. The dual constraint is
 Proof outline, which the formalization should follow:
 
 - **(F1)** Only arcs taken by `x` contribute, each for exactly one consistent `R`; it suffices
-  that the arcs taken for `(x, R)` contribute `q`, for each consistent `R` ([Bel12] eq. (sum)).
+  that the arcs taken for `(x, R)` contribute `q`, for each consistent `R` ([Bel12] eq. (14)).
 - **(F2) Prefix stability.** Adding the next element of `R` in the order does not change the
   assignment of elements already loaded (it is at the top loaded level).
 - **(F3) Monotonicity.** If `x` and `y` disagree on `S` and `S'` extends `S` (every element of
@@ -317,7 +317,7 @@ dual has cost `0`. Record the final constants in the correspondence.
 
 ### Search on the promise (decision → search)
 
-To match the search lower bound, use a deterministic halving over `k+1` parts (no randomness).
+To match the search lower bound, use a deterministic search over `k+1` parts (no randomness).
 Keep an index set `I` with `x|_I` positive, starting from `I = [n]`. Split `I` into `k+1` parts
 `P_0, …, P_k` of nearly equal size. The certificate misses some part, so some `x|_{I∖P_j}` is
 positive. Test `j = 0, …, k` with the decision algorithm of `Upper.theorem_8_kBounded` on the
@@ -629,12 +629,12 @@ and KU3. This is an estimate, not a measurement.
 
 | Location in [Bel12] v2 | Issue | Formal treatment |
 | --- | --- | --- |
-| Section 5, opening paragraph (reduction to a unique `k`-tuple, after Ambainis) | Only sketched. The claim that some scale `T_i` contains a unique `k`-tuple "with probability at least `1/2`" is **false**. Exact counterexample: for `k = 2` and an input of 20 disjoint pairs (`n = 40`), a uniform `m`-subset contains exactly one complete pair with probability `P_m = 20·C(19, m−2)·2^{m−2}/C(40, m)`, maximized at `P_9 = 192/407 ≈ 0.472 < 1/2` over **all** sizes `m`. Asymptotically, when every value occurs exactly `k` times the count is Poisson and the maximum tends to `1/e`; a simulation gives about `0.38`–`0.41`. Harmless: any constant suffices. | KU5 proves the constant `8^{−k}/4` (with the size cap, `8^{−k}/8`) for a positive `KBounded k` restriction, with independent sampling and an exact product formula across the classes of equal values (`Upper.goodProb_ge`, `Upper.exists_scale_goodCap`). Change of proof. |
+| Section 5, opening paragraph (reduction to a unique `k`-tuple, after Ambainis) | Only sketched. The claim that some scale `T_i` contains a unique `k`-tuple "with probability at least `1/2`" is **false**. Exact counterexample: for `k = 2` and an input of 20 disjoint pairs (`n = 40`), a uniform `m`-subset contains exactly one complete pair with probability `P_m = 20·C(19, m−2)·2^{m−2}/C(40, m)`, maximized at `P_9 = 192/407 ≈ 0.472 < 1/2` over **all** sizes `m`. For fixed `k`, inputs made of disjoint `k`-tuples and sample sizes `m ∼ c n^{1−1/k}`, the count is asymptotically Poisson and the maximum over `c` tends to `1/e`; a simulation gives about `0.38`–`0.41`. Harmless: any constant suffices. | KU5 proves the constant `8^{−k}/4` (with the size cap, `8^{−k}/8`) for a positive `KBounded k` restriction, with independent sampling and an exact product formula across the classes of equal values (`Upper.goodProb_ge`, `Upper.exists_scale_goodCap`). Change of proof. |
 | Section 5, footnote "Actually, this is an overkill" | Claims that "at most `O(n)` pairs of equal elements" suffices. **False for `k ≥ 4`:** the stage-I.`s` cost needs `O(n)` equal `s`-tuples for every `s ≤ k−1`. Counterexample: two values of multiplicity `d` among `n = d²` entries give `O(n)` pairs but `Θ(n^{3/2})` ordered equal triples. Hiding one value, as the Section 6 footnote suggests, still leaves `Θ(n^{3/2})` triples from the other. | Not used. `KBounded k` gives (C4) directly. Change of statement. |
 | Section 6, footnote on faults ("adjudge that elements in `x` equal to `x_{a_1}` are represented by `⋆`") | Not developed. Input-dependent vectors are allowed in a dual, but this masking breaks the first-disagreement argument when the queried raw letters are equal. Example: `k = 2`, `x = (v, v, v)` with the first two positions marked, `R = {3}`, `y = (u, w, v)`. Then `x` shows `⋆` and `y` shows `v` at position 3, the query there is excluded since `x_3 = y_3`, and the stage-II states already disagree, so the sum is `0`. A different masking rule would need a new feasibility proof and a new cost proof. | Not used; `KBounded k` handles the fault count (choice of `M(x)`). |
 | Section 6, Feasibility: "for `i′ > i`, … `x` and `y` disagree before loading `t_{i′}`", and the first sentence of the proof of Lemma 9 | Persistence of disagreement when elements are added to lower-level parts (the `a_i` inserted at stage II) is asserted, not proved. The paper proves only the prefix case. | Lemma (F3) with a supplied proof (shown values persist; lowest disagreeing level). |
 | Section 6, proof of Lemma 9 | Uses `R_{ℓ+2}` without a convention for `ℓ + 2 > k−1` (no successor level). | `I` is the whole index range there. |
-| Section 6, Figure 1 caption | "The vertex belongs to `V_2({2,3},{1,2})`", but two `D`-arguments mean `s − 1 = 2`, so by the size definition the vertex is in `V_3`. | Typo; use the definition in the `k = 4` example. |
+| Section 6, Figure 2 caption | "The vertex belongs to `V_2({2,3},{1,2})`", but two `D`-arguments mean `s − 1 = 2`, so by the size definition the vertex is in `V_3`. | Typo; use the definition in the `k = 4` example. |
 | Section 6, Complexity paragraph | The cost of the final construction is argued by analogy with Section 5.2 (level sizes `O(k!) r_i`, `2^{O(k²)}` arcs per stage-II step). Enough for fixed-`k` order estimates, not for explicit constants. | Proved directly with explicit constants (C1)–(C4). Change of proof. |
 | Theorem 8 | `k = O(1)`, constants implicit. | Explicit `C_k`; stated for every `k ≥ 2` and every alphabet. |
 
