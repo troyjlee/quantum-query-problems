@@ -25,6 +25,7 @@ import QuantumQueryProblems.MinimumCut.Upper.Template
 import QuantumQueryProblems.MinimumCut.Upper.ReadAll
 import QuantumQueryProblems.MinimumCut.Upper.Main
 import QuantumQueryProblems.MinimumCut.Upper.PaperOracles
+import QuantumQueryProblems.MinimumCut.Upper.Closed
 
 /-!
 # Minimum cut
@@ -56,6 +57,7 @@ Quantum query bounds for the minimum cut of a weighted graph, after Simon Apers 
   instances (`Sparsifier.Matrix`, `Sparsifier.Array`); the composition of relation solvers
   (`Compose`); the exact part of Theorem 17 with the corrected threshold of Algorithm 6, line 5
   (`Template`); the read-all caps (`ReadAll`); Theorem 17 for any oracle and Theorem 19 in both
-  models, with the cut edges (`Main`); and Theorem 19 for the paper's oracles, which add the
-  answer into the answer register (`PaperOracles`).
+  models, with the cut edges (`Main`); Theorem 19 for the paper's oracles, which add the
+  answer into the answer register (`PaperOracles`); and the budgets of Theorem 19 in closed
+  polylogarithmic form, with Theorem 19 restated through them (`Closed`).
 -/

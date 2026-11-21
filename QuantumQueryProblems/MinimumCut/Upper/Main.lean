@@ -37,8 +37,8 @@ Simon Apers and Troy Lee, *Quantum complexity of minimum cut* [AL], Algorithm 6,
   this case is needed for the `Õ(√(mnτ))` bound at `m = 0`.
 
 The budgets are explicit; they are `Õ(n^{3/2} √τ)` and, for `m ≥ 1`, `Õ(√(mnτ))` by the explicit
-forms of their parts (`sparsBudget_le`, `enumBudget`, `arrayBudget`); no closed polylogarithmic
-envelope is derived.
+forms of their parts (`sparsBudget_le`, `enumBudget`, `arrayBudget`); closed polylogarithmic forms
+with explicit constants are in `Upper/Closed.lean`.
 -/
 
 namespace QuantumQueryProblems.MinimumCut.Upper

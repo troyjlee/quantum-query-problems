@@ -27,9 +27,12 @@ edges, within the smaller of the budget of Algorithm 6 and the read-all cap
 (`Upper.theorem_19_matrix`, `Upper.theorem_19_array` and their `_edges` forms), and for the
 paper's additive oracles, in the library's additive model, at twice (matrix) and four times
 (array, public degrees) the native budgets (`Upper.theorem_19_matrix_add`,
-`Upper.theorem_19_array_add` and their `_edges` forms).
-Not formalized: the running-time bounds and closed polylogarithmic envelopes of the explicit
-budgets; see [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
+`Upper.theorem_19_array_add` and their `_edges` forms). The budgets of Theorem 19 are bounded by
+closed polylogarithmic forms with explicit constants (`Upper.mcBudgetMatrix_le_closed`,
+`Upper.mcBudgetArray_le_closed`), and Theorem 19 is restated through them
+(`Upper.theorem_19_matrix_closed`, `Upper.theorem_19_array_closed` and their `_edges` and `_add`
+forms). Not formalized: the running-time bounds, and closed forms of the sparsifier's budgets for
+general `ε` and `δ`; see [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md).
 
 The counting bounds (Theorem 27, Lemma 28) and the transfer of adversary bounds through local
 readings are general. They live in this repository for now (`Lower/Counting.lean`,
@@ -64,8 +67,9 @@ prefixed `Upper.` are in `QuantumQueryProblems.MinimumCut.Upper` (modules
 [`Upper/Compose`](../../QuantumQueryProblems/MinimumCut/Upper/Compose.lean),
 [`Upper/Template`](../../QuantumQueryProblems/MinimumCut/Upper/Template.lean),
 [`Upper/ReadAll`](../../QuantumQueryProblems/MinimumCut/Upper/ReadAll.lean),
-[`Upper/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Main.lean) and
-[`Upper/PaperOracles`](../../QuantumQueryProblems/MinimumCut/Upper/PaperOracles.lean); the unqualified
+[`Upper/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Main.lean),
+[`Upper/PaperOracles`](../../QuantumQueryProblems/MinimumCut/Upper/PaperOracles.lean) and
+[`Upper/Closed`](../../QuantumQueryProblems/MinimumCut/Upper/Closed.lean); the unqualified
 `shoreMin`, `IsMinCutAnswer`, `IsMinCutAnswerEdges`, `tmplCuts`, `tmplPart`, `listCut`,
 `respShores`, `argMinOn`, `tmplOut` are in `Upper/Template` and `canonAnswer` in `Upper/ReadAll`); names
 prefixed `Upper.Sparsifier.` are in modules
@@ -178,6 +182,7 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 | Theorem 19, the value and the shores, `Õ(n^{3/2}√τ)` matrix and `Õ(√(mnτ))` array queries, success `3/4` | `IsMinCutAnswer`; `Upper.mcBudgetMatrix`, `Upper.mcBudgetArray`; `Upper.theorem_19_matrix` (`min(mcBudgetMatrix n τ, binom(n,2))`, error `1/4`), `Upper.theorem_19_array` (`min(mcBudgetArray n m τ, n + 2m)`, error `1/4`, `m` public; `Õ(√(mnτ))` for `m ≥ 1`), `Upper.theorem_19_array_zero` (`m = 0`: no query, no error) | Change of statement (explicit budgets and read-all caps, `τ` public, `n ≥ 2`; see below); change of proof (no normalization; see below) |
 | Theorem 19 and Proposition 14, the cut edges of a minimum cut | `IsMinCutAnswerEdges`, `IsMinCutAnswerEdges.isApproxCutEdges`; `Upper.solves_append_cutEdges`; `Upper.theorem_19_matrix_edges` (adds `⌊57344 n√(nτ)⌋`), `Upper.theorem_19_array_edges` (adds `⌊286720 √(mnτ)⌋`), `Upper.theorem_19_array_edges_zero` (`m = 0`: no query, no error) | Change of statement (as for Theorem 19) |
 | §2.3 and Theorem 19, the paper's oracles | `Upper.slotLift`, `Upper.slotPos`, `Upper.arrayRead_eq_slotLift`; `Upper.realizes_posLift`, `Upper.solves_slot_of_solves_array`, `Upper.addSolves_slot_of_solves_array`; `Upper.theorem_19_matrix_add`, `Upper.theorem_19_matrix_edges_add` (twice the native budget), `Upper.theorem_19_array_add`, `Upper.theorem_19_array_edges_add` (public degrees, `m ≥ 1`, four times the native budget), `Upper.theorem_19_array_add_zero`, `Upper.theorem_19_array_edges_add_zero` (`m = 0`: no query); `Upper.isMinCutAnswerEdges_edgeless`; on [AL]'s registers: `Upper.paperQuery`, `Upper.paperControl`, `Upper.paperControl_bijective`, `Upper.paperQuery_gadget` | Change of statement (public degrees; see below); change of proof (see below) |
+| Theorem 19, the `Õ` bounds in closed form | `Upper.mcClosedMatrix`, `Upper.mcClosedArray`; `Upper.mcBudgetMatrix_le_closed` (`470000 n^{3/2}√τ + 5.5·10¹⁰ n^{3/2} λ⁴(8 + log₂ λ)²`, `λ = log₂ n + 3`, `n ≥ 2`, `τ ≥ 1`), `Upper.mcBudgetArray_le_closed` (`1.7·10⁶ √(mnτ) + 1.2·10¹¹ √(mn) μ⁴(9 + log₂ μ)²`, `μ = log₂ n + 4`, `1 ≤ m ≤ binom(n,2)`); `Upper.card_edges_le_choose`; `Upper.theorem_19_matrix_closed`, `Upper.theorem_19_array_closed`, their `_edges` forms (plus `57344 n^{3/2}√τ`, `286720 √(mnτ)`) and `_add` forms (times `2` and `4`) | Explicit constants (see Constants) |
 | Lemma 18, the trivial cases (`τ ≥ n`, `m < n`): read the whole input | `canonAnswer`, `canonAnswer_spec`; `Upper.readAll_matrix` (`binom(n,2)` queries, no error), `Upper.readAll_array` (`n + 2m` queries, no error) | Change of proof (see below) |
 
 ## Changes of statement
@@ -191,8 +196,9 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   `sparsSize N n ε δ = L k (n − 1)` records, with `L = O(log(N/δ))` and
   `k = O(L² ε⁻² log(nNL/δ))` (the note's `Õ(n/ε²)`). The error is any `0 < δ ≤ 1` and the query
   budgets are explicit functions (`sparsBudget`, `sparsArrayBudget`; `sparsBudget_le` displays the
-  factors), with no closed polylogarithmic envelope derived. In the adjacency array the number of
-  edges `m` is public, as in Proposition 14 (the note instead learns it from the degrees, with
+  factors), with no closed polylogarithmic envelope derived for general `ε` and `δ` (the
+  instances used by Theorem 19 are bounded in closed form in `Upper/Closed`). In the adjacency
+  array the number of edges `m` is public, as in Proposition 14 (the note instead learns it from the degrees, with
   doubling capacities); with `m = 0` the budget still charges the degree stage.
 
 - **Rational weights.** The paper's weights are real numbers given in binary fixed point. Here
@@ -277,11 +283,10 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   enumBudget(binom(n,2), ⌊100τn⌋)` and the cap is `binom(n,2)`; in the array,
   `mcBudgetArray n m τ = ⌊8192(1 + 40√(n(2m + 1)))⌋ + sparsArrayBudget(n, m, 1/100, 1/16) +
   arrayBudget(n, m, 2⌊100τn⌋)` and the cap is `n + 2m`. These budgets are `Õ(n^{3/2}√τ)` and, for
-  `m ≥ 1`, `Õ(√(mnτ))` by the explicit forms of their parts (`sparsBudget_le`), but no closed
-  polylogarithmic envelope is derived. Both array budgets are positive for every `m`; for the
-  edgeless case `m = 0`, `Upper.theorem_19_array_zero` and `Upper.theorem_19_array_edges_zero`
-  return `(0, {0})` (and no edge) with no query, as the plan specifies. The caps replace the
-  trivial cases of Lemma 18 (`τ ≥ n`, and `m < n` in the array).
+  `m ≥ 1`, `Õ(√(mnτ))`, with the closed forms of `Upper/Closed` (see Constants). Both array
+  budgets are positive for every `m`; for the edgeless case `m = 0`,
+  `Upper.theorem_19_array_zero` and `Upper.theorem_19_array_edges_zero` return `(0, {0})` (and no
+  edge) with no query, as the plan specifies. The caps replace the trivial cases of Lemma 18 (`τ ≥ n`, and `m < n` in the array).
 - **Theorem 19 for the paper's array oracle: public degrees.** The paper models only the slot
   queries quantumly and lets the algorithm read the `n` degrees classically first ("our upper bounds
   are larger than `n`"). The slot oracle's query set `ArraySlot n d` depends on the degrees, so
@@ -491,6 +496,18 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   for Algorithm 6, `4 · 1/16 = 1/4` with Proposition 14.
 - Theorem 19 for the paper's oracles: `2 ·` the native budget (matrix), `4 ·` the native budget
   (array: `2` for the section lookup, `2` for the additive simulation), the same errors.
+- Theorem 19 in closed form (`Upper/Closed`; for all `n ≥ 2`, `τ ≥ 1`). Matrix, with
+  `N = binom(n,2)`, `λ = log₂ n + 3`: the sparsifier's rounds and packing levels `L = b ≤ 2λ`, its
+  confidence and amplification `t, s ≤ 8 + log₂ λ`, its forests `k ≤ 2662401 λ³` (from
+  `k ≤ 16L²/ε² · ln(256 n N² L) + 1`, `256 n N² L ≤ (8n)⁶` and `6 ln 2 ≤ 4.16`), and
+  `√(N(64bk(n − 1) + 1)) ≤ 18461 λ² √(Nn)`, `√(Nn) ≤ 0.7072 n^{3/2}`; FindMinStar
+  `≤ 8192 + 393216 n^{3/2}` and LearnContraction `≤ 8192 + 465961 n^{3/2}√τ`. Array, with
+  `N = 2m`, error `1/32`, `μ = log₂ n + 4` (`log₂ m ≤ 2 log₂ n − 1` as `m ≤ binom(n,2)`): the same
+  with `t, s ≤ 9 + log₂ μ`, `2048 n m² L ≤ (16n)⁶` and `√(2mn) ≤ 1.41422 √(mn)`; FindMinStar, the
+  degree stage and the edge enumeration contribute `212992 + 3405454 √(mn)` and LearnContraction
+  `1609565 √(mnτ)`. A numerical evaluation of the exact budgets (outside Lean) puts them within
+  `0.99` (matrix) and `0.94` (array) of the closed forms at the worst sampled points up to
+  `n ≈ 2²⁰⁰`; with `τ = 1` they fall below the read-all caps only from `n ≈ 2¹⁴⁷`.
 - Uniform extraction: a dual of cost `c` gives `⌊8192(1 + c)⌋` queries at error `1/16` (the
   library's constant `8192`).
 - Proposition 14, matrix: with `N = binom(n,2) ≤ n²/2` and `t = ⌊(n − 1)τ⌋`, `t + 1 ≤ nτ`, so
@@ -501,7 +518,7 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 
 ## Checks
 
-- `Test/MinimumCutAxioms.lean`: every declaration of the twenty-seven modules under
+- `Test/MinimumCutAxioms.lean`: every declaration of the twenty-eight modules under
   `QuantumQueryProblems/MinimumCut/` depends only on `propext`, `Classical.choice` and
   `Quot.sound`, with pins of the results above.
 - `Test/MinimumCutEndpoints.lean`: the endpoints restated in full (promises expanded), each
