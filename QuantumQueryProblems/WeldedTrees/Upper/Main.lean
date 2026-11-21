@@ -1,4 +1,5 @@
 import QuantumQueryProblems.WeldedTrees.Lower.OracleModels
+import QuantumQueryProblems.WeldedTrees.Upper.Basic
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -8,8 +9,9 @@ set_option linter.unusedFintypeInType false
 /-!
 # Welded trees: the upper bounds (statements of milestone UB0)
 
-The plan is `docs/welded-trees/UPPER_BOUND_PLAN.md`. Two algorithmic results match the lower bounds
-of `Lower/Main.lean` and `Lower/OracleModels.lean`:
+The plan is `docs/welded-trees/UPPER_BOUND_PLAN.md`. Pathfinding matches the worst-case lower bounds
+of `Lower/Main.lean` and `Lower/OracleModels.lean` up to a factor polynomial in `n`; exit finding is
+its linear-query subroutine:
 
 * **Exit finding** (the welded tree problem): from the entrance `0`, output the label of the exit
   with `10⁴ (n + 1)` queries, by Belovs's discrete-time quantum walk (arXiv:2404.19476, Theorem 8)
@@ -36,9 +38,10 @@ This file freezes the statements. The four statements `exit_finding`, `path_find
 word-XOR versions follow from the adjacency-list ones by `adjacency_simulation`, and the tightness
 statements from the upper bounds and the proved worst-case lower bounds.
 
-## Main definitions and statements
+## Main statements
 
-* `IsShortestWalk F z p e`: `p` is a walk from `z` to `e` no longer than any other.
+The success notion `IsShortestWalk` is defined in `Upper/Basic.lean`.
+
 * `exit_finding`, `path_finding`: the adjacency-list upper bounds.
 * `exit_finding_word`, `path_finding_word`, `exit_finding_value`, `path_finding_value`: the other
   two oracle models.
@@ -51,17 +54,6 @@ namespace QuantumQueryProblems.WeldedTrees.Upper
 open QuantumQueryComplexity QuantumQueryProblems.WeldedTrees
 
 variable {n : ℕ}
-
-/-- **A shortest walk** from `z` to `e` along `F`: a walk (`IsWalk`, label-only, the start omitted)
-that is no longer than any walk from `z` to `e`. -/
-def IsShortestWalk (F : Label n → Color → Label n) (z : Label n) (p : List (Label n))
-    (e : Label n) : Prop :=
-  IsWalk F z p e ∧ ∀ p' : List (Label n), IsWalk F z p' e → p.length ≤ p'.length
-
-/-- A shortest walk is a walk. -/
-theorem IsShortestWalk.isWalk {F : Label n → Color → Label n} {z e : Label n}
-    {p : List (Label n)} (h : IsShortestWalk F z p e) : IsWalk F z p e :=
-  h.1
 
 /-! ### The adjacency list -/
 
@@ -136,8 +128,8 @@ open scoped Classical in
 /-- **Pathfinding is `2^{n/3}` up to a polynomial factor, with the adjacency list**: for `n ≥ 16`,
 some algorithm outputs a shortest entrance–exit walk on every valid instance with probability at
 least `2/3` from `⌊10⁴ (n + 1) 2^{n/3}⌋` queries, and every algorithm that outputs an entrance–exit
-walk on every valid instance with probability at least `2/3` makes at least
-`(2^n/(n + 1))^{1/3}/(108 · 10¹⁵)` queries. -/
+walk on every valid instance with probability at least `2/3` from `q ≥ 1` queries has
+`q ≥ (2^n/(n + 1))^{1/3}/(108 · 10¹⁵)`. -/
 theorem pathfinding_tight_adjacency (hn : 16 ≤ n) :
     (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (A : QAlg (Label n × Fin 3) (Option (Label n)) (List (Label n)) W),
@@ -152,7 +144,10 @@ theorem pathfinding_tight_adjacency (hn : 16 ≤ n) :
   ⟨path_finding n, fun W _ _ A _ hq hA => query_lower_bound_worstCase_adjacency hn W A hq hA⟩
 
 open scoped Classical in
-/-- **Pathfinding is `2^{n/3}` up to a polynomial factor, with the value oracle** (`n ≥ 16`). -/
+/-- **Pathfinding is `2^{n/3}` up to a polynomial factor, with the value oracle** (`n ≥ 16`): the
+value-oracle upper bound, and `q ≥ (2^n/(n + 1))^{1/3}/(36 · 10¹⁵)` for every algorithm that
+outputs an entrance–exit walk on every valid instance with probability at least `2/3` from `q ≥ 1`
+queries. -/
 theorem pathfinding_tight_value (hn : 16 ≤ n) :
     (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (A : QAlg (Label n × Color) (Label n) (List (Label n)) W),
@@ -169,7 +164,9 @@ theorem pathfinding_tight_value (hn : 16 ≤ n) :
 
 open scoped Classical in
 /-- **Pathfinding is `2^{n/3}` up to a polynomial factor, with the paper's word-XOR oracle**
-(`n ≥ 16`). -/
+(`n ≥ 16`): the word-XOR upper bound, and `q ≥ (2^n/(n + 1))^{1/3}/(18 · 10¹⁵)` for every algorithm
+that outputs an entrance–exit walk on every valid instance with probability at least `2/3` from
+`q ≥ 1` queries. -/
 theorem pathfinding_tight_word (hn : 16 ≤ n) :
     (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (A : QAlg (Query n) (Word n) (List (Label n)) W),

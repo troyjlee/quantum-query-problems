@@ -19,7 +19,8 @@ The welded-trees development belongs in `quantum-query-problems`, in the existin
 under `QuantumQueryProblems/WeldedTrees/Upper/` and namespace `QuantumQueryProblems.WeldedTrees.Upper`. The generic
 results (the transducer theorem, the query gadget, decision trees and derived oracles) go into the library
 `quantum-query-complexity`, through its own reviewed pull requests, and this repository then re-pins the library (owner
-decision, 2026-11-21). This is a plan only; no statement has been committed or frozen.
+decision, 2026-11-21). The UB0 declarations are committed (`Upper/Basic.lean`, `Upper/Main.lean`) for owner review;
+nothing is frozen until the owner accepts them.
 
 ## 1. Sources and baseline
 
@@ -88,6 +89,7 @@ queries to the headline count in the statement, so the frozen statement does not
 ### Pathfinding
 
 ```lean
+open scoped Classical in
 theorem path_finding (n : ℕ) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (A : QAlg (Label n × Fin 3) (Option (Label n)) (List (Label n)) W),
@@ -96,7 +98,7 @@ theorem path_finding (n : ℕ) :
           (A.state (adjOf F) ⌊(10 : ℝ) ^ 4 * (n + 1) * (2 : ℝ) ^ ((n : ℝ) / 3)⌋₊)
 ```
 
-where
+where (`Upper/Basic.lean`)
 
 ```lean
 def IsShortestWalk (F : Label n → Color → Label n) (z : Label n) (p : List (Label n)) (e : Label n) : Prop :=
@@ -108,7 +110,9 @@ The construction uses `pathBudget n` queries, an explicit natural number with
 the floor in the statement, and the algorithm is padded to it. The output is a **shortest** entrance–exit walk (owner decision, 2026-11-21), on label-only
 outputs. Shortness is defined intrinsically, against every walk, so the statement does not rely on knowing the
 distance. UB3 proves the distance is `2n + 1` (§3.1), and the algorithm outputs exactly `2n + 1` labels. A shortest
-walk is also a simple path (`p.Nodup`), recorded as a corollary. `IsShortestWalk` quantifies over all lists, so the
+walk is also a simple path, recorded as a corollary: `IsShortestWalk F z p e → (z :: p).Nodup`. The start `z` must be
+included, since `IsWalk` lists omit it: on the height-`2` `cycleInput`, `[2, 0, 1, 3, 10, 8, 7]` is a walk to the
+exit with distinct entries that returns to the entrance. `IsShortestWalk` quantifies over all lists, so the
 `DecidablePred` that `goodProb` needs comes from the classical instance; `goodProb` does not depend on the choice of
 instance. This matches [WT26, §1]: the sketched algorithm
 "produces a shortest entrance-exit path by joining two root-to-leaf paths across a single weld edge".
@@ -116,10 +120,12 @@ instance. This matches [WT26, §1]: the sketched algorithm
 ### Other oracle models and tightness
 
 - **Word-XOR (the paper's oracle):** `adjacency_simulation` turns each adjacency-list algorithm into a word-XOR
-  algorithm with `6q` queries and the same success on every `F`. So exit finding takes `6 · exitBudget n` and
-  pathfinding `6 · pathBudget n` word-XOR queries on every valid instance.
+  algorithm with `6q` queries and the same success on every `F`. The frozen statements apply it to the frozen
+  adjacency-list statements, at the headline counts `6 · 10⁴ (n + 1)` (exit finding) and `6 ⌊10⁴ (n + 1) 2^{n/3}⌋`
+  (pathfinding). Applying it before padding would give the smaller `6 · exitBudget n` and `6 · pathBudget n`.
 - **Value oracle** (`Function.uncurry F`): a new simulation, case `k = 3` of G2 in §4, turns each adjacency-list
-  algorithm into a value-oracle algorithm with `6q` queries. An adjacency answer is a fixed function of the three
+  algorithm into a value-oracle algorithm with `6q` queries; the frozen statements use the same headline counts as
+  the word-XOR ones. An adjacency answer is a fixed function of the three
   values `F v α`.
 - **Tightness:** for each model, two statements at probability `2/3` on every valid instance. The lower bound is
   `query_lower_bound_worstCase_*`, for outputs that are any entrance–exit walk: `q ≥ c (2^n/(n + 1))^{1/3}` for
@@ -406,14 +412,16 @@ nonbacktracking walks and their bijections with bit strings; Hall's condition fo
   `ℂ^{E ∪ E′}`; `U_reg = U` on its image, tested on `|s⟩` (`⟨s|U|s⟩ = 1/3`).
 - **The routine:** `D` as a G0 routine (6 queries) and the controlled walk step (12 queries).
 - **The theorem:** UB1 applied with the UB4 catalyst; verification, `firstOf`; the option-valued law
-  (`Pr[some e] ≥ 207/256`, no wrong verified output) and `exit_finding`.
+  (`Pr[some e] ≥ 207/256`, no wrong verified output) with `exitBudget n` queries; and, as the final step, padding with
+  idle queries (the library's `padAlg`) to the headline count `10⁴ (n + 1)` of `exit_finding`.
 
 ### UB6. Pathfinding
 
 - **Stages:** stages 1–3 of §3.6, with G1 and G2; the derived marked oracle; the count of marked strings; `searchAlg`
   and `firstOf`.
-- **Assembly:** `Realizes.bind` with exit finding, the assembled walk with its validity and shortness, and `path_finding` with
-  `pathBudget`.
+- **Assembly:** `Realizes.bind` with exit finding, the assembled walk with its validity and shortness, at `pathBudget n`
+  queries; and, as the final step, padding with idle queries (`padAlg`) to the headline count
+  `⌊10⁴ (n + 1) 2^{n/3}⌋` of `path_finding` (for example `23 643` and `47 622` queries at height `2`).
 
 ### UB7. Transfers and tightness
 
@@ -454,7 +462,8 @@ QuantumQueryComplexity/Quantum/DecisionTree.lean        G1, G2
 This repository:
 
 ```text
-QuantumQueryProblems/WeldedTrees/Upper/Layers.lean      UB3
+QuantumQueryProblems/WeldedTrees/Upper/Basic.lean       UB0 (IsShortestWalk)
+QuantumQueryProblems/WeldedTrees/Upper/Layers.lean      UB3 (imports Upper/Basic)
 QuantumQueryProblems/WeldedTrees/Upper/Transduction.lean UB4
 QuantumQueryProblems/WeldedTrees/Upper/Walk.lean        UB5 (register walk, gadget)
 QuantumQueryProblems/WeldedTrees/Upper/Exit.lean        UB5 (exit finding)
