@@ -1647,10 +1647,12 @@ truncated at `0` in Lean, which is the paper's for `r ≤ s`).
 | proof of Theorem 3.12, short outputs: `O(√(q/N_ℓ))` | `10 √(4(2q + 1)/N_ℓ)` (Lemma 3.11's constant `10`) | `Compressed.short_le` |
 | proof of Theorem 3.12, long outputs: `O(q/N)`, for `M ≥ 4(4q + 5)` | `400 (2q + 1)/N`, the same hypothesis | `Compressed.longAccept_le` |
 
-- **(43):** the three label calls are made ordinary at `8/√M` each (Lemma 2.8, (15)), and the inner
-  pair of inverse-label compressions is removed at `2 √(2/(M − t − 1)) ≤ 2 √(8/3)/√M` (Proposition
-  2.6, using `4(t + 6) ≤ M`); with `√M = N` the total is `(24 + 2√(8/3))/N < 30/N`. The rest is an
-  identity (`Compressed.bridge_identity`).
+- **(43):** the three label calls are made ordinary at `8/√M` each (Lemma 2.8, (15)), `24/√M` in
+  all. [WT26] removes the inner pair of inverse-label compressions at `2 √(2/(M − t − 1))`; the Lean
+  proof applies Proposition 2.6 at record count `t + 4` (`Compressed.norm_pC_M0_pC_sub_le` at
+  `r = t + 1`), which gives `2 √(2/(M − t − 3)) ≤ 6/√M`, since `2M ≤ 9(M − t − 3)` when
+  `4(t + 6) ≤ M`. With `√M = N` the total is `24/N + 6/N = 30/N`. The rest is an identity
+  (`Compressed.bridge_identity`).
 - **`T_b^{diff}`:** two edge calls made ordinary at `8/√|E_b|` each, at record counts at most `r + 2`.
 - **Theorem 3.12:** with `s₀ = N_ℓ/4 = 2^{n−ℓ−2}`, the size condition of Lemma 3.11 is
   `4(q + (2q + 1) + 4) = 4(3q + 5) ≤ s₀`, which follows from `N_ℓ ≥ 80(q + 1)`, and `s₀ ≤ |E_b|` is

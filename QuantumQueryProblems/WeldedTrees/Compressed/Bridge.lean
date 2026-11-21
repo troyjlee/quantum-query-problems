@@ -38,10 +38,11 @@ cardinality is the number of those labels).
   by `I` outside `b`.
 
 *Constants.* (43): the three label queries of `cpWT^°` are replaced by ordinary ones at `8/√M`
-each (Lemma 2.8, at sizes `≤ t + 4`), and the inner pair of inverse-label compressions is removed
-at `2 (2/(M − t − 1))^{1/2} ≤ 3.3/√M` (Proposition 2.6, the record `L(v) = l` being kept in `Z_v`);
-the rest is an identity, since the edge compression commutes with the forward-label call and the
-lookups in `Z` agree with the databases. `√M = N`. `T_b`: two edge queries replaced at
+each (Lemma 2.8, at sizes `≤ t + 4`), `24/√M` in all, and the inner pair of inverse-label
+compressions is removed at `2 (2/(M − t − 3))^{1/2} ≤ 6/√M` (Proposition 2.6 at record count
+`t + 4`, the record `L(v) = l` being kept in `Z_v`; [WT26] has `M − t − 1`), so the error is
+`30/√M`; the rest is an identity, since the edge compression commutes with the forward-label call
+and the lookups in `Z` agree with the databases. `√M = N`. `T_b`: two edge queries replaced at
 `8/√|E_b|` each.
 -/
 
