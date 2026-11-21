@@ -45,7 +45,7 @@ records (exact recovery, `canonOn_recover`). The attempt is an adaptive program 
 
 With `b = ⌊log₂ 64N⌋ + 1`, `q = min(N, 64 b r)` and `s = ⌊log₂ 64b⌋ + 1`, each of the three
 contributes at most `1/64`, so an attempt errs with probability at most `3/64 < 1/16`; `4t`
-attempts and a plurality vote (`Upper.exists_alg_amplify`) reach `2^{−t}`.
+attempts and a plurality vote (the library's `exists_alg_amplify`) reach `2^{−t}`.
 
 ## Change of proof
 
