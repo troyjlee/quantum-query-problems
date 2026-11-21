@@ -65,7 +65,8 @@ theorem bucketAccuracy_sq (K h : ℕ) (hh : 0 < h) :
   · unfold bucketAccuracy
     rw [div_pow, ← mul_div_assoc, div_le_iff₀ (sq_pos_of_pos hq)]
     have hm := mul_le_mul_of_nonneg_right hcost (sq_nonneg sweepAccuracy)
-    convert hm using 1 <;> ring_nf
+    convert hm using 1
+    ring_nf
   · calc
       _ ≤ (K : ℚ) * sweepAccuracy ^ 2 :=
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ h1.le h2 2) (Nat.cast_nonneg _)

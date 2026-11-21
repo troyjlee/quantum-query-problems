@@ -5,6 +5,8 @@ import Mathlib.Tactic.NoncommRing
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
+set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
 
 /-!
 # Finite sign averages and trace-moment algebra
@@ -71,7 +73,8 @@ theorem signAverage_nonneg (As : List (Matrix V V ℝ)) {f : Matrix V V ℝ → 
     (hf : ∀ S, 0 ≤ f S) : 0 ≤ signAverage As f := by
   induction As generalizing f with
   | nil => exact hf 0
-  | cons A As ih => exact div_nonneg (add_nonneg (ih fun _ => hf _) (ih fun _ => hf _)) (by norm_num)
+  | cons A As ih =>
+    exact div_nonneg (add_nonneg (ih fun _ => hf _) (ih fun _ => hf _)) (by norm_num)
 
 theorem signAverage_mono (As : List (Matrix V V ℝ)) {f g : Matrix V V ℝ → ℝ}
     (hfg : ∀ S, f S ≤ g S) : signAverage As f ≤ signAverage As g := by

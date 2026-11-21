@@ -33,7 +33,7 @@ theorem failureMass_publicUniform {A B : Type} [Fintype A] [DecidableEq A] [None
 
 theorem expect_halfChild_eq {n : ℕ} (f : Finset (Fin n) → ℝ) :
     (𝔼 S : HalfChild n, f S.val) = 𝔼 S ∈ halfChildren n, f S := by
-  simp only [Fintype.expect_eq_sum_div_card, Finset.expect_eq_sum_div_card,
+  simp only [Finset.expect_eq_sum_div_card,
     Finset.card_univ, Fintype.card_coe, Finset.sum_coe_sort]
 
 theorem inputGram_half_eq {n : ℕ} (x : ι → σ) (φ : Fin n ↪ ι)
@@ -165,13 +165,13 @@ theorem halfStep_failure_le {n L : ℕ} [NeZero L] (P : SamplerPlan)
       linarith only [hov]
 
 noncomputable def SamplerPlan.error (d : ℕ) (P : SamplerPlan) (p : ℕ → ℕ) (n : ℕ) : ℝ :=
-  if h : P.direct d n then 0 else
+  if _h : P.direct d n then 0 else
     P.error d p (n / 2) + ((1 / 2 : ℝ) ^ P.repeats n + (1 / 2 : ℝ) ^ (2 * p n) + P.overflow n)
 termination_by n
 decreasing_by
   apply Nat.div_lt_self
   · by_contra! hn
-    apply h
+    apply _h
     exact Or.inl (by omega)
   · decide
 

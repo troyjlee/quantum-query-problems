@@ -26,7 +26,8 @@ noncomputable def bernoulliCoefficient (w : ℝ) (k : ℕ) (a : Fin L) : ℝ :=
 
 theorem card_filter_fin_lt (k : ℕ) (hk : k ≤ L) :
     (univ.filter fun a : Fin L => a.val < k).card = k := by
-  let e : Fin k ↪ Fin L := ⟨Fin.castLE hk, fun x y h => Fin.ext (congrArg (fun z : Fin L => z.val) h)⟩
+  let e : Fin k ↪ Fin L :=
+    ⟨Fin.castLE hk, fun x y h => Fin.ext (congrArg (fun z : Fin L => z.val) h)⟩
   have hmap : (univ.filter fun a : Fin L => a.val < k) = univ.map e := by
     ext x
     simp only [mem_filter, mem_univ, true_and, mem_map]
@@ -85,7 +86,8 @@ theorem expect_bernoulliRankOneSum {n : ℕ} (b : Fin n → V → ℝ) (w : Fin 
   simp only [bernoulliRankOneSum, Finset.expect_sum_comm]
   apply Finset.sum_congr rfl
   intro i _
-  rw [expect_finTuple_coord i (fun a : Fin L => weightedRankOne (bernoulliCoefficient (w i) (k i) a) (b i)),
+  rw [expect_finTuple_coord i
+      (fun a : Fin L => weightedRankOne (bernoulliCoefficient (w i) (k i) a) (b i)),
     expect_weightedRankOne, expect_bernoulliCoefficient _ _ (hk i) (hz i)]
 
 /-- Explicit Bernoulli sampling tail relative to the original normalized Gram sum. -/

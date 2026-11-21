@@ -55,7 +55,8 @@ theorem whitening_exists (G : Matrix V V ℝ) (hG : G.PosDef) :
     rw [hsq, ← mul_assoc, hCD, one_mul, hDC]
   refine ⟨⟨E C, E D, ?_, ?_, ?_, ?_⟩⟩
   · rw [← conjTranspose_eq_transpose_of_trivial, ← star_eq_conjTranspose, ← map_star,
-      star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial, show Cᵀ = C from diagonal_transpose _]
+      star_eq_conjTranspose, conjTranspose_eq_transpose_of_trivial,
+      show Cᵀ = C from diagonal_transpose _]
   · rw [← map_mul, hDC, map_one]
   · rw [← map_mul, hCD, map_one]
   · rw [hG', ← map_mul, ← map_mul, hC, map_one]
@@ -168,7 +169,8 @@ theorem energySandwich_of_grounded {I : Type*} [Fintype I]
       (recordGram w' (fun i => incidence (s i) (t i))) := by
   intro x
   have hh := h (groundPotential (componentRoot w s t) x)
-  rwa [groundedGram_ground_energy w hw s t x, recordGram_ground_energy_of_support w w' s t hsupport x]
+  rwa [groundedGram_ground_energy w hw s t x,
+    recordGram_ground_energy_of_support w w' s t hsupport x]
     at hh
 
 end QuantumQueryProblems.MinimumSTCut.Upper.Spectral

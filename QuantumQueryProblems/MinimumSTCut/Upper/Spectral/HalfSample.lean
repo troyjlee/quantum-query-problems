@@ -62,7 +62,8 @@ theorem sampleGram_posSemidef (S : Finset I) (w : I → ℝ) (hw : ∀ i, 0 ≤ 
 
 theorem sampleGram_insert_of_notMem {S : Finset I} {i : I} (hi : i ∉ S)
     (w : I → ℝ) (s t : I → V) :
-    sampleGram (insert i S) w s t = sampleGram S w s t + weightedRankOne (w i) (incidence (s i) (t i)) := by
+    sampleGram (insert i S) w s t
+      = sampleGram S w s t + weightedRankOne (w i) (incidence (s i) (t i)) := by
   classical
   unfold sampleGram recordGram
   rw [← sum_erase_add _ _ (mem_univ i), ← sum_erase_add _ _ (mem_univ i)]
@@ -131,7 +132,8 @@ theorem sampleLeverage_le_two_mul_insert {S : Finset I} {i : I} (hi : i ∉ S)
 
 /-- A uniformly random floor-half child has expected total parent leverage
 at most three times the ambient dimension. No conditioning on child success. -/
-theorem halfSample_expectedLeverage_le (P : Finset I) (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) (s t : I → V) :
+theorem halfSample_expectedLeverage_le (P : Finset I) (w : I → ℝ) (hw : ∀ i, 0 ≤ w i)
+    (s t : I → V) :
     (∑ S ∈ P.powersetCard (P.card / 2), ∑ i ∈ P, sampleLeverage S w s t i) /
       ((P.powersetCard (P.card / 2)).card : ℝ) ≤ 3 * (Fintype.card V : ℝ) := by
   let k := P.card / 2

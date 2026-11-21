@@ -4,6 +4,7 @@ import Mathlib.Basic.ENNReal.BigOperators
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
 set_option linter.unusedDecidableInType false
+set_option linter.unusedFintypeInType false
 
 /-!
 # Exact inverse formula and leverage trace identity on a grounded space
@@ -80,6 +81,7 @@ theorem sum_energyRatioScore_recordGram {I : Type*} [Fintype I]
   rw [← ENNReal.ofReal_sum_of_nonneg]
   · simp only [hG', heq, ENNReal.ofReal_natCast]
   · intro i _
-    exact mul_nonneg (hw i) (by simpa only [star_trivial] using hG.inv.posSemidef.dotProduct_mulVec_nonneg (b i))
+    exact mul_nonneg (hw i)
+      (by simpa only [star_trivial] using hG.inv.posSemidef.dotProduct_mulVec_nonneg (b i))
 
 end QuantumQueryProblems.MinimumSTCut.Upper.Spectral

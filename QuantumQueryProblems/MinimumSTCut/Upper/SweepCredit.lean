@@ -25,7 +25,8 @@ variable [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
 its output and remaining credit. -/
 def FitsCredit (x : ι → σ) (post : A → ℕ → Prop) : Prog ι σ A → ℕ → Prop
   | .ret a, c => post a c
-  | @Prog.call _ _ _ _ _ _ _ _ _ _ q P _ k, c => q ≤ c ∧ ∀ a, 0 < P x a → FitsCredit x post (k a) (c - q)
+  | @Prog.call _ _ _ _ _ _ _ _ _ _ q P _ k, c =>
+    q ≤ c ∧ ∀ a, 0 < P x a → FitsCredit x post (k a) (c - q)
 
 theorem fitsCredit_mono_post (x : ι → σ) (p : Prog ι σ A) (c : ℕ)
     {P Q : A → ℕ → Prop} (h : FitsCredit x P p c)

@@ -5,6 +5,7 @@ set_option linter.style.header false
 set_option linter.unusedSectionVars false
 set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
+set_option linter.style.openClassical false
 
 /-!
 # Unconditional overflow bound for sketch-derived sampling
@@ -67,9 +68,10 @@ theorem expected_good_mark_count_le {n L : ℕ} [NeZero L] (hLn : n ≤ L)
         then (freshMarkCount (sketchNumerators L α w s t (H S z)) coin : ℝ) else 0)
       ≤ (3 * α) * c S + 1 := by
     by_cases h : EnergySandwich (1 / 2) (sampleGram S w s t) (H S z)
-    · simp only [h, ite_true, sketchNumerators]
+    · simp only [h, ite_true]
       have hr := expect_roundedFreshMarkCount (L := L) hLn hα
-        (fun i => sketchScore (H S z) (w i) (incidence (s i) (t i))) (fun i => sketchScore_nonneg ..)
+        (fun i => sketchScore (H S z) (w i) (incidence (s i) (t i)))
+        (fun i => sketchScore_nonneg ..)
       refine hr.trans ?_
       have hsum : (∑ i, sketchScore (H S z) (w i) (incidence (s i) (t i))) ≤
           3 * c S := by
@@ -144,7 +146,7 @@ theorem good_overflow_probability_le {n L : ℕ} [NeZero L] (hLn : n ≤ L)
             then (freshMarkCount (sketchNumerators L α w s t (H S z)) coin : ℝ) else 0) / K := by
       split
       · rename_i h
-        rw [if_pos h.1]
+        rw [ite_eq_left h.1]
         exact (le_div_iff₀ hKpos).mpr (by simpa only [one_mul] using
           (show (K : ℝ) ≤ freshMarkCount (sketchNumerators L α w s t (H S z)) coin by
             exact_mod_cast h.2.le))
@@ -158,7 +160,8 @@ theorem good_overflow_probability_le {n L : ℕ} [NeZero L] (hLn : n ≤ L)
         intro S _
         apply Finset.sum_le_sum
         intro z _
-        exact mul_le_mul_of_nonneg_left (Finset.expect_le_expect fun coin _ => hpt S z coin) (hn S z)
+        exact mul_le_mul_of_nonneg_left (Finset.expect_le_expect fun coin _ => hpt S z coin)
+          (hn S z)
       _ = (𝔼 S ∈ halfChildren n, ∑ z, history S z *
         𝔼 coin : Fin n → Fin L, if EnergySandwich (1 / 2) (sampleGram S w s t) (H S z)
           then (freshMarkCount (sketchNumerators L α w s t (H S z)) coin : ℝ) else 0) / K := by

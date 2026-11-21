@@ -212,7 +212,8 @@ theorem sweepSketchAllowance_pos (n : ℕ) {η : ℝ} (hη : 0 < η) :
 theorem sweepSketchAllowance_mul_le (n : ℕ) {η : ℝ} (hη : 0 ≤ η) :
     (bandCountBase n : ℝ) * sweepSketchAllowance n η ≤ η := by
   let c := (max 1 (bandCountBase n) : ℕ)
-  have hc : (0 : ℝ) < c := by exact_mod_cast (show 0 < c from lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _))
+  have hc : (0 : ℝ) < c := by
+    exact_mod_cast (show 0 < c from lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _))
   have hn : (bandCountBase n : ℝ) ≤ c := by exact_mod_cast (le_max_right 1 (bandCountBase n))
   change _ * (η / (c : ℝ)) ≤ _
   calc
@@ -230,7 +231,8 @@ theorem sweepSketchProg_decoded_failure_le [NeZero L]
     (K : ℕ) {η : ℝ} (hη : 0 < η) (hL : n ^ 2 ≤ L) :
     failureMass (arrayRead code G nb)
       (sweepSketchProg (L := L) dec z G.deg hd B old K (sweepSketchAllowance n η))
-      (fun R => sweepSketchComplete R ∧ (decodeSweepSketch dec z G.deg K R).Good G B old K) ≤ η := by
+      (fun R => sweepSketchComplete R ∧ (decodeSweepSketch dec z G.deg K R).Good G B old K)
+        ≤ η := by
   classical
   have hs := sweepSketchProg_failure_le (L := L) G nb hnb code dec hdec z hd B old K
     (sweepSketchAllowance_pos n hη) hL

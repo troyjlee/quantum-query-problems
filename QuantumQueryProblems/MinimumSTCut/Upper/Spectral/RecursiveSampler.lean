@@ -81,7 +81,8 @@ theorem halfGram_eq_mask {n : ℕ} (S : HalfChild n) (w : Fin n → ℝ) (s t : 
   unfold sampleGram recordGram
   have hm := Finset.sum_map (univ : Finset (Fin (n / 2))) (halfEmbed S)
     (fun i => weightedRankOne (w i) (incidence (s i) (t i)))
-  change (∑ i, weightedRankOne (w (halfEmbed S i)) (incidence (s (halfEmbed S i)) (t (halfEmbed S i)))) = _
+  change (∑ i, weightedRankOne (w (halfEmbed S i))
+    (incidence (s (halfEmbed S i)) (t (halfEmbed S i)))) = _
   rw [← hm, univ_map_halfEmbed]
   have h (i : Fin n) :
       weightedRankOne (if i ∈ S.val then w i else 0) (incidence (s i) (t i)) =
@@ -132,7 +133,7 @@ a hard worst-case number of physical queries on every branch. -/
 noncomputable def recursiveSampler {L : ℕ} [NeZero L] (P : SamplerPlan)
     (w : σ → ℝ) (s t : σ → V) (n : ℕ) (φ : Fin n ↪ ι) :
     Prog ι σ (Option (SketchCode ι σ L)) :=
-  if h : P.direct (Fintype.card V) n then fullSketchProg φ
+  if _h : P.direct (Fintype.card V) n then fullSketchProg φ
   else publicUniform (fun S : HalfChild n =>
     seqProg (fun out => match out with
       | none => .ret none
@@ -142,7 +143,7 @@ termination_by n
 decreasing_by
   apply Nat.div_lt_self
   · by_contra! hn
-    apply h
+    apply _h
     exact Or.inl (by omega)
   · decide
 

@@ -30,8 +30,8 @@ def decode (dec : C → ℚ) (B : CodedBank V C) : EdgeBank V where
     by_cases he : s(u, v).IsDiag
     · simp [he]
     · cases h : B s(u, v)
-      · simp [he, h]
-      · simp [he, h, le_max_left]
+      · simp [he]
+      · simp [he]
   loopless v := by simp [Sym2.mk_isDiag_iff]
 
 theorem decode_merge (dec : C → ℚ) (B delta : CodedBank V C) :

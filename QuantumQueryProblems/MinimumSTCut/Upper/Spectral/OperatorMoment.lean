@@ -49,7 +49,8 @@ theorem norm_even_le_trace_even (S : Matrix V V ℝ) (hS : Sᵀ = S) {p : ℕ} (
   | inr hv =>
     obtain ⟨j, hj⟩ := QuantumQueryComplexity.exists_abs_eigenvalues_eq_norm hH
     rw [trace_pow_eq_sum_eigenvalues_pow S hH, ← hj, pow_mul, sq_abs, ← pow_mul]
-    exact Finset.single_le_sum (f := fun i => hH.eigenvalues i ^ (2 * p)) (fun i _ => by rw [pow_mul]; positivity) (Finset.mem_univ j)
+    exact Finset.single_le_sum (f := fun i => hH.eigenvalues i ^ (2 * p))
+      (fun i _ => by rw [pow_mul]; positivity) (Finset.mem_univ j)
 
 theorem signVariance_transpose (As : List (Matrix V V ℝ)) (hAs : ∀ A ∈ As, Aᵀ = A) :
     (signVariance As)ᵀ = signVariance As := by

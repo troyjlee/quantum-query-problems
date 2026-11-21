@@ -101,7 +101,7 @@ def decode {q : ℕ} (v : Fin (4 * q + 1)) : Site q :=
       Prod.mk.injEq,true_and,Fin.ext_iff]
     omega
 
-@[simp] theorem label_decode {q : ℕ} (v : Fin (4*q+1)) : label (decode v) = v := by
+@[simp] theorem label_decode {q : ℕ} (v : Fin (4 * q + 1)) : label (decode v) = v := by
   have hv := v.isLt
   unfold decode
   split_ifs <;> apply Fin.ext <;> simp_all [label, vtx, terminal] <;> omega
@@ -200,7 +200,7 @@ def hardGraph (q W : ℕ) (z : OffDiag q → Bool) : WGraph (Fin (4*q+1)) where
   nonneg u v := by rcases siteW_mem W z (decode u) (decode v) with h | h | h <;> rw [h] <;> simp
 
 /-- All positive weights are either `1` or `W`. -/
-theorem hardGraph_w_mem (W : ℕ) (z : OffDiag q → Bool) (u v : Fin (4*q+1)) :
+theorem hardGraph_w_mem (W : ℕ) (z : OffDiag q → Bool) (u v : Fin (4 * q + 1)) :
     (hardGraph q W z).w u v = 0 ∨ (hardGraph q W z).w u v = 1 ∨
     (hardGraph q W z).w u v = W := siteW_mem W z _ _
 
@@ -224,7 +224,7 @@ theorem sum_blocks {R : Type*} [AddCommMonoid R] (f : Block → R) :
   simp [add_assoc]
 
 /-- Explicit reindexing of a sum over all physical vertices. -/
-theorem sum_vertices {R : Type*} [AddCommMonoid R] (f : Fin (4*q+1) → R) :
+theorem sum_vertices {R : Type*} [AddCommMonoid R] (f : Fin (4 * q + 1) → R) :
     ∑ v, f v = f (terminal q) +
       ∑ j, (f (vtx q .X j) + f (vtx q .B j) + f (vtx q .Y j) + f (vtx q .A j)) := by
   rw [← (labelEquiv q).sum_comp f, Fintype.sum_option, Fintype.sum_prod_type_right]
@@ -246,7 +246,7 @@ theorem core_row_observable {R : Type*} [AddCommMonoid R] (f : ℚ → R)
 
 /-- The whole multiset of incident weights (including absences) is public in every row. -/
 theorem row_observable_eq {R : Type*} [AddCommMonoid R] (f : ℚ → R)
-    (W : ℕ) (z z' : OffDiag q → Bool) (v : Fin (4*q+1)) :
+    (W : ℕ) (z z' : OffDiag q → Bool) (v : Fin (4 * q + 1)) :
     (∑ u, f ((hardGraph q W z).w v u)) = ∑ u, f ((hardGraph q W z').w v u) := by
   obtain ⟨v,rfl⟩ := (labelEquiv q).surjective v
   rcases v with _ | ⟨P,i⟩
@@ -256,14 +256,14 @@ theorem row_observable_eq {R : Type*} [AddCommMonoid R] (f : ℚ → R)
       core_row_observable]
 
 /-- Public ordinary degrees, even without the heavy-edge positivity promise. -/
-theorem deg_hardGraph_eq (W : ℕ) (z z' : OffDiag q → Bool) (v : Fin (4*q+1)) :
+theorem deg_hardGraph_eq (W : ℕ) (z z' : OffDiag q → Bool) (v : Fin (4 * q + 1)) :
     (hardGraph q W z).deg v = (hardGraph q W z').deg v := by
   unfold WGraph.deg WGraph.nbrs
   simp only [card_filter]
   exact row_observable_eq (fun a => if 0<a then 1 else 0) W z z' v
 
 /-- Public weighted degrees as well as public ordinary degrees. -/
-theorem weightedDegree_hardGraph_eq (W : ℕ) (z z' : OffDiag q → Bool) (v : Fin (4*q+1)) :
+theorem weightedDegree_hardGraph_eq (W : ℕ) (z z' : OffDiag q → Bool) (v : Fin (4 * q + 1)) :
     (∑ u, (hardGraph q W z).w v u) = ∑ u, (hardGraph q W z').w v u :=
   row_observable_eq id W z z' v
 

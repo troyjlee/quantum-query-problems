@@ -5,6 +5,7 @@ set_option linter.style.header false
 set_option linter.unusedSectionVars false
 set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
+set_option linter.style.openClassical false
 
 namespace QuantumQueryProblems.MinimumSTCut.Upper.Spectral
 
@@ -54,7 +55,8 @@ theorem sketchBernoulli_sandwich_tail {n L : ℕ} [NeZero L]
     {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (hover : 16 * (p : ℝ) * α⁻¹ ≤ (a / 2) ^ 2) :
     (𝔼 coin : Fin n → Fin L,
       if EnergySandwich a (recordGram w (fun i => incidence (s i) (t i)))
-          (recordGram (fun i => bernoulliCoefficient (w i) (sketchNumerators L α w s t H i) (coin i))
+          (recordGram (fun i =>
+            bernoulliCoefficient (w i) (sketchNumerators L α w s t H i) (coin i))
             (fun i => incidence (s i) (t i))) then (0 : ℝ) else 1) ≤
       (1 / 2 : ℝ) ^ (2 * p) := by
   let G := recordGram w (fun i => incidence (s i) (t i))

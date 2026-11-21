@@ -83,7 +83,7 @@ private theorem addrGadget_blank (lift : ι → σ → τ) (a : ι → σ)
   | none => rfl
   | some i =>
     rw [oracleMap_some, Equiv.swap_apply_left]
-    show oracleMap a ((some i, some (a i),
+    change oracleMap a ((some i, some (a i),
       Equiv.swap none (some (lift i (a i))) t, w) : QBasis ι σ (Option τ × W)) = _
     rw [oracleMap_some, Equiv.swap_apply_right]
     rfl

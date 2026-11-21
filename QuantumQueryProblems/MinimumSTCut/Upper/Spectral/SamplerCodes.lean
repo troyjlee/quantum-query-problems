@@ -114,7 +114,8 @@ theorem fullSketchProg_budget {n L : ℕ} (φ : Fin n ↪ ι) :
 
 theorem fullSketchProg_law {n L : ℕ} (φ : Fin n ↪ ι) (x : ι → σ)
     (o : Option (SketchCode ι σ L)) :
-    (fullSketchProg φ).law x o = if o = some (fullSketchCode φ (fun i => some (x (φ i)))) then 1 else 0 := by
+    (fullSketchProg φ).law x o
+      = if o = some (fullSketchCode φ (fun i => some (x (φ i)))) then 1 else 0 := by
   classical
   simp only [fullSketchProg, Prog.law_call, Prog.law, ite_mul, one_mul, zero_mul]
   rw [Finset.sum_eq_single (some (fullSketchCode φ (fun i => some (x (φ i)))))]

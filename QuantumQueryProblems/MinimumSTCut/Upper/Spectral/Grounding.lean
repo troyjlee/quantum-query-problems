@@ -66,7 +66,7 @@ def groundPotential (root : V → V) (x : V → ℝ) (v : Grounded root) : ℝ :
 @[simp] theorem liftGrounded_groundPotential (root : V → V) (x : V → ℝ) (v : V) :
     liftGrounded root (groundPotential root x) v = x v - x (root v) := by
   by_cases h : v = root v
-  · rw [liftGrounded, dif_pos h, ← h, sub_self]
+  · rw [liftGrounded, dite_eq_left h, ← h, sub_self]
   · simp [liftGrounded, groundPotential, h]
 
 @[simp] theorem liftGrounded_apply_grounded (root : V → V) (x : Grounded root → ℝ)
@@ -99,7 +99,8 @@ noncomputable def groundedGram (w : I → ℝ) (s t : I → V) :
 theorem groundedGram_posDef (w : I → ℝ) (hw : ∀ i, 0 ≤ w i) (s t : I → V) :
     (groundedGram w s t).PosDef := by
   let r := componentRoot w s t
-  have hr (v : V) : r (r v) = r v := (componentRoot_eq (recordsConnected_componentRoot w s t v)).symm
+  have hr (v : V) : r (r v) = r v :=
+    (componentRoot_eq (recordsConnected_componentRoot w s t v)).symm
   refine Matrix.PosDef.of_dotProduct_mulVec_pos
     (recordGram_posSemidef w hw _).1 ?_
   intro x hx
