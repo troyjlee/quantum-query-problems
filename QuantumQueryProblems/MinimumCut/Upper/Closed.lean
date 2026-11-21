@@ -20,11 +20,14 @@ forms in `n`, `m`, `τ` and `log₂ n` with explicit constants, for `n ≥ 2` an
   `μ = log₂ n + 4 = log₂ 16n`:
   `mcBudgetArray n m τ ≤ 1.7 · 10⁶ √(mnτ) + 1.2 · 10¹¹ √(mn) μ⁴ (9 + log₂ μ)²`.
 
-The first term bounds LearnContraction (enumeration with cap `⌊100 τ n⌋`) and has no logarithm;
-the second bounds FindMinStar and the sparsifier and does not depend on `τ`. The logarithms come
-from the sparsifier (`sparsBudget_le`): `L = b ≤ 2λ` rounds and packing levels, confidence and
-amplification `t, s ≤ 8 + log₂ λ`, and `k ≤ 2662401 λ³` forests (`16 L² / ε²` times
-`ln(256 n N² L) ≤ 6 ln 2 · λ`, with `ε = 1/100`).
+The first term carries the part of LearnContraction (enumeration with cap `⌊100 τ n⌋`) that grows
+with `τ`, and has no logarithm. The second does not depend on `τ`: it covers FindMinStar, the
+sparsifier, and the rest of LearnContraction (its constant and, in the array, its
+`113515 √(mn)` term; `enumBudget_matrix_le`, `arrayParts_le`). The logarithms come from the
+sparsifier (`sparsBudget_le`). In the matrix, the rounds and packing levels are equal,
+`L = b ≤ 2λ`, confidence and amplification `t, s ≤ 8 + log₂ λ`, and the forests
+`k ≤ 2662401 λ³` (`16 L² / ε²` times `ln(256 n N² L) ≤ 6 ln 2 · λ`, with `ε = 1/100`). In the
+array (`2m` slots, error `1/32`), `b < L ≤ 2μ`, `t, s ≤ 9 + log₂ μ` and `k ≤ 2662401 μ³`.
 
 **Theorem 19 with the closed bounds** (`theorem_19_matrix_closed`, `theorem_19_array_closed`, the
 edge outputs `theorem_19_matrix_edges_closed`, `theorem_19_array_edges_closed`, and the paper's
@@ -34,9 +37,12 @@ at most the closed bound (for the edges plus the bound of Proposition 14, `57344
 `286720 √(mnτ)`; for the additive oracles times `2` and `4`) and at most the read-all cap suffices.
 The array statements take `m ≥ 1`; the edgeless case needs no query (`theorem_19_array_zero`).
 
-The constants are not optimized, and they are large: a numerical evaluation of the exact budgets
-(outside Lean) shows that with `τ = 1` they, and the closed bounds, fall below the read-all caps
-only from `n` around `2¹⁴⁷`.
+The constants are not optimized, and they are large. A numerical evaluation (outside Lean) at
+`τ = 1` on the grid `n = 2^e`: in the matrix, the exact budget and the closed bound fall below
+`n(n − 1)/2` from `e = 147`; in the array with `m = n(n − 1)/2`, the exact budget falls below
+`n + 2m` from `e = 146` and the closed bound from `e = 147`. For sparse arrays the exact budget is
+much smaller than the closed bound (with `m = 1` it is below `n + 2` from `e = 45`, the closed
+bound from `e = 148`), and with `m = n` neither falls below `3n`.
 -/
 
 namespace QuantumQueryProblems.MinimumCut.Upper
