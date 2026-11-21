@@ -317,9 +317,9 @@ dual has cost `0`. Record the final constants in the correspondence.
 
 ### Search on the promise (decision → search)
 
-To match the search lower bound, use a deterministic search over `k+1` parts (no randomness).
-Keep an index set `I` with `x|_I` positive, starting from `I = [n]`. Split `I` into `k+1` parts
-`P_0, …, P_k` of nearly equal size. The certificate misses some part, so some `x|_{I∖P_j}` is
+To match the search lower bound, use a search with no randomness beyond the tests: the partition
+and the order of the tests are deterministic. Keep an index set `I` with `x|_I` positive, starting
+from `I = [n]`. Split `I` deterministically into `k+1` parts `P_0, …, P_k` of nearly equal size. The certificate misses some part, so some `x|_{I∖P_j}` is
 positive. Test `j = 0, …, k` with the decision algorithm of `Upper.theorem_8_kBounded` on the
 restriction (`Realizes.reindex`, enumerating `I∖P_j` by `Fin m`; restrictions of `KBounded k`
 inputs are `KBounded k`), amplified to error `δ_t` in round `t` (rounds numbered from `0`).
@@ -546,7 +546,8 @@ specialization, and `theorem_6_16_tight`, together with the nonemptiness of the 
   `exists_alg_amplify` to error `2^{−s_t}` with `s_t = 2k + 2t + 4` (instead of
   `δ_t = 1/(3(k+1)(t+1)(t+2))`; `(k+1) 2^{−s_t} ≤ 1/(3(t+1)(t+2)) = (k+1) δ_t`), moved to the full
   input by
-  `Realizes.reindex`. The program halves down to `|I| ≤ k` and returns `I` (a positive restriction
+  `Realizes.reindex`. The program repeatedly deletes one part until `|I| ≤ k` and returns `I` (each
+  deletion keeps at most `(1 − 1/(2(k+1)))|I|` indices; a positive restriction
   to at most `k` indices is itself a set of `k` equal elements), so the final read of `≤ k(k+1)`
   elements is not needed. Errors: `1/(3(t+1))` from round `t` on (`searchProg_bad`, by
   `bad_call_le`). Cost: the potential `c g_t |I|^β`, `c = 4(k+1)·16384 C_k`,
@@ -605,7 +606,9 @@ Extend `docs/kdistinctness/PAPER_CORRESPONDENCE.md` with an upper-bound section 
 the lower bound), the README row, the axiom driver (new modules and pins) and the endpoint driver.
 
 **Done 2026-11-21** (loop KD-U6). `PAPER_CORRESPONDENCE.md` now has three parts: the lower bound
-after [Bel26] (unchanged apart from its checks), the upper bound after [Bel12] (endpoints with
+after [Bel26] (its checks updated, and two stale statements corrected: the strict inputs are now
+described for every block-size profile, and the hypotheses of the uniform and orbit forms of
+Theorem 6.16 are given separately), the upper bound after [Bel12] (endpoints with
 constants, the correspondence table with classes, the library results used, changes of statement
 and of proof, the source corrections of the table below, constants), and the two-sided
 `theorem_6_16_tight`. The README row gives the tight bound, Theorem 8 and the promise results. The

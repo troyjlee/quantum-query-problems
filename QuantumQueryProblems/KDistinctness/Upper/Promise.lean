@@ -15,13 +15,17 @@ The core construction of [Bel12, Section 6] is a dual adversary solution on the 
 `k = 0` the empty word is a counterexample), and the set of all copies of such a value is the
 certificate used by the construction (`Construction.lean`).
 
-The promise is chosen so that both reductions stay inside it:
+The promise is chosen to serve both reductions:
 * every negative input of `kdFun k` is `KBounded k` (`kBounded_of_kdFun_eq_false`);
 * every input with exactly one `k`-subset of equal elements is `KBounded k` for `k ≥ 1`
   (`IsUniqueKEqual.kBounded`), so the search upper bound pairs with the search lower bound of
   [Bel26, Theorem 6.16];
-* `KBounded k` is closed under restriction to a subset of the indices (`KBounded.comp`), which the
-  decision-to-search reduction and the random restriction for the total function both use.
+* `KBounded k` is closed under restriction to a subset of the indices (`KBounded.comp`). The
+  decision-to-search reduction stays inside the promise: every input it tests is a restriction of
+  a `KBounded k` input. The random restriction for the total function may test a sample outside
+  the promise (for example the whole input, at scale `0`); there the test's output is arbitrary,
+  and its error guarantee is used only on the restrictions of negative inputs (negative and
+  `KBounded k`) and on the good samples of positive inputs (positive and `KBounded k`).
 
 It replaces the paper's assumption of a unique `k`-tuple, which [Bel12] uses twice. In the cost of
 stage `I.s` it bounds the number of `s`-tuples of equal elements by `O(n)`; `KBounded k` gives at

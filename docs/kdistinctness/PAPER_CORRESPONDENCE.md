@@ -296,7 +296,7 @@ with `0^β = 0`.
 | [Bel12] | Lean | Class |
 | --- | --- | --- |
 | §6, labels `(i; d_1, …, d_{i−1}; D)`, "reads from", `μ(D)` | `RawLabel` (0-based, canonical zeros), `Label k` (the valid ones), `Label.ReadsFrom`, `muF` | As in the paper |
-| §6, the label choices at level `i` (the paper estimates level sizes as `O(k!)`) | `Label.card_level`: exactly `(k−1)!/(k−i)! · (2^{k−i} − 1)` labels at level `1 ≤ i < k`, with `descFactorial` | Explicit constant (exact count) |
+| §6, the label choices at level `i` (the paper estimates only sizes: `O(k!)` labels at a level, hence `\|R_i\| = O(k!) r_i` loaded indices) | `Label.card_level`: exactly `(k−1)!/(k−i)! · (2^{k−i} − 1)` labels at level `1 ≤ i < k`, with `descFactorial` | Explicit constant (exact count) |
 | §6, labelled sets, `V_1`, `V_s(D_1, …, D_{s−1})`, `R[D_1←a_1, …]` | `LSet`, `LSet.partSize`, `IsV1`, `IsDTuple`, `keyLabel`, `IsVs`, `insertCert`, `isVs_insertCert` | As in the paper |
 | §6, the order on `R` | `LSet.Precedes`, `LSet.before` (by level, then by index) | As in the paper |
 | §6, assignments with `⋆`, matched elements | `shownUpTo`, `shown` (the fixed point "level 1, or matched by a shown element of a part read from", `mem_shown_iff`), `assign`, `Matched` | As in the paper |
@@ -432,7 +432,7 @@ injection), `kBounded_of_kdFun_eq_false` (every negative input), `IsUniqueKEqual
 | Section 6, Feasibility: "for `i′ > i`, … `x` and `y` disagree before loading `t_{i′}`", and the first sentence of the proof of Lemma 9 | Persistence of disagreement when elements are added to lower-level parts (the `a_i` inserted at stage II) is asserted, not proved; the paper proves only the prefix case. | `disagree_mono`, for every extension. Change of proof. |
 | Section 6, proof of Lemma 9 | Uses `R_{ℓ+2}` without a convention for `ℓ + 2 > k − 1` (no such level). | `I` is the whole index range there (`goodIdx`). |
 | Section 6, Figure 2 caption | "The vertex belongs to `V_2({2,3},{1,2})`", but two `D`-arguments mean `s − 1 = 2`, so by the size definition the vertex is in `V_3`. | Typo; `IsVs` follows the definition. |
-| Section 6, Complexity paragraph | The cost of the final construction is argued by analogy with Section 5.2 (level sizes `O(k!) r_i`, `2^{O(k²)}` arcs per stage-II step): enough for fixed-`k` order estimates, not for explicit constants. | Proved directly with exact counts and explicit constants. Change of proof. |
+| Section 6, Complexity paragraph | The cost of the final construction is argued by analogy with Section 5.2 (`O(k!)` labels at a level, so `\|R_i\| = O(k!) r_i` loaded indices at level `i`; `2^{O(k²)}` arcs per stage-II step): enough for fixed-`k` order estimates, not for explicit constants. | Proved directly with exact counts and explicit constants. Change of proof. |
 | Theorem 8 | `k = O(1)`, constants implicit. | Explicit constants for every `k ≥ 2` and every alphabet. |
 
 ### Upper-bound constants
