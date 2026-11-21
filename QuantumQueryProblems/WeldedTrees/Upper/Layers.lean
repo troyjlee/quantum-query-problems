@@ -15,16 +15,17 @@ on labels, an entrance `0` and an exit `e`, either through `IsWeldedTrees n F 0 
 two parts: the involutions `∀ l α, F (F l α) α = l` and a column function `col` with
 `IsColumnFn n F 0 e col` (the conditions of `IsWeldedTrees` after its existential).
 
-* **No parallel edges** at positive height: two colors at a label never lead to the same other
-  label (`eq_of_nbLabel_eq`). So the neighbor sets `nbrSet` of the adjacency list have the
-  degrees of the graph.
-* **Columns and layers:** neighbors lie in adjacent columns (`col_of_mem_nbrSet`), a vertex of
-  column `c` has `upDeg n c` neighbors in column `c + 1` and `downDeg n c` in column `c − 1`
-  (`card_nbrSet_up`, `card_nbrSet_down`), labels outside the columns are isolated
-  (`nbrSet_eq_empty`), column `c` has `2^{min(c, 2n+1−c)}` labels (`card_column`) and the layer
-  between columns `c` and `c + 1` has `2^{min(c+1, 2n+1−c)}` edges (`card_layer`).
-* **The exit test:** the exit is the only label `u ≠ 0` whose port `1` is a label and whose port
-  `2` is `none` (`exitTest_iff`).
+* **No parallel edges** at positive height `n ≥ 1`: two colors at a label never lead to the same
+  other label (`eq_of_nbLabel_eq`). So at positive height the neighbor sets `nbrSet` of the
+  adjacency list have the degrees of the graph. (At height `0` two colors may join the roots.)
+* **Columns and layers:** neighbors lie in adjacent columns (`col_of_mem_nbrSet`); labels outside
+  the columns are isolated (`nbrSet_eq_empty`); at positive height a vertex of column `c` has
+  `upDeg n c` distinct neighbors in column `c + 1` and `downDeg n c` in column `c − 1`
+  (`card_nbrSet_up`, `card_nbrSet_down`); column `c ≤ 2n + 1` has `2^{min(c, 2n+1−c)}` labels
+  (`card_column`, every height); and at positive height the layer between columns `c` and `c + 1`,
+  `c ≤ 2n`, has `2^{min(c+1, 2n+1−c)}` edges (`card_layer`).
+* **The exit test:** at positive height the exit is the only label `u ≠ 0` whose port `1` is a
+  label and whose port `2` is `none` (`exitTest_iff`).
 * **Distance:** every walk from `0` to `e` has at least `2n + 1` labels
   (`two_mul_add_one_le_length`), so a walk with `2n + 1` labels is shortest
   (`isShortestWalk_of_length`); a shortest walk visits no label twice, its start included
@@ -40,7 +41,9 @@ two parts: the involutions `∀ l α, F (F l α) α = l` and a column function `
 * **The assembled path:** a left walk, a weld edge and a reversed right walk form a shortest
   walk from `0` to `e` (`isShortestWalk_splice`).
 
-All proofs except `isShortestWalk_of_length` (a consequence of the distance bound) are deferred to
+Proved already: `isWeldedTrees_iff` (`Iff.rfl`); `isShortestWalk_of_length`, from the (deferred)
+distance bound; and the equations relating the walk recursions (`length_nbWalk`,
+`getLastD_nbWalk`, `dropLast_getLastD_nbWalk`, `take_nbWalk`). The other statements are deferred to
 the UB3 proof loop; this file freezes the statements.
 -/
 
@@ -158,9 +161,11 @@ theorem IsShortestWalk.nodup {F : Label n → Color → Label n} {z e : Label n}
 
 /-! ### Nonbacktracking walks -/
 
-/-- **One nonbacktracking step** from `cur`, having come from `prev`: the `b`-th smallest
-(`false` the smaller, `true` the larger) neighbor of `cur` other than `prev`, and `cur` itself if
-there is none. Starting at a root `r`, the previous label is taken to be `r` itself. -/
+/-- **One nonbacktracking step** from `cur`, having come from `prev`: among the neighbors of `cur`
+other than `prev`, sorted increasingly, the one at index `0` (`b = false`) or `1` (`b = true`), and
+`cur` itself when that index is absent (for instance `true` with a single candidate). Starting at
+a root `r`, the previous label is taken to be `r` itself. On the root-to-leaf prefixes of a valid
+instance there are always exactly two candidates. -/
 def nbStep (F : Label n → Color → Label n) (prev cur : Label n) (b : Bool) : Label n :=
   ((((nbrSet F cur).erase prev).sort (· ≤ ·))[if b then 1 else 0]?).getD cur
 
@@ -186,6 +191,72 @@ def nbEnd (F : Label n → Color → Label n) (r : Label n) (bs : List Bool) : L
 the empty walk). -/
 def nbParent (F : Label n → Color → Label n) (r : Label n) (bs : List Bool) : Label n :=
   (nbPair F (r, r) bs).1
+
+/-! #### The walk recursions agree -/
+
+/-- `nbPair` along a concatenation. -/
+theorem nbPair_append (F : Label n → Color → Label n) (s : Label n × Label n) (a b : List Bool) :
+    nbPair F s (a ++ b) = nbPair F (nbPair F s a) b := by
+  induction a generalizing s with
+  | nil => rfl
+  | cons x xs ih => exact ih (s.2, nbStep F s.1 s.2 x)
+
+/-- `nbWalkFrom` along a concatenation. -/
+theorem nbWalkFrom_append (F : Label n → Color → Label n) (p u : Label n) (a b : List Bool) :
+    nbWalkFrom F p u (a ++ b) =
+      nbWalkFrom F p u a ++ nbWalkFrom F (nbPair F (p, u) a).1 (nbPair F (p, u) a).2 b := by
+  induction a generalizing p u with
+  | nil => rfl
+  | cons x xs ih => simp only [List.cons_append, nbWalkFrom, nbPair, ih]
+
+/-- The last label of `nbWalkFrom` is the current label of `nbPair`. -/
+theorem getLastD_nbWalkFrom (F : Label n → Color → Label n) (p u : Label n) (bs : List Bool) :
+    (nbWalkFrom F p u bs).getLastD u = (nbPair F (p, u) bs).2 := by
+  induction bs generalizing p u with
+  | nil => rfl
+  | cons b bs ih =>
+    simpa only [nbWalkFrom, nbPair, List.getLastD_cons] using ih u (nbStep F p u b)
+
+/-- `nbWalkFrom` has one label per bit. -/
+theorem length_nbWalkFrom (F : Label n → Color → Label n) (p u : Label n) (bs : List Bool) :
+    (nbWalkFrom F p u bs).length = bs.length := by
+  induction bs generalizing p u with
+  | nil => rfl
+  | cons b bs ih => simp [nbWalkFrom, ih]
+
+/-- The first `k` labels of `nbWalkFrom` are the labels along the first `k` bits. -/
+theorem take_nbWalkFrom (F : Label n → Color → Label n) (p u : Label n) (bs : List Bool)
+    (k : ℕ) : (nbWalkFrom F p u bs).take k = nbWalkFrom F p u (bs.take k) := by
+  induction bs generalizing p u k with
+  | nil => simp [nbWalkFrom]
+  | cons b bs ih => cases k <;> simp [nbWalkFrom, ih]
+
+/-- A walk has one label per bit. -/
+theorem length_nbWalk (F : Label n → Color → Label n) (r : Label n) (bs : List Bool) :
+    (nbWalk F r bs).length = bs.length :=
+  length_nbWalkFrom F r r bs
+
+/-- The last label of the walk (the root for the empty walk) is its end `nbEnd`. -/
+theorem getLastD_nbWalk (F : Label n → Color → Label n) (r : Label n) (bs : List Bool) :
+    (nbWalk F r bs).getLastD r = nbEnd F r bs :=
+  getLastD_nbWalkFrom F r r bs
+
+/-- The label before the last one of the walk (the root if there is none) is `nbParent`. -/
+theorem dropLast_getLastD_nbWalk (F : Label n → Color → Label n) (r : Label n) (bs : List Bool) :
+    (nbWalk F r bs).dropLast.getLastD r = nbParent F r bs := by
+  induction bs using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton a b _ =>
+    simp only [nbWalk, nbWalkFrom_append, nbWalkFrom, List.dropLast_concat, nbParent,
+      nbPair_append, nbPair]
+    exact getLastD_nbWalkFrom F r r a
+
+/-- The first `k` labels of a walk are the walk along the first `k` bits. -/
+theorem take_nbWalk (F : Label n → Color → Label n) (r : Label n) (bs : List Bool) (k : ℕ) :
+    (nbWalk F r bs).take k = nbWalk F r (bs.take k) :=
+  take_nbWalkFrom F r r bs k
+
+/-! #### Walks on valid instances -/
 
 /-- **Left walks**: on a valid instance, a nonbacktracking walk of at most `n` steps from the
 entrance is a walk to its end, which lies in the column equal to its length. -/
