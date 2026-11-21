@@ -1,12 +1,12 @@
 name = "QuantumQueryProblems"
 version = "0.1.0"
 description = "Quantum query bounds for specific problems, built on the QuantumQueryComplexity library"
-defaultTargets = ["Triangle", "KDistinctness", "GraphCollision", "QuantumQueryProblemsChecks"]
+defaultTargets = ["Triangle", "KDistinctness", "GraphCollision", "MinimumCut", "QuantumQueryProblemsChecks"]
 
 [[require]]
 name = "QuantumQueryComplexity"
 git = "https://github.com/troyjlee/quantum-query-complexity"
-rev = "05b63bf0564f8746ae689130a4f5251e65c96773"
+rev = "aeaa801a2d92b534cb0fa3597c5b85524d3b6a82"
 
 # One library target per problem. Build a single problem with `lake build <Name>`.
 
@@ -36,6 +36,17 @@ maxSynthPendingDepth = 3
 name = "GraphCollision"
 roots = ["QuantumQueryProblems.GraphCollision"]
 globs = ["QuantumQueryProblems.GraphCollision.*"]
+
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "MinimumCut"
+roots = ["QuantumQueryProblems.MinimumCut"]
+globs = ["QuantumQueryProblems.MinimumCut.*"]
 
 [lean_lib.leanOptions]
 pp.unicode.fun = true
