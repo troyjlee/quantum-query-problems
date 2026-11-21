@@ -122,143 +122,10 @@ theorem interact_negCB_iff (i j : Fin n × Fin n) (x : Fin n × Fin n → Bool) 
   · rintro ⟨C, hi, hj, h⟩
     exact ⟨C.edges, (mem_rectSets n).mpr ⟨C, rfl⟩, hi, hj, h⟩
 
-/-! ## Helpers: events, products and the coordinates of a rectangle -/
+/-! ## Helpers: densities and the coordinates of a rectangle
 
-section Helpers
-
-variable {Ω ι J : Type} [Fintype Ω] [DecidableEq Ω] [Fintype ι] [DecidableEq ι]
-
-private lemma probOf_congr (ρ : FinDist Ω) {s t : Ω → Prop} [DecidablePred s] [DecidablePred t]
-    (h : ∀ ω, s ω ↔ t ω) : ρ.probOf s = ρ.probOf t := by
-  unfold FinDist.probOf
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  by_cases hs : s ω
-  · rw [ite_eq_left hs, ite_eq_left ((h ω).mp hs)]
-  · rw [ite_eq_right hs, ite_eq_right (mt (h ω).mpr hs)]
-
-private lemma probOf_pos_of_mem (ρ : FinDist Ω) {s : Ω → Prop} [DecidablePred s] {ω : Ω}
-    (hs : s ω) (hω : 0 < ρ.mass ω) : 0 < ρ.probOf s := by
-  refine Finset.sum_pos' (fun ω' _ => ?_) ⟨ω, Finset.mem_univ _, by rwa [ite_eq_left hs]⟩
-  split_ifs
-  exacts [ρ.mass_nonneg ω', le_rfl]
-
-private lemma probOf_not (ρ : FinDist Ω) (s : Ω → Prop) [DecidablePred s] :
-    ρ.probOf (fun ω => ¬ s ω) = 1 - ρ.probOf s := by
-  rw [eq_sub_iff_add_eq, ← ρ.sum_mass]
-  unfold FinDist.probOf
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  by_cases hs : s ω <;> simp [hs]
-
-/-- Monotonicity of probabilities, on the support. -/
-private lemma probOf_le_of_imp (ρ : FinDist Ω) {s t : Ω → Prop} [DecidablePred s]
-    [DecidablePred t] (h : ∀ ω, 0 < ρ.mass ω → s ω → t ω) : ρ.probOf s ≤ ρ.probOf t := by
-  unfold FinDist.probOf
-  refine Finset.sum_le_sum fun ω _ => ?_
-  by_cases hs : s ω
-  · rcases (ρ.mass_nonneg ω).eq_or_lt with h0 | h0
-    · rw [ite_eq_left hs, ← h0]
-      split_ifs <;> exact le_rfl
-    · rw [ite_eq_left hs, ite_eq_left (h ω h0 hs)]
-  · rw [ite_eq_right hs]
-    split_ifs
-    exacts [ρ.mass_nonneg ω, le_rfl]
-
-/-- The union bound. -/
-private lemma probOf_le_sum (ρ : FinDist Ω) (N : Finset J) (E : J → Ω → Prop)
-    [∀ j, DecidablePred (E j)] {s : Ω → Prop} [DecidablePred s]
-    (hs : ∀ ω, s ω → ∃ j ∈ N, E j ω) : ρ.probOf s ≤ ∑ j ∈ N, ρ.probOf (E j) := by
-  unfold FinDist.probOf
-  rw [Finset.sum_comm]
-  refine Finset.sum_le_sum fun ω _ => ?_
-  have hnn : ∀ j ∈ N, 0 ≤ if E j ω then ρ.mass ω else 0 := fun j _ => by
-    split_ifs
-    exacts [ρ.mass_nonneg ω, le_rfl]
-  split_ifs with h
-  · obtain ⟨j, hj, hE⟩ := hs ω h
-    calc ρ.mass ω = if E j ω then ρ.mass ω else 0 := (ite_eq_left hE).symm
-      _ ≤ _ := Finset.single_le_sum hnn hj
-  · exact Finset.sum_nonneg hnn
-
-/-- **Independence** under the product measure: an event depending only on the coordinates in
-`S` and an event depending only on the coordinates outside `S` are independent. The proof
-reindexes pairs of strings by swapping their coordinates outside `S`. -/
-private lemma sum_bernMass_and (p : ℝ) (S : Finset ι) (a b : (ι → Bool) → Prop)
-    [DecidablePred a] [DecidablePred b]
-    (ha : ∀ x y, (∀ i ∈ S, x i = y i) → (a x ↔ a y))
-    (hb : ∀ x y, (∀ i ∉ S, x i = y i) → (b x ↔ b y)) :
-    (∑ x, if a x ∧ b x then bernMass p x else 0)
-      = (∑ x, if a x then bernMass p x else 0) * ∑ x, if b x then bernMass p x else 0 := by
-  let σ : (ι → Bool) × (ι → Bool) → (ι → Bool) × (ι → Bool) := fun z =>
-    (fun i => if i ∈ S then z.1 i else z.2 i, fun i => if i ∈ S then z.2 i else z.1 i)
-  have hσ : Function.Involutive σ := fun z => by
-    refine Prod.ext (funext fun i => ?_) (funext fun i => ?_) <;>
-      by_cases hi : i ∈ S <;> simp [σ, hi]
-  have hm : ∀ z, bernMass p (σ z).1 * bernMass p (σ z).2 = bernMass p z.1 * bernMass p z.2 := by
-    intro z
-    simp only [bernMass, ← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl fun i _ => ?_
-    by_cases hi : i ∈ S
-    · simp [σ, hi]
-    · simp [σ, hi, mul_comm]
-  have key : ∀ z, ((if a (σ z).1 then bernMass p (σ z).1 else 0) *
-      if b (σ z).2 then bernMass p (σ z).2 else 0)
-      = (if a z.1 ∧ b z.1 then bernMass p z.1 else 0) * bernMass p z.2 := by
-    intro z
-    have h1 : a (σ z).1 ↔ a z.1 := ha _ _ fun i hi => by simp [σ, hi]
-    have h2 : b (σ z).2 ↔ b z.1 := hb _ _ fun i hi => by simp [σ, hi]
-    by_cases ha' : a z.1 <;> by_cases hb' : b z.1 <;> simp [h1, h2, ha', hb', hm z]
-  calc (∑ x, if a x ∧ b x then bernMass p x else 0)
-      = ∑ x, ∑ y, (if a x ∧ b x then bernMass p x else 0) * bernMass p y := by
-        simp [← Finset.mul_sum, sum_bernMass]
-    _ = ∑ z : (ι → Bool) × (ι → Bool),
-          (if a z.1 ∧ b z.1 then bernMass p z.1 else 0) * bernMass p z.2 :=
-        (Fintype.sum_prod_type' (fun x y =>
-          (if a x ∧ b x then bernMass p x else 0) * bernMass p y)).symm
-    _ = ∑ z : (ι → Bool) × (ι → Bool), ((if a (σ z).1 then bernMass p (σ z).1 else 0) *
-          if b (σ z).2 then bernMass p (σ z).2 else 0) :=
-        Finset.sum_congr rfl fun z _ => (key z).symm
-    _ = ∑ z : (ι → Bool) × (ι → Bool), ((if a z.1 then bernMass p z.1 else 0) *
-          if b z.2 then bernMass p z.2 else 0) :=
-        Equiv.sum_comp hσ.toPerm (fun z => (if a z.1 then bernMass p z.1 else 0) *
-          if b z.2 then bernMass p z.2 else 0)
-    _ = _ := by
-        rw [Finset.sum_mul_sum, ← Fintype.sum_prod_type' (fun x y =>
-          (if a x then bernMass p x else 0) * if b y then bernMass p y else 0)]
-
-/-- Under the product measure, all coordinates of `S` are present with probability `p^|S|`. -/
-private lemma sum_bernMass_allTrue (p : ℝ) (S : Finset ι) (s : (ι → Bool) → Prop)
-    [DecidablePred s] (hs : ∀ x, s x ↔ ∀ i ∈ S, x i = true) :
-    (∑ x, if s x then bernMass p x else 0) = p ^ S.card := by
-  have h : ∀ x : ι → Bool, (if s x then bernMass p x else 0)
-      = ∏ i, if i ∈ S then (if x i then p else 0) else (if x i then p else 1 - p) := by
-    intro x
-    by_cases hx : s x
-    · rw [ite_eq_left hx, bernMass]
-      refine Finset.prod_congr rfl fun i _ => ?_
-      by_cases hi : i ∈ S
-      · simp [hi, (hs x).mp hx i hi]
-      · simp [hi]
-    · rw [ite_eq_right hx]
-      obtain ⟨i, hi, hxi⟩ : ∃ i ∈ S, x i = false := by
-        by_contra! hcon
-        exact hx ((hs x).mpr fun i hi => by simpa using hcon i hi)
-      exact (Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi, hxi])).symm
-  have h2 : ∀ i, (∑ b : Bool, if i ∈ S then (if b then p else 0) else (if b then p else 1 - p))
-      = if i ∈ S then p else 1 := by
-    intro i
-    by_cases hi : i ∈ S <;> simp [hi]
-  rw [Finset.sum_congr rfl fun x _ => h x, ← Fintype.prod_sum
-    (fun i (b : Bool) => if i ∈ S then (if b then p else 0) else (if b then p else 1 - p)),
-    Finset.prod_congr rfl fun i _ => h2 i, Finset.prod_ite_mem, Finset.univ_inter,
-    Finset.prod_const]
-
-private lemma condBern_mass_of_avoids (μ : CondBern ι) {x : ι → Bool}
-    (h : Avoids μ.forbidden x) : μ.dist.mass x = bernMass μ.p x / μ.normConst := by
-  change μ.rawMass x = _
-  rw [CondBern.rawMass, ite_eq_left h]
-
-end Helpers
+The generic facts about events and the product measure come from the library
+(`FinDist.probOf_congr`, …, `sum_bernMass_and_eq_mul`, `CondBern.mass_of_avoids`). -/
 
 private lemma density_one_sub_pos : 0 < 1 - q.p := by linarith [q.le_half]
 
@@ -303,13 +170,13 @@ private lemma probOf_prior_and (C : Rect (Fin n) (Fin n)) (a b : (Fin n × Fin n
     (ha : ∀ x y, (∀ i ∈ C.edges, x i = y i) → (a x ↔ a y))
     (hb : ∀ x y, (∀ i ∉ C.edges, x i = y i) → (b x ↔ b y)) :
     (prior n q).probOf (fun x => a x ∧ b x) = (prior n q).probOf a * (prior n q).probOf b :=
-  sum_bernMass_and q.p C.edges a b ha hb
+  sum_bernMass_and_eq_mul q.p C.edges a b ha hb
 
 private lemma probOf_prior_allTrue (S : Finset (Fin n × Fin n))
     (s : (Fin n × Fin n → Bool) → Prop) [DecidablePred s]
     (hs : ∀ x, s x ↔ ∀ i ∈ S, x i = true) :
     (prior n q).probOf s = q.p ^ S.card :=
-  sum_bernMass_allTrue q.p S s hs
+  sum_bernMass_eq_pow_card q.p S s hs
 
 private lemma probOf_present (C : Rect (Fin n) (Fin n)) :
     (prior n q).probOf C.Present = q.p ^ 4 := by
@@ -416,7 +283,7 @@ theorem uniqueRect_iff (C : Rect (Fin n) (Fin n)) (y : Fin n × Fin n → Bool) 
 probability. -/
 theorem probOf_uniqueRect_pos (C : Rect (Fin n) (Fin n)) :
     0 < (prior n q).probOf (UniqueRect n C) :=
-  probOf_pos_of_mem _ (uniqueRect_indicator n C) (prior_mass_pos n q _)
+  FinDist.probOf_pos_of_mem _ (uniqueRect_indicator n C) (prior_mass_pos n q _)
 
 /-- **The planted law** `μ_C`: the prior conditioned on `C` being the unique rectangle present,
 that is, outside coordinates from the product law conditioned on `G_C`, then `C` filled in. -/
@@ -449,12 +316,12 @@ noncomputable def rC (C : Rect (Fin n) (Fin n)) : ℝ := Z n q / ((1 - q.p) ^ 4 
 
 theorem Z_eq : Z n q = (prior n q).probOf (fun x => ∀ C : Rect (Fin n) (Fin n), ¬ C.Present x) := by
   rw [Z, CondBern.normConst_eq_probOf]
-  exact probOf_congr _ (avoids_negCB_iff_rect n q)
+  exact FinDist.probOf_congr _ (avoids_negCB_iff_rect n q)
 
 theorem Z_pos : 0 < Z n q := (negCB n q).normConst_pos
 
 theorem ZC_pos (C : Rect (Fin n) (Fin n)) : 0 < ZC n q C :=
-  probOf_pos_of_mem _ ((uniqueRect_iff n C _).mp (uniqueRect_indicator n C)).2
+  FinDist.probOf_pos_of_mem _ ((uniqueRect_iff n C _).mp (uniqueRect_indicator n C)).2
     (prior_mass_pos n q _)
 
 theorem rC_pos (C : Rect (Fin n) (Fin n)) : 0 < rC n q C :=
@@ -462,7 +329,7 @@ theorem rC_pos (C : Rect (Fin n) (Fin n)) : 0 < rC n q C :=
 
 theorem probOf_uniqueRect_eq (C : Rect (Fin n) (Fin n)) :
     (prior n q).probOf (UniqueRect n C) = q.p ^ 4 * ZC n q C := by
-  rw [probOf_congr _ (uniqueRect_iff n C), ZC, ← probOf_present n q C]
+  rw [FinDist.probOf_congr _ (uniqueRect_iff n C), ZC, ← probOf_present n q C]
   exact probOf_prior_and n q C _ _ (fun _ _ h => present_congr n C h)
     (fun _ _ h => plantOK_congr n C h)
 
@@ -550,7 +417,7 @@ theorem one_sub_le_probOf_plantOK (C : Rect (Fin n) (Fin n)) :
       ≤ 4 * ((n : ℝ) - 1) ^ 2 * q.p ^ 3 + 4 * ((n : ℝ) - 1) * q.p ^ 2 := by
     calc _ ≤ ∑ C' ∈ N₁ ∪ N₂, (prior n q).probOf
             (fun x => ∀ i ∈ C'.edges \ C.edges, x i = true) :=
-          probOf_le_sum (prior n q) (N₁ ∪ N₂)
+          FinDist.probOf_le_sum (prior n q) (N₁ ∪ N₂)
             (fun C' x => ∀ i ∈ C'.edges \ C.edges, x i = true)
             (s := fun x => ∃ C' ∈ N₁ ∪ N₂, ∀ i ∈ C'.edges \ C.edges, x i = true)
             fun _ hx => hx
@@ -580,8 +447,8 @@ theorem one_sub_le_probOf_plantOK (C : Rect (Fin n) (Fin n)) :
       ≤ (prior n q).probOf
       (fun x => ∃ C' ∈ N₁ ∪ N₂, ∀ i ∈ C'.edges \ C.edges, x i = true) :=
     (negCB n q).probOf_le_prior _ hup
-  have hnot := probOf_le_of_imp (negDist n q) ha
-  rw [probOf_not] at hnot
+  have hnot := FinDist.probOf_le_of_imp (negDist n q) ha
+  rw [FinDist.probOf_not] at hnot
   linarith
 
 /-- `μ(G_C) = (1 − p⁴) Z_C / Z`. -/
@@ -595,7 +462,7 @@ theorem probOf_plantOK_eq (C : Rect (Fin n) (Fin n)) :
   -- On `G_C`, an input is rectangle-free iff `C` is absent.
   have h2 : (prior n q).probOf (fun x => Avoids (negCB n q).forbidden x ∧ PlantOK n C x)
       = (prior n q).probOf (fun x => ¬ C.Present x ∧ PlantOK n C x) := by
-    refine probOf_congr _ fun x => ?_
+    refine FinDist.probOf_congr _ fun x => ?_
     rw [avoids_negCB_iff_rect]
     constructor
     · exact fun h => ⟨h.1 C, h.2⟩
@@ -604,7 +471,7 @@ theorem probOf_plantOK_eq (C : Rect (Fin n) (Fin n)) :
       have := (hok C').mp (present_mono n (fun i hi => setC_self_of_true n C hi) hC')
       exact this ▸ hC'
   rw [h1, h2, probOf_prior_and n q C _ _ (fun _ _ h => not_congr (present_congr n C h))
-    (fun _ _ h => plantOK_congr n C h), probOf_not, probOf_present, ZC]
+    (fun _ _ h => plantOK_congr n C h), FinDist.probOf_not, probOf_present, ZC]
 
 /-- **The mass ratio** `r_C = (1 − p⁴) / ((1 − p)⁴ μ(G_C))`. -/
 theorem rC_eq (C : Rect (Fin n) (Fin n)) :
@@ -673,7 +540,7 @@ theorem posDist_mass_eq (C : Rect (Fin n) (Fin n)) {y : Fin n × Fin n → Bool}
   have hav : Avoids (negCB n q).forbidden (setC n C ∅ y) :=
     ((negCB n q).mass_pos_iff _).mp hpos
   have hm : (negDist n q).mass (setC n C ∅ y) = bernMass q.p (setC n C ∅ y) / Z n q :=
-    condBern_mass_of_avoids (negCB n q) hav
+    CondBern.mass_of_avoids (negCB n q) hav
   have hprod : (∏ i ∈ C.edges, if i ∈ (∅ : Finset (Fin n × Fin n)) then q.p else 1 - q.p)
       = (1 - q.p) ^ 4 := by
     simp [Rect.card_edges]
