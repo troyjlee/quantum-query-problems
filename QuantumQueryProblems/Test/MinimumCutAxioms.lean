@@ -9,7 +9,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/MinimumCutAxioms.lean
 
-Every declaration of the twenty-seven modules under `QuantumQueryProblems/MinimumCut/` may depend
+Every declaration of the twenty-eight modules under `QuantumQueryProblems/MinimumCut/` may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes
 no declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.MinimumCut` only
@@ -41,7 +41,9 @@ constant-accuracy U3 instances (`Upper.Sparsifier.Projection`, `Upper.Sparsifier
 of relation solvers (`Upper.Compose`), the exact part of Theorem 17 with the corrected threshold
 (`Upper.Template`), the read-all caps (`Upper.ReadAll`), Theorem 17 for any oracle and
 Theorem 19 in both models, with the cut edges (`Upper.Main`), and Theorem 19 for the paper's
-additive oracles, through a position-dependent section lookup (`Upper.PaperOracles`).
+additive oracles, through a position-dependent section lookup (`Upper.PaperOracles`); and the
+closed polylogarithmic forms of the Theorem 19 budgets, with Theorem 19 restated through them
+(`Upper.Closed`).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -73,7 +75,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.Template,
     QuantumQueryProblems.MinimumCut.Upper.ReadAll,
     QuantumQueryProblems.MinimumCut.Upper.Main,
-    QuantumQueryProblems.MinimumCut.Upper.PaperOracles]
+    QuantumQueryProblems.MinimumCut.Upper.PaperOracles,
+    QuantumQueryProblems.MinimumCut.Upper.Closed]
   pins [
     QuantumQueryProblems.MinimumCut.WGraph.sum_deg_eq_two_mul,
     QuantumQueryProblems.MinimumCut.cutWeight_eq_sum_cutEdges,
@@ -270,4 +273,15 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_add_zero,
     QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_edges_add_zero,
     QuantumQueryProblems.MinimumCut.Upper.paperControl_bijective,
-    QuantumQueryProblems.MinimumCut.Upper.paperQuery_gadget]
+    QuantumQueryProblems.MinimumCut.Upper.paperQuery_gadget,
+    QuantumQueryProblems.MinimumCut.Upper.card_edges_le_choose,
+    QuantumQueryProblems.MinimumCut.Upper.mcBudgetMatrix_le_closed,
+    QuantumQueryProblems.MinimumCut.Upper.mcBudgetArray_le_closed,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_matrix_closed,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_matrix_edges_closed,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_closed,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_edges_closed,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_matrix_add_closed,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_matrix_edges_add_closed,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_add_closed,
+    QuantumQueryProblems.MinimumCut.Upper.theorem_19_array_edges_add_closed]

@@ -19,7 +19,8 @@ round, insertion and filtering, learning the packing, and the composed sparsifie
 slots with its adjacency matrix and adjacency array forms and their constant-accuracy (U3)
 instances; and Theorem 17 (the corrected template of Algorithm 6) and Theorem 19 in both models,
 with the cut edges and the read-all caps, in the native oracle and in the paper's additive
-oracles.
+oracles, and its budgets bounded by closed polylogarithmic forms, with Theorem 19 restated
+through them.
 
 Every lower bound holds for every finite workspace `W`, every algorithm `A` on it and every query
 count `q`, in the native value oracle or (`PaperOracles`) the paper's additive oracles; the
@@ -1677,3 +1678,197 @@ example {I W : Type} (a : I → H) (fallback : I) (i : Option I) (t : Option H)
   paperQuery_gadget a fallback i t w
 
 end PaperOraclesUpper
+
+/-! ## Theorem 19 with closed polylogarithmic bounds
+
+The budgets of Theorem 19 bounded by closed forms in `n`, `m`, `τ` and `log₂ n` with explicit
+constants, for all `n ≥ 2` and `τ ≥ 1` (and `1 ≤ m ≤ n(n − 1)/2` in the array), and Theorem 19
+restated through them. The exact budgets, the closed forms and the output relations are written
+out. -/
+
+section ClosedBounds
+
+open QuantumQueryProblems.MinimumCut.Upper QuantumQueryProblems.MinimumCut.Upper.Sparsifier
+
+variable {n : ℕ} {X : Type} [Fintype X]
+
+example (n : ℕ) (τ : ℝ) : mcClosedMatrix n τ =
+    47 * 10 ^ 4 * (n * Real.sqrt n) * Real.sqrt τ + 55 * 10 ^ 9 * (n * Real.sqrt n) *
+        (Real.logb 2 n + 3) ^ 4 * (8 + Real.logb 2 (Real.logb 2 n + 3)) ^ 2 := rfl
+
+example (n m : ℕ) (τ : ℝ) : mcClosedArray n m τ =
+    17 * 10 ^ 5 * Real.sqrt (m * n * τ) + 12 * 10 ^ 10 * Real.sqrt (m * n) *
+        (Real.logb 2 n + 4) ^ 4 * (9 + Real.logb 2 (Real.logb 2 n + 4)) ^ 2 := rfl
+
+/-- **The matrix budget in closed form**, `λ = log₂ n + 3`. -/
+example (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ) :
+    ((⌊8192 * (1 + 48 * ((n : ℝ) - 1) * Real.sqrt n)⌋₊
+      + sparsBudget (n.choose 2) n (1 / 100) (1 / 16)
+      + enumBudget (n.choose 2) ⌊100 * τ * n⌋₊ : ℕ) : ℝ) ≤
+      47 * 10 ^ 4 * (n * Real.sqrt n) * Real.sqrt τ + 55 * 10 ^ 9 * (n * Real.sqrt n) *
+        (Real.logb 2 n + 3) ^ 4 * (8 + Real.logb 2 (Real.logb 2 n + 3)) ^ 2 :=
+  mcBudgetMatrix_le_closed hn hτ
+
+/-- **The array budget in closed form**, `μ = log₂ n + 4`. -/
+example (hn : 2 ≤ n) {m : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n.choose 2) {τ : ℝ} (hτ : 1 ≤ τ) :
+    ((⌊8192 * (1 + 40 * Real.sqrt ((n : ℝ) * (2 * m + 1)))⌋₊
+      + sparsArrayBudget n m (1 / 100) (1 / 16) + arrayBudget n m (2 * ⌊100 * τ * n⌋₊) : ℕ) : ℝ) ≤
+      17 * 10 ^ 5 * Real.sqrt (m * n * τ) + 12 * 10 ^ 10 * Real.sqrt (m * n) *
+        (Real.logb 2 n + 4) ^ 4 * (9 + Real.logb 2 (Real.logb 2 n + 4)) ^ 2 :=
+  mcBudgetArray_le_closed hn hm hmn hτ
+
+/-- A graph on `n` vertices has at most `n(n − 1)/2` edges. -/
+example (G : WGraph (Fin n)) : G.edges.card ≤ n.choose 2 := card_edges_le_choose G
+
+section Native
+
+variable {C : Type} [Fintype C] [DecidableEq C]
+
+/-- **Theorem 19, adjacency matrix, closed bound.** -/
+example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ q : ℕ, (q : ℝ) ≤
+      47 * 10 ^ 4 * (n * Real.sqrt n) * Real.sqrt τ + 55 * 10 ^ 9 * (n * Real.sqrt n) *
+        (Real.logb 2 n + 3) ^ 4 * (8 + Real.logb 2 (Real.logb 2 n + 3)) ^ 2 ∧
+      q ≤ n.choose 2 ∧
+      ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+        (A : QAlg (Pair n) C (ℚ × Finset (Fin n)) W),
+        SolvesWithErrorOn A q (fun x => matrixRead code (G x))
+          (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) (1 / 4) :=
+  theorem_19_matrix_closed G code dec hdec hn hτ hratio
+
+/-- **Theorem 19 with the cut edges, adjacency matrix, closed bound.** -/
+example (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ q : ℕ, (q : ℝ) ≤
+      47 * 10 ^ 4 * (n * Real.sqrt n) * Real.sqrt τ + 55 * 10 ^ 9 * (n * Real.sqrt n) *
+        (Real.logb 2 n + 3) ^ 4 * (8 + Real.logb 2 (Real.logb 2 n + 3)) ^ 2 +
+        57344 * (n * Real.sqrt n) * Real.sqrt τ ∧
+      q ≤ n.choose 2 ∧
+      ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+        (A : QAlg (Pair n) C (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+        SolvesWithErrorOn A q (fun x => matrixRead code (G x))
+          (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧
+            o.2.2 = cutEdges (G x) o.2.1) (1 / 4) :=
+  theorem_19_matrix_edges_closed G code dec hdec hn hτ hratio
+
+/-- **Theorem 19, adjacency array, closed bound**, for `m ≥ 1` and every valid neighbour order. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (m : ℕ)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hm : ∀ x, (G x).edges.card = m) (hm0 : 1 ≤ m)
+    (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ q : ℕ, (q : ℝ) ≤
+      17 * 10 ^ 5 * Real.sqrt (m * n * τ) + 12 * 10 ^ 10 * Real.sqrt (m * n) *
+        (Real.logb 2 n + 4) ^ 4 * (9 + Real.logb 2 (Real.logb 2 n + 4)) ^ 2 ∧
+      q ≤ n + 2 * m ∧
+      ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+        (A : QAlg (ArrayQuery n) (ArrayAnswer n C) (ℚ × Finset (Fin n)) W),
+        SolvesWithErrorOn A q (fun x => arrayRead code (G x) (nb x))
+          (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) (1 / 4) :=
+  theorem_19_array_closed G nb code dec hdec m hnb hm hm0 hn hτ hratio
+
+/-- **Theorem 19 with the cut edges, adjacency array, closed bound**, for `m ≥ 1`. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C) (dec : C → ℚ)
+    (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (m : ℕ)
+    (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hm : ∀ x, (G x).edges.card = m) (hm0 : 1 ≤ m)
+    (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ q : ℕ, (q : ℝ) ≤
+      17 * 10 ^ 5 * Real.sqrt (m * n * τ) + 12 * 10 ^ 10 * Real.sqrt (m * n) *
+        (Real.logb 2 n + 4) ^ 4 * (9 + Real.logb 2 (Real.logb 2 n + 4)) ^ 2 +
+        286720 * Real.sqrt (m * n * τ) ∧
+      q ≤ n + 2 * m ∧
+      ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+        (A : QAlg (ArrayQuery n) (ArrayAnswer n C)
+          (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+        SolvesWithErrorOn A q (fun x => arrayRead code (G x) (nb x))
+          (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧
+            o.2.2 = cutEdges (G x) o.2.1) (1 / 4) :=
+  theorem_19_array_edges_closed G nb code dec hdec m hnb hm hm0 hn hτ hratio
+
+end Native
+
+section Additive
+
+variable {H : Type} [AddCommGroup H] [Fintype H] [DecidableEq H]
+
+/-- **Theorem 19, the paper's matrix oracle, closed bound**, in the library's additive model. -/
+example (G : X → WGraph (Fin n)) (bin : ℚ → H) (dec : H → ℚ)
+    (hdec : ∀ x u v, dec (bin ((G x).w u v)) = (G x).w u v) (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ q : ℕ, (q : ℝ) ≤ 2 * (
+      47 * 10 ^ 4 * (n * Real.sqrt n) * Real.sqrt τ + 55 * 10 ^ 9 * (n * Real.sqrt n) *
+        (Real.logb 2 n + 3) ^ 4 * (8 + Real.logb 2 (Real.logb 2 n + 3)) ^ 2) ∧
+      q ≤ 2 * n.choose 2 ∧
+      ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+        (A : QAlg (Pair n) H (ℚ × Finset (Fin n)) W),
+        AddSolvesWithErrorOn A q (fun x => matrixRead bin (G x))
+          (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) (1 / 4) :=
+  theorem_19_matrix_add_closed G bin dec hdec hn hτ hratio
+
+/-- **Theorem 19 with the cut edges, the paper's matrix oracle, closed bound.** -/
+example (G : X → WGraph (Fin n)) (bin : ℚ → H) (dec : H → ℚ)
+    (hdec : ∀ x u v, dec (bin ((G x).w u v)) = (G x).w u v) (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ q : ℕ, (q : ℝ) ≤ 2 * (
+      47 * 10 ^ 4 * (n * Real.sqrt n) * Real.sqrt τ + 55 * 10 ^ 9 * (n * Real.sqrt n) *
+        (Real.logb 2 n + 3) ^ 4 * (8 + Real.logb 2 (Real.logb 2 n + 3)) ^ 2 +
+        57344 * (n * Real.sqrt n) * Real.sqrt τ) ∧
+      q ≤ 2 * n.choose 2 ∧
+      ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+        (A : QAlg (Pair n) H (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+        AddSolvesWithErrorOn A q (fun x => matrixRead bin (G x))
+          (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧
+            o.2.2 = cutEdges (G x) o.2.1) (1 / 4) :=
+  theorem_19_matrix_edges_add_closed G bin dec hdec hn hτ hratio
+
+/-- **Theorem 19, the paper's array oracle, closed bound**, with public degrees and `m ≥ 1`. -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (enc : Fin n → ℚ → H)
+    (de : H → Fin n × ℚ) (hde : ∀ x u a b, de (enc u ((G x).w a b)) = (u, (G x).w a b))
+    (d : Fin n → ℕ) (m : ℕ) (hnb : ∀ x, IsNbrTable (G x) (nb x))
+    (hd : ∀ x v, (G x).deg v = d v) (hm : ∀ x, (G x).edges.card = m) (hm0 : 1 ≤ m)
+    (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ q : ℕ, (q : ℝ) ≤ 4 * (
+      17 * 10 ^ 5 * Real.sqrt (m * n * τ) + 12 * 10 ^ 10 * Real.sqrt (m * n) *
+        (Real.logb 2 n + 4) ^ 4 * (9 + Real.logb 2 (Real.logb 2 n + 4)) ^ 2) ∧
+      q ≤ 4 * (n + 2 * m) ∧
+      ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+        (A : QAlg (ArraySlot n d) H (ℚ × Finset (Fin n)) W),
+        AddSolvesWithErrorOn A q (fun x => slotRead enc (G x) (nb x) d)
+          (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2) (1 / 4) :=
+  theorem_19_array_add_closed G nb enc de hde d m hnb hd hm hm0 hn hτ hratio
+
+/-- **Theorem 19 with the cut edges, the paper's array oracle, closed bound.** -/
+example (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (enc : Fin n → ℚ → H)
+    (de : H → Fin n × ℚ) (hde : ∀ x u a b, de (enc u ((G x).w a b)) = (u, (G x).w a b))
+    (d : Fin n → ℕ) (m : ℕ) (hnb : ∀ x, IsNbrTable (G x) (nb x))
+    (hd : ∀ x v, (G x).deg v = d v) (hm : ∀ x, (G x).edges.card = m) (hm0 : 1 ≤ m)
+    (hn : 2 ≤ n) {τ : ℝ} (hτ : 1 ≤ τ)
+    (hratio : ∀ x u v u' v', 0 < (G x).w u v → 0 < (G x).w u' v' →
+      ((G x).w u v : ℝ) ≤ τ * (G x).w u' v') :
+    ∃ q : ℕ, (q : ℝ) ≤ 4 * (
+      17 * 10 ^ 5 * Real.sqrt (m * n * τ) + 12 * 10 ^ 10 * Real.sqrt (m * n) *
+        (Real.logb 2 n + 4) ^ 4 * (9 + Real.logb 2 (Real.logb 2 n + 4)) ^ 2 +
+        286720 * Real.sqrt (m * n * τ)) ∧
+      q ≤ 4 * (n + 2 * m) ∧
+      ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+        (A : QAlg (ArraySlot n d) H (ℚ × Finset (Fin n) × Finset (Sym2 (Fin n))) W),
+        AddSolvesWithErrorOn A q (fun x => slotRead enc (G x) (nb x) d)
+          (fun x o => o.1 = minCut (G x) ∧ IsMinShore (G x) o.2.1 ∧
+            o.2.2 = cutEdges (G x) o.2.1) (1 / 4) :=
+  theorem_19_array_edges_add_closed G nb enc de hde d m hnb hd hm hm0 hn hτ hratio
+
+end Additive
+
+end ClosedBounds

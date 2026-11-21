@@ -24,6 +24,11 @@ in both models, for the value with a shore and with its cut edges, with the read
 (`Upper/Compose.lean`, `Upper/ReadAll.lean`, `Upper/Main.lean`). Status (2026-11-20): MC8 is done:
 Theorem 19 for the paper's additive oracles, at twice the native budget for the matrix XOR oracle
 and four times for the array slot oracle with public degrees (`Upper/PaperOracles.lean`).
+Status (2026-11-21): MC9 is done: the budgets of Theorem 19 in closed polylogarithmic form with
+explicit constants, `mcBudgetMatrix n τ ≤ 470000 n^{3/2}√τ + 5.5·10¹⁰ n^{3/2} λ⁴(8 + log₂ λ)²`
+(`λ = log₂ n + 3`) and `mcBudgetArray n m τ ≤ 1.7·10⁶ √(mnτ) + 1.2·10¹¹ √(mn) μ⁴(9 + log₂ μ)²`
+(`μ = log₂ n + 4`, `1 ≤ m ≤ binom(n,2)`), for all `n ≥ 2`, `τ ≥ 1`, and Theorem 19 restated
+through them in both models and for the paper's oracles (`Upper/Closed.lean`).
 
 Formalize the query upper bounds of Theorem 19 and Proposition 14, and the lower
 bounds of Theorem 29 and Corollary 31, in Simon Apers and Troy Lee, *Quantum
@@ -458,7 +463,8 @@ its milestone 4 is U2's bounded enumeration): the sparsifier for every `0 < ε �
 (`Upper.sparsify_matrix_u3`, `sparsBudget (n choose 2) n …` matrix queries, `Õ(n^(3/2))`;
 `Upper.sparsify_array_u3`, `sparsArrayBudget n m …` array queries, `Õ(√(mn))` for `m ≥ 1`), with the
 output as explicit records (`IsSparsifierRecs`). The budgets are explicit; closed polylogarithmic
-envelopes are not derived. See [the companion plan's status](CUT_SPARSIFIER_PLAN.md#status).
+envelopes for general `ε`, `δ` are not derived (MC9 bounds the instances used by Theorem 19).
+See [the companion plan's status](CUT_SPARSIFIER_PLAN.md#status).
 
 The only required accuracy is `ε₀=1/100`. Prove an unconditional theorem producing
 an explicit finite description of an `ε₀`-cut sparsifier, with controlled failure
@@ -522,8 +528,8 @@ within `min(budget of Algorithm 6, read-all cap)`, caps `binom(n,2)` and `n + 2m
 ratio of positive weights, so neither FindMaxWeight nor normalization is used (Lemma 2 is applied
 with the weight bound `τa`, `a` the least positive weight); each subroutine has error `1/16`; for
 `m = 0` the array answer `(0, {0})` costs no query (`Upper.theorem_19_array_zero`,
-`Upper.theorem_19_array_edges_zero`); the statements are for `n ≥ 2`; no
-closed polylogarithmic envelope is derived (as for U3). MC8 (`Upper/PaperOracles.lean`): the
+`Upper.theorem_19_array_edges_zero`); the statements are for `n ≥ 2`; closed polylogarithmic
+forms of the budgets are MC9's (`Upper/Closed.lean`). MC8 (`Upper/PaperOracles.lean`): the
 matrix bounds carry over to the paper's XOR oracle by the library's two-query simulation
 (`theorem_19_matrix_add`, `theorem_19_matrix_edges_add`); the array bounds carry over to the
 paper's slot oracle with public degrees (the `n` classical degree queries of the paper are not
