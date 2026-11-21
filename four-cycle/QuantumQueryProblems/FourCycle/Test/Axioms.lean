@@ -145,6 +145,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.hasFourCycle_iff_commonNeighbors,
     QuantumQueryProblems.FourCycle.Upper.hasFourCycle_iff_exists_posPair,
     QuantumQueryProblems.FourCycle.Upper.existsUnique_firstDisagreement,
+    QuantumQueryProblems.FourCycle.Upper.filtered_negCoefW_posCoefW,
     QuantumQueryProblems.FourCycle.Upper.filtered_negCoef_posCoef,
     QuantumQueryProblems.FourCycle.Upper.hW_le,
     QuantumQueryProblems.FourCycle.Upper.negCost_le,

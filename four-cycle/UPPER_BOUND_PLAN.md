@@ -1,6 +1,6 @@
 # Lean plan for the log-free four-cycle upper bound
 
-Prove Theorem 1 of `four-cycle-upper-bound.tex` by formalizing the bound under a degree promise first. A bound on the root-mean-square degree of **negative** inputs gives a decision algorithm using $O(N\sqrt D)$ queries. A counting lemma for four-cycle-free graphs then gives $O(N^{5/4})$ on all graphs. Positive inputs may have arbitrary degrees and any number of four-cycles. [Manuscript, Theorem 1](../../four-cycle-upper-bound.tex) · [Four-cycle project layout](FORMALIZATION_PLAN.md#directory-and-build-target)
+Prove Theorem 1 of `four-cycle-upper-bound.tex` by formalizing the bound under a degree promise first. A bound on the root-mean-square degree of **negative** inputs gives a decision algorithm using $O(N\sqrt D)$ queries. A counting lemma for four-cycle-free graphs then gives $O(N^{5/4})$ on all graphs. Positive inputs may have arbitrary degrees and any number of four-cycles. Manuscript: *A log-free quantum query upper bound for four-cycle detection*, Theorem 1 (draft of 19 November 2026, `four-cycle-upper-bound.tex`, not in this repository) · [Four-cycle project layout](FORMALIZATION_PLAN.md#directory-and-build-target)
 
 ## Public theorems
 

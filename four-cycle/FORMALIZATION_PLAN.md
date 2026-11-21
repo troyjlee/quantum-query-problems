@@ -141,7 +141,7 @@ Take $t=D$ and apply Cauchy–Schwarz to get $\sum_v d_v\le ND$. This gives $C_0
 
 ### U3. Extract the algorithm and specialize to all graphs
 
-In `Upper/Main.lean`, apply `exists_algorithm_of_dualPairOn_uniform` to obtain a finite-workspace value-oracle algorithm of error at most $1/16$. The library's extraction bound is $8192(1+c)$ for dual cost $c$. The bounded-error complexity wrapper is `qQueryOn_third_le_of_hasDualOn_uniform`. Use the Boolean oracle simulation for an XOR upper bound of $16384(1+\sqrt{55}\,N\sqrt D)$, with an absolute constant independent of the promise domain. [Repository example of algorithm extraction](../QuantumQueryProblems/MinimumCut/Upper/Enumeration.lean)
+In `Upper/Main.lean`, apply `exists_algorithm_of_dualPairOn_uniform` to obtain a finite-workspace value-oracle algorithm of error at most $1/16$. The library's extraction bound is $8192(1+c)$ for dual cost $c$. The bounded-error complexity wrapper is `qQueryOn_third_le_of_hasDualOn_uniform`. Use the Boolean oracle simulation for an XOR upper bound of $16384(1+\sqrt{55}\,N\sqrt D)$, with an absolute constant independent of the promise domain. [Algorithm extraction in this library](QuantumQueryProblems/FourCycle/Upper/Main.lean)
 
 For the unrestricted theorem, count unordered pairs of neighbors by their central vertex. In a four-cycle-free graph a pair has at most one common neighbor, hence $\sum_v\binom{d_v}{2}\le\binom N2$ and $\sum_v d_v^2\le2N(N-1)$. Substitute $D=\sqrt{2N}$ to obtain an explicit constant times $N^{5/4}$ for $N\ge1$. The empty graph uses the zero-query decider. Record the promise and total endpoints in XOR and native value models.
 

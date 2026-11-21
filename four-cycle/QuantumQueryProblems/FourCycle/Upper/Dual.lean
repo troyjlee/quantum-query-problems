@@ -20,9 +20,11 @@ Each query node `q` gets two positive weights `w₀(q), w₁(q)` (`weight t`), w
 * a continuation node with completed neighborhood `S`: `w₀ = 1`, `w₁ = max(1, |S|)`.
 
 A negative graph `G` puts `√(w_{G_e}(q))` in coordinate `q` of its vector at the queried edge `e`
-of each visited node (`negCoef`); a positive graph `H` along the path of its pair `(v, u)` puts
-`1/√(w_{1−H_e}(q))` (`posCoef`). All other coordinates are zero. By the first disagreement lemma
-the filtered inner product is exactly `1` (`filtered_negCoef_posCoef`).
+of each visited node; a positive graph `H` along the path of its pair `(v, u)` puts
+`1/√(w_{1−H_e}(q))`. All other coordinates are zero. For **any** positive node weights `w` these
+are `negCoefW w` and `posCoefW w`, and by the first disagreement lemma their filtered inner
+product is exactly `1` (`filtered_negCoefW_posCoefW`); the construction uses the weights above
+(`negCoef t`, `posCoef t`, `filtered_negCoef_posCoef`).
 
 The library's promise dual (`DualPairOn`) needs vectors in both orders. As in the library's
 `hasDual_of_oriented`, every input carries one vector (`ownVec`: the negative coefficients divided
@@ -62,19 +64,29 @@ theorem weight_pos {t : ℝ} (ht : 0 < t) (b : Bool) (q : Node N) : 0 < weight t
     · simpa [weight] using hN
   · cases b <;> simp [weight]
 
-/-- **The negative coefficients**: `√(w_{G_e}(q))` at a node `q` visited by `G` with queried edge
-`e`, and `0` otherwise. -/
-noncomputable def negCoef (t : ℝ) (G : SimpleGraph (Fin N)) (e : Sym2 (Fin N)) (q : Node N) :
-    ℝ := by
-  classical exact
-    if NegVisits G q ∧ q.edge = e then Real.sqrt (weight t (adjRead G e) q) else 0
-
-/-- **The positive coefficients** along the path of `(v, u)`: `1/√(w_{1−H_e}(q))` at a visited
-node `q` with queried edge `e`, and `0` otherwise. -/
-noncomputable def posCoef (t : ℝ) (H : SimpleGraph (Fin N)) (v u : Fin N) (e : Sym2 (Fin N))
+/-- **The negative coefficients for node weights `w`**: `√(w_{G_e}(q))` at a node `q` visited by
+`G` with queried edge `e`, and `0` otherwise. -/
+noncomputable def negCoefW (w : Bool → Node N → ℝ) (G : SimpleGraph (Fin N)) (e : Sym2 (Fin N))
     (q : Node N) : ℝ := by
   classical exact
-    if PosVisits H v u q ∧ q.edge = e then 1 / Real.sqrt (weight t (!adjRead H e) q) else 0
+    if NegVisits G q ∧ q.edge = e then Real.sqrt (w (adjRead G e) q) else 0
+
+/-- **The positive coefficients for node weights `w`** along the path of `(v, u)`:
+`1/√(w_{1−H_e}(q))` at a visited node `q` with queried edge `e`, and `0` otherwise. -/
+noncomputable def posCoefW (w : Bool → Node N → ℝ) (H : SimpleGraph (Fin N)) (v u : Fin N)
+    (e : Sym2 (Fin N)) (q : Node N) : ℝ := by
+  classical exact
+    if PosVisits H v u q ∧ q.edge = e then 1 / Real.sqrt (w (!adjRead H e) q) else 0
+
+/-- **The negative coefficients** of the construction: `negCoefW` at the weights `weight t`. -/
+noncomputable def negCoef (t : ℝ) (G : SimpleGraph (Fin N)) (e : Sym2 (Fin N)) (q : Node N) :
+    ℝ :=
+  negCoefW (weight t) G e q
+
+/-- **The positive coefficients** of the construction: `posCoefW` at the weights `weight t`. -/
+noncomputable def posCoef (t : ℝ) (H : SimpleGraph (Fin N)) (v u : Fin N) (e : Sym2 (Fin N))
+    (q : Node N) : ℝ :=
+  posCoefW (weight t) H v u e q
 
 /-- What a negative graph pays at a node: the weight of its answer if it visits the node. -/
 noncomputable def negPay (t : ℝ) (G : SimpleGraph (Fin N)) (q : Node N) : ℝ := by
@@ -93,8 +105,8 @@ theorem sum_negCoef_sq {t : ℝ} (ht : 0 < t) (G : SimpleGraph (Fin N)) :
   refine Finset.sum_congr rfl fun q _ => ?_
   by_cases hq : NegVisits G q
   · have hw := (weight_pos ht (adjRead G q.edge) q).le
-    simp [negCoef, negPay, hq, ite_mul, mul_ite, Real.mul_self_sqrt hw]
-  · simp [negCoef, negPay, hq]
+    simp [negCoef, negCoefW, negPay, hq, ite_mul, mul_ite, Real.mul_self_sqrt hw]
+  · simp [negCoef, negCoefW, negPay, hq]
 
 /-- The squared norm of the positive witness is the total reciprocal weight along its path. -/
 theorem sum_posCoef_sq {t : ℝ} (ht : 0 < t) (H : SimpleGraph (Fin N)) (v u : Fin N) :
@@ -104,21 +116,23 @@ theorem sum_posCoef_sq {t : ℝ} (ht : 0 < t) (H : SimpleGraph (Fin N)) (v u : F
   refine Finset.sum_congr rfl fun q _ => ?_
   by_cases hq : PosVisits H v u q
   · have hw := (weight_pos ht (!adjRead H q.edge) q).le
-    simp only [posCoef, posPay, hq, true_and, ite_mul, mul_ite, mul_zero, zero_mul,
+    simp only [posCoef, posCoefW, posPay, hq, true_and, ite_mul, mul_ite, mul_zero, zero_mul,
       Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     rw [one_div, ← mul_inv, Real.mul_self_sqrt hw, one_div]
-  · simp [posCoef, posPay, hq]
+  · simp [posCoef, posCoefW, posPay, hq]
 
-/-- **The filtered inner product is one**: for `G` without a four-cycle and a pair `(v, u)` of
-opposite vertices of a four-cycle of `H`,
-`∑_{e : G_e ≠ H_e} ⟨negCoef G e, posCoef H e⟩ = 1`. -/
-theorem filtered_negCoef_posCoef {t : ℝ} (ht : 0 < t) {G H : SimpleGraph (Fin N)}
+/-- **The filtered inner product is one, for any positive node weights** (the manuscript's
+(dual) identity): for `G` without a four-cycle, a pair `(v, u)` of opposite vertices of a
+four-cycle of `H` and weights `w` with `w_b(q) > 0`,
+`∑_{e : G_e ≠ H_e} ⟨negCoefW w G e, posCoefW w H e⟩ = 1`. -/
+theorem filtered_negCoefW_posCoefW {w : Bool → Node N → ℝ} (hw : ∀ b q, 0 < w b q)
+    {G H : SimpleGraph (Fin N)}
     (hG : ¬ HasFourCycle G) {v u : Fin N} (hp : IsPosPair H v u) :
     ∑ e, (if adjRead G e = adjRead H e then 0
-      else ∑ q, negCoef t G e q * posCoef t H v u e q) = 1 := by
+      else ∑ q, negCoefW w G e q * posCoefW w H v u e q) = 1 := by
   classical
   have hnode : ∀ q : Node N, ∑ e, (if adjRead G e = adjRead H e then 0
-      else negCoef t G e q * posCoef t H v u e q)
+      else negCoefW w G e q * posCoefW w H v u e q)
       = if NegVisits G q ∧ PosVisits H v u q ∧ adjRead G q.edge ≠ adjRead H q.edge
         then 1 else 0 := by
     intro q
@@ -130,15 +144,15 @@ theorem filtered_negCoef_posCoef {t : ℝ} (ht : 0 < t) {G H : SimpleGraph (Fin 
           · have hb : (!adjRead H q.edge) = adjRead G q.edge := by
               revert hd
               cases adjRead G q.edge <;> cases adjRead H q.edge <;> simp
-            have hw := weight_pos ht (adjRead G q.edge) q
-            simp [hd, hn, hpv, negCoef, posCoef, hb, (Real.sqrt_pos.2 hw).ne']
-        · simp [hpv, posCoef]
-      · simp [hn, negCoef]
+            have hw := hw (adjRead G q.edge) q
+            simp [hd, hn, hpv, negCoefW, posCoefW, hb, (Real.sqrt_pos.2 hw).ne']
+        · simp [hpv, posCoefW]
+      · simp [hn, negCoefW]
     · intro e _ he
-      simp [negCoef, Ne.symm he]
+      simp [negCoefW, Ne.symm he]
     · simp
   calc _ = ∑ e, ∑ q, (if adjRead G e = adjRead H e then 0
-        else negCoef t G e q * posCoef t H v u e q) := by
+        else negCoefW w G e q * posCoefW w H v u e q) := by
         refine Finset.sum_congr rfl fun e _ => ?_
         split_ifs <;> simp
     _ = ∑ q, (if NegVisits G q ∧ PosVisits H v u q ∧ adjRead G q.edge ≠ adjRead H q.edge
@@ -153,6 +167,15 @@ theorem filtered_negCoef_posCoef {t : ℝ} (ht : 0 < t) {G H : SimpleGraph (Fin 
           simp only [ite_eq_right_iff]
           exact fun h => absurd (huniq q h) hq
         · simp
+
+/-- **The filtered inner product is one** for the weights of the construction: for `G` without a
+four-cycle and a pair `(v, u)` of opposite vertices of a four-cycle of `H`,
+`∑_{e : G_e ≠ H_e} ⟨negCoef G e, posCoef H e⟩ = 1`. -/
+theorem filtered_negCoef_posCoef {t : ℝ} (ht : 0 < t) {G H : SimpleGraph (Fin N)}
+    (hG : ¬ HasFourCycle G) {v u : Fin N} (hp : IsPosPair H v u) :
+    ∑ e, (if adjRead G e = adjRead H e then 0
+      else ∑ q, negCoef t G e q * posCoef t H v u e q) = 1 :=
+  filtered_negCoefW_posCoefW (weight_pos ht) hG hp
 
 /-! ## The promise dual -/
 
