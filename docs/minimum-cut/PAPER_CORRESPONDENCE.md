@@ -507,7 +507,7 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   `k ≤ 2662401 μ³` (from `2048 n m² L ≤ (16n)⁶`) and `√(2mn) ≤ 1.41422 √(mn)`; FindMinStar, the
   degree stage and LearnContraction together cost at most
   `212992 + 3405454 √(mn) + 1609565 √(mnτ)`, the last term from LearnContraction's
-  `√((2m + 1)(t + 1))`. So the first summand of each closed form is the `τ`-dependent part of
+  `√((2m + 1)(2⌊100τn⌋ + 1))` (its enumeration cap is `2⌊100τn⌋`). So the first summand of each closed form is the `τ`-dependent part of
   LearnContraction, and the rest of LearnContraction is absorbed by the second summand. A
   numerical evaluation of the exact budgets (outside Lean) puts them within `0.99` (matrix) and
   `0.94` (array) of the closed forms at the worst sampled points up to `n ≈ 2²⁰⁰`. At `τ = 1` on
