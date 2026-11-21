@@ -9,18 +9,20 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the fifteen proof modules of the `FourCycle` library (`FourCycle/Basic.lean`
-and the fourteen modules under `FourCycle/Lower/`) may depend only on `propext`,
-`Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the check, including
-`sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes no declaration
-also fails, as does a missing pin.
+Every declaration of the twenty proof modules of the `FourCycle` library (`FourCycle/Basic.lean`,
+the fourteen modules under `FourCycle/Lower/` and the five under `FourCycle/Upper/`) may depend
+only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
+check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
+contributes no declaration also fails, as does a missing pin.
 
 The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pins are the
-protected statements of milestones 1–7 of `four-cycle/FORMALIZATION_PLAN.md`: the rectangle
+protected statements of the lower bound (milestones 1–7 of `FORMALIZATION_PLAN.md`): the rectangle
 combinatorics, the input laws and the planting bound, the five-point map and Lemma `lem:local`,
 the degree tail, the interaction counts and the star estimates, the rectangle sums and the query
 bound, the parameters and the planted finding bound, the vertex masks and the masked finder, and
-the endpoints of Theorem 1 in both oracle models.
+the endpoints of Theorem 1 in both oracle models; and, for the log-free upper bound, the query
+histories and the first disagreement lemma, the dual solution, the witness sizes, the degree
+moment and the endpoints of its Theorem 1 in both oracle models.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -40,7 +42,12 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Lower.Finding,
     QuantumQueryProblems.FourCycle.Lower.Masks,
     QuantumQueryProblems.FourCycle.Lower.MaskedFinder,
-    QuantumQueryProblems.FourCycle.Lower.Main]
+    QuantumQueryProblems.FourCycle.Lower.Main,
+    QuantumQueryProblems.FourCycle.Upper.Histories,
+    QuantumQueryProblems.FourCycle.Upper.Dual,
+    QuantumQueryProblems.FourCycle.Upper.WitnessCosts,
+    QuantumQueryProblems.FourCycle.Upper.DegreeMoment,
+    QuantumQueryProblems.FourCycle.Upper.Main]
   pins [
     QuantumQueryProblems.FourCycle.hasFourCycle_iff_nonempty,
     QuantumQueryProblems.FourCycle.fourCycles_bipGraph,
@@ -135,6 +142,21 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Lower.unique_bipartite_detection_lower_std,
     QuantumQueryProblems.FourCycle.Lower.detection_lower,
     QuantumQueryProblems.FourCycle.Lower.detection_lower_std,
+    QuantumQueryProblems.FourCycle.hasFourCycle_iff_commonNeighbors,
+    QuantumQueryProblems.FourCycle.Upper.hasFourCycle_iff_exists_posPair,
+    QuantumQueryProblems.FourCycle.Upper.existsUnique_firstDisagreement,
+    QuantumQueryProblems.FourCycle.Upper.filtered_negCoef_posCoef,
+    QuantumQueryProblems.FourCycle.Upper.hW_le,
+    QuantumQueryProblems.FourCycle.Upper.negCost_le,
+    QuantumQueryProblems.FourCycle.Upper.negCost_le_rms,
+    QuantumQueryProblems.FourCycle.Upper.posCost_le,
+    QuantumQueryProblems.FourCycle.Upper.sum_degree_sq_le,
+    QuantumQueryProblems.FourCycle.Upper.hasDualOn_upper,
+    QuantumQueryProblems.FourCycle.Upper.exists_queryCount_upper,
+    QuantumQueryProblems.FourCycle.Upper.detection_upper_rms,
+    QuantumQueryProblems.FourCycle.Upper.detection_upper_rms_std,
+    QuantumQueryProblems.FourCycle.Upper.detection_upper,
+    QuantumQueryProblems.FourCycle.Upper.detection_upper_std,
     QuantumQueryProblems.FourCycle.avoids_negCB_iff,
     QuantumQueryProblems.FourCycle.interact_negCB_iff,
     QuantumQueryProblems.FourCycle.card_star,

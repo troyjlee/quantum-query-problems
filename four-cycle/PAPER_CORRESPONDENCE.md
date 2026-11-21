@@ -1,7 +1,8 @@
-# Four-cycle detection: correspondence with the paper
+# Four-cycle detection: correspondence with the papers
 
 This document maps the `FourCycle` library target to *A superlinear quantum query lower bound for
-four-cycle detection* (draft of 19 November 2026, abbreviated [4C]). The target is Theorem 1, an
+four-cycle detection* (draft of 19 November 2026, abbreviated [4C]), and, in its last section,
+to the companion log-free upper bound [4CU]. The lower-bound target is Theorem 1 of [4C], an
 `Ω(N^{19/18})` decision lower bound for adjacency queries, formalized as
 `Lower.detection_lower` (every graph on `Fin N`) and `Lower.unique_bipartite_detection_lower`
 (public bipartition, at most one four-cycle), each with a value-oracle version, for `N ≥ 10⁴⁵`
@@ -134,6 +135,41 @@ constant `2·24!·10⁴⁸`. With `n = N/2 ≥ 5·10⁴⁴`, the verifier cost `
 `N ≤ 3n`, `3^{19/18} ≤ 4` give `N^{19/18}/10⁴⁸ ≤ t` for `N ≥ 10⁴⁵`. The plan's recipe,
 `N₀ = 2 max(n₀, ⌈80√K⌉)` and `C = 26880·3^{19/18}√K`, gives about `7.1·10⁴⁴` and `3.8·10⁴⁷`,
 below the round values used.
+
+## The log-free upper bound
+
+This section maps the upper-bound part of the target to *A log-free quantum query upper bound for
+four-cycle detection* (draft of 19 November 2026, abbreviated [4CU]). Its Theorem 1 is formalized
+as `Upper.detection_upper` / `Upper.detection_upper_std` (all graphs) and
+`Upper.detection_upper_rms` / `Upper.detection_upper_rms_std` (degree promise), with the explicit
+constant `K = Upper.upperConst = 8192(1 + √55)`; `Upper.x` is
+`QuantumQueryProblems.FourCycle.Upper.x`. The plan is [`UPPER_BOUND_PLAN.md`](UPPER_BOUND_PLAN.md).
+
+- Both bounds use the same read and answer, `Lower.adjRead` and `Lower.fourCycleAnswer`
+  (`FourCycle/Basic.lean`; the upper-bound plan's `Triangle.Lower.adjRead` is the same
+  definition). "Bounded-error quantum query complexity" is the library's `qQueryOn` (value oracle)
+  or `xorQQueryOn` (XOR oracle) at error `1/3`: the least query count of a single algorithm on a
+  finite workspace, chosen before the input, correct with probability at least `2/3` on every
+  input of the domain. `Upper.exists_queryCount_upper` and `Upper.exists_queryCount_family` exhibit
+  the algorithm, so the bounds are not the junk value of an empty set.
+- [4CU]'s dual adversary bound [CLM, Definition 2.1 and Theorem 2.2] is the library's promise dual
+  (`DualPairOn`, `HasDualOn`) with its extraction `exists_algorithm_of_dualPairOn_uniform`
+  (error `1/16` with at most `8192(1 + c)` queries for a dual of cost `c`).
+
+| [4CU] | Lean | Class |
+| --- | --- | --- |
+| §1, "a graph contains a four-cycle iff two vertices have two distinct common neighbors" | `hasFourCycle_iff_commonNeighbors`, `commonNeighbors_subsingleton`, `Upper.hasFourCycle_iff_exists_posPair`, `Upper.card_inter_nbrs_le_one` | As in the paper (the four-vertex definition of the lower bound is kept, and the paper's characterization is proved equivalent) |
+| (dual): vectors `a_{x,e}`, `b_{y,e}` with `∑_{e : x_e ≠ y_e} ⟨a, b⟩ = 1` give `O(√(C₀C₁))` queries, by reciprocal rescaling | `Upper.ownVec`, `Upper.upperDual` (the library's two-copy promise dual, as in `hasDual_of_oriented`), `Upper.hasDualOn_upper` (cost `√A·√B` for witness sizes `A`, `B`) | As in the paper |
+| "Query histories": the row of `v`, the continuation for `u ≠ v` over `S ∖ {u}` stopping at the second one; a negative input visits every row and continuation, a positive input one path | `Upper.Node`, `Upper.Node.edge`, `Upper.rowOf`, `Upper.nbrs`, `Upper.maskRow`, `Upper.onesBefore`, `Upper.NegVisits`, `Upper.PosVisits`, `Upper.IsPosPair`, `Upper.posPair` | As in the paper (a node is labelled by `v`, the completed row through `S`, `u` and the answer prefix in the library's fixed order `idxRank`) |
+| "Give each query node an orthogonal coordinate … `√w_{x_e}(q)` … `1/√w_{1−y_e}(q)` … Thus (dual) holds" | `Upper.weight`, `Upper.negCoef`, `Upper.posCoef`, `Upper.existsUnique_firstDisagreement` (exactly one shared node reads different bits), `Upper.filtered_negCoef_posCoef` | As in the paper |
+| "Reading the first neighborhood": `w₀ = h(k) = (t+k)(t+k+1)/t`, `w₁ = N`; positive row at most `2`, negative row at most `N h(d) + N d` | `Upper.hW`, `Upper.weight`, parts of `Upper.posCost_le` and `Upper.negCost_le` | As in the paper |
+| "Checking a second vertex": `w₀ = 1`, `w₁ = max(1, d)`; positive continuation at most `3`, so `C₁ ≤ 5`; negative continuation at most `2d` | `Upper.posCost_le` (`≤ 5`), part of `Upper.negCost_le` | As in the paper |
+| "Summing over vertices": `h(d) ≤ 4(t + d²/t)`, (cost), `t = D`, Cauchy–Schwarz, `C₀ = O(N²D)` | `Upper.hW_le`, `Upper.negCost_le` (`∑_v (N h(d_v) + 3N d_v)`), `Upper.negCost_le_rms` (`≤ 11N²D`) | Explicit constant |
+| Theorem 1, second sentence: `∑_v d_v² ≤ ND²` on every negative input gives `O(N√D)` | `Upper.exists_queryCount_family`, `Upper.detection_upper_rms` (`2K·N·√D` XOR queries), `Upper.detection_upper_rms_std` (`K·N·√D` value queries) | Explicit constants (positive inputs unrestricted) |
+| "Counting length-two paths by their endpoints gives `∑_v C(d_v, 2) ≤ C(N, 2)` … `∑_v d_v² ≤ 2N(N−1)`" | `Upper.sum_degree_sq_eq` (ordered walks of length two), `Upper.sum_degree_sq_le` | As in the paper (ordered-pair form of the count) |
+| Theorem 1, first sentence: `O(N^{5/4})`, with `D = √(2N)` | `Upper.exists_queryCount_upper`, `Upper.detection_upper` (`2K·2^{1/4}·N^{5/4}` XOR queries), `Upper.detection_upper_std` (`K·2^{1/4}·N^{5/4}` value queries) | Explicit constants |
+| Graphs on fewer than four vertices | `Upper.not_hasFourCycle_of_lt_four` (the constant answer, zero queries) | Detail not in the paper |
+| The projective-plane remark (the second stage is tight) | — | Not formalized (a remark, not used by Theorem 1) |
 
 This correspondence was prepared with AI assistance and checked against the [4C] draft and the
 Lean statements; that review was AI-assisted, not independent.

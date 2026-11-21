@@ -141,15 +141,6 @@ theorem promised_square_bound {n : ℕ} (hn : 10 ^ 6 ≤ n) {W : Type} [Fintype 
 
 /-! ## The public bipartition -/
 
-/-- **The detection answer**: `true` iff `G` contains a four-cycle. -/
-noncomputable def fourCycleAnswer {V : Type} (G : SimpleGraph V) : Bool := by
-  classical exact decide (HasFourCycle G)
-
-theorem fourCycleAnswer_eq_true_iff {V : Type} (G : SimpleGraph V) :
-    fourCycleAnswer G = true ↔ HasFourCycle G := by
-  unfold fourCycleAnswer
-  simp
-
 /-- **The promised bipartite inputs**: the cross-edge bits `x` of a graph on the public parts
 `Fin a` and `Fin b` (the graph `bipGraph x`), with at most one four-cycle. -/
 abbrev PromisedBip (a b : ℕ) : Type :=
@@ -314,11 +305,6 @@ theorem unique_bipartite_detection_lower_std {N : ℕ} (hN : 10 ^ 45 ≤ N) {W :
   linarith
 
 /-! ## Arbitrary graphs -/
-
-/-- **The unordered adjacency read** of an `N`-vertex graph: the bit at `s(u, v)` is `1` iff `uv`
-is an edge. Diagonal pairs read `0`. -/
-noncomputable def adjRead {N : ℕ} (G : SimpleGraph (Fin N)) : Sym2 (Fin N) → Bool := fun e => by
-  classical exact decide (e ∈ G.edgeSet)
 
 variable {N : ℕ}
 

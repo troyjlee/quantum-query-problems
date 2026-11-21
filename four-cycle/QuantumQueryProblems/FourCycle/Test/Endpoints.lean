@@ -192,3 +192,126 @@ example {N : ℕ} (hN : 10 ^ 45 ≤ N)
       (fun x => fourCycleAnswer (bipGraph x.1)) (1 / 3)) :
     (N : ℝ) ^ ((19 : ℝ) / 18) / 10 ^ 48 ≤ t :=
   unique_bipartite_detection_lower hN A t hA
+
+/-! ## The log-free upper bound
+
+Theorem 1 of *A log-free quantum query upper bound for four-cycle detection*, with
+`K = upperConst = 8192(1 + √55)`. The bounds are on the library's bounded-error query
+complexities at error `1/3`: a single algorithm and finite workspace, chosen before the input,
+is correct with probability at least `2/3` on every input of the domain. -/
+
+open QuantumQueryProblems.FourCycle.Upper
+
+/-- The constant of the upper bound. -/
+example : upperConst = 8192 * (1 + Real.sqrt 55) := rfl
+
+open Classical in
+/-- **Theorem 1 under a degree promise**, XOR oracle. For every promise `P` on graphs on `Fin N`
+and every `D ≥ 1` such that each promised graph without a four-cycle has `∑_v deg(v)² ≤ N D²`,
+four-cycle detection on `{G // P G}` takes at most `2K·N·√D` XOR queries. Positive inputs may have
+any degrees. -/
+example {N : ℕ} (P : SimpleGraph (Fin N) → Prop) [DecidablePred P] {D : ℝ} (hD : 1 ≤ D)
+    (hP : ∀ G, P G → ¬ HasFourCycle G → ∑ v, (G.degree v : ℝ) ^ 2 ≤ N * D ^ 2) :
+    (xorQQueryOn (fun x : {G // P G} => adjRead x.val) (fun x => fourCycleAnswer x.val)
+      (1 / 3) : ℝ) ≤ 2 * upperConst * N * Real.sqrt D :=
+  detection_upper_rms P hD hP
+
+open Classical in
+/-- **Theorem 1 under a degree promise**, value oracle: at most `K·N·√D`. -/
+example {N : ℕ} (P : SimpleGraph (Fin N) → Prop) [DecidablePred P] {D : ℝ} (hD : 1 ≤ D)
+    (hP : ∀ G, P G → ¬ HasFourCycle G → ∑ v, (G.degree v : ℝ) ^ 2 ≤ N * D ^ 2) :
+    (qQueryOn (fun x : {G // P G} => adjRead x.val) (fun x => fourCycleAnswer x.val) (1 / 3) : ℝ)
+      ≤ upperConst * N * Real.sqrt D :=
+  detection_upper_rms_std P hD hP
+
+/-- **Theorem 1**, XOR oracle on all graphs on `Fin N`: at most `2K·2^{1/4}·N^{5/4}` queries. -/
+example (N : ℕ) :
+    (xorQQueryOn (fun G : SimpleGraph (Fin N) => adjRead G) (fun G => fourCycleAnswer G)
+      (1 / 3) : ℝ) ≤ 2 * upperConst * 2 ^ ((1 : ℝ) / 4) * (N : ℝ) ^ ((5 : ℝ) / 4) :=
+  detection_upper N
+
+/-- **Theorem 1**, value oracle on all graphs: at most `K·2^{1/4}·N^{5/4}` queries. -/
+example (N : ℕ) :
+    (qQueryOn (fun G : SimpleGraph (Fin N) => adjRead G) (fun G => fourCycleAnswer G)
+      (1 / 3) : ℝ) ≤ upperConst * 2 ^ ((1 : ℝ) / 4) * (N : ℝ) ^ ((5 : ℝ) / 4) :=
+  detection_upper_std N
+
+/-- **Theorem 1 as an existence statement**: some algorithm on a finite workspace decides
+four-cycle detection on all graphs with error at most `1/3` using at most `K·2^{1/4}·N^{5/4}`
+value queries. The complexity bounds above are not vacuous: they come from this witness. -/
+example (N : ℕ) :
+    ∃ q ∈ QueryCounts (fun G : SimpleGraph (Fin N) => adjRead G)
+        (fun G => fourCycleAnswer G) (1 / 3),
+      (q : ℝ) ≤ upperConst * 2 ^ ((1 : ℝ) / 4) * (N : ℝ) ^ ((5 : ℝ) / 4) :=
+  exists_queryCount_upper N
+
+/-- The same, unfolded: a workspace, an algorithm and a query count. -/
+example (N : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Sym2 (Fin N)) Bool Bool W)
+      (q : ℕ), (q : ℝ) ≤ upperConst * 2 ^ ((1 : ℝ) / 4) * (N : ℝ) ^ ((5 : ℝ) / 4) ∧
+      ComputesWithErrorOn A q (fun G : SimpleGraph (Fin N) => adjRead G)
+        (fun G => fourCycleAnswer G) (1 / 3) := by
+  obtain ⟨q, ⟨W, hW, hW', A, hA⟩, hq⟩ := exists_queryCount_upper N
+  exact ⟨W, hW, hW', A, q, hq, hA⟩
+
+/-! ## Upper-bound instances -/
+
+/-- `K₄` contains a four-cycle; its two chords are present. -/
+example : fourCycleAnswer (⊤ : SimpleGraph (Fin 4)) = true :=
+  (fourCycleAnswer_eq_true_iff _).mpr ⟨0, 1, 2, 3, by decide⟩
+
+/-- The edgeless graph has none. -/
+example : fourCycleAnswer (⊥ : SimpleGraph (Fin 4)) = false := by
+  cases h : fourCycleAnswer (⊥ : SimpleGraph (Fin 4))
+  · rfl
+  · obtain ⟨a, b, c, d, -, -, -, -, -, -, h1, -⟩ := (fourCycleAnswer_eq_true_iff _).mp h
+    exact absurd h1 (by simp)
+
+open Classical in
+/-- **The promise `{edgeless graph, K₄}` at `D = 1`**: the only negative input is edgeless, and the
+positive input `K₄` is dense and has chords, which the promise allows. -/
+example :
+    (xorQQueryOn (fun x : {G : SimpleGraph (Fin 4) // G = ⊥ ∨ G = ⊤} => adjRead x.val)
+      (fun x => fourCycleAnswer x.val) (1 / 3) : ℝ) ≤ 2 * upperConst * 4 * Real.sqrt 1 := by
+  have := detection_upper_rms (N := 4) (fun G => G = ⊥ ∨ G = ⊤) (D := 1) le_rfl ?_
+  · simpa using this
+  rintro G (rfl | rfl) hG
+  · simp
+  · exact absurd ⟨0, 1, 2, 3, by decide⟩ hG
+
+/-- The star on five vertices, centered at `0`. -/
+def star5 : SimpleGraph (Fin 5) := SimpleGraph.fromRel fun a b => a = 0 ∨ b = 0
+
+instance : DecidableRel star5.Adj := fun a b => by
+  unfold star5; simp only [SimpleGraph.fromRel_adj]; infer_instance
+
+/-- The star has no four-cycle. -/
+example : ¬ HasFourCycle star5 := by
+  rintro ⟨a, b, c, d, h⟩
+  revert h; revert a b c d; decide
+
+/-- The degrees of the star: `4` at the center and `1` at each leaf, so `∑_v deg(v)² = 20`. -/
+theorem sum_degree_sq_star5 : ∑ v, ((star5.degree v : ℕ) : ℝ) ^ 2 = 20 := by
+  have h : ∀ v, star5.degree v = if v = 0 then 4 else 1 := by decide
+  simp only [h, Fin.sum_univ_five]
+  norm_num
+
+open Classical in
+/-- **A high-degree negative row**: the star on five vertices, whose center has degree `4`, meets
+the promise with equality at `D = 2` (`20 = 5·2²`). -/
+example :
+    (xorQQueryOn (fun x : {G : SimpleGraph (Fin 5) // G = star5} => adjRead x.val)
+      (fun x => fourCycleAnswer x.val) (1 / 3) : ℝ) ≤ 2 * upperConst * 5 * Real.sqrt 2 := by
+  refine detection_upper_rms (N := 5) (fun G => G = star5) (D := 2) (by norm_num) ?_
+  rintro G rfl -
+  have h := sum_degree_sq_star5
+  norm_num
+  convert h.le using 4
+  congr 1
+  exact Subsingleton.elim _ _
+
+/-- **The empty vertex set**: no queries are needed. -/
+example :
+    (xorQQueryOn (fun G : SimpleGraph (Fin 0) => adjRead G) (fun G => fourCycleAnswer G)
+      (1 / 3) : ℝ) ≤ 0 := by
+  simpa using detection_upper 0

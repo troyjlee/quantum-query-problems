@@ -1,8 +1,10 @@
 # Four-cycle detection in Lean
 
-Formalize Theorem 1 of *A superlinear quantum query lower bound for four-cycle detection* (draft of 19 November 2026, `four-cycle-lower-bound.tex`). The target is a two-sided bounded-error **decision** lower bound of `Ω(N^{19/18})` for adjacency queries. The proof yields the same bound when the bipartition is public and the input contains at most one four-cycle.
+The first priority is Theorem 1 of *A superlinear quantum query lower bound for four-cycle detection* (`four-cycle-lower-bound.tex`). It gives a two-sided bounded-error **decision** lower bound of `Ω(N^{19/18})` for adjacency queries, even when the bipartition is public and the input contains at most one four-cycle.
 
-The plan was checked against the repository at `cbe6400258f4`, Lean `v4.35.0-rc2` and the `QuantumQueryComplexity` dependency pinned at `0214083a7c0f`. The work happens on the branch `four-cycle`, cut from `main` at `982eae0` with the library pin raised to `0214083a7c0f` (the same bump as on `minimum-cut-upper`). The two commits do not differ in anything the plan uses. New declaration and module names below are proposed.
+A second track formalizes Theorem 1 of *A log-free quantum query upper bound for four-cycle detection* (`four-cycle-upper-bound.tex`). Its worst-case bound is $O(N^{5/4})$, removing the logarithmic factors in the Childs–Kothari bound. Both drafts are dated 19 November 2026 and both tracks use the same graph predicate and adjacency read.
+
+The plan uses the repository at `cbe6400258f4`, Lean `v4.35.0-rc2` and the `QuantumQueryComplexity` dependency pinned at `0214083a7c0f`. New declaration and module names below are proposed.
 
 ## Directory and build target
 
@@ -25,14 +27,15 @@ four-cycle/
     FourCycle/
       Basic.lean
       Lower/
+      Upper/
       Test/
         Endpoints.lean
         Axioms.lean
 ```
 
-The tree shows the intended implementation. Paths beginning with `Lower/` below are relative to `four-cycle/QuantumQueryProblems/FourCycle/`. Build from the parent project with `lake build FourCycle` and its existing dependency pins.
+The tree shows the intended implementation. Paths beginning with `Lower/` or `Upper/` are relative to `four-cycle/QuantumQueryProblems/FourCycle/`. Build from the parent project with `lake build FourCycle` and its existing dependency pins.
 
-## The endpoints
+## Lower-bound endpoints
 
 | Proposed declaration in `QuantumQueryProblems.FourCycle.Lower` | Input supplied to the algorithm | Required conclusion |
 | --- | --- | --- |
@@ -41,7 +44,7 @@ The tree shows the intended implementation. Paths beginning with `Lower/` below 
 
 Both statements quantify over every finite workspace `W`, every algorithm and its query count `t`. Use `XorComputesWithErrorOn` at error `1/3`, with the promised graphs as an input subtype. Give each endpoint a native value-oracle corollary using `QAlg.simToXor`, with the denominator doubled. Define positive numerical constants `C` and `N₀` from the proof. Keep the distribution, hidden rectangle label and analytic hypotheses out of the public statements. The existing graph read and the triangle endpoint give the precise oracle conventions. [Graph read](../QuantumQueryProblems/Triangle/Lower/Main.lean) · [Triangle decision endpoint](../QuantumQueryProblems/Triangle/Lower/Detection.lean)
 
-## Implementation order
+## Lower-bound implementation order
 
 Start with the rectangle representation in milestone 1. Then prove the outside-star interaction bound in milestone 3 and the coherent mask reduction in milestone 6. Both can be checked before constructing the large comparison matrix. Milestones 2–5 give a planted **finding** lower bound. Combining it with milestone 6 gives the claimed decision result.
 
@@ -101,13 +104,50 @@ In `Lower/MaskedFinder.lean`, let $S$ be the four vertices of the unique rectang
 
 **Acceptance criterion.** Produce an actual finite-workspace finder with the stated query count and success guarantee. Applying milestone 5 to this value finder gives $1/10\le(1344t+4)\sqrt K\,n^{-19/18}$. This step converts the distributional finding statement into a worst-case decision lower bound while preserving the promise.
 
-### 7. Transport to all graph sizes and audit
+### 7. Transport to all graph sizes
 
 In `Lower/Main.lean`, set $n=\lfloor N/2\rfloor$. Embed the hard $n\times n$ instance into the public bipartition, with one isolated vertex for odd $N$. For the graph endpoint, map each unordered query to its cross-edge coordinate or to `none` for known zeros. Prove equality of reads via `padRead`, preservation of the predicate, and restriction of an arbitrary decider with its full query budget.
 
 Once milestone 5 supplies $K\ge1$ and a threshold $n_0$, take $N_0=2\max(n_0,\lceil80\sqrt K\rceil)$. Then $4\le n^{19/18}/(20\sqrt K)$ absorbs the verifier cost, and $n\ge N/3$ gives the XOR endpoint with $C=26880\cdot3^{19/18}\sqrt K$. Record the final constants and the oracle conversions in `four-cycle/PAPER_CORRESPONDENCE.md`.
 
-Add the library configuration above to the parent `lakefile.toml`, apply the other targets' Lean options, and add `FourCycle` to the default targets. Add the problem to the parent README when the endpoints are proved. Restate both decisions and their native variants in `FourCycle/Test/Endpoints.lean`. In the adjacent `Axioms.lean`, audit every new proof module containing declarations and pin each endpoint. Import both tests in `QuantumQueryProblemsChecks.lean` and extend the existing CI loop to run `four-cycle/QuantumQueryProblems/FourCycle/Test/*.lean` directly. The repository permits only `propext`, `Classical.choice`, and `Quot.sound`. [Repository conventions](../README.md)
+## Log-free upper bound
+
+Use the shared four-cycle predicate and unordered adjacency read from `Basic.lean`. The upper track can start once these definitions are available. Its public statements in `QuantumQueryProblems.FourCycle.Upper` use error at most $1/3$. [Detailed upper-bound implementation plan](UPPER_BOUND_PLAN.md)
+
+| Proposed declaration | Input domain | Query upper bound |
+| --- | --- | --- |
+| `detection_upper_rms` | Any promise of simple graphs on $N$ vertices for which $\sum_v d_v^2\le ND^2$ on each four-cycle-free input, with $D\ge1$. Positive inputs may have arbitrary degrees and any number of four-cycles. | $O(N\sqrt D)$ |
+| `detection_upper` | All simple graphs on $N$ vertices. | $O(N^{5/4})$ |
+
+For the promise endpoint, take the graph input to have type `{G : SimpleGraph (Fin N) // P G}`. Its oracle reads only the adjacency of `G`. State the moment hypothesis for every member of this subtype satisfying `¬ HasFourCycle G`.
+
+### U1. Encode query histories and prove dual feasibility
+
+In `Upper/Histories.lean`, prove that the shared four-cycle predicate is equivalent to two distinct vertices having two distinct common neighbors. Scan the full adjacency row of $v$ once in a fixed vertex order to obtain its neighborhood $S$. Each choice $u\ne v$ continues by querying $uw$ for $w\in S\setminus\{u\}$ and stops at the second present edge or at exhaustion. A negative input includes every such continuation. A positive input chooses one ordered pair $(v,u)$ with two common neighbors. Label each query node by its history. A row-node label includes $v$ and the answer prefix, and a continuation label also includes the completed row and $u$. This charges the row once for each $v$.
+
+In `Upper/Dual.lean`, assign coefficients $\sqrt{w_{x_e}}$ at visited negative nodes and $1/\sqrt{w_{1-y_e}}$ along the selected positive path. For an opposite-output pair, prove that exactly one shared node has different answers. Agreement through the final positive answer would give two common neighbors in the negative graph. At the first disagreement the two coefficients multiply to one, and all later prefixes differ. Build a library `DualPairOn` by putting the first vector for input $x$ in the sector tagged by its output and the second vector in the sector tagged by its complementary output. Equal-output inner products then vanish, and both orders of an opposite-output pair satisfy the constraint.
+
+### U2. Prove the witness costs
+
+In `Upper/WitnessCosts.lean`, give a row node with $k$ preceding ones the weights $w_0=h(k)=(t+k)(t+k+1)/t$ and $w_1=N$, with $t\ge1$ and $N\ge1$. On a positive row the reciprocals for the ones telescope because $1/h(k)=t(1/(t+k)-1/(t+k+1))$. The zeros contribute at most one, so the whole row costs at most two. With continuation weights $w_0=1$, $w_1=\max(1,|S|)$, the positive continuation costs at most three. Thus $C_1\le5$ with no degree restriction on a positive graph.
+
+On a negative graph $x$ a continuation has at most one present edge, so its cost is at most $2d_v$, including $d_v=0$. Using $h(d)\le4(t+d^2/t)$ bounds the squared norm of its witness by
+
+$$
+\sum_e\lVert a_{x,e}\rVert^2\le4N^2t+\frac{4N}{t}\sum_v d_v^2+3N\sum_v d_v .
+$$
+
+Take $t=D$ and apply Cauchy–Schwarz to get $\sum_v d_v\le ND$. This gives $C_0\le11N^2D$ uniformly over the negative inputs. Balance the positive and negative vectors by reciprocal scaling to get a `HasDualOn` certificate of cost at most $\sqrt{55}\,N\sqrt D$.
+
+### U3. Extract the algorithm and specialize to all graphs
+
+In `Upper/Main.lean`, apply `exists_algorithm_of_dualPairOn_uniform` to obtain a finite-workspace value-oracle algorithm of error at most $1/16$. The library's extraction bound is $8192(1+c)$ for dual cost $c$. The bounded-error complexity wrapper is `qQueryOn_third_le_of_hasDualOn_uniform`. Use the Boolean oracle simulation for an XOR upper bound of $16384(1+\sqrt{55}\,N\sqrt D)$, with an absolute constant independent of the promise domain. [Repository example of algorithm extraction](../QuantumQueryProblems/MinimumCut/Upper/Enumeration.lean)
+
+For the unrestricted theorem, count unordered pairs of neighbors by their central vertex. In a four-cycle-free graph a pair has at most one common neighbor, hence $\sum_v\binom{d_v}{2}\le\binom N2$ and $\sum_v d_v^2\le2N(N-1)$. Substitute $D=\sqrt{2N}$ to obtain an explicit constant times $N^{5/4}$ for $N\ge1$. The empty graph uses the zero-query decider. Record the promise and total endpoints in XOR and native value models.
+
+## Build and audit both tracks
+
+Add the library configuration above to the parent `lakefile.toml`, apply the other targets' Lean options, and add `FourCycle` to the default targets. Add the problem to the parent README when the endpoints are proved. Restate the two lower-bound and two upper-bound decisions, with their native variants, in `FourCycle/Test/Endpoints.lean`. In the adjacent `Axioms.lean`, audit every new proof module containing declarations and pin each endpoint. Include both drafts in `four-cycle/PAPER_CORRESPONDENCE.md`. Import both tests in `QuantumQueryProblemsChecks.lean` and extend the existing CI loop to run `four-cycle/QuantumQueryProblems/FourCycle/Test/*.lean` directly. The repository permits only `propext`, `Classical.choice`, and `Quot.sound`. [Repository conventions](../README.md)
 
 ```sh
 lake build FourCycle
@@ -118,4 +158,6 @@ lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.le
 
 ## Checks performed while planning
 
-The pinned toolchain built a temporary example using the exact Lake configuration above, including an import from the parent source tree and both direct test commands. Separate Lean probes checked the four-bit Fourier coefficient, the success threshold, and equality of the initial states and readouts across mask sectors after oracle conversion. Exhaustive enumeration for $2\le n\le7$ reproduced the rectangle overlap and assignment counts. The seven milestones above describe the remaining proof work.
+The pinned toolchain built a temporary example using the exact Lake configuration above, including an import from the parent source tree and both direct test commands. For the lower bound, Lean probes checked the four-bit Fourier coefficient, the success threshold, and equality of the initial states and readouts across mask sectors after oracle conversion. Exhaustive enumeration for $2\le n\le7$ reproduced the rectangle overlap and assignment counts.
+
+For the upper bound, Lean probes checked the row-weight inequality, its reciprocal telescoping identity, and the signatures of the promise-dual extraction and oracle-conversion theorems. Exhaustive enumeration on four and five vertices checked that all 261,388 opposite-output pairs have exactly one shared query node with different answers. The general history lemma and the complexity endpoints remain proof milestones.

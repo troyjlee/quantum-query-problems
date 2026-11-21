@@ -22,7 +22,8 @@ between present rectangles and four-cycles, and the counting facts about rectang
 
 ## Main definitions
 
-* `IsFourCycle`, `HasFourCycle`, `cycleEdges`, `fourCycles`;
+* `IsFourCycle`, `HasFourCycle`, `cycleEdges`, `fourCycles`; `hasFourCycle_iff_commonNeighbors`;
+* `Lower.adjRead`, `Lower.fourCycleAnswer`: the adjacency read and the answer of both bounds;
 * `bipGraph`, `crossEdge`;
 * `Pair`, `Rect`, `Rect.rows`, `Rect.cols`, `Rect.edges`, `Rect.Present`.
 -/
@@ -64,7 +65,52 @@ theorem hasFourCycle_iff_nonempty [Fintype V] [DecidableEq V] [DecidableRel G.Ad
     HasFourCycle G ↔ (fourCycles G).Nonempty := by
   simp [HasFourCycle, fourCycles, Finset.Nonempty]
 
+/-- **Four-cycles by common neighbors**: `G` has a four-cycle iff two distinct vertices `v, u` have
+two distinct common neighbors `a, b` (the cycle `v, a, u, b`, with `v` and `u` opposite). -/
+theorem hasFourCycle_iff_commonNeighbors :
+    HasFourCycle G ↔ ∃ v u, v ≠ u ∧
+      ∃ a b, a ≠ b ∧ a ∈ G.commonNeighbors v u ∧ b ∈ G.commonNeighbors v u := by
+  constructor
+  · rintro ⟨a, b, c, d, -, hac, -, -, hbd, -, h1, h2, h3, h4⟩
+    refine ⟨a, c, hac, b, d, hbd, ?_, ?_⟩ <;> rw [SimpleGraph.mem_commonNeighbors]
+    · exact ⟨h1, h2.symm⟩
+    · exact ⟨h4.symm, h3⟩
+  · rintro ⟨v, u, hvu, a, b, hab, ha, hb⟩
+    rw [SimpleGraph.mem_commonNeighbors] at ha hb
+    exact ⟨v, a, u, b, G.ne_of_adj ha.1, hvu, G.ne_of_adj hb.1, (G.ne_of_adj ha.2).symm, hab,
+      G.ne_of_adj hb.2, ha.1, ha.2.symm, hb.2, hb.1.symm⟩
+
+/-- In a graph without four-cycles, two distinct vertices have at most one common neighbor. -/
+theorem commonNeighbors_subsingleton (hG : ¬ HasFourCycle G) {v u : V} (hvu : v ≠ u) :
+    (G.commonNeighbors v u).Subsingleton := fun a ha b hb => by
+  by_contra hab
+  exact hG ((hasFourCycle_iff_commonNeighbors G).mpr ⟨v, u, hvu, a, b, hab, ha, hb⟩)
+
 end Graph
+
+/-! ## The adjacency read and the detection answer
+
+Both the lower and the upper bound read an `N`-vertex graph in the unordered adjacency model and
+decide `HasFourCycle`. The read and the answer were introduced with the lower-bound endpoints and
+keep their names in the namespace `QuantumQueryProblems.FourCycle.Lower`. -/
+
+namespace Lower
+
+/-- **The unordered adjacency read** of an `N`-vertex graph: the bit at `s(u, v)` is `1` iff `uv`
+is an edge. Diagonal pairs read `0`. -/
+noncomputable def adjRead {N : ℕ} (G : SimpleGraph (Fin N)) : Sym2 (Fin N) → Bool := fun e => by
+  classical exact decide (e ∈ G.edgeSet)
+
+/-- **The detection answer**: `true` iff `G` contains a four-cycle. -/
+noncomputable def fourCycleAnswer {V : Type} (G : SimpleGraph V) : Bool := by
+  classical exact decide (HasFourCycle G)
+
+theorem fourCycleAnswer_eq_true_iff {V : Type} (G : SimpleGraph V) :
+    fourCycleAnswer G = true ↔ HasFourCycle G := by
+  unfold fourCycleAnswer
+  simp
+
+end Lower
 
 /-! ## Bipartite inputs -/
 

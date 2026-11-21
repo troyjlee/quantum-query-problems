@@ -13,6 +13,7 @@ import QuantumQueryProblems.FourCycle.Lower.Finding
 import QuantumQueryProblems.FourCycle.Lower.Masks
 import QuantumQueryProblems.FourCycle.Lower.MaskedFinder
 import QuantumQueryProblems.FourCycle.Lower.Main
+import QuantumQueryProblems.FourCycle.Upper.Main
 
 /-!
 # Four-cycle detection
@@ -37,6 +38,21 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   parameters and the planted finding bound `√σ ≤ (t + 4)√K n^{-19/18}` for `n ≥ 10⁶`
   (`Lower.Parameters`, `Lower.Verifier`, `Lower.Finding`); a finder with `672t` value queries and
   success at least `49/4096` built from any promised `t`-query decider (`Lower.Masks`,
-  `Lower.MaskedFinder`); and the transport to all graph sizes (`Lower.Main`). The tests are
-  `FourCycle/Test/Endpoints.lean` and `FourCycle/Test/Axioms.lean`.
+  `Lower.MaskedFinder`); and the transport to all graph sizes (`Lower.Main`).
+* **Upper bound** (`QuantumQueryProblems.FourCycle.Upper`, endpoints in
+  `QuantumQueryProblems.FourCycle.Upper.Main`): Theorem 1 of *A log-free quantum query upper bound
+  for four-cycle detection* (draft of 19 November 2026). With `K = 8192(1 + √55)`, bounded-error
+  detection on all graphs on `Fin N` needs at most `K·2^{1/4}·N^{5/4}` value queries
+  (`QuantumQueryProblems.FourCycle.Upper.detection_upper_std`) and `2K·2^{1/4}·N^{5/4}` XOR
+  queries (`detection_upper`); on any promise whose four-cycle-free members satisfy
+  `∑_v deg(v)² ≤ N D²` (`D ≥ 1`), at most `K·N·√D`, resp. `2K·N·√D`
+  (`detection_upper_rms_std`, `detection_upper_rms`). The plan is
+  `four-cycle/UPPER_BOUND_PLAN.md`. The proof: query histories and the first disagreement lemma
+  (`Upper.Histories`), the dual adversary solution (`Upper.Dual`), the witness sizes
+  (`Upper.WitnessCosts`), the degree moment of four-cycle-free graphs (`Upper.DegreeMoment`), and
+  the extraction of the algorithm (`Upper.Main`).
+
+Both bounds read the graph through `Lower.adjRead` and decide `Lower.fourCycleAnswer`
+(`FourCycle/Basic.lean`). The tests are `FourCycle/Test/Endpoints.lean` and
+`FourCycle/Test/Axioms.lean`.
 -/
