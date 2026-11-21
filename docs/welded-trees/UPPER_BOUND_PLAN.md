@@ -15,10 +15,11 @@ adjacency-list models). There are two algorithmic results:
 Together with the proved lower bound, the second result shows that pathfinding needs `2^{n/3}` queries up to a
 factor polynomial in `n`, in each of the three oracle models of the lower bound.
 
-The development belongs in `quantum-query-problems`, in the existing target `WeldedTrees`, with files under
-`QuantumQueryProblems/WeldedTrees/Upper/` and namespace `QuantumQueryProblems.WeldedTrees.Upper`. Generic results (the
-transducer theorem, query gadgets, simulation of derived oracles) are library candidates; they are prototyped in this
-repository first, as `WordOracle` and `WordSim` were. This is a plan only; no statement has been committed or frozen.
+The welded-trees development belongs in `quantum-query-problems`, in the existing target `WeldedTrees`, with files
+under `QuantumQueryProblems/WeldedTrees/Upper/` and namespace `QuantumQueryProblems.WeldedTrees.Upper`. The generic
+results (the transducer theorem, the query gadget, decision trees and derived oracles) go into the library
+`quantum-query-complexity`, through its own reviewed pull requests, and this repository then re-pins the library (owner
+decision, 2026-11-21). This is a plan only; no statement has been committed or frozen.
 
 ## 1. Sources and baseline
 
@@ -52,7 +53,7 @@ Baseline: problems branch `welded-trees` at `003daec` (the lower bound and its d
 
 ### Oracle model and success
 
-The primary model is the **adjacency list** of milestone WT9: an algorithm is a library
+The primary model is the **adjacency list** of milestone WT9 (owner decision, 2026-11-21): an algorithm is a library
 `QAlg (Label n × Fin 3) (Option (Label n)) O W`, run by `QAlg.state` with the swap oracle on the table `adjOf F`.
 Port `j` of `v` holds the `j`-th element of `nbrSet F v` in increasing label order, and `none` past the degree. This
 is the weakest of the three models (it reveals no colors), it is the oracle of [Bel24, §2.3] up to one port per query,
@@ -60,14 +61,21 @@ and the transfers of §3.7 carry the bounds to the other two models.
 
 Success is judged on every valid instance: for every `F` and `e` with `IsWeldedTrees n F 0 e`, as in the worst-case
 lower bounds `query_lower_bound_worstCase_*`. The algorithm, its workspace and its query count are fixed before `F`
-and `e`. The height is `n ≥ 1`. At height `0` a valid instance may join the roots by two parallel edges, which the
-neighbor-set table collapses, and the exit is the unique other root only for `n ≥ 1`. The probability threshold is
-`2/3`.
+and `e`. The probability threshold is `2/3`.
+
+The endpoints can be stated for **every height** `n` at no cost; the construction of §3 is for `n ≥ 2`.
+- **Height `1` is vacuous.** `Label 1` has `M + 1 = 5` elements, while the four columns need `1 + 2 + 2 + 1 = 6`
+  vertices, so no `F`, `e` satisfies `IsWeldedTrees 1 F 0 e` (checked in Lean in the review of this plan).
+- **Height `0` is trivial.** `Label 0 = Fin 2` and the exit is always `1`. A valid instance may join the roots by two
+  parallel edges, which the neighbor-set table collapses, so the general algorithm does not apply. But the constant
+  output `1` (exit) or `[1]` (path) is always correct and needs no queries; it is padded to the budget.
+- **Tests.** Small model tests use heights `2` and `3`, one of each parity. Height `1` can still test the abstract walk
+  of §3.2, which does not need a valid labelling.
 
 ### Exit finding
 
 ```lean
-theorem exit_finding (hn : 1 ≤ n) :
+theorem exit_finding (n : ℕ) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (A : QAlg (Label n × Fin 3) (Option (Label n)) (Label n) W),
       ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
@@ -79,7 +87,7 @@ Here `exitBudget n = 7680 (n + 1) + 6 ≤ 10⁴ (n + 1)`; the count is derived i
 ### Pathfinding
 
 ```lean
-theorem path_finding (hn : 1 ≤ n) :
+theorem path_finding (n : ℕ) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (A : QAlg (Label n × Fin 3) (Option (Label n)) (List (Label n)) W),
       ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
@@ -108,7 +116,7 @@ fact a shortest path, with `2n + 1` labels; an optional strengthening records th
 
 ### 3.1 Valid instances as layered graphs
 
-Fix `n ≥ 1` and `F`, `e` with `IsWeldedTrees n F 0 e`, and its column function `col`. Every fact below follows from
+Fix `n ≥ 2` and `F`, `e` with `IsWeldedTrees n F 0 e`, and its column function `col`. Every fact below follows from
 the definition (involutions, the degrees `upDeg`/`downDeg`, edges only between adjacent columns, a connected weld). All
 are to be proved in milestone UB3.
 
@@ -121,7 +129,9 @@ are to be proved in milestone UB3.
 - **Degrees.** A vertex of column `c` has `downDeg n c` neighbors in column `c − 1` and `upDeg n c` in column `c + 1`.
   So the roots (columns `0` and `2n + 1`) are the only labels with exactly two neighbors, internal vertices have three,
   and non-vertex labels none. The exit is therefore the unique label `u ≠ 0` with exactly two neighbors. With the
-  adjacency list this is `adjOf F (u, 1) ≠ none ∧ adjOf F (u, 2) = none`, three queries in all.
+  adjacency list the **exit test** is `u ≠ 0 ∧ adjOf F (u, 1) ≠ none ∧ adjOf F (u, 2) = none`. It uses only ports `1`
+  and `2` (two queries) and the guard `u ≠ 0`, which costs none. Without the guard the predicate also accepts the
+  entrance: on the height-`2` `cycleInput` of the examples driver it accepts exactly `0` and `7`.
 - **Trees.** For `1 ≤ c ≤ n` a vertex of column `c` has exactly one neighbor in column `c − 1`, its parent. For
   `n + 1 ≤ c ≤ 2n` it has exactly one in column `c + 1`, its parent toward the exit. So a nonbacktracking walk (never
   return to the previous label) of length `n` from `0` ends in column `n`. One from `e` ends in column `n + 1`.
@@ -173,27 +183,35 @@ since `C_k ∈ {1/2, 1, 2}` (`n` odd) or `{1, 2, 4}` (`n` even).
 
 **A numerical check made while writing this plan.** The identity and the table were checked on random single-cycle
 welds of heights `1–7`, with three welds per height, in exact layer arithmetic and floating-point vectors. The residual
-was `0`. The catalyst norms were `1.25, 2.94, 3.50, 5.75, 5.75, 8.56, 8.00`, below the bound.
+was `0`. The squared catalyst norms `‖v‖²` were `1.25, 2.94, 3.50, 5.75, 5.75, 8.56, 8.00` (at height `2`,
+`‖v‖² = 47/16`), below the bound `5(n + 1)`.
 
 ### 3.3 From a transducer to an algorithm ([BJY23, Theorem 5.5])
 
 Let `S` be a unitary on `H ⊕ L`, and suppose a basis-state predicate (the privacy flag) separates `H` from `L`. If
-`S (ξ ⊕ v) = τ ⊕ v` with `ξ, τ ∈ H` and `v ∈ L`, the following algorithm ends within `2‖v‖/√K` of `|0⟩_K ⊗ τ`. Put a
-clock register of size `K` into the uniform superposition. For `t = 0, …, K − 1`, apply `S` controlled on clock value
+`S (ξ ⊕ v) = τ ⊕ v` with `ξ, τ ∈ H` and `v ∈ L`, and `0 < K`, the following algorithm ends within `2‖v‖/√K` of
+`|0⟩_K ⊗ τ`. Put a clock register of size `K` into the uniform superposition. For `t = 0, …, K − 1`, apply `S` controlled on clock value
 `t`, then increment the clock on the private part. Finally undo the uniform superposition. The proof perturbs the
 start by `‖v‖/√K` (adding the catalyst on clock value `0`), runs exactly, and perturbs back; unitarity carries the two
 errors to the end. The minimal catalyst of Theorem 5.1 is never needed: any catalyst works, here the explicit `v` of
 §3.2. In Lean it is a routine-level theorem. If a routine `R` of length `c` realizes `S_x` for every input `x`, the
-algorithm is a routine of length `K · c` built from `QRoutine.control` (same length) and free basis permutations.
+algorithm is a routine of length `K · c`. It is built from `QRoutine.control` (same length), the free basis permutation
+"increment the clock on the private part", and a free clock-preparation unitary with its adjoint. A basis permutation
+cannot prepare the uniform clock for `K > 1`; the pinned `fourierMat K` has the required first column and is a fixed
+unitary, so it costs no queries.
 
 ### 3.4 The walk with adjacency-list queries
 
 **Encoding** (diffuse and shift, [Bel24, §2.2]). The walk register is `Option (Label n) × Option (Label n)`. The edge
 `{u, w}` with `u ∈ A`, `w ∈ B` is `|u⟩|w⟩`; the dangling edge `ss′` is `|0⟩|⊥⟩`, and `t′t` is `|⊥⟩|e⟩`.
 
-**Operators.** The diffusion `D` reflects, on the second register controlled by the first label `u`, about the unit
-vector `φ_u`. Up to normalization, `φ_u` is `∑_{w ∈ nbrSet F u} |w⟩`, plus `√W₀ |⊥⟩` if `u = 0`, plus
-`√W_{2n+2} |⊥⟩` if `u` is the exit. `D` is the identity when the first register is `⊥` or `u` has no neighbor. The
+**Operators.** Up to normalization, `φ_u` is `∑_{w ∈ nbrSet F u} |w⟩`, plus `√W₀ |⊥⟩` if `u = 0`, plus
+`√W_{2n+2} |⊥⟩` if `u` passes the exit test. The diffusion `D` acts on the second register, controlled by the first
+label `u`, as `D_u = I − 2|φ_u⟩⟨φ_u|`: it negates `φ_u` and fixes its orthogonal complement, as [Bel24] negates the
+star spans. `D` is the identity when the first register is `⊥` or `u` has no neighbor. The sign matters. Mathlib's
+`Submodule.reflection` is `2P − I`, the negative of this on each active row but not on the identity rows, and the
+difference survives a full step: on the entrance dangling edge `⟨s|U|s⟩` is `1/3` for [Bel24]'s walk and `−1/3` for
+the other sign. The catalyst identity alone does not tell them apart, so UB5 also tests the embedding on `|s⟩`. The
 shift `Sw` swaps the two registers, and `U_reg = Sw D Sw D`.
 
 **Why it is the walk.** The states `|u⟩|w⟩` with `u ∈ A`, `w ∈ B` and the two dangling states span a copy of
@@ -208,7 +226,7 @@ catalyst identity.
 2. apply the reflection about `φ_u`, a fixed unitary controlled by `u` and the scratch contents;
 3. read the ports again, which blanks the scratch (three queries).
 
-The exit test inside `φ_u` uses the same three answers (§3.1). So `D` costs `6` queries, a walk step `−U_reg` costs
+The exit test inside `φ_u` (with its guard `u ≠ 0`) uses the same answers (§3.1). So `D` costs `6` queries, a walk step `−U_reg` costs
 `12`, and its controlled version also `12`. It is the routine pattern of `WordSim.block` (gather, act, ungather), with
 a general controlled unitary in place of the swap and the library's swap oracle in place of the word-XOR oracle.
 
@@ -221,16 +239,19 @@ a general controlled unitary in place of the swap and the library's swap oracle 
 - The trial makes `12 K = 3840(n + 1)` queries.
 
 **Verification and repetition.**
-- A trial's output is accepted only if the three-query exit test of §3.1 holds; on valid instances a verified output is
-  always `e`.
+- A trial's output `u` is accepted only if the exit test of §3.1 holds:
+  `u ≠ 0 ∧ adjOf F (u, 1) ≠ none ∧ adjOf F (u, 2) = none` (two port queries; the budget reserves three). On valid
+  instances a verified output is always `e`.
 - `firstOf` (`Quantum/FirstOf.lean`) runs two verified trials and returns the first verified output. Its failure
   probability is at most `(7/16)² = 49/256`, by `pr_firstOf_none` and the zero probability of a wrong verified output.
-- The readout maps `none` to `0`. The success probability is `≥ 207/256 ≥ 2/3`, with `exitBudget n = 2(3840(n + 1) + 3)`
-  queries.
+- UB5 proves the stronger option-valued law, `Pr[some e] ≥ 207/256` with `Pr[some u] = 0` for `u ≠ e`, and UB6 uses
+  it in `Realizes.bind`. Combining only the `2/3` of the endpoint with the `8/9` of the search would give `16/27 < 2/3`.
+- The endpoint's readout maps `none` to `0`. Its success probability is `≥ 207/256 ≥ 2/3`, with
+  `exitBudget n = 2(3840(n + 1) + 3)` queries.
 
 ### 3.6 Pathfinding
 
-**Stage 0.** Find the exit `e` (§3.5); its output is `Option (Label n)`.
+**Stage 0.** Find the exit `e` (§3.5), with the option-valued law of UB5.
 
 **Stage 1.** Walk from `0` along the first `k = 2^a` bit strings, `a = ⌈n/3⌉ ≤ n`, reading the three ports of each of
 the `n` vertices before the leaf. This is `3nk` queries, deterministic and exact (G1 in §4). The outputs are `k`
@@ -249,9 +270,11 @@ distinct column-`n` leaves `x_b` with their paths (§3.1).
 - `firstOf` of two searches fails with probability `≤ 1/9`. Stages 1 and 2 are chosen from the outcome `e` by
   `Realizes.bind` (`Quantum/AdaptiveRun.lean`).
 
-**Stage 3.** Recompute the walk `r` and the matching stored leaf (`3(n + 1)` queries, G1), and output the labels of the
-left walk, then `y_r`, then the right walk reversed, ending at `e`. This is a walk from `0` to `e` with `2n + 1` labels
-(§3.1).
+**Stage 3.** Recompute the walk `r` and the matching stored leaf (`3(n + 1)` queries, G1). `IsWalk` lists omit the
+starting root, so let `L` be the `n` step labels of the left walk from `0` (ending at the matched leaf `x_b`) and `R`
+the `n` step labels of the right walk from `e` (ending at `y_r`). The output is `L ++ (e :: R).reverse`: the left walk,
+then `y_r`, then the right walk back up to `e`. This is a walk from `0` to `e` with `2n + 1` labels (§3.1). The literal
+splice `L ++ [y_r] ++ R.reverse` would repeat `y_r` and omit `e`.
 
 **Success.** At least `(207/256) · (8/9) > 0.718 ≥ 2/3`.
 
@@ -293,7 +316,7 @@ Available now:
     construction `WordSim.block`;
   - the lower bounds `query_lower_bound_worstCase_*`.
 
-New generic work (library candidates, prototyped here):
+New generic work, in the library `quantum-query-complexity` (owner decision, 2026-11-21):
 
 - **G0, reads-controlled unitaries.** For addresses `a(i, j)` (`j < k`) that depend on a workspace value `i`, and fixed
   unitaries `M(i, answers)`, a fixed routine with `2k` swap queries realizes
@@ -310,7 +333,12 @@ New generic work (library candidates, prototyped here):
 
 ## 5. Implementation milestones
 
-Each milestone has a statement review (statements with `sorry`, a Codex review, owner acceptance), then a proof loop.
+Each milestone from UB1 on has a statement review (statements with `sorry`, a Codex review, owner acceptance), then a
+proof loop. **UB0 is a statement freeze only.** Its endpoint statements stay `sorry` until UB5–UB7 prove them, as the
+WT0 endpoints of the lower bound did until WT8. The strict build of the intermediate proof loops tolerates exactly
+those pending `sorry` warnings in `Upper/Main.lean`, and the axiom driver excludes that module until UB7 removes the
+tolerance. UB1 and UB2 are library milestones. They run in `quantum-query-complexity` (statement review, proof loop,
+pull request), and this repository re-pins the merged library revision before UB5 and UB6 use them.
 
 ### UB0. Freeze the endpoint contracts
 
@@ -319,16 +347,17 @@ Each milestone has a statement review (statements with `sorry`, a Codex review, 
 - **Budgets:** the definitions `exitBudget` and `pathBudget`, with their real bounds.
 - **Acceptance:** an owner decision on the open choices of §8.
 
-### UB1. Transducers (T)
+### UB1. Transducers (T), in the library
 
-- **Statement:** the routine-level Theorem 5.5 with an arbitrary catalyst.
-- **Tests:** a finite example, for instance the two-dimensional transducer of [BJY23, Example 5.3].
+- **Statement:** the routine-level Theorem 5.5 with an arbitrary catalyst and `0 < K`.
+- **Tests:** a finite example, for instance the three-dimensional transducer of [BJY23, Example 5.3] (public space
+  `span{|0⟩}`, private space `span{|1⟩, |2⟩}`, `S` the reflection of `|0⟩ − |1⟩ − |2⟩`, catalyst `(|1⟩ + |2⟩)/2`).
 
-### UB2. Query gadgets and derived oracles (G0–G2)
+### UB2. Query gadgets and derived oracles (G0–G2), in the library
 
-- **Statements:** G0, G1 and G2.
-- **Corollary:** the value-oracle simulation of adjacency queries.
-- **Regression:** `exists_wordSim` restated as a corollary of the general construction, if that is cheap.
+- **Statements:** G0, G1 and G2, stated for the library's swap oracle with no welded-trees vocabulary.
+- **In this repository after the re-pin:** the value-oracle simulation of adjacency queries (G2 at `k = 3`), and, if
+  cheap, `exists_wordSim` restated through the general construction.
 
 ### UB3. Valid instances as layered graphs
 
@@ -341,13 +370,16 @@ nonbacktracking walks and their bijections with bit strings; Hall's condition fo
 - **The identity:** the table of `C_k`, the catalysts, the four membership and orthogonality facts, and the exact
   identity `−U(|s⟩ + v) = (−1)^{n+1}|t⟩ + v`.
 - **The bound:** `‖v‖² ≤ 5(n + 1)`.
-- **Tests:** exact checks at heights `1` and `2` in the examples driver.
+- **Tests:** exact checks of the abstract identity at heights `1` and `2`, and of the instance-level statements at
+  heights `2` and `3`, in the examples driver.
 
 ### UB5. The walk in the query model, and exit finding
 
-- **The register walk:** the encoding of §3.4 and the isometric embedding of `ℂ^{E ∪ E′}`; `U_reg = U` on its image.
+- **The register walk:** the encoding of §3.4 with `D_u = I − 2|φ_u⟩⟨φ_u|`, and the isometric embedding of
+  `ℂ^{E ∪ E′}`; `U_reg = U` on its image, tested on `|s⟩` (`⟨s|U|s⟩ = 1/3`).
 - **The routine:** `D` as a G0 routine (6 queries) and the controlled walk step (12 queries).
-- **The theorem:** UB1 applied with the UB4 catalyst; verification, `firstOf`, and `exit_finding`.
+- **The theorem:** UB1 applied with the UB4 catalyst; verification, `firstOf`; the option-valued law
+  (`Pr[some e] ≥ 207/256`, no wrong verified output) and `exit_finding`.
 
 ### UB6. Pathfinding
 
@@ -366,28 +398,35 @@ the shortest-path strengthening.
 - **Documents:** `UPPER_BOUND_CORRESPONDENCE.md`, mapping each statement to [Bel24], [BJY23] and [WT26, §1] with
   changes of statement and proof.
 - **Drivers:** the axiom driver audits the new modules; the endpoints driver restates the endpoints in full; the
-  examples driver adds small instances: the transduction at heights `1` and `2`, the exit test, a nonbacktracking walk,
-  and the marked count.
+  examples driver adds small instances at heights `2` and `3`: the transduction, the exit test (accepting `e`, rejecting
+  `0`), a nonbacktracking walk, the assembled path, and the marked count.
 - **README:** the problems table records both bounds.
 
 ## 6. Dependency order and repository layout
 
 ```text
-UB0 → UB1, UB2, UB3
+UB0 → UB1, UB2 (library), UB3
 UB3 → UB4
-(UB1, UB2, UB4) → UB5
+(UB1, UB2 merged and re-pinned, UB4) → UB5
 (UB2, UB3, UB5) → UB6
 UB6 → UB7 → UB8
 ```
 
-UB1, UB2 and UB3 are independent and can proceed in parallel. The core is UB4 and UB5. UB4 is pure finite linear
+UB1, UB2 and UB3 are independent and can proceed in parallel; UB1 and UB2 in a library worktree. The core is UB4 and UB5. UB4 is pure finite linear
 algebra on one instance. UB5 is register engineering, mitigated by proving the walk identity once on the abstract
 space and transporting it along an explicit isometry.
 
+Library (`quantum-query-complexity`, proposed paths, namespace `QuantumQueryComplexity`):
+
 ```text
-QuantumQueryProblems/WeldedTrees/Transducer.lean        T   (generic)
-QuantumQueryProblems/WeldedTrees/ReadGadget.lean        G0  (generic)
-QuantumQueryProblems/WeldedTrees/DecisionTree.lean      G1, G2 (generic)
+QuantumQueryComplexity/Quantum/Transducer.lean          T
+QuantumQueryComplexity/Quantum/ReadGadget.lean          G0
+QuantumQueryComplexity/Quantum/DecisionTree.lean        G1, G2
+```
+
+This repository:
+
+```text
 QuantumQueryProblems/WeldedTrees/Upper/Layers.lean      UB3
 QuantumQueryProblems/WeldedTrees/Upper/Transduction.lean UB4
 QuantumQueryProblems/WeldedTrees/Upper/Walk.lean        UB5 (register walk, gadget)
@@ -419,25 +458,26 @@ change against the sources, and the README states the proved scope of both bound
 
 Risks:
 
+- **Library pull requests.** UB1 and UB2 must be reviewed and merged in the library, and the problems repository
+  re-pinned (with its checks rerun), before UB5. This serializes UB5 behind the library work.
 - **Register engineering in UB5.** The double-cover encoding, the privacy flag and the clock control are the largest
   Lean effort. They are mitigated by proving the walk identity once on the abstract space and checking the gadget on
   basis states, as `WordSim` did.
 - **Unitarity on every input.** All gadgets must be unitary for every table, valid or not. They are: queries are
   permutations, and the controlled reflections are unitary for every set of answers.
-- **Positive height.** The adjacency-list model needs `n ≥ 1` (§2). The tightness statements live at `n ≥ 16`, where
-  both bounds apply.
+- **Small heights.** The construction needs `n ≥ 2`; heights `0` and `1` are handled separately (§2). The tightness
+  statements live at `n ≥ 16`, where both bounds apply.
 - **Constants.** They are explicit but large (`10⁴`), inherited from `K = 320(n + 1)` and the search budget, and are not
   optimized.
 
 Decisions for the owner:
 
-1. **Primary oracle model:** the adjacency list (recommended, as in [Bel24] and WT9), with transfers to word-XOR and
-   value; or state the primary results in the word-XOR model.
-2. **Success notion:** `2/3` on every valid instance of height `n ≥ 1` (recommended); and whether to add the
-   shortest-path strengthening.
+1. **Primary oracle model:** decided (2026-11-21): the adjacency list, with transfers to word-XOR and value.
+2. **Success notion:** `2/3` on every valid instance, for every height (recommended; height `1` is vacuous and height
+   `0` trivial, §2); and whether to add the shortest-path strengthening.
 3. **Scope:** exit finding, pathfinding, transfers and tightness (recommended). Optional: the minimum-query-complexity
    wrapper, now meaningful in both directions.
-4. **Placement of T, G0, G1, G2:** in this repository first, as `WordOracle` was (recommended), or as library pull
-   requests before UB5 and UB6.
+4. **Placement of T, G0, G1, G2:** decided (2026-11-21): in the library `quantum-query-complexity`, through its own
+   reviewed pull requests, re-pinned here before UB5 and UB6.
 5. **Out of scope** unless requested: [Bel24] §3 and §5 beyond welded trees; [BJY23] beyond Theorem 5.5; the spectral
    analysis of [LLL24]; the continuous-time walk of Childs et al.
