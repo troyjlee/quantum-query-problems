@@ -30,6 +30,11 @@ upper and lower bounds side by side.
   hypotheses and query costs, and they cite the paper result they formalize.
 - Proofs use only the axioms `propext`, `Classical.choice` and `Quot.sound`.
 - Results that are not specific to one problem belong in the library.
+- The library pin (`rev` in `lakefile.toml`, with `lake-manifest.json`) changes only on `main`,
+  in a commit of its own that builds every problem, passes every check, and deletes any copies of
+  lemmas the library has absorbed. Problem branches do not move the pin; they get it by merging
+  `main`. A problem that needs new library code lands the library change first; then the pin
+  moves on `main`, and the branch merges `main`.
 
 ## Building
 
