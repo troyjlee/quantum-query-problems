@@ -502,12 +502,20 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   `k ≤ 16L²/ε² · ln(256 n N² L) + 1`, `256 n N² L ≤ (8n)⁶` and `6 ln 2 ≤ 4.16`), and
   `√(N(64bk(n − 1) + 1)) ≤ 18461 λ² √(Nn)`, `√(Nn) ≤ 0.7072 n^{3/2}`; FindMinStar
   `≤ 8192 + 393216 n^{3/2}` and LearnContraction `≤ 8192 + 465961 n^{3/2}√τ`. Array, with
-  `N = 2m`, error `1/32`, `μ = log₂ n + 4` (`log₂ m ≤ 2 log₂ n − 1` as `m ≤ binom(n,2)`): the same
-  with `t, s ≤ 9 + log₂ μ`, `2048 n m² L ≤ (16n)⁶` and `√(2mn) ≤ 1.41422 √(mn)`; FindMinStar, the
-  degree stage and the edge enumeration contribute `212992 + 3405454 √(mn)` and LearnContraction
-  `1609565 √(mnτ)`. A numerical evaluation of the exact budgets (outside Lean) puts them within
-  `0.99` (matrix) and `0.94` (array) of the closed forms at the worst sampled points up to
-  `n ≈ 2²⁰⁰`; with `τ = 1` they fall below the read-all caps only from `n ≈ 2¹⁴⁷`.
+  `N = 2m`, error `1/32`, `μ = log₂ n + 4` (`log₂ m ≤ 2 log₂ n − 1` as `m ≤ binom(n,2)`): here the
+  rounds exceed the packing levels, `b < L ≤ 2μ` (`L = b + 1`), with `t, s ≤ 9 + log₂ μ`,
+  `k ≤ 2662401 μ³` (from `2048 n m² L ≤ (16n)⁶`) and `√(2mn) ≤ 1.41422 √(mn)`; FindMinStar, the
+  degree stage and LearnContraction together cost at most
+  `212992 + 3405454 √(mn) + 1609565 √(mnτ)`, the last term from LearnContraction's
+  `√((2m + 1)(t + 1))`. So the first summand of each closed form is the `τ`-dependent part of
+  LearnContraction, and the rest of LearnContraction is absorbed by the second summand. A
+  numerical evaluation of the exact budgets (outside Lean) puts them within `0.99` (matrix) and
+  `0.94` (array) of the closed forms at the worst sampled points up to `n ≈ 2²⁰⁰`. At `τ = 1` on
+  the grid `n = 2^e`, the matrix budget and its closed form fall below `binom(n,2)` from
+  `e = 147`; with `m = binom(n,2)` the array budget falls below `n + 2m` from `e = 146` and its
+  closed form from `e = 147`; for sparse arrays the exact budget is much smaller (with `m = 1`
+  below `n + 2` from `e = 45`, its closed form from `e = 148`), and with `m = n` neither falls
+  below `3n`.
 - Uniform extraction: a dual of cost `c` gives `⌊8192(1 + c)⌋` queries at error `1/16` (the
   library's constant `8192`).
 - Proposition 14, matrix: with `N = binom(n,2) ≤ n²/2` and `t = ⌊(n − 1)τ⌋`, `t + 1 ≤ nτ`, so
