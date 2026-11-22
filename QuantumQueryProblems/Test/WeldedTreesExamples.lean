@@ -37,6 +37,10 @@ and the completion state of `{0 ↦ 1}` is computed coordinate by coordinate.
   layer-level identity at small heights, computed exactly; on `cycleInput` (height `2`) and a
   height-`3` instance with proved column functions, catalyst coordinates, the transduction with
   its sign, the catalyst norms `47/16` and `7/2`, and `⟨s|U|s⟩ = 1/3`.
+* The walk with adjacency-list queries and exit finding (upper bound, milestone UB5): the sign of
+  the reflection block; on the same two instances, the port reads of the diffusion, the vector
+  `φ_u`, the verification (accepting the exit, rejecting the entrance), the transduction for the
+  register walk with its sign test, and the budgets.
 -/
 
 open QuantumQueryComplexity QuantumQueryProblems.WeldedTrees QuantumOracle
@@ -537,5 +541,96 @@ example : (-walkU h3F h3Col 60) *ᵥ (srcVec 3 + catalyst h3F h3Col) =
   norm_num
 
 end Transduction
+
+/-! ## Upper bound: the walk with adjacency-list queries, and exit finding (milestone UB5)
+
+The register walk `U_reg = Sw D Sw D` of `Upper/Walk.lean` on the two valid instances of the UB4
+section, built from the adjacency list `adjOf F`: the reflection block and its sign, the port
+reads of the diffusion, the vector `φ_u` they give, the verification of exit finding, the
+transduction for `−U_reg` with its sign test, and the budgets of `Upper/Exit.lean`. -/
+
+section Walk
+
+open Upper Matrix
+
+/-- The reflection block negates `φ` and fixes its orthogonal complement: for `φ = |0⟩ + |1⟩` on
+two states it is `[[0, −1], [−1, 0]]` (Mathlib's `2P − I` would be its negative), and for `φ = 0`
+it is the identity. -/
+example : diffBlock (fun _ : Fin 2 => (1 : ℂ)) = !![0, -1; -1, 0] ∧
+    diffBlock (0 : Fin 2 → ℂ) = 1 := by
+  sorry
+
+/-- The neighbor sets at the labels of the tests below. The kernel evaluates them; the ports then
+follow by sorting (`adjOf` sorts the neighbor set, which the kernel does not evaluate). -/
+theorem walk_nbrSets : nbrSet (nbLabel cycleInput) 0 = {1, 2} ∧
+    nbrSet (nbLabel cycleInput) 7 = {8, 9} ∧ nbrSet (nbLabel cycleInput) 3 = {1, 10, 12} ∧
+    nbrSet (nbLabel cycleInput) 16 = ∅ ∧ nbrSet h3F 60 = {12, 29} ∧ nbrSet h3F 0 = {17, 34} := by
+  decide +kernel
+
+/-- The port reads of the diffusion on `cycleInput`: the entrance `0` (neighbors `1`, `2`), the
+exit `7` (neighbors `8`, `9`), the column-`2` vertex `3` (neighbors `1`, `10`, `12`), the label
+`16`, which is not a vertex (three empty ports), and the register `⊥`, which reads nothing. -/
+example : readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 0) =
+      ![some (some 1), some (some 2), some none] ∧
+    readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 7) =
+      ![some (some 8), some (some 9), some none] ∧
+    readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 3) =
+      ![some (some 1), some (some 10), some (some 12)] ∧
+    readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 16) =
+      ![some none, some none, some none] ∧
+    readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) none = blankScratch := by
+  obtain ⟨h0, h7, h3, h16, -, -⟩ := walk_nbrSets
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> funext j <;> fin_cases j <;>
+    simp [readAnswers, portAddr, adjOf, blankScratch, h0, h7, h3, h16, Finset.sort_insert,
+      Finset.sort_singleton]
+
+/-- The vector `φ_u` from these reads: at the exit `7` its neighbor `8` has weight `1`, the
+non-neighbor `1` weight `0`, and `|⊥⟩` weight `√W_6 = 2` (height `2` is even); at the entrance
+`0`, `|⊥⟩` has weight `1`; at the inner vertex `3` its neighbor `12` has weight `1` and `|⊥⟩`
+weight `0`. -/
+example : portVec 2 7 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 7)) (some 8) =
+      1 ∧
+    portVec 2 7 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 7)) (some 1) = 0 ∧
+    portVec 2 7 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 7)) none = 2 ∧
+    portVec 2 0 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 0)) none = 1 ∧
+    portVec 2 3 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 3)) (some 12) = 1 ∧
+    portVec 2 3 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 3)) none = 0 := by
+  sorry
+
+/-- The verification of exit finding accepts the exit and rejects the entrance (which also has
+two neighbors), an inner vertex and a label that is not a vertex: on `cycleInput` (exit `7`) and
+on the height-`3` instance (exit `60`, entrance neighbors `17`, `34`). -/
+example : exitCheck 7 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 7)) = some 7 ∧
+    exitCheck 0 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 0)) = none ∧
+    exitCheck 3 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 3)) = none ∧
+    exitCheck 16 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 16)) = none ∧
+    exitCheck 60 (readAnswers (portAddr 3) (adjOf h3F) (some 60)) = some 60 ∧
+    exitCheck 0 (readAnswers (portAddr 3) (adjOf h3F) (some 0)) = none := by
+  obtain ⟨h0, h7, h3, h16, h60, h0'⟩ := walk_nbrSets
+  simp [exitCheck, ExitPorts, readAnswers, portAddr, adjOf, h0, h7, h3, h16, h60, h0',
+    Finset.sort_insert, Finset.sort_singleton]
+
+/-- The transduction for the register walk at height `2` (sign `−1`), `−U_reg (|s⟩ + v) =
+−|t⟩ + v`, and the sign test `⟨s|U_reg|s⟩ = 1/3`. -/
+example : (-regWalk (adjOf (nbLabel cycleInput))) *ᵥ
+      (srcVec 2 + catalyst (nbLabel cycleInput) cycleCol) =
+      -tgtVec 7 + catalyst (nbLabel cycleInput) cycleCol ∧
+    qInner (srcVec 2) (regWalk (adjOf (nbLabel cycleInput)) *ᵥ srcVec 2) = 1 / 3 := by
+  sorry
+
+/-- The transduction for the register walk at height `3` (sign `+1`), `−U_reg (|s⟩ + v) =
+|t⟩ + v`, and the sign test `⟨s|U_reg|s⟩ = 1/3`. -/
+example : (-regWalk (adjOf h3F)) *ᵥ (srcVec 3 + catalyst h3F h3Col) =
+      tgtVec 60 + catalyst h3F h3Col ∧
+    qInner (srcVec 3) (regWalk (adjOf h3F) *ᵥ srcVec 3) = 1 / 3 := by
+  sorry
+
+/-- The budgets of exit finding at heights `2` and `3`: clocks of `960` and `1280` values,
+`23 046` and `30 726` queries, below the headline counts `30 000` and `40 000`. -/
+example : clockSize 2 = 960 ∧ exitBudget 2 = 23046 ∧ exitBudget 2 ≤ 10 ^ 4 * (2 + 1) ∧
+    clockSize 3 = 1280 ∧ exitBudget 3 = 30726 ∧ exitBudget 3 ≤ 10 ^ 4 * (3 + 1) := by
+  decide
+
+end Walk
 
 end WeldedTreesExamples

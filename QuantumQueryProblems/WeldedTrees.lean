@@ -40,6 +40,8 @@ import QuantumQueryProblems.WeldedTrees.Lower.OracleModels
 import QuantumQueryProblems.WeldedTrees.Upper.Main
 import QuantumQueryProblems.WeldedTrees.Upper.Layers
 import QuantumQueryProblems.WeldedTrees.Upper.Transduction
+import QuantumQueryProblems.WeldedTrees.Upper.Walk
+import QuantumQueryProblems.WeldedTrees.Upper.Exit
 
 /-!
 # Welded trees
@@ -135,4 +137,11 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   space of a valid instance of positive height, extended by two dangling edges, one step
   `U = R_B R_A` of the walk satisfies `−U (|s⟩ + v) = (−1)^{n+1} |t⟩ + v` exactly, with an explicit
   catalyst `v` of squared norm at most `5(n + 1)` [Bel24, Theorem 8].
+  The walk with adjacency-list queries (`Upper/Walk`, milestone UB5, statements for review): the
+  diffusion `D` reads the three ports of the label in the first register and reflects the second
+  about `φ_u`; `U_reg = Sw D Sw D` agrees with `U` on the oriented states, transduces `|s⟩` into
+  `±|t⟩` and is a routine of `12` queries. Exit finding (`Upper/Exit`): the transducer algorithm
+  [BJY23, Theorem 5.5] with a clock of `320 (n + 1)` values, a verification of the exit test and
+  two trials give the exit with probability at least `207/256` and never a wrong label, with
+  `7680 (n + 1) + 6` queries.
 -/
