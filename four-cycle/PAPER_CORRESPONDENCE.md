@@ -171,5 +171,23 @@ constant `K = Upper.upperConst = 8192(1 + √55)`; `Upper.x` is
 | Graphs on fewer than four vertices | `Upper.not_hasFourCycle_of_lt_four` (the constant answer, zero queries) | Detail not in the paper |
 | The projective-plane remark (the second stage is tight) | — | Not formalized (a remark, not used by Theorem 1) |
 
+## The standard XOR model
+
+Both papers count queries to the standard XOR oracle `|e, b⟩ ↦ |e, b ⊕ x_e⟩` on the pairs of
+distinct vertices. The endpoints above use the library's oracle model instead: its XOR oracle has
+an idle query index and a blank answer, on which it acts as the identity, and graphs are read
+through `Sym2 (Fin N)`, which contains the diagonal pairs (they read `0`). `FourCycle/PlainOracle.lean`
+and `FourCycle/PlainEndpoints.lean` close this gap; `Plain.x` is
+`QuantumQueryProblems.FourCycle.Plain.x`.
+
+| Statement | Lean | Class |
+| --- | --- | --- |
+| The standard model: basis `ι × Bool × W`, oracle `\|i, b, w⟩ ↦ \|i, b ⊕ a i, w⟩`, algorithms, error and query complexity | `Plain.PBasis`, `Plain.plainOracleMat`, `Plain.PAlg`, `Plain.PAlg.state`, `Plain.PlainComputesWithErrorOn`, `Plain.PlainQueryCounts`, `Plain.plainQQueryOn` | Definitions (as in the papers) |
+| A standard-model algorithm is a library algorithm with the same queries and output distribution | `Plain.PAlg.toXor`, `Plain.xorState_toXor`, `Plain.qProb_toXor`, `Plain.xorComputes_toXor` | New (the unitaries act on the sector `(some i, some b, w)` and as the identity elsewhere) |
+| A library XOR-model algorithm is simulated in the standard model with the same number of queries | `Plain.QAlg.toPlain`, `Plain.state_toPlain`, `Plain.qProb_toPlain`, `Plain.plainComputes_toPlain` | New (the plain register is parked at an index `i₀` with answer `(\|0⟩ + \|1⟩)/√2`; an involutive permutation around each query moves `(some i, some b)` into it, so idle and blank queries become harmless plain queries) |
+| The two models have the same query counts and complexities, for a nonempty index type | `Plain.plainQueryCounts_eq`, `Plain.plainQQueryOn_eq` | New |
+| [4C] Theorem 1 in the standard model, indices = pairs of distinct vertices | `Plain.OffDiag`, `Plain.offRead`, `Plain.detection_lower_plain` (`N^{19/18}/10⁴⁸ ≤ t` for `N ≥ 10⁴⁵`), `Plain.unique_bipartite_detection_lower_plain` (cross-edge bits, at most one four-cycle) | Same constants as the XOR endpoints |
+| [4CU] Theorem 1 in the standard model | `Plain.exists_plain_upper`, `Plain.detection_upper_plain` (`2K·2^{1/4}·N^{5/4}`), `Plain.detection_upper_rms_plain` (`2K·N·√D`) | Same constants as the XOR endpoints; for `N ≥ 2`, where the index type is nonempty (for `N ≤ 1` the standard model has no basis states) |
+
 This correspondence was prepared with AI assistance and checked against the [4C] draft and the
 Lean statements; that review was AI-assisted, not independent.

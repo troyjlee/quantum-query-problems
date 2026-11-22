@@ -9,8 +9,9 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the twenty proof modules of the `FourCycle` library (`FourCycle/Basic.lean`,
-the fourteen modules under `FourCycle/Lower/` and the five under `FourCycle/Upper/`) may depend
+Every declaration of the twenty-two proof modules of the `FourCycle` library (`FourCycle/Basic.lean`,
+the fourteen modules under `FourCycle/Lower/`, the five under `FourCycle/Upper/`, and
+`FourCycle/PlainOracle.lean` and `FourCycle/PlainEndpoints.lean`) may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
 contributes no declaration also fails, as does a missing pin.
@@ -22,7 +23,8 @@ the degree tail, the interaction counts and the star estimates, the rectangle su
 bound, the parameters and the planted finding bound, the vertex masks and the masked finder, and
 the endpoints of Theorem 1 in both oracle models; and, for the log-free upper bound, the query
 histories and the first disagreement lemma, the dual solution, the witness sizes, the degree
-moment and the endpoints of its Theorem 1 in both oracle models.
+moment and the endpoints of its Theorem 1 in both oracle models; and the equivalence of the
+library's XOR model with the standard XOR model, and both bounds restated in the standard model.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -47,8 +49,19 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Upper.Dual,
     QuantumQueryProblems.FourCycle.Upper.WitnessCosts,
     QuantumQueryProblems.FourCycle.Upper.DegreeMoment,
-    QuantumQueryProblems.FourCycle.Upper.Main]
+    QuantumQueryProblems.FourCycle.Upper.Main,
+    QuantumQueryProblems.FourCycle.PlainOracle,
+    QuantumQueryProblems.FourCycle.PlainEndpoints]
   pins [
+    QuantumQueryProblems.FourCycle.Plain.xorComputes_toXor,
+    QuantumQueryProblems.FourCycle.Plain.plainComputes_toPlain,
+    QuantumQueryProblems.FourCycle.Plain.plainQueryCounts_eq,
+    QuantumQueryProblems.FourCycle.Plain.plainQQueryOn_eq,
+    QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Plain.exists_plain_upper,
+    QuantumQueryProblems.FourCycle.Plain.detection_upper_plain,
+    QuantumQueryProblems.FourCycle.Plain.detection_upper_rms_plain,
     QuantumQueryProblems.FourCycle.hasFourCycle_iff_nonempty,
     QuantumQueryProblems.FourCycle.fourCycles_bipGraph,
     QuantumQueryProblems.FourCycle.card_fourCycles_bipGraph,

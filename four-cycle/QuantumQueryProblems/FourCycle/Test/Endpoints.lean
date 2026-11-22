@@ -315,3 +315,90 @@ example :
     (xorQQueryOn (fun G : SimpleGraph (Fin 0) => adjRead G) (fun G => fourCycleAnswer G)
       (1 / 3) : ℝ) ≤ 0 := by
   simpa using detection_upper 0
+
+/-! ## The standard XOR model
+
+The bounds above are stated in the library's oracle model, which has an idle query index and a
+blank answer, and read graphs through `Sym2 (Fin N)`, diagonal pairs included. The checks below
+pin down the standard model of `PlainOracle` (query register over the pairs of distinct vertices,
+answer register a bit, oracle `|e, b, w⟩ ↦ |e, b ⊕ [e ∈ E(G)], w⟩`), its equivalence with the
+library's XOR model, and both bounds restated in it with the same constants. -/
+
+open QuantumQueryProblems.FourCycle.Plain
+
+/-- The standard oracle flips the answer bit by the queried input bit, and changes nothing
+else. -/
+example {ι W : Type} [Fintype ι] [DecidableEq ι] [Fintype W] [DecidableEq W] (a : ι → Bool)
+    (i : ι) (b : Bool) (w : W) : plainOracleMap a ((i, b, w) : PBasis ι W) = (i, xor b (a i), w) :=
+  rfl
+
+/-- The indices of the standard adjacency oracle are the pairs of distinct vertices, and the bit
+of `{u, v}` is `1` iff `uv` is an edge. -/
+example {N : ℕ} (G : SimpleGraph (Fin N)) (e : OffDiag N) :
+    ¬ e.1.IsDiag ∧ (offRead G e = true ↔ e.1 ∈ G.edgeSet) :=
+  ⟨e.2, by simp [offRead, adjRead]⟩
+
+/-- "Error at most `1/3` on every graph" in the standard model, unfolded. -/
+example {N : ℕ} {W : Type} [Fintype W] [DecidableEq W] (A : PAlg (OffDiag N) Bool W) (t : ℕ) :
+    PlainComputesWithErrorOn A t offRead (fun G : SimpleGraph (Fin N) => fourCycleAnswer G) (1 / 3)
+      ↔ ∀ G : SimpleGraph (Fin N), 2 / 3 ≤ qProb A.readout (A.state (offRead G) t)
+        (fourCycleAnswer G) := by
+  unfold PlainComputesWithErrorOn
+  norm_num
+
+/-- **The two models are equivalent**: for a nonempty index type, the standard XOR model and the
+library's XOR model achieve exactly the same query counts, for every promise, function and
+error. -/
+example {ι O X : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] [DecidableEq O] [Fintype X]
+    (read : X → ι → Bool) (f : X → O) (ε : ℝ) :
+    PlainQueryCounts read f ε = XorQueryCounts read f ε :=
+  plainQueryCounts_eq read f ε
+
+/-- **Theorem 1 in the standard model.** -/
+example {N : ℕ} (hN : 10 ^ 45 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : PAlg (OffDiag N) Bool W) (t : ℕ)
+    (hA : PlainComputesWithErrorOn A t offRead
+      (fun G : SimpleGraph (Fin N) => fourCycleAnswer G) (1 / 3)) :
+    (N : ℝ) ^ ((19 : ℝ) / 18) / 10 ^ 48 ≤ t :=
+  detection_lower_plain hN A t hA
+
+/-- **Theorem 1 in the standard model**, public bipartition and at most one four-cycle. -/
+example {N : ℕ} (hN : 10 ^ 45 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : PAlg (Fin (N / 2) × Fin (N - N / 2)) Bool W) (t : ℕ)
+    (hA : PlainComputesWithErrorOn A t (fun x : PromisedBip (N / 2) (N - N / 2) => x.1)
+      (fun x => fourCycleAnswer (bipGraph x.1)) (1 / 3)) :
+    (N : ℝ) ^ ((19 : ℝ) / 18) / 10 ^ 48 ≤ t :=
+  unique_bipartite_detection_lower_plain hN A t hA
+
+/-- **Theorem 1 in the standard model**, as a nonexistence statement. -/
+example {N : ℕ} (hN : 10 ^ 45 ≤ N) :
+    ¬ ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : PAlg (OffDiag N) Bool W) (t : ℕ),
+      (t : ℝ) < (N : ℝ) ^ ((19 : ℝ) / 18) / 10 ^ 48 ∧
+      PlainComputesWithErrorOn A t offRead (fun G : SimpleGraph (Fin N) => fourCycleAnswer G)
+        (1 / 3) := by
+  rintro ⟨W, _, _, A, t, ht, hA⟩
+  exact (detection_lower_plain hN A t hA).not_gt ht
+
+/-- **Theorem 2 in the standard model, the algorithm**: for `N ≥ 2`, a workspace, an algorithm
+and a query count. -/
+example {N : ℕ} (hN : 2 ≤ N) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : PAlg (OffDiag N) Bool W) (q : ℕ),
+      (q : ℝ) ≤ 2 * upperConst * 2 ^ ((1 : ℝ) / 4) * (N : ℝ) ^ ((5 : ℝ) / 4) ∧
+      PlainComputesWithErrorOn A q offRead (fun G : SimpleGraph (Fin N) => fourCycleAnswer G)
+        (1 / 3) := by
+  obtain ⟨q, ⟨W, hW, hW', A, hA⟩, hq⟩ := exists_plain_upper hN
+  exact ⟨W, hW, hW', A, q, hq, hA⟩
+
+/-- **Theorem 2 in the standard model.** -/
+example {N : ℕ} (hN : 2 ≤ N) :
+    (plainQQueryOn (fun G : SimpleGraph (Fin N) => offRead G) (fun G => fourCycleAnswer G)
+      (1 / 3) : ℝ) ≤ 2 * upperConst * 2 ^ ((1 : ℝ) / 4) * (N : ℝ) ^ ((5 : ℝ) / 4) :=
+  detection_upper_plain hN
+
+open Classical in
+/-- **Theorem 2 under a degree promise, in the standard model.** -/
+example {N : ℕ} (hN : 2 ≤ N) (P : SimpleGraph (Fin N) → Prop) [DecidablePred P] {D : ℝ}
+    (hD : 1 ≤ D) (hP : ∀ G, P G → ¬ HasFourCycle G → ∑ v, (G.degree v : ℝ) ^ 2 ≤ N * D ^ 2) :
+    (plainQQueryOn (fun x : {G // P G} => offRead x.val) (fun x => fourCycleAnswer x.val)
+      (1 / 3) : ℝ) ≤ 2 * upperConst * N * Real.sqrt D :=
+  detection_upper_rms_plain hN P hD hP

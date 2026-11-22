@@ -14,6 +14,8 @@ import QuantumQueryProblems.FourCycle.Lower.Masks
 import QuantumQueryProblems.FourCycle.Lower.MaskedFinder
 import QuantumQueryProblems.FourCycle.Lower.Main
 import QuantumQueryProblems.FourCycle.Upper.Main
+import QuantumQueryProblems.FourCycle.PlainOracle
+import QuantumQueryProblems.FourCycle.PlainEndpoints
 
 /-!
 # Four-cycle detection
@@ -51,6 +53,17 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   (`Upper.Histories`), the dual adversary solution (`Upper.Dual`), the witness sizes
   (`Upper.WitnessCosts`), the degree moment of four-cycle-free graphs (`Upper.DegreeMoment`), and
   the extraction of the algorithm (`Upper.Main`).
+
+* **The standard oracle** (`QuantumQueryProblems.FourCycle.Plain`). The endpoints above use the
+  library's oracle model, whose XOR oracle has an idle query index and a blank answer, and read
+  graphs through `Sym2 (Fin N)`, diagonal pairs included. `PlainOracle` defines the standard XOR
+  model, with basis `ι × Bool × W` and oracle `|i, b, w⟩ ↦ |i, b ⊕ a i, w⟩`, and proves that it has
+  exactly the same query counts as the library's XOR model whenever the index type is nonempty
+  (`Plain.plainQueryCounts_eq`). `PlainEndpoints` restates both bounds in the standard model with
+  the pairs of distinct vertices as indices, with the same constants: `Plain.detection_lower_plain`
+  and `Plain.unique_bipartite_detection_lower_plain` (`N^{19/18}/10⁴⁸ ≤ t` for `N ≥ 10⁴⁵`),
+  `Plain.detection_upper_plain` (`2K·2^{1/4}·N^{5/4}` for `N ≥ 2`) and
+  `Plain.detection_upper_rms_plain` (`2K·N·√D`).
 
 Both bounds read the graph through `Lower.adjRead` and decide `Lower.fourCycleAnswer`
 (`FourCycle/Basic.lean`). The tests are `FourCycle/Test/Endpoints.lean` and
