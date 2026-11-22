@@ -14,10 +14,12 @@ and each restatement is proved by the theorem it restates. A change that weakens
 changes what it says, breaks this file. The axioms of the endpoints are checked by
 `TriangleAxioms.lean`.
 
-Every bound holds for every finite workspace `W`, every algorithm `A` on it and every query count
-`t`. Two checks state Theorem 1.1 in its usual form: no algorithm, on any finite workspace, finds
-a triangle with probability at least `2/3` on every graph that has one, using fewer queries than
-the bound. The last checks instantiate the endpoints at concrete workspaces.
+Every **lower** bound holds for every finite workspace `W`, every algorithm `A` on it and every
+query count `t`. The **upper** bounds are existential in the other order: one finite workspace, one
+algorithm and one query count, chosen before the graph, work for every graph. Two checks state
+Theorem 1.1 in its usual form: no algorithm, on any finite workspace, finds a triangle with
+probability at least `2/3` on every graph that has one, using fewer queries than the bound. The last
+checks instantiate the endpoints at concrete workspaces.
 -/
 
 open QuantumQueryComplexity QuantumQueryComplexity.Plain QuantumQueryProblems.Triangle.Lower

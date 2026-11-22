@@ -291,6 +291,23 @@ private lemma sum_iAdd2 (s a b : ℕ) (y : Sym2 (Fin n) → Bool) :
   · rw [mem_powersetCard_univ] at hX
     simp [triSys, BlockSys.condOf, Blk.cond, hX]
 
+/-- A residual candidate is a pair of distinct vertices. -/
+private lemma not_isDiag_of_mem_candPairs {G : SimpleGraph (Fin n)} {X B : Finset (Fin n)}
+    {w : Fin n} {e : Sym2 (Fin n)} (he : e ∈ candPairs G X B w) : ¬ e.IsDiag := by
+  classical
+  unfold candPairs at he
+  rw [Finset.mem_filter] at he
+  exact he.2.1
+
+/-- A final block loads its pair exactly when it is off the diagonal, which every active one is. -/
+private lemma card_filter_singleton_mul_ite {e : Sym2 (Fin n)} {C : Finset (Sym2 (Fin n))}
+    (hC : ∀ e ∈ C, ¬ e.IsDiag) (c : ℝ) :
+    (#(({e} : Finset (Sym2 (Fin n))).filter fun e => ¬ e.IsDiag) : ℝ) * (if e ∈ C then c else 0)
+      = if e ∈ C then c else 0 := by
+  by_cases he : e ∈ C
+  · simp [Finset.filter_singleton, he, hC e he]
+  · simp [he]
+
 private lemma sum_fin (s a b : ℕ) (y : Sym2 (Fin n) → Bool) :
     ∑ X : Finset (Fin n), ∑ A : Finset (Fin n), ∑ w, ∑ B : Finset (Fin n), ∑ e,
         (#((triSys n s a b).load (Blk.fin X A w B e)) : ℝ) *
@@ -309,7 +326,8 @@ private lemma sum_fin (s a b : ℕ) (y : Sym2 (Fin n) → Bool) :
         have hD : crossEdges X B ∪ crossEdges {w} B ⊆ crossEdges X A ∪ crossEdges {w} B :=
           union_subset_union (crossEdges_mono hB.1) subset_rfl
         simp only [triSys, BlockSys.condOf, Blk.load, Blk.cond, Blk.inn, hX, hA, hB, true_and,
-          candPairs_fillRec y hD, card_singleton, Nat.cast_one, one_mul]
+          candPairs_fillRec y hD,
+          card_filter_singleton_mul_ite (fun _ he => not_isDiag_of_mem_candPairs he)]
         rw [sum_ite_mem, univ_inter, sum_const, nsmul_eq_mul]
         ring
       · rw [mem_powersetCard] at hB
@@ -333,8 +351,9 @@ private lemma sum_tri_le {s a b : ℕ} (h : Sizes n s a b) (y : Sym2 (Fin n) →
           sum_le_sum fun v _ => ?_
         simp only [triSys, BlockSys.condOf, Blk.load, Blk.cond]
         split_ifs
-        · have h3 : (#({s(z, u), s(z, v), s(u, v)} : Finset (Sym2 (Fin n))) : ℝ) ≤ 3 := by
-            exact_mod_cast card_le_three
+        · have h3 : (#(({s(z, u), s(z, v), s(u, v)} : Finset (Sym2 (Fin n))).filter
+              fun e => ¬ e.IsDiag) : ℝ) ≤ 3 := by
+            exact_mod_cast (card_filter_le _ _).trans card_le_three
           calc _ ≤ 3 * (3 / kS n s) :=
                 mul_le_mul_of_nonneg_right h3 (div_nonneg (by norm_num) hK.le)
             _ = 9 / kS n s := by ring

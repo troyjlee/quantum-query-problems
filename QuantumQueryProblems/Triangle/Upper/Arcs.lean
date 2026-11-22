@@ -268,7 +268,10 @@ theorem posCost_le_of_budget (S : BlockSys ι σ β) {P : Type} [Fintype P] (μ 
 paths `path x p` with weights `μ x p` of total weight one, no path repeating a block, each path of
 nonzero weight telescoping to one against every negative input, and positive conductance on every
 block it uses. If every negative input has `∑_b |load b| c_b ≤ N` and every positive input has
-`∑_b |load b| m_b² / c_b ≤ Q`, there is a dual solution of cost `√(N Q)` on all inputs. -/
+`∑_b |load b| m_b² / c_b ≤ Q`, with **`N > 0` and `Q > 0`**, there is a dual solution of cost
+`√(N Q)` on all inputs. The amplitudes are rescaled by `λ² = √(N/Q)`, which needs both bounds
+positive. (Zero budgets are not covered: when `f` takes both values, the cross sum one forces some
+block with positive conductance and positive mass, so `N` and `Q` must be positive anyway.) -/
 theorem hasDualOn_of_paths (S : BlockSys ι σ β) (f : (ι → σ) → Bool) {P : Type} [Fintype P]
     (μ : (ι → σ) → P → ℝ) (path : (ι → σ) → P → List β)
     (hcond : ∀ b r, 0 ≤ S.cond b r) (hnd : ∀ x p, (path x p).Nodup)

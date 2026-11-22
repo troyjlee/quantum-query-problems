@@ -213,7 +213,7 @@ theorem posCost_le_one {s a b : ℕ} (h : Sizes n s a b) {x : Sym2 (Fin n) → B
         · exact absurd this (lt_irrefl 0)
       have hL : (#((triSys n s a b).load (.tri p0.1 z u v)) : ℝ) ≤ 3 := by
         simp only [triSys, Blk.load]
-        exact_mod_cast Finset.card_le_three
+        exact_mod_cast (Finset.card_filter_le _ _).trans Finset.card_le_three
       rw [hc]
       simp only [tau]
       calc _ ≤ (3 : ℝ) * (1 / kS n s) := mul_le_mul hL hmle hm0 (by norm_num)
@@ -434,7 +434,8 @@ theorem posCost_le_one {s a b : ℕ} (h : Sizes n s a b) {x : Sym2 (Fin n) → B
           · exact absurd this (lt_irrefl 0)
         have hL : (#((triSys n s a b).load (.fin p0.1 (insert v (insert u p0.2.1)) w
             (insert v (insert u p0.2.2)) s(u, v))) : ℝ) ≤ 1 := by
-          simp [triSys, Blk.load]
+          simp only [triSys, Blk.load]
+          exact_mod_cast (Finset.card_filter_le _ _).trans (Finset.card_singleton _).le
         rw [hc]
         simp only [tau]
         calc _ ≤ (1 : ℝ) * (1 / (kS n s * pO n a * pI a b)) :=

@@ -1,5 +1,6 @@
 import QuantumQueryComplexity.Test.AxiomSupport
 import QuantumQueryProblems.Triangle
+import QuantumQueryProblems.Test.TriangleUpperExamples
 
 /-!
 # Axiom audit: the triangle finding lower and upper bounds
@@ -10,8 +11,9 @@ every CI run:
     lake env lean --trust=0 QuantumQueryProblems/Test/TriangleAxioms.lean
 
 Every declaration of the nineteen modules under `QuantumQueryProblems/Triangle/Lower/` and the ten
-under `QuantumQueryProblems/Triangle/Upper/` may depend only on `propext`, `Classical.choice` and
-`Quot.sound`, transitively. Any other axiom fails the
+under `QuantumQueryProblems/Triangle/Upper/`, and of the small-instance checks
+`QuantumQueryProblems/Test/TriangleUpperExamples.lean`, may depend only on `propext`,
+`Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
 contributes no declaration also fails, as does a missing pin.
 
@@ -57,7 +59,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Triangle.Upper.NegCost,
     QuantumQueryProblems.Triangle.Upper.Parameters,
     QuantumQueryProblems.Triangle.Upper.Main,
-    QuantumQueryProblems.Triangle.Upper.PlainEndpoints]
+    QuantumQueryProblems.Triangle.Upper.PlainEndpoints,
+    QuantumQueryProblems.Test.TriangleUpperExamples]
   pins [
     QuantumQueryProblems.Triangle.Lower.card_triEdges,
     QuantumQueryProblems.Triangle.Lower.card_triEdges_inter_le_one,
@@ -176,6 +179,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Triangle.Upper.choose_add2_le,
     QuantumQueryProblems.Triangle.Upper.choose_cont_le,
     QuantumQueryProblems.Triangle.Upper.subsetStage_le,
+    QuantumQueryProblems.Triangle.Upper.Blk.load_not_isDiag,
     QuantumQueryProblems.Triangle.Upper.sum_blk,
     QuantumQueryProblems.Triangle.Upper.triWit_spec,
     QuantumQueryProblems.Triangle.Upper.sum_triMu,

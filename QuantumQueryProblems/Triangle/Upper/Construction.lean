@@ -121,16 +121,17 @@ def inn : Blk n → Finset (Sym2 (Fin n))
   | iAdd2 X A w B₁ _ => crossEdges X A ∪ crossEdges {w} B₁
   | fin X A w B _ => crossEdges X A ∪ crossEdges {w} B
 
-/-- The positions a block loads. -/
+/-- The positions a block loads. Every one is a pair of distinct vertices (`load_not_isDiag`):
+the triangle and final blocks drop diagonal pairs, and `crossEdges` has none. -/
 def load : Blk n → Finset (Sym2 (Fin n))
-  | tri _ z u v => {s(z, u), s(z, v), s(u, v)}
+  | tri _ z u v => ({s(z, u), s(z, v), s(u, v)} : Finset (Sym2 (Fin n))).filter fun e => ¬ e.IsDiag
   | oSetup X A₀ => crossEdges X A₀
   | oAdd1 X _ v => crossEdges X {v}
   | oAdd2 X _ v => crossEdges X {v}
   | iSetup _ _ w B₀ => crossEdges {w} B₀
   | iAdd1 _ _ w _ u => crossEdges {w} {u}
   | iAdd2 _ _ w _ v => crossEdges {w} {v}
-  | fin _ _ _ _ e => {e}
+  | fin _ _ _ _ e => ({e} : Finset (Sym2 (Fin n))).filter fun e => ¬ e.IsDiag
 
 /-- **The conductances**, read from the record `r` on the incoming set. Blocks whose public data
 has the wrong sizes get `0`; the final block is active exactly on the residual candidates read off
@@ -155,6 +156,14 @@ noncomputable def cond (s a b : ℕ) : Blk n → (Sym2 (Fin n) → Option Bool) 
   | fin X A w B e, r =>
       if #X = s ∧ #A = a ∧ B ⊆ A ∧ #B = b ∧ e ∈ candPairs (graphOf (fillRec r)) X B w then
         16 / (kS n s * pO n a * pI a b) else 0
+
+/-- **No block loads a diagonal pair**: every physical query of the certificate is a pair of
+distinct vertices, so the certificate does not depend on the diagonal bits of the input. -/
+theorem load_not_isDiag (blk : Blk n) {e : Sym2 (Fin n)} (he : e ∈ blk.load) : ¬ e.IsDiag := by
+  cases blk with
+  | tri _ _ _ _ => exact (Finset.mem_filter.mp he).2
+  | fin _ _ _ _ _ => exact (Finset.mem_filter.mp he).2
+  | _ => exact not_isDiag_of_mem_crossEdges he
 
 end Blk
 
@@ -365,10 +374,14 @@ theorem triPath_telescope {s a b : ℕ} {x y : Sym2 (Fin n) → Bool}
   have h0 : agree (∅ : Finset (Sym2 (Fin n))) x y = 1 := by simp [agree]
   rcases ω with ⟨z, u, v⟩ | ⟨u, v, w⟩
   · obtain ⟨-, htri⟩ := hok
+    have hzu : z ≠ u := htri.1.ne
+    have huv : u ≠ v := htri.2.1.ne
+    have hzv : z ≠ v := htri.2.2.ne
     have h1 : agree ((triSys n s a b).out (.tri X z u v)) x y = 0 :=
-      agree_eq_zero_of_isTri htri hy (by simp [BlockSys.out, triSys, Blk.inn, Blk.load])
-        (by simp [BlockSys.out, triSys, Blk.inn, Blk.load])
-        (by simp [BlockSys.out, triSys, Blk.inn, Blk.load])
+      agree_eq_zero_of_isTri htri hy
+        (by simp [BlockSys.out, triSys, Blk.inn, Blk.load, Sym2.mk_isDiag_iff, hzu])
+        (by simp [BlockSys.out, triSys, Blk.inn, Blk.load, Sym2.mk_isDiag_iff, huv])
+        (by simp [BlockSys.out, triSys, Blk.inn, Blk.load, Sym2.mk_isDiag_iff, hzv])
     simp only [triPath, hω, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
       BlockSys.out, triSys, Blk.inn, Blk.load] at h1 ⊢
     linarith
@@ -380,7 +393,8 @@ theorem triPath_telescope {s a b : ℕ} {x y : Sym2 (Fin n) → Bool}
       fun e he => mem_union_left _ (mem_union_right _ he)
     have h7 : agree ((triSys n s a b).out
         (.fin X (insert v (insert u A₀)) w (insert v (insert u B₀)) s(u, v))) x y = 0 := by
-      refine agree_eq_zero_of_isTri htri hy (mem_union_right _ (mem_singleton_self _)) ?_ ?_
+      refine agree_eq_zero_of_isTri htri hy (mem_union_right _ (mem_filter.mpr
+        ⟨mem_singleton_self _, by simpa [Sym2.mk_isDiag_iff] using htri.1.ne⟩)) ?_ ?_
       · rw [show s(v, w) = s(w, v) from Sym2.eq_swap]
         exact hB _ (mk_mem_crossEdges (mem_singleton_self w) (mem_insert_self v _) hvw.symm)
       · rw [show s(u, w) = s(w, u) from Sym2.eq_swap]
