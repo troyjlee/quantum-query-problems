@@ -47,7 +47,7 @@ and the completion state of `{0 ↦ 1}` is computed coordinate by coordinate.
   order when two are, the empty list otherwise).
 * The value oracle (upper bound, milestone UB7): the port decoding `valuePort` from the three
   colored values, on `cycleInput` at the entrance, an inner vertex and a label that is not a vertex,
-  and on answers no graph produces (the label itself, a repeated label, unsorted labels).
+  and on two explicit rows testing the exclusion of the label itself, deduplication and sorting.
 -/
 
 open QuantumQueryComplexity QuantumQueryProblems.WeldedTrees QuantumOracle
@@ -955,7 +955,8 @@ end Pathfinding
 /-! ### The value oracle
 
 The port decoding `valuePort` of the value-oracle simulation (milestone UB7): port `j` of `v` is
-the `j`-th of the three values other than `v`, in increasing order. -/
+the `j`-th (from `0`) of the distinct values other than `v`, in increasing order, and `none` past
+the last. -/
 
 section ValueOracle
 
@@ -982,9 +983,9 @@ example : (fun j => valuePort 0 j (nbLabel cycleInput 0)) = ![some 1, some 2, no
   refine ⟨?_, ?_, ?_⟩ <;> funext j <;> fin_cases j <;>
     simp [valuePort, h0, h3, h16, Finset.sort_insert, Finset.sort_singleton]
 
-/-- On answers no graph produces, at the label `5` of height `2`: the value `5` itself is no
-neighbor and a repeated value counts once (`![5, 9, 9]`: one port), and the ports are sorted
-whatever the order of the colors (`![12, 3, 7]`: `3`, `7`, `12`). -/
+/-- Two explicit rows at the label `5` of height `2`. The value `5` itself is no neighbor and a
+repeated value counts once (`![5, 9, 9]`, which no valid graph produces: one port), and the ports
+are sorted whatever the order of the colors (`![12, 3, 7]`: `3`, `7`, `12`). -/
 example : (fun j => valuePort 5 j (![5, 9, 9] : Color → Label 2)) = ![some 9, none, none] ∧
     (fun j => valuePort 5 j (![12, 3, 7] : Color → Label 2)) = ![some 3, some 7, some 12] := by
   obtain ⟨-, -, -, h1, h2⟩ := value_erases

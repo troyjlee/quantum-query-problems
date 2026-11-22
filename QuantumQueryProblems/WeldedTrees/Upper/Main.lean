@@ -145,8 +145,9 @@ theorem path_finding_word (n : ℕ) :
   exact ⟨W', inferInstance, inferInstance, B, fun F e hF => (hA F e hF).trans_eq (hB _ F _).symm⟩
 
 /-- **Decoding a port from the three colored values** at `v` (milestone UB7): port `j` is the
-`j`-th of the labels `ls α` other than `v`, in increasing order, and `none` if there are at most `j`
-of them. The label-valued analogue of `adjPort`, which decodes the same port from word answers. -/
+`j`-th (from `0`) of the distinct labels `ls α` other than `v`, in increasing order, and `none` if
+there are at most `j` of them. The label-valued analogue of `adjPort`, which decodes the same port
+from word answers. -/
 def valuePort (v : Label n) (j : Fin 3) (ls : Color → Label n) : Option (Label n) :=
   (((Finset.univ.image ls).erase v).sort (· ≤ ·))[j.val]?
 
@@ -159,7 +160,7 @@ theorem valuePort_uncurry (F : Label n → Color → Label n) (p : Label n × Fi
 /-- **One adjacency-list query costs six value queries** (milestone UB7; the library's
 `exists_readsSim` with the three non-adaptive reads `(v, α)`, `α ∈ Color`, decoded by
 `valuePort`). Every algorithm `A` making queries to the adjacency list `adjOf F` has a simulation
-`B` on a larger finite workspace, independent of `F`, such that for every `q`, every neighbor
+`B` on a finite workspace `W'`, independent of `F`, such that for every `q`, every neighbor
 function `F` and every relation `G` on outputs, `B` after `6q` value queries to the label table
 `Function.uncurry F` succeeds with the probability that `A` after `q` adjacency queries succeeds. -/
 theorem adjacency_value_simulation {O W : Type} [Fintype W] [DecidableEq W]
