@@ -1,6 +1,7 @@
 import QuantumQueryProblems.WeldedTrees.Lower.OracleModels
 import QuantumQueryProblems.WeldedTrees.Upper.Basic
 import QuantumQueryProblems.WeldedTrees.Upper.Exit
+import QuantumQueryProblems.WeldedTrees.Upper.Collision
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -35,8 +36,9 @@ tightness statements pair the pathfinding upper bound with the worst-case lower 
 shortest walk is a walk, both bounds apply to finding any walk and to finding a shortest one.
 
 This file freezes the statements. `exit_finding` is proved (milestone UB5, from the option-valued
-law `exists_exitTrial` of `Upper/Exit.lean`, padded to the headline count). The three statements
-`path_finding`, `exit_finding_value` and `path_finding_value` are deferred to milestones UB6–UB7
+law `exists_exitTrial` of `Upper/Exit.lean`, padded to the headline count), and so is
+`path_finding` (milestone UB6, from `exists_pathAlg` of `Upper/Collision.lean`, padded likewise).
+The two statements `exit_finding_value` and `path_finding_value` are deferred to milestone UB7
 (`sorry`); the word-XOR versions follow from the adjacency-list ones by `adjacency_simulation`, and
 the tightness statements from the upper bounds and the proved worst-case lower bounds.
 
@@ -99,7 +101,20 @@ theorem path_finding (n : ℕ) :
       ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
         2 / 3 ≤ goodProb A.readout (fun p => IsShortestWalk F 0 p e)
           (A.state (adjOf F) ⌊(10 : ℝ) ^ 4 * (n + 1) * (2 : ℝ) ^ ((n : ℝ) / 3)⌋₊) := by
-  sorry
+  -- `exists_pathAlg` (`pathBudget n` queries), padded with idle queries to the headline count
+  -- (`pathBudget_le_floor`); padding keeps the readout, so the success event is unchanged.
+  obtain ⟨W, _, _, A, hA⟩ := exists_pathAlg n
+  let Q := ⌊(10 : ℝ) ^ 4 * (n + 1) * (2 : ℝ) ^ ((n : ℝ) / 3)⌋₊
+  let k := Q - pathBudget n
+  have hlen : pathBudget n + k = Q := Nat.add_sub_of_le (pathBudget_le_floor n)
+  refine ⟨_, inferInstance, inferInstance, padAlg A (pathBudget n) k, ?_⟩
+  intro F e hF
+  change 2 / 3 ≤ goodProb _ _ ((padAlg A (pathBudget n) k).state (adjOf F) Q)
+  rw [← hlen, padAlg_state]
+  let test := fun h => decide (IsShortestWalk F 0 (A.readout h) e)
+  change 2 / 3 ≤ qProb (dropCtrl test) (embedCtrl false (A.state (adjOf F) (pathBudget n))) true
+  rw [qProb_embedCtrl]
+  exact hA F e hF
 
 /-! ### The word-XOR oracle and the value oracle -/
 

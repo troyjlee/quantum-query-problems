@@ -130,7 +130,8 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   `10⁴ (n + 1)` and shortest-path finding with `⌊10⁴ (n + 1) 2^{n/3}⌋` adjacency-list queries on
   every valid instance, their word-XOR and value-oracle versions, and the tightness against the
   lower bounds. Statements of milestone UB0; the four core statements are proved in UB5–UB7
-  (`exit_finding` in UB5, and with it `exit_finding_word`).
+  (`exit_finding` in UB5, and with it `exit_finding_word`; `path_finding` in UB6, and with it
+  `path_finding_word`, `pathfinding_tight_adjacency` and `pathfinding_tight_word`).
   Valid instances as layered graphs (`Upper/Layers`, milestone UB3): at positive height no parallel
   edges, the degrees and layer sizes, and the exit test; at every height the column sizes and the
   distance `2n + 1`; nonbacktracking walks to the leaves,
@@ -146,9 +147,9 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   (`Upper/Exit`): the transducer algorithm [BJY23, Theorem 5.5] with a clock of `320 (n + 1)`
   values, a verification of the exit test and two trials give the exit with probability at least
   `207/256` and never a wrong label, with `7680 (n + 1) + 6` queries.
-  Pathfinding (`Upper/Collision`, milestone UB6, statements for review): after the exit, `2^a`
-  left walks (`a = ⌈n/3⌉`), two searches of the right leaves for one joined to a stored leaf
-  (amplitude amplification through a derived oracle of depth `3 (n + 1)`, at least `2^a` marked
-  strings by Hall's condition), and the splice of the two walks; a shortest walk with probability
-  at least `(207/256)(8/9) ≥ 2/3` and `pathBudget n ≤ 10⁴ (n + 1) 2^{n/3}` queries.
+  Pathfinding (`Upper/Collision`, milestone UB6): after the exit, `2^a` left walks
+  (`a = ⌈n/3⌉`), two searches of the right leaves for one joined to a stored leaf (amplitude
+  amplification through a derived oracle of depth `3 (n + 1)`, at least `2^a` marked strings by
+  Hall's condition), and the splice of the two walks; a shortest walk with probability at least
+  `(207/256)(8/9) ≥ 2/3` and `pathBudget n ≤ 10⁴ (n + 1) 2^{n/3}` queries.
 -/
