@@ -53,143 +53,10 @@ structure Density where
 variable {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
   (q : Density)
 
-/-! ## Helpers: events, products and the coordinates of a candidate -/
+/-! ## Helpers: densities and the coordinates of a candidate
 
-section Helpers
-
-variable {Ω ι J : Type} [Fintype Ω] [DecidableEq Ω] [Fintype ι] [DecidableEq ι]
-
-private lemma probOf_congr (ρ : FinDist Ω) {s t : Ω → Prop} [DecidablePred s] [DecidablePred t]
-    (h : ∀ ω, s ω ↔ t ω) : ρ.probOf s = ρ.probOf t := by
-  unfold FinDist.probOf
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  by_cases hs : s ω
-  · rw [ite_eq_left hs, ite_eq_left ((h ω).mp hs)]
-  · rw [ite_eq_right hs, ite_eq_right (mt (h ω).mpr hs)]
-
-private lemma probOf_pos_of_mem (ρ : FinDist Ω) {s : Ω → Prop} [DecidablePred s] {ω : Ω}
-    (hs : s ω) (hω : 0 < ρ.mass ω) : 0 < ρ.probOf s := by
-  refine Finset.sum_pos' (fun ω' _ => ?_) ⟨ω, Finset.mem_univ _, by rwa [ite_eq_left hs]⟩
-  split_ifs
-  exacts [ρ.mass_nonneg ω', le_rfl]
-
-private lemma probOf_not (ρ : FinDist Ω) (s : Ω → Prop) [DecidablePred s] :
-    ρ.probOf (fun ω => ¬ s ω) = 1 - ρ.probOf s := by
-  rw [eq_sub_iff_add_eq, ← ρ.sum_mass]
-  unfold FinDist.probOf
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  by_cases hs : s ω <;> simp [hs]
-
-/-- Monotonicity of probabilities, on the support. -/
-private lemma probOf_le_of_imp (ρ : FinDist Ω) {s t : Ω → Prop} [DecidablePred s]
-    [DecidablePred t] (h : ∀ ω, 0 < ρ.mass ω → s ω → t ω) : ρ.probOf s ≤ ρ.probOf t := by
-  unfold FinDist.probOf
-  refine Finset.sum_le_sum fun ω _ => ?_
-  by_cases hs : s ω
-  · rcases (ρ.mass_nonneg ω).eq_or_lt with h0 | h0
-    · rw [ite_eq_left hs, ← h0]
-      split_ifs <;> exact le_rfl
-    · rw [ite_eq_left hs, ite_eq_left (h ω h0 hs)]
-  · rw [ite_eq_right hs]
-    split_ifs
-    exacts [ρ.mass_nonneg ω, le_rfl]
-
-/-- The union bound. -/
-private lemma probOf_le_sum (ρ : FinDist Ω) (N : Finset J) (E : J → Ω → Prop)
-    [∀ j, DecidablePred (E j)] {s : Ω → Prop} [DecidablePred s]
-    (hs : ∀ ω, s ω → ∃ j ∈ N, E j ω) : ρ.probOf s ≤ ∑ j ∈ N, ρ.probOf (E j) := by
-  unfold FinDist.probOf
-  rw [Finset.sum_comm]
-  refine Finset.sum_le_sum fun ω _ => ?_
-  have hnn : ∀ j ∈ N, 0 ≤ if E j ω then ρ.mass ω else 0 := fun j _ => by
-    split_ifs
-    exacts [ρ.mass_nonneg ω, le_rfl]
-  split_ifs with h
-  · obtain ⟨j, hj, hE⟩ := hs ω h
-    calc ρ.mass ω = if E j ω then ρ.mass ω else 0 := (ite_eq_left hE).symm
-      _ ≤ _ := Finset.single_le_sum hnn hj
-  · exact Finset.sum_nonneg hnn
-
-/-- **Independence** under the product measure: an event depending only on the coordinates in
-`S` and an event depending only on the coordinates outside `S` are independent.  The proof
-reindexes pairs of strings by swapping their coordinates outside `S`. -/
-private lemma sum_bernMass_and (p : ℝ) (S : Finset ι) (a b : (ι → Bool) → Prop)
-    [DecidablePred a] [DecidablePred b]
-    (ha : ∀ x y, (∀ i ∈ S, x i = y i) → (a x ↔ a y))
-    (hb : ∀ x y, (∀ i ∉ S, x i = y i) → (b x ↔ b y)) :
-    (∑ x, if a x ∧ b x then bernMass p x else 0)
-      = (∑ x, if a x then bernMass p x else 0) * ∑ x, if b x then bernMass p x else 0 := by
-  let σ : (ι → Bool) × (ι → Bool) → (ι → Bool) × (ι → Bool) := fun z =>
-    (fun i => if i ∈ S then z.1 i else z.2 i, fun i => if i ∈ S then z.2 i else z.1 i)
-  have hσ : Function.Involutive σ := fun z => by
-    refine Prod.ext (funext fun i => ?_) (funext fun i => ?_) <;>
-      by_cases hi : i ∈ S <;> simp [σ, hi]
-  have hm : ∀ z, bernMass p (σ z).1 * bernMass p (σ z).2 = bernMass p z.1 * bernMass p z.2 := by
-    intro z
-    simp only [bernMass, ← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl fun i _ => ?_
-    by_cases hi : i ∈ S
-    · simp [σ, hi]
-    · simp [σ, hi, mul_comm]
-  have key : ∀ z, ((if a (σ z).1 then bernMass p (σ z).1 else 0) *
-      if b (σ z).2 then bernMass p (σ z).2 else 0)
-      = (if a z.1 ∧ b z.1 then bernMass p z.1 else 0) * bernMass p z.2 := by
-    intro z
-    have h1 : a (σ z).1 ↔ a z.1 := ha _ _ fun i hi => by simp [σ, hi]
-    have h2 : b (σ z).2 ↔ b z.1 := hb _ _ fun i hi => by simp [σ, hi]
-    by_cases ha' : a z.1 <;> by_cases hb' : b z.1 <;> simp [h1, h2, ha', hb', hm z]
-  calc (∑ x, if a x ∧ b x then bernMass p x else 0)
-      = ∑ x, ∑ y, (if a x ∧ b x then bernMass p x else 0) * bernMass p y := by
-        simp [← Finset.mul_sum, sum_bernMass]
-    _ = ∑ z : (ι → Bool) × (ι → Bool),
-          (if a z.1 ∧ b z.1 then bernMass p z.1 else 0) * bernMass p z.2 :=
-        (Fintype.sum_prod_type' (fun x y =>
-          (if a x ∧ b x then bernMass p x else 0) * bernMass p y)).symm
-    _ = ∑ z : (ι → Bool) × (ι → Bool), ((if a (σ z).1 then bernMass p (σ z).1 else 0) *
-          if b (σ z).2 then bernMass p (σ z).2 else 0) :=
-        Finset.sum_congr rfl fun z _ => (key z).symm
-    _ = ∑ z : (ι → Bool) × (ι → Bool), ((if a z.1 then bernMass p z.1 else 0) *
-          if b z.2 then bernMass p z.2 else 0) :=
-        Equiv.sum_comp hσ.toPerm (fun z => (if a z.1 then bernMass p z.1 else 0) *
-          if b z.2 then bernMass p z.2 else 0)
-    _ = _ := by
-        rw [Finset.sum_mul_sum, ← Fintype.sum_prod_type' (fun x y =>
-          (if a x then bernMass p x else 0) * if b y then bernMass p y else 0)]
-
-/-- Under the product measure, all coordinates of `S` are present with probability `p^|S|`. -/
-private lemma sum_bernMass_allTrue (p : ℝ) (S : Finset ι) (s : (ι → Bool) → Prop)
-    [DecidablePred s] (hs : ∀ x, s x ↔ ∀ i ∈ S, x i = true) :
-    (∑ x, if s x then bernMass p x else 0) = p ^ S.card := by
-  have h : ∀ x : ι → Bool, (if s x then bernMass p x else 0)
-      = ∏ i, if i ∈ S then (if x i then p else 0) else (if x i then p else 1 - p) := by
-    intro x
-    by_cases hx : s x
-    · rw [ite_eq_left hx, bernMass]
-      refine Finset.prod_congr rfl fun i _ => ?_
-      by_cases hi : i ∈ S
-      · simp [hi, (hs x).mp hx i hi]
-      · simp [hi]
-    · rw [ite_eq_right hx]
-      obtain ⟨i, hi, hxi⟩ : ∃ i ∈ S, x i = false := by
-        by_contra! hcon
-        exact hx ((hs x).mpr fun i hi => by simpa using hcon i hi)
-      exact (Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi, hxi])).symm
-  have h2 : ∀ i, (∑ b : Bool, if i ∈ S then (if b then p else 0) else (if b then p else 1 - p))
-      = if i ∈ S then p else 1 := by
-    intro i
-    by_cases hi : i ∈ S <;> simp [hi]
-  rw [Finset.sum_congr rfl fun x _ => h x, ← Fintype.prod_sum
-    (fun i (b : Bool) => if i ∈ S then (if b then p else 0) else (if b then p else 1 - p)),
-    Finset.prod_congr rfl fun i _ => h2 i, Finset.prod_ite_mem, Finset.univ_inter,
-    Finset.prod_const]
-
-private lemma condBern_mass_of_avoids (μ : CondBern ι) {x : ι → Bool}
-    (h : Avoids μ.forbidden x) : μ.dist.mass x = bernMass μ.p x / μ.normConst := by
-  change μ.rawMass x = _
-  rw [CondBern.rawMass, ite_eq_left h]
-
-end Helpers
+The generic facts about events and the product measure come from the library
+(`FinDist.probOf_congr`, …, `sum_bernMass_and_eq_mul`, `CondBern.mass_of_avoids`). -/
 
 private lemma density_one_sub_pos : 0 < 1 - q.p := by linarith [q.le_half]
 
@@ -282,12 +149,12 @@ private lemma probOf_prior_and (T : Tri G) (a b : (Coord G → Bool) → Prop)
     (ha : ∀ x y, (∀ i ∈ triEdges G T, x i = y i) → (a x ↔ a y))
     (hb : ∀ x y, (∀ i ∉ triEdges G T, x i = y i) → (b x ↔ b y)) :
     (prior G q).probOf (fun x => a x ∧ b x) = (prior G q).probOf a * (prior G q).probOf b :=
-  sum_bernMass_and q.p (triEdges G T) a b ha hb
+  sum_bernMass_and_eq_mul q.p (triEdges G T) a b ha hb
 
 private lemma probOf_prior_allTrue (S : Finset (Coord G)) (s : (Coord G → Bool) → Prop)
     [DecidablePred s] (hs : ∀ x, s x ↔ ∀ i ∈ S, x i = true) :
     (prior G q).probOf s = q.p ^ S.card :=
-  sum_bernMass_allTrue q.p S s hs
+  sum_bernMass_eq_pow_card q.p S s hs
 
 private lemma probOf_present (T : Tri G) : (prior G q).probOf (Present G T) = q.p ^ 3 := by
   rw [probOf_prior_allTrue G q (triEdges G T) (Present G T) fun _ => Iff.rfl, card_triEdges]
@@ -373,7 +240,7 @@ theorem uniqueTri_iff (T : Tri G) (y : Coord G → Bool) :
     rwa [setT_self_of_present G hP] at hOK
 
 theorem probOf_uniqueTri_pos (T : Tri G) : 0 < (prior G q).probOf (UniqueTri G T) :=
-  probOf_pos_of_mem _ (uniqueTri_indicator G T) (prior_mass_pos G q _)
+  FinDist.probOf_pos_of_mem _ (uniqueTri_indicator G T) (prior_mass_pos G q _)
 
 /-- **The planted distribution** `μ_T`, as `ν` conditioned on `T` being the unique candidate
 present. -/
@@ -404,12 +271,12 @@ noncomputable def rT (T : Tri G) : ℝ := Z G q / ((1 - q.p) ^ 3 * ZT G q T)
 
 theorem Z_eq : Z G q = (prior G q).probOf (fun x => ∀ T, ¬ Present G T x) := by
   rw [Z, CondBern.normConst_eq_probOf]
-  exact probOf_congr _ (avoids_negCB_iff G q)
+  exact FinDist.probOf_congr _ (avoids_negCB_iff G q)
 
 theorem Z_pos : 0 < Z G q := (negCB G q).normConst_pos
 
 theorem ZT_pos (T : Tri G) : 0 < ZT G q T :=
-  probOf_pos_of_mem _ ((uniqueTri_iff G T _).mp (uniqueTri_indicator G T)).2
+  FinDist.probOf_pos_of_mem _ ((uniqueTri_iff G T _).mp (uniqueTri_indicator G T)).2
     (prior_mass_pos G q _)
 
 theorem rT_pos (T : Tri G) : 0 < rT G q T :=
@@ -418,7 +285,7 @@ theorem rT_pos (T : Tri G) : 0 < rT G q T :=
 /-- `ν(T is the unique candidate) = p³ Z_T`. -/
 theorem probOf_uniqueTri_eq (T : Tri G) :
     (prior G q).probOf (UniqueTri G T) = q.p ^ 3 * ZT G q T := by
-  rw [probOf_congr _ (uniqueTri_iff G T), ZT, ← probOf_present G q T]
+  rw [FinDist.probOf_congr _ (uniqueTri_iff G T), ZT, ← probOf_present G q T]
   exact probOf_prior_and G q T _ _ (fun _ _ h => present_congr G T h)
     (fun _ _ h => plantOK_congr G T h)
 
@@ -502,7 +369,7 @@ theorem one_sub_le_probOf_plantOK (T : Tri G) :
       ≤ 3 * G.maxDegree * q.p ^ 2 := by
     calc _ ≤ ∑ T' ∈ N, (prior G q).probOf
             (fun x => ∀ i ∈ triEdges G T' \ triEdges G T, x i = true) :=
-          probOf_le_sum (prior G q) N
+          FinDist.probOf_le_sum (prior G q) N
             (fun T' x => ∀ i ∈ triEdges G T' \ triEdges G T, x i = true)
             (s := fun x => ∃ T' ∈ N, ∀ i ∈ triEdges G T' \ triEdges G T, x i = true)
             fun _ hx => hx
@@ -513,8 +380,8 @@ theorem one_sub_le_probOf_plantOK (T : Tri G) :
       ≤ (prior G q).probOf
       (fun x => ∃ T' ∈ N, ∀ i ∈ triEdges G T' \ triEdges G T, x i = true) :=
     (negCB G q).probOf_le_prior _ hup
-  have hnot := probOf_le_of_imp (negDist G q) ha
-  rw [probOf_not] at hnot
+  have hnot := FinDist.probOf_le_of_imp (negDist G q) ha
+  rw [FinDist.probOf_not] at hnot
   linarith
 
 /-- **(5.6)**: `μ₋(G_T) = (1 − p³) Z_T / Z`, since on `G_T` exactly the seven proper subsets of
@@ -529,7 +396,7 @@ theorem probOf_plantOK_eq (T : Tri G) :
   -- On `G_T`, a string is triangle-free iff `T` is absent.
   have h2 : (prior G q).probOf (fun x => Avoids (negCB G q).forbidden x ∧ PlantOK G T x)
       = (prior G q).probOf (fun x => ¬ Present G T x ∧ PlantOK G T x) := by
-    refine probOf_congr _ fun x => ?_
+    refine FinDist.probOf_congr _ fun x => ?_
     rw [avoids_negCB_iff]
     constructor
     · exact fun h => ⟨h.1 T, h.2⟩
@@ -538,7 +405,7 @@ theorem probOf_plantOK_eq (T : Tri G) :
       have := (hok T').mp (present_mono G (fun i hi => setT_self_of_true G T hi) hT')
       exact this ▸ hT'
   rw [h1, h2, probOf_prior_and G q T _ _ (fun _ _ h => not_congr (present_congr G T h))
-    (fun _ _ h => plantOK_congr G T h), probOf_not, probOf_present, ZT]
+    (fun _ _ h => plantOK_congr G T h), FinDist.probOf_not, probOf_present, ZT]
 
 /-- **(5.6)**: `r_T = (1 − p³) / ((1 − p)³ μ₋(G_T))`. -/
 theorem rT_eq (T : Tri G) :
@@ -583,7 +450,7 @@ theorem posDist_mass_eq (T : Tri G) {y : Coord G → Bool} (hy : UniqueTri G T y
   have hpos := mass_pos_negDist_setT G q T hy (triEdges_nonempty G T).empty_ssubset
   have hav : Avoids (negCB G q).forbidden (setT G T ∅ y) := ((negCB G q).mass_pos_iff _).mp hpos
   have hm : (negDist G q).mass (setT G T ∅ y) = bernMass q.p (setT G T ∅ y) / Z G q :=
-    condBern_mass_of_avoids (negCB G q) hav
+    CondBern.mass_of_avoids (negCB G q) hav
   have hprod : (∏ i ∈ triEdges G T, if i ∈ (∅ : Finset (Coord G)) then q.p else 1 - q.p)
       = (1 - q.p) ^ 3 := by
     simp [card_triEdges]
