@@ -105,7 +105,7 @@ theorem exists_queryCount_family {N : ℕ} {X : Type} [Fintype X] (g : X → Sim
     nlinarith
 
 /-- `#(nbrs G v)` is the degree; restated for the classical instance used in the statements. -/
-private lemma sum_card_nbrs_sq {N : ℕ} (G : SimpleGraph (Fin N)) :
+lemma sum_card_nbrs_sq {N : ℕ} (G : SimpleGraph (Fin N)) :
     ∑ v, (#(nbrs G v) : ℝ) ^ 2 = ∑ v, ((by classical exact G.degree v : ℕ) : ℝ) ^ 2 := by
   classical
   refine sum_congr rfl fun v _ => ?_

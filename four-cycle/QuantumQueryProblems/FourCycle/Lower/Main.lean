@@ -70,7 +70,7 @@ open QuantumQueryComplexity Finset
 /-- **Restricting a decider**: if every input `y` of `g`, read through `φ` with known zeros, is
 an input `x` of `f` with the same answer, then `A.restrictIdx φ` decides `g` with the error and
 query count of `A`. -/
-private lemma xorComputes_restrictIdx {ι κ O X Y W : Type} [Fintype ι] [DecidableEq ι]
+lemma xorComputes_restrictIdx {ι κ O X Y W : Type} [Fintype ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ] [Fintype W] [DecidableEq W] [DecidableEq O] [Fintype X]
     [Fintype Y] (A : QAlg ι Bool O W) (φ : ι → Option κ) (t : ℕ) {read : X → ι → Bool}
     {f : X → O} {read' : Y → κ → Bool} {g : Y → O} {ε : ℝ}

@@ -355,7 +355,7 @@ example {ι O X : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] [DecidableEq
     PlainQueryCounts read f ε = XorQueryCounts read f ε :=
   plainQueryCounts_eq read f ε
 
-/-- **Theorem 1 in the standard model.** -/
+/-- **[4C] Theorem 1 in the standard model.** -/
 example {N : ℕ} (hN : 10 ^ 45 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
     (A : PAlg (OffDiag N) Bool W) (t : ℕ)
     (hA : PlainComputesWithErrorOn A t offRead
@@ -363,7 +363,7 @@ example {N : ℕ} (hN : 10 ^ 45 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
     (N : ℝ) ^ ((19 : ℝ) / 18) / 10 ^ 48 ≤ t :=
   detection_lower_plain hN A t hA
 
-/-- **Theorem 1 in the standard model**, public bipartition and at most one four-cycle. -/
+/-- **[4C] Theorem 1 in the standard model**, public bipartition and at most one four-cycle. -/
 example {N : ℕ} (hN : 10 ^ 45 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
     (A : PAlg (Fin (N / 2) × Fin (N - N / 2)) Bool W) (t : ℕ)
     (hA : PlainComputesWithErrorOn A t (fun x : PromisedBip (N / 2) (N - N / 2) => x.1)
@@ -371,7 +371,7 @@ example {N : ℕ} (hN : 10 ^ 45 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
     (N : ℝ) ^ ((19 : ℝ) / 18) / 10 ^ 48 ≤ t :=
   unique_bipartite_detection_lower_plain hN A t hA
 
-/-- **Theorem 1 in the standard model**, as a nonexistence statement. -/
+/-- **[4C] Theorem 1 in the standard model**, as a nonexistence statement. -/
 example {N : ℕ} (hN : 10 ^ 45 ≤ N) :
     ¬ ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : PAlg (OffDiag N) Bool W) (t : ℕ),
       (t : ℝ) < (N : ℝ) ^ ((19 : ℝ) / 18) / 10 ^ 48 ∧
@@ -380,7 +380,7 @@ example {N : ℕ} (hN : 10 ^ 45 ≤ N) :
   rintro ⟨W, _, _, A, t, ht, hA⟩
   exact (detection_lower_plain hN A t hA).not_gt ht
 
-/-- **Theorem 2 in the standard model, the algorithm**: for `N ≥ 2`, a workspace, an algorithm
+/-- **[4CU] Theorem 1 in the standard model, the algorithm**: for `N ≥ 2`, a workspace, an algorithm
 and a query count. -/
 example {N : ℕ} (hN : 2 ≤ N) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : PAlg (OffDiag N) Bool W) (q : ℕ),
@@ -390,14 +390,14 @@ example {N : ℕ} (hN : 2 ≤ N) :
   obtain ⟨q, ⟨W, hW, hW', A, hA⟩, hq⟩ := exists_plain_upper hN
   exact ⟨W, hW, hW', A, q, hq, hA⟩
 
-/-- **Theorem 2 in the standard model.** -/
+/-- **[4CU] Theorem 1 in the standard model.** -/
 example {N : ℕ} (hN : 2 ≤ N) :
     (plainQQueryOn (fun G : SimpleGraph (Fin N) => offRead G) (fun G => fourCycleAnswer G)
       (1 / 3) : ℝ) ≤ 2 * upperConst * 2 ^ ((1 : ℝ) / 4) * (N : ℝ) ^ ((5 : ℝ) / 4) :=
   detection_upper_plain hN
 
 open Classical in
-/-- **Theorem 2 under a degree promise, in the standard model.** -/
+/-- **[4CU] Theorem 1 under a degree promise, in the standard model.** -/
 example {N : ℕ} (hN : 2 ≤ N) (P : SimpleGraph (Fin N) → Prop) [DecidablePred P] {D : ℝ}
     (hD : 1 ≤ D) (hP : ∀ G, P G → ¬ HasFourCycle G → ∑ v, (G.degree v : ℝ) ^ 2 ≤ N * D ^ 2) :
     (plainQQueryOn (fun x : {G // P G} => offRead x.val) (fun x => fourCycleAnswer x.val)
