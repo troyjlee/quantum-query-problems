@@ -426,9 +426,9 @@ private theorem eq_or_eq_of_card_two {s : Finset Color} {a b : Color} (hab : a �
   rwa [← he, Finset.mem_insert, Finset.mem_singleton] at hd
 
 /-- Two colors from column `c` to the same label of column `c + 1` are equal (positive height;
-proof adapted from the UB3 statement review). Below the weld a vertex has one parent and above it
-one child edge toward the exit; at the weld a double edge would be a whole weld component, while
-column `n` has `2^n ≥ 2` labels. -/
+proof adapted from the UB3 statement review). Below the weld a vertex has one parent edge, and
+above it one parent edge toward the exit (in the tree rooted at the exit); at the weld a double
+edge would be a whole weld component, while column `n` has `2^n ≥ 2` labels. -/
 private theorem forward_unique (hn : 1 ≤ n) (hinv : ∀ l α, F (F l α) α = l)
     (hcol : IsColumnFn n F entr ext col) {c : ℕ} {u v : Label n} {a b : Color}
     (hu : col u = some c) (hv : col v = some (c + 1)) (ha : F u a = v) (hb : F u b = v) :
