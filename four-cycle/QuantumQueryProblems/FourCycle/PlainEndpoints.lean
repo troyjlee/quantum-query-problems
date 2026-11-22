@@ -1,4 +1,5 @@
-import QuantumQueryProblems.FourCycle.PlainOracle
+import QuantumQueryComplexity.Quantum.PlainSimulation
+import QuantumQueryProblems.FourCycle.Basic
 import QuantumQueryProblems.FourCycle.Lower.Main
 import QuantumQueryProblems.FourCycle.Upper.Main
 
@@ -13,9 +14,10 @@ set_option linter.unusedFintypeInType false
 The endpoints of `Lower.Main` and `Upper.Main` are stated in the library's oracle model: an
 `N`-vertex graph is read through the index type `Sym2 (Fin N)`, which contains the diagonal pairs
 (they read `0`), and the XOR oracle has an idle query index and a blank answer
-(`QuantumQueryComplexity.XorOracle`). This file restates both bounds in the standard model of
-`PlainOracle`: the query register ranges over the **pairs of distinct vertices** (`OffDiag N`),
-the answer register is a bit, and a query maps `|e, b, w⟩` to `|e, b ⊕ [e ∈ E(G)], w⟩`.
+(`QuantumQueryComplexity.XorOracle`). This file restates both bounds in the library's
+standard model (`QuantumQueryComplexity.Quantum.PlainOracle`): the query register ranges over
+the **pairs of distinct vertices** (`OffDiag N`), the answer register is a bit, and a query maps
+`|e, b, w⟩` to `|e, b ⊕ [e ∈ E(G)], w⟩`.
 The constants are those of the XOR-model endpoints.
 
 * **Lower bounds** (`detection_lower_plain`, `unique_bipartite_detection_lower_plain`). A
@@ -32,7 +34,7 @@ The constants are those of the XOR-model endpoints.
 
 namespace QuantumQueryProblems.FourCycle.Plain
 
-open QuantumQueryComplexity Finset Lower Upper
+open QuantumQueryComplexity QuantumQueryComplexity.Plain Finset Lower Upper
 
 /-- **The pairs of distinct vertices** of `Fin N`: the index type of the standard adjacency
 oracle. -/
@@ -119,7 +121,8 @@ private lemma plain_of_xorQueryCounts {N : ℕ} (hN : 2 ≤ N) {X : Type} [Finty
   obtain ⟨V, _, _, C, hC⟩ := hq
   have hD := xorComputes_restrictIdx' C offIdx q hC fun x => ⟨x, (padRead_offIdx (g x)).symm, rfl⟩
   -- The workspace and its instances are read off the simulation's type.
-  exact ⟨_, _, _, QAlg.toPlain (offDiagPoint hN) (C.restrictIdx offIdx), plainComputes_toPlain _ hD⟩
+  exact ⟨_, _, _, (C.restrictIdx offIdx).toPlain (offDiagPoint hN),
+    plainComputes_toPlain (offDiagPoint hN) hD⟩
 
 /-- **Theorem 2 in the standard model, the algorithm.** For `N ≥ 2`, some algorithm on a finite
 workspace decides four-cycle detection on every graph on `Fin N` with error at most `1/3`, using at

@@ -320,11 +320,12 @@ example :
 
 The bounds above are stated in the library's oracle model, which has an idle query index and a
 blank answer, and read graphs through `Sym2 (Fin N)`, diagonal pairs included. The checks below
-pin down the standard model of `PlainOracle` (query register over the pairs of distinct vertices,
+pin down the library's standard model (`QuantumQueryComplexity.Quantum.PlainOracle`; query register
+over the pairs of distinct vertices,
 answer register a bit, oracle `|e, b, w⟩ ↦ |e, b ⊕ [e ∈ E(G)], w⟩`), its equivalence with the
 library's XOR model, and both bounds restated in it with the same constants. -/
 
-open QuantumQueryProblems.FourCycle.Plain
+open QuantumQueryComplexity.Plain QuantumQueryProblems.FourCycle.Plain
 
 /-- The standard oracle flips the answer bit by the queried input bit, and changes nothing
 else. -/
