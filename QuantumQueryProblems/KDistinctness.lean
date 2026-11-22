@@ -8,6 +8,28 @@ import QuantumQueryProblems.KDistinctness.Lower.Orbit
 import QuantumQueryProblems.KDistinctness.Lower.AntiConcentration
 import QuantumQueryProblems.KDistinctness.Lower.QueryProfile
 import QuantumQueryProblems.KDistinctness.Lower.KDistinctness
+import QuantumQueryProblems.KDistinctness.Upper.Promise
+import QuantumQueryProblems.KDistinctness.Upper.Labels
+import QuantumQueryProblems.KDistinctness.Upper.Assignment
+import QuantumQueryProblems.KDistinctness.Upper.Construction
+import QuantumQueryProblems.KDistinctness.Upper.Shown
+import QuantumQueryProblems.KDistinctness.Upper.Certificate
+import QuantumQueryProblems.KDistinctness.Upper.Lemma9
+import QuantumQueryProblems.KDistinctness.Upper.PerVertex
+import QuantumQueryProblems.KDistinctness.Upper.Normalization
+import QuantumQueryProblems.KDistinctness.Upper.Feasibility
+import QuantumQueryProblems.KDistinctness.Upper.Counting
+import QuantumQueryProblems.KDistinctness.Upper.Chains
+import QuantumQueryProblems.KDistinctness.Upper.Cost
+import QuantumQueryProblems.KDistinctness.Upper.Parameters
+import QuantumQueryProblems.KDistinctness.Upper.CostBound
+import QuantumQueryProblems.KDistinctness.Upper.Main
+import QuantumQueryProblems.KDistinctness.Upper.SearchProg
+import QuantumQueryProblems.KDistinctness.Upper.Search
+import QuantumQueryProblems.KDistinctness.Upper.Sampling
+import QuantumQueryProblems.KDistinctness.Upper.TotalProg
+import QuantumQueryProblems.KDistinctness.Upper.Restriction
+import QuantumQueryProblems.KDistinctness.Tight
 
 /-!
 # k-distinctness
@@ -34,6 +56,40 @@ Quantum query bounds for finding `k` equal elements in an input over `Z_q`.
     `β = (3·2^{k−2} − 1)/(2^k − 1)`.
   * `theorem_6_16_profile_zq` and the variants: the same for the strict inputs of one orbit,
     that is, with the number of `ℓ`-tuples of equal elements known for every `ℓ < k`.
+
+* **Upper bound** (`QuantumQueryProblems.KDistinctness.Upper`), after Belovs,
+  *Learning-graph-based quantum algorithm for k-distinctness* [Bel12]
+  (`docs/kdistinctness/FORMALIZATION_PLAN.md`). The dual adversary solution of [Bel12, Section 6]
+  on the promise `KBounded k` (every value at most `k` times): labels, labelled sets, assignments
+  with `⋆`, arcs and amplitudes (`Upper/Construction.lean`). **Its feasibility is proved**
+  (`Upper.feasible`, milestone KU2: every positive `KBounded k` input and every negative input
+  satisfy the dual constraint with value `1`, for all part sizes with `r + k ≤ n` and all positive
+  weights; `Upper/Shown.lean`, `Certificate.lean`, `Lemma9.lean`, `PerVertex.lean`,
+  `Normalization.lean`). **So is its cost** (milestone KU3; `Upper/Counting.lean`, `Chains.lean`,
+  `Cost.lean`, `Parameters.lean`, `CostBound.lean`), with `β` as above:
+  * `Upper.hasDualOn_kBounded`, `Upper.theorem_8_kBounded`, `Upper.qQueryOn_kBounded_le`: for
+    `k ≥ 2`, every `n` and every finite alphabet, a promise dual of cost `C_k n^β` with
+    `C_k = (4k)^{4k²}`, and one algorithm with `⌊8192(1 + C_k n^β)⌋` value queries and error
+    `1/16`.
+  * `Upper.search_kBounded`, `Upper.search_uniqueKEqual` (milestone KU4; `Upper/SearchProg.lean`,
+    `Search.lean`): finding `k` equal elements with success `2/3` in `⌈C''_k n^β⌉` value queries,
+    `C''_k = 2^40 (k+1)^4 C_k`, by deleting one of `k + 1` deterministic parts at a time, chosen by
+    the amplified promise decision algorithm; the latter with the success notion of
+    `theorem_6_16_std`.
+
+  * `Upper.theorem_8`, `Upper.theorem_8_boundedErrorQQuery`, `Upper.theorem_8_real` (milestone
+    KU5; `Upper/Sampling.lean`, `TotalProg.lean`, `Restriction.lean`): [Bel12, Theorem 8], the
+    total function, for every finite index type, with error `1/3` on every input in
+    `⌈C'_k n^β⌉` value queries, `C'_k = 2^60 · 128^k C_k`, by random restriction: independent
+    sampling at the scales `2^{−i}`, the amplified promise decision algorithm on the samples that
+    are not too large, and `2^{3k+5}` fresh sweeps; on a positive input the good scale gives a
+    positive `KBounded k` restriction with probability at least `2^{−3k−2}`, by an exact product
+    formula across the classes of equal values.
+* **Tight bound** (`QuantumQueryProblems.KDistinctness.theorem_6_16_tight`, proved in KU4): for
+  `k ≥ 2`, `n ≥ (8k)^{3k}` and `q ≥ n²`, the least number of value (phase) queries finding the
+  unique `k`-subset with success `2/3` is between `n^β/(2(k 2^{k+3})^{k+1})`
+  (`n^β/(k 2^{k+3})^{k+1}`) and `⌈C''_k n^β⌉` (`2⌈C''_k n^β⌉`); `theorem_6_16_tight_real` absorbs
+  the ceilings.
 
 The general framework (product records, knowledge, the phase oracle over `Z_q` and the
 lower-bound framework) is in the `QuantumQueryComplexity` library, `Quantum/Records/`.
