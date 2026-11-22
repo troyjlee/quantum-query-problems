@@ -1,11 +1,13 @@
-# Triangle finding lower bound: correspondence with the paper
+# Triangle finding: correspondence with the papers
 
 This document maps the `Triangle` library target to Cornelissen, Gilani and Zhou, *A Quantum
 Lower Bound for Triangle Finding* [CGZ]. It covers Theorem 1.1 and all of Section 5. Section,
 lemma, equation and page numbers refer to the manuscript version consulted on 4 November 2026. It
 also covers the decision version of Theorem 1.1, which [CGZ] state on page 3 without proof, proved
 here through the search-to-decision reduction of [CGP26, Lemma 3.4]
-([triangle detection](#triangle-detection)).
+([triangle detection](#triangle-detection)). The log-free `O(N^{5/4})` upper bound of
+Carette, Laurière and Magniez [CLM] is mapped in [its own section](#the-log-free-upper-bound-clm);
+unless said otherwise, the rest of this document concerns the lower bound.
 
 Each row is classed as one of:
 
@@ -27,6 +29,7 @@ It is pinned in `lakefile.toml` to its public `main` at `4bdefd4` (pull request 
 
 Contents: [endpoints](#endpoints), [the correspondence](#the-correspondence),
 [triangle detection](#triangle-detection),
+[the log-free upper bound](#the-log-free-upper-bound-clm),
 [results used from the library](#results-used-from-the-library),
 [changes of statement](#changes-of-statement), [changes of proof](#changes-of-proof),
 [constants](#constants), [positivity and nonemptiness](#positivity-and-nonemptiness),
@@ -198,6 +201,57 @@ value-oracle form `detection_lower_std` has `4·10¹⁶`.
 The detection hypothesis is two-sided bounded error: success at least `2/3` on every graph, with
 or without a triangle. [CGP26]'s general statement for every connected `H` of constant size, and
 [CGZ] Corollary 1.2 (which also needs [GZ26, Corollary 5.3]), are not formalized.
+
+## The log-free upper bound [CLM]
+
+[CLM] Theorem 5.1: triangle detection, and finding, in `O(N^{5/4})` bounded-error adjacency
+queries, without the logarithmic factor of Le Gall's algorithm [LG14]. The proof builds a dual
+adversary solution from an extended learning graph whose final amplitudes depend on bits already
+read. The plan followed is [`UPPER_BOUND_PLAN.md`](UPPER_BOUND_PLAN.md). Lean names in this section
+are in `QuantumQueryProblems.Triangle.Upper` (modules under
+[`QuantumQueryProblems/Triangle/Upper/`](../../QuantumQueryProblems/Triangle/Upper/)) unless they
+carry `Lower.` or `Plain.`.
+
+**Endpoints** ([Main](../../QuantumQueryProblems/Triangle/Upper/Main.lean),
+[PlainEndpoints](../../QuantumQueryProblems/Triangle/Upper/PlainEndpoints.lean)):
+
+- `detCost_upper`: for every `N`, including `0`, `Lower.detCost N ≤ 16793600 · N^{5/4}`. The
+  constant is `K_D = 2·8192·1025`.
+- `detection_upper`: an XOR-model detector on a finite workspace for every graph, with at most
+  `K_D N^{5/4}` queries and error `1/3`.
+- `finding_upper`: for `N ≥ 1`, a value-oracle finder with at most `(10¹¹ K_D + 1200) N^{5/4}`
+  queries, which returns a triangle (`Lower.IsTriangleOut`) with probability `≥ 2/3` on every graph
+  that has one.
+- `Plain.detection_upper_plain` and `Plain.finding_upper_plain`: the same for `N ≥ 2` in the
+  library's standard XOR model on the pairs of distinct vertices, with at most `K_D N^{5/4}` and
+  `2(10¹¹ K_D + 1200) N^{5/4}` queries.
+
+| [CLM] | Lean | Relation |
+| --- | --- | --- |
+| Theorem 3.3: an extended learning graph of complexity `C` gives an algorithm with `O(C)` queries | `BlockSys`, `BlockSys.arcSys`, `sum_load_firstDiff`, `arcSys_cross`, `arcSys_cost_neg`, `arcSys_cost_pos`, `pathMass`, `sum_pathMass_mul`, `posCost_le_of_budget`, `hasDualOn_of_paths` ([Arcs](../../QuantumQueryProblems/Triangle/Upper/Arcs.lean)); library `ArcSystem.hasDualOn`, `exists_algorithm_of_dualPairOn_uniform` | Change of proof. The learning graph is a library arc system in which every arc of a block carries the record of the input on everything its path has loaded. A negative input has amplitude `√c`, a positive one `m/√c`. The conductance `c` is read from that record, so it agrees at a first disagreement. The cross sum telescopes block by block (`sum_load_firstDiff`) and then path by path, so feasibility is proved and not assumed. The dual becomes an algorithm through the library's uniform extraction (`8192(1 + cost)` queries at error `1/16`). |
+| Lemma 4.1 (loading stages; the OR of continuations pays the sum of their negative costs; sending equal flow to every sample makes the negative cost a mean) | `Blk.cond` and `triMu` ([Construction](../../QuantumQueryProblems/Triangle/Upper/Construction.lean)); `posCost_le_one` ([PosCost](../../QuantumQueryProblems/Triangle/Upper/PosCost.lean)); `negCost_le` ([NegCost](../../QuantumQueryProblems/Triangle/Upper/NegCost.lean)) | As in [CLM], with explicit scales. A block of maximal length `d` has conductance `d` times its scale. The sample average multiplies every conductance by `1/C(n,s)`. The positive cost is at most one, from per-block budgets `1`, `1/4`, `1/16` that add up to one along each path. |
+| Theorem 4.2: the subset stage with two marked vertices | `choose_setup_le`, `choose_add1_le`, `choose_add2_le`, `choose_cont_le`, `subsetStage_le` ([SubsetStages](../../QuantumQueryProblems/Triangle/Upper/SubsetStages.lean)) | As in [CLM], with explicit constants. Flow goes evenly through the `C(m−2,k−2)` starting `(k−2)`-subsets that avoid both marked vertices, then adds the first and then the second. The cost is `≤ 16[S² + (m/k)²(kU² + E_A H(A))]`, with the mean continuation cost `E_A H(A)` kept inside. |
+| Section 5.1: a triangle meets the sample `X`, or an edge of it is a residual candidate `Δ_G(X, B, w)` | `crossEdges`, `IsTri`, `candPairs`, `mk_mem_candPairs_iff`, `mk_mem_candPairs_of_isTri`, `not_cliqueFree_iff_meets_or_cand`, `fillRec`, `candPairs_fillRec`, `agree_eq_zero_of_isTri` ([Candidates](../../QuantumQueryProblems/Triangle/Upper/Candidates.lean)) | As in [CLM], for each sample. Membership in `Δ` is read off the record of the pairs between `X ∪ {w}` and `B` (`candPairs_fillRec`). Every loaded pair is off the diagonal, so the certificate covers inputs with arbitrary diagonal bits. |
+| Lemma A.1: `E_{X,w} |Δ_G(X, B, w)| ≤ |B|²/s` | `card_mul_choose_le`, `sum_card_candPairs_le` ([Sampling](../../QuantumQueryProblems/Triangle/Upper/Sampling.lean)) | Change of proof: a finite count, with the sample drawn without replacement. For a pair with common-neighbour set `T`, the favourable `(X, w)` inject into the `(s+1)`-subsets by `(X, w) ↦ X ∪ {w}`. |
+| Theorem 5.1 and Appendix A: the two nested subset stages, the parameters `a = n^{3/4}`, `b = s = n^{1/2}`, and the cost `O(n^{5/4})` | `Blk`, `triSys`, `triWit`, `triPath`, `triMu`, `sum_triMu`, `triPath_telescope`, `condOf_pos_of_triMass` ([Construction](../../QuantumQueryProblems/Triangle/Upper/Construction.lean)); `negCost_le`; `sizes_pow`, `negBound_pow_eq`, `hasDualOn_triDetect` ([Parameters](../../QuantumQueryProblems/Triangle/Upper/Parameters.lean)); `detCost_pow_four_le`, `detCost_upper` | Change of proof: fourth-power padding. With `n = L⁴`, `s = b = L²` and `a = L³` the negative cost is `793L¹⁰ + 16L⁹ ≤ (32L⁵)²` and the positive cost is at most `1`, so a dual of cost `32L⁵` exists. A general `N` is padded to `L⁴` vertices with `L = max(2, ⌈N^{1/4}⌉)` by `Lower.detCost_mono`, using `N ≤ L⁴` and `L⁵ ≤ 32N^{5/4}`. The negative cost is bounded for each negative input. The means over the sample, the outer subset and the inner subset are finite sums, so they commute before Lemma A.1 is applied to each fixed `B`. |
+| Finding from detection | `finding_upper`; `Lower.exists_finder` | Change of proof. [CLM] find a triangle with their algorithm directly. Here the search-to-decision finder of the lower-bound section (`10¹¹ D(N) + 1200` value queries) is reused. |
+| — | `Plain.detection_upper_plain`, `Plain.finding_upper_plain` | Not in [CLM]. The XOR-model algorithms are restricted to the off-diagonal pairs (`QAlg.restrictIdx`) and simulated in the standard model at the same count (`QAlg.toPlain`, `Plain.qProb_toPlain_state`). Success for a relation transfers output by output. |
+
+Checks: the six endpoints are restated in full in
+[`TriangleEndpoints.lean`](../../QuantumQueryProblems/Test/TriangleEndpoints.lean), along with the
+dual certificate and a sandwich `N^{13/12}/(2·10¹⁶) ≤ detCost N ≤ 16793600 · N^{5/4}` for
+`N ≥ 3·10⁸`. The ten upper-bound modules are audited and their headline declarations pinned in
+[`TriangleAxioms.lean`](../../QuantumQueryProblems/Test/TriangleAxioms.lean).
+[`TriangleUpperExamples.lean`](../../QuantumQueryProblems/Test/TriangleUpperExamples.lean) checks
+these small instances:
+
+- a raw three-vertex input whose only set bits are diagonal;
+- `K₃` with a sample meeting the triangle;
+- a triangle plus an isolated sampled vertex (the residual branch);
+- `K₄` with a singleton sample, where the triangle disjoint from the sample has all three edges
+  filtered;
+- the standard oracle at `N = 2`;
+- the zero-query detector at `N = 0`.
 
 ## Results used from the library
 
@@ -388,5 +442,10 @@ and the Lean statements; that review was AI-assisted, not independent.
 - **[Rei11]** Ben W. Reichardt, *Reflections for quantum query algorithms*, SODA 2011
   (composition of quantum query complexity, cited by [CGP26]).
 - **[GZ26]** cited by [CGZ] for Corollary 1.2; not used here.
+- **[CLM]** Titouan Carette, Mathieu Laurière and Frédéric Magniez, *Extended learning graphs for
+  triangle finding*, STACS 2017; Algorithmica 82 (2020); arXiv:1609.07786. Theorems 3.3, 4.2, 5.1,
+  Lemmas 3.7, 4.1, A.1.
+- **[LG14]** François Le Gall, *Improved quantum algorithm for triangle finding via combinatorial
+  arguments*, FOCS 2014; arXiv:1407.0085.
 
 [lib-corr]: https://github.com/troyjlee/quantum-query-complexity/blob/4bdefd430ac8a45c36a464c01cf8e6ef40568ca8/docs/quantum-query/PAPER_CORRESPONDENCE.md
