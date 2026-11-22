@@ -379,13 +379,18 @@ theorem isColumnFn_cycleCol : IsColumnFn 2 (nbLabel cycleInput) 0 7 cycleCol := 
 theorem cycleInput_inv : ∀ l α, nbLabel cycleInput (nbLabel cycleInput l α) α = l :=
   (isWeldedTrees_of_mass_pos le_rfl _ mass_cycleInput_pos).1
 
-/-- The catalyst on four register states of `cycleInput`: the edges `0 — 1` (layer `1`),
-`3 — 10` (layer `3`) and `8 — 7` (layer `5`), each oriented from its even column, carry
-`(amp2 + amp3)/2 = 1/4, −1/8, 1/4`; the reversed pair `(1, 0)` is not an edge state. -/
+/-- The catalyst on seven register states of `cycleInput`. The edges `0 — 1` (layer `1`),
+`3 — 10` (layer `3`) and `8 — 7` (layer `5`), from a lower to a higher column, and `3 — 1`
+(layer `2`, from column `2` down to column `1`), each oriented from its even column, carry
+`(amp2 + amp3)/2 = 1/4, −1/8, 1/4, −1/2`. The reversed pairs `(1, 0)` and `(1, 3)` start in an odd
+column, and `(3, 2)` joins columns `2` and `1` but is not an edge: all three are `0`. -/
 example : catalyst (nbLabel cycleInput) cycleCol (some 0, some 1) = 1 / 4 ∧
     catalyst (nbLabel cycleInput) cycleCol (some 3, some 10) = -1 / 8 ∧
     catalyst (nbLabel cycleInput) cycleCol (some 8, some 7) = 1 / 4 ∧
-    catalyst (nbLabel cycleInput) cycleCol (some 1, some 0) = 0 := by
+    catalyst (nbLabel cycleInput) cycleCol (some 3, some 1) = -1 / 2 ∧
+    catalyst (nbLabel cycleInput) cycleCol (some 1, some 0) = 0 ∧
+    catalyst (nbLabel cycleInput) cycleCol (some 1, some 3) = 0 ∧
+    catalyst (nbLabel cycleInput) cycleCol (some 3, some 2) = 0 := by
   sorry
 
 /-- The transduction at height `2` (even, so the sign is `(−1)^3 = −1`):

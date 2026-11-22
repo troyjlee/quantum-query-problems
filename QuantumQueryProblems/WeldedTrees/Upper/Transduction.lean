@@ -56,12 +56,15 @@ on each edge of layer `k`, and `v₃` the value `amp3 n k = (−1)^{⌈k/2⌉} /
   `|s⟩ + v₃ ⊥ ψ_u` for `u ∈ A` (`srcVec_add_catalyst3_orthogonal`), and
   `v₃ + σ|t⟩ ∈ span{ψ_u : u ∈ B}` (`catalyst3_add_tgtVec_mem_span`).
 * **The transduction:** `−U (|s⟩ + v) = σ|t⟩ + v` exactly (`neg_walkU_mulVec_srcVec_add_catalyst`).
-  The catalyst lives on the edges of the graph: it vanishes on every register state with a `⊥`
-  (`catalyst_eq_zero_of_none`), the private part of UB5, while `|s⟩` and `|t⟩` are public.
+  In UB5 every register state containing `⊥` is public, `|s⟩` and `|t⟩` among them. The catalyst
+  vanishes on all of them (`catalyst_eq_zero_of_none`): it is supported on the ordinary edge
+  states, which are private.
 * **The catalyst norm:** `‖v‖² = (1/4) ∑_{k=1}^{2n+1} W_k (amp2 n k + amp3 n k)²`
   (`qNormSq_catalyst`), and `‖v‖² ≤ 5(n + 1)` (`qNormSq_catalyst_le`).
-* **The sign:** `⟨s|U|s⟩ = 1/3` (`qInner_srcVec_walkU_srcVec`). Mathlib's `2P − I` convention
-  for the reflections would give `−1/3`, and the catalyst identity alone does not distinguish them.
+* **The sign:** `⟨s|U|s⟩ = 1/3` (`qInner_srcVec_walkU_srcVec`). Negating both reflections leaves
+  `U` unchanged. But the register walk of UB5 negates its diffusion only on the active rows and
+  keeps the identity on the inactive ones; using Mathlib's `2P − I` on the active rows there gives
+  `−1/3` and still satisfies the catalyst identity. So UB5 checks this value on `|s⟩`.
 
 The instance-level statements assume positive height `1 ≤ n` (so `n ≥ 2`, since height `1` has no
 valid instance): at height `0` a valid instance may join the roots by a double edge, which the
@@ -218,9 +221,10 @@ noncomputable def starVec (F : Label n → Color → Label n) (col : Label n →
       if u = e then ((Real.sqrt (exitWeight n) : ℝ) : ℂ) • tgtVec e else 0
   else 0
 
-/-- **The projection onto the stars of the labels in `X`**, `∑_{u ∈ X} |ψ_u⟩⟨ψ_u| / ‖ψ_u‖²`
+/-- **The sum of the star projectors of the labels in `X`**, `∑_{u ∈ X} |ψ_u⟩⟨ψ_u| / ‖ψ_u‖²`
 (a zero star contributes nothing). For `X = InA col` or `InB col` the stars have disjoint supports,
-so this is the orthogonal projection onto their span. -/
+so this is the orthogonal projection onto their span. For a set meeting both parts it need not be
+a projection: stars of the two parts share edges. -/
 noncomputable def starProj (F : Label n → Color → Label n) (col : Label n → Option ℕ)
     (e : Label n) (X : Label n → Prop) [DecidablePred X] : Matrix (WalkReg n) (WalkReg n) ℂ :=
   ∑ u ∈ Finset.univ.filter X,
