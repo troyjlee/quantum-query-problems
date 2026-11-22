@@ -1,5 +1,6 @@
 import QuantumQueryProblems.WeldedTrees.Lower.OracleModels
 import QuantumQueryProblems.WeldedTrees.Upper.Basic
+import QuantumQueryProblems.WeldedTrees.Upper.Exit
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -33,10 +34,11 @@ queries (`adjacency_simulation`, and a simulation of adjacency queries by value 
 tightness statements pair the pathfinding upper bound with the worst-case lower bounds; since a
 shortest walk is a walk, both bounds apply to finding any walk and to finding a shortest one.
 
-This file freezes the statements. The four statements `exit_finding`, `path_finding`,
-`exit_finding_value` and `path_finding_value` are deferred to milestones UB5–UB7 (`sorry`); the
-word-XOR versions follow from the adjacency-list ones by `adjacency_simulation`, and the tightness
-statements from the upper bounds and the proved worst-case lower bounds.
+This file freezes the statements. `exit_finding` is proved (milestone UB5, from the option-valued
+law `exists_exitTrial` of `Upper/Exit.lean`, padded to the headline count). The three statements
+`path_finding`, `exit_finding_value` and `path_finding_value` are deferred to milestones UB6–UB7
+(`sorry`); the word-XOR versions follow from the adjacency-list ones by `adjacency_simulation`, and
+the tightness statements from the upper bounds and the proved worst-case lower bounds.
 
 ## Main statements
 
@@ -57,6 +59,9 @@ variable {n : ℕ}
 
 /-! ### The adjacency list -/
 
+-- The proof's padded workspace nests the clocked workspace of `Upper/Exit.lean` once more; instance
+-- search on its basis needs the larger size budget used there.
+set_option synthInstance.maxSize 4096 in
 /-- **Exit finding with `10⁴ (n + 1)` adjacency-list queries** ([Bel24, Theorem 8] and [BJY23,
 Theorem 5.5]): one algorithm, fixed before the input, outputs the exit of every valid labelled
 welded trees graph of height `n` with probability at least `2/3`. -/
@@ -65,7 +70,24 @@ theorem exit_finding (n : ℕ) :
       (A : QAlg (Label n × Fin 3) (Option (Label n)) (Label n) W),
       ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
         2 / 3 ≤ goodProb A.readout (fun l => l = e) (A.state (adjOf F) (10 ^ 4 * (n + 1))) := by
-  sorry
+  -- Two verified trials (`exists_exitTrial`), with `none` read as `0`, padded with idle queries
+  -- from `exitBudget n` to `10⁴ (n + 1)`; `207/256 ≥ 2/3`.
+  obtain ⟨T, hq, hT⟩ := exists_exitTrial n
+  let g := fun o : Option (Label n) => o.getD 0
+  let A := T.alg.postcomp g
+  let k := 10 ^ 4 * (n + 1) - T.q
+  have hlen : T.q + k = 10 ^ 4 * (n + 1) := by
+    have := exitBudget_le n
+    omega
+  refine ⟨_, inferInstance, inferInstance, padAlg A T.q k, ?_⟩
+  intro F e hF
+  rw [goodProb_eq, ← hlen]
+  change 2 / 3 ≤ (padAlg A T.q k).prob (adjOf F) (T.q + k) e
+  rw [padAlg_prob]
+  have hm := qProb_comp_ge g T.alg.readout (T.alg.state (adjOf F) T.q) (some e)
+  calc (2 : ℝ) / 3 ≤ 207 / 256 := by norm_num
+    _ ≤ T.pr (adjOf F) (some e) := (hT F e hF).1
+    _ ≤ A.prob (adjOf F) T.q e := by simpa [A, g, OTrial.pr, QAlg.prob] using hm
 
 open scoped Classical in
 /-- **Pathfinding with `⌊10⁴ (n + 1) 2^{n/3}⌋` adjacency-list queries** ([WT26, §1]): one

@@ -558,7 +558,11 @@ two states it is `[[0, −1], [−1, 0]]` (Mathlib's `2P − I` would be its neg
 it is the identity. -/
 example : diffBlock (fun _ : Fin 2 => (1 : ℂ)) = !![0, -1; -1, 0] ∧
     diffBlock (0 : Fin 2 → ℂ) = 1 := by
-  sorry
+  constructor
+  · ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [diffBlock, qNormSq, Fin.sum_univ_two, Matrix.one_apply, vecMulVec_apply]
+  · simp [diffBlock]
 
 /-- The neighbor sets at the labels of the tests below. The kernel evaluates them; the ports then
 follow by sorting (`adjOf` sorts the neighbor set, which the kernel does not evaluate). -/
@@ -595,7 +599,26 @@ example : portVec 2 7 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (so
     portVec 2 0 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 0)) none = 1 ∧
     portVec 2 3 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 3)) (some 12) = 1 ∧
     portVec 2 3 (readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 3)) none = 0 := by
-  sorry
+  obtain ⟨_, h7, h3, _, _, _⟩ := walk_nbrSets
+  have a7 : readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 7) =
+      ![some (some 8), some (some 9), some none] := by
+    funext j
+    fin_cases j <;> simp [readAnswers, portAddr, adjOf, h7, Finset.sort_insert]
+  have a3 : readAnswers (portAddr 2) (adjOf (nbLabel cycleInput)) (some 3) =
+      ![some (some 1), some (some 10), some (some 12)] := by
+    funext j
+    fin_cases j <;> simp [readAnswers, portAddr, adjOf, h3, Finset.sort_insert]
+  rw [a7, a3]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp only [portVec, Nat.cast_eq_one]
+    decide +kernel
+  · simp only [portVec, Nat.cast_eq_zero]
+    decide +kernel
+  · norm_num [portVec, ExitPorts, exitWeight, labelMax]
+  · simp [portVec]
+  · simp only [portVec, Nat.cast_eq_one]
+    decide +kernel
+  · norm_num [portVec, ExitPorts, labelMax]
 
 /-- The verification of exit finding accepts the exit and rejects the entrance (which also has
 two neighbors), an inner vertex and a label that is not a vertex: on `cycleInput` (exit `7`) and
@@ -616,14 +639,19 @@ example : (-regWalk (adjOf (nbLabel cycleInput))) *ᵥ
       (srcVec 2 + catalyst (nbLabel cycleInput) cycleCol) =
       -tgtVec 7 + catalyst (nbLabel cycleInput) cycleCol ∧
     qInner (srcVec 2) (regWalk (adjOf (nbLabel cycleInput)) *ᵥ srcVec 2) = 1 / 3 := by
-  sorry
+  refine ⟨?_, qInner_srcVec_regWalk_srcVec (by norm_num)
+    ⟨cycleInput_inv, cycleCol, isColumnFn_cycleCol⟩⟩
+  rw [neg_regWalk_mulVec_srcVec_add_catalyst (by norm_num) cycleInput_inv isColumnFn_cycleCol]
+  norm_num
 
 /-- The transduction for the register walk at height `3` (sign `+1`), `−U_reg (|s⟩ + v) =
 |t⟩ + v`, and the sign test `⟨s|U_reg|s⟩ = 1/3`. -/
 example : (-regWalk (adjOf h3F)) *ᵥ (srcVec 3 + catalyst h3F h3Col) =
       tgtVec 60 + catalyst h3F h3Col ∧
     qInner (srcVec 3) (regWalk (adjOf h3F) *ᵥ srcVec 3) = 1 / 3 := by
-  sorry
+  refine ⟨?_, qInner_srcVec_regWalk_srcVec (by norm_num) ⟨h3F_inv, h3Col, isColumnFn_h3Col⟩⟩
+  rw [neg_regWalk_mulVec_srcVec_add_catalyst (by norm_num) h3F_inv isColumnFn_h3Col]
+  norm_num
 
 /-- The budgets of exit finding at heights `2` and `3`: clocks of `960` and `1280` values,
 `23 046` and `30 726` queries, below the headline counts `30 000` and `40 000`. -/

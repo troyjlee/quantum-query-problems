@@ -128,7 +128,8 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
 * The upper bounds (`Upper/Main`, plan `docs/welded-trees/UPPER_BOUND_PLAN.md`): exit finding with
   `10⁴ (n + 1)` and shortest-path finding with `⌊10⁴ (n + 1) 2^{n/3}⌋` adjacency-list queries on
   every valid instance, their word-XOR and value-oracle versions, and the tightness against the
-  lower bounds. Statements of milestone UB0; the four core statements are proved in UB5–UB7.
+  lower bounds. Statements of milestone UB0; the four core statements are proved in UB5–UB7
+  (`exit_finding` in UB5, and with it `exit_finding_word`).
   Valid instances as layered graphs (`Upper/Layers`, milestone UB3): at positive height no parallel
   edges, the degrees and layer sizes, and the exit test; at every height the column sizes and the
   distance `2n + 1`; nonbacktracking walks to the leaves,
@@ -137,7 +138,7 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   space of a valid instance of positive height, extended by two dangling edges, one step
   `U = R_B R_A` of the walk satisfies `−U (|s⟩ + v) = (−1)^{n+1} |t⟩ + v` exactly, with an explicit
   catalyst `v` of squared norm at most `5(n + 1)` [Bel24, Theorem 8].
-  The walk with adjacency-list queries (`Upper/Walk`, milestone UB5, statements for review): the
+  The walk with adjacency-list queries (`Upper/Walk`, milestone UB5): the
   diffusion `D` reads the three ports of the label in the first register and reflects the second
   about `φ_u`; `U_reg = Sw D Sw D` agrees with `U` on the oriented states, and the `12`-query
   routine realizes `−U_reg`, which transduces `|s⟩` into `(−1)^{n+1} |t⟩`. Exit finding
