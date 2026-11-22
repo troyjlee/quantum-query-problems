@@ -23,7 +23,10 @@ in the first register, the **diffusion** reflects the second register about the 
 
 whose `⊥`-coefficient `c_u` is `1` at the entrance `u = 0` (the dangling edge `ss′`, weight
 `W₀ = 1`), `√W_{2n+2}` at a label `u ≠ 0` that passes the exit test of UB3 (port `1` holds a label
-and port `2` is `none`; on a valid instance this is exactly the exit), and `0` otherwise.
+and port `2` is `none`; on a valid instance of positive height this is exactly the exit), and `0`
+otherwise. At height `0` a valid instance may join the two roots by two parallel edges; the exit
+then has a single neighbor and fails the test, which is why the statements about valid instances
+assume `1 ≤ n` (exit finding handles height `0` separately).
 
 * `φ_u` is computed from the three port answers `s` at `u` alone (`portVec n u s`): the
   coefficient of `|w⟩` is the number of ports holding `w`, and the exit test reads `s 1` and `s 2`
@@ -31,9 +34,10 @@ and port `2` is `none`; on a valid instance this is exactly the exit), and `0` o
 * The block is `D_u = I − 2|φ_u⟩⟨φ_u|/‖φ_u‖²` (`diffBlock`): it negates `φ_u` and fixes its
   orthogonal complement (`diffBlock_mulVec_self`, `diffBlock_mulVec_of_orthogonal`), and it is
   unitary for **every** vector, the zero vector included (block `I`). Mathlib's
-  `Submodule.reflection` is `2P − I`, the negative of `D_u` on the active rows but not on the
-  identity rows; the sign survives a step (`⟨s|U|s⟩` is `1/3` here and `−1/3` with the other
-  sign), so it is tested on `|s⟩` (`qInner_srcVec_regWalk_srcVec`).
+  `Submodule.reflection` gives `2P − I = −D_u` on the row of every label `u`, including the rows
+  with `φ_u = 0` (where it is `−I`); only the row `⊥` stays `I`. The sign survives a step
+  (`⟨s|U|s⟩` is `1/3` here and `−1/3` with the other sign), so it is tested on `|s⟩`
+  (`qInner_srcVec_regWalk_srcVec`).
 * The diffusion `D` acts on the second register controlled by the first, as `D_u` on the row of
   a label `u` and as the identity on the row `⊥` (`diffMat x`, the library's reads-controlled
   operator `readCtrlMat` with the ports `portAddr n` of the first register). The shift `Sw` swaps
@@ -79,9 +83,9 @@ Milestone UB5: all statements are proved.
 * **The blocks.** `diffBlock φ` is `−(2P − I)` for the projector `P = |φ⟩⟨φ|/‖φ‖²` (`P = 0` for
   `φ = 0`), hence unitary; `D` is the library's reads-controlled operator of unitary blocks, so
   `U_reg` is unitary on every input.
-* **`φ_u` on valid instances.** The sorted neighbor list has no duplicates and at most three
-  entries, so each neighbor occupies exactly one port (`card_filter_getElem?_eq_some`); the
-  `⊥`-coefficient is UB3's `exitTest_iff`.
+* **`φ_u` on valid instances of positive height.** The sorted neighbor list has no duplicates and
+  at most three entries, so each neighbor occupies exactly one port
+  (`card_filter_getElem?_eq_some`); the `⊥`-coefficient is UB3's `exitTest_iff`.
 * **The walk on oriented states.** On a valid instance the stars of UB4 are the vectors `φ_u`
   placed in a row (`starVec_eq_rowVec_of_inA`, `starVec_eq_rowVec_of_inB`), so the columns of `D`
   at oriented states are those of `R_A`, and the columns of `Sw D Sw` those of `R_B`
