@@ -9,9 +9,9 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the twenty-two proof modules of the `FourCycle` library (`FourCycle/Basic.lean`,
-the fourteen modules under `FourCycle/Lower/`, the five under `FourCycle/Upper/`, and
-`FourCycle/PlainOracle.lean` and `FourCycle/PlainEndpoints.lean`) may depend
+Every declaration of the twenty-two proof modules of the `FourCycle` library
+(`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the five under
+`FourCycle/Upper/`, and `FourCycle/PlainOracle.lean` and `FourCycle/PlainEndpoints.lean`) may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
 contributes no declaration also fails, as does a missing pin.

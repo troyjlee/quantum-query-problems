@@ -164,7 +164,8 @@ theorem detection_upper_rms_plain {N : ℕ} (hN : 2 ≤ N) (P : SimpleGraph (Fin
   obtain ⟨q, hq, hle⟩ := exists_queryCount_family (fun x : {G // P G} => x.val) hD
     fun x hx => (sum_card_nbrs_sq' x.val).trans_le (hP x.val x.2 hx)
   have h := Nat.cast_le (α := ℝ) |>.mpr (Nat.sInf_le
-    (plain_of_xorQueryCounts hN (fun x : {G // P G} => x.val) (two_mul_mem_xorQueryCounts_of_std hq)))
+    (plain_of_xorQueryCounts hN (fun x : {G // P G} => x.val)
+      (two_mul_mem_xorQueryCounts_of_std hq)))
   push_cast at h
   unfold plainQQueryOn
   linarith
