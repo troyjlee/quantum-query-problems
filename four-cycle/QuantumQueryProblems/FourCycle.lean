@@ -1,0 +1,71 @@
+import QuantumQueryProblems.FourCycle.Basic
+import QuantumQueryProblems.FourCycle.Lower.Rectangles
+import QuantumQueryProblems.FourCycle.Lower.Distributions
+import QuantumQueryProblems.FourCycle.Lower.Interactions
+import QuantumQueryProblems.FourCycle.Lower.StarAverages
+import QuantumQueryProblems.FourCycle.Lower.LocalComparison
+import QuantumQueryProblems.FourCycle.Lower.RectangleSums
+import QuantumQueryProblems.FourCycle.Lower.QueryError
+import QuantumQueryProblems.FourCycle.Lower.QueryBound
+import QuantumQueryProblems.FourCycle.Lower.Parameters
+import QuantumQueryProblems.FourCycle.Lower.Verifier
+import QuantumQueryProblems.FourCycle.Lower.Finding
+import QuantumQueryProblems.FourCycle.Lower.Masks
+import QuantumQueryProblems.FourCycle.Lower.MaskedFinder
+import QuantumQueryProblems.FourCycle.Lower.Main
+import QuantumQueryProblems.FourCycle.Upper.Main
+import QuantumQueryProblems.FourCycle.PlainEndpoints
+
+/-!
+# Four-cycle detection
+
+Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
+
+* **Lower bound** (`QuantumQueryProblems.FourCycle.Lower`, endpoints in
+  `QuantumQueryProblems.FourCycle.Lower.Main`): Theorem 1 of *A superlinear quantum query lower
+  bound for four-cycle detection* (draft of 19 November 2026). For `N ≥ 10⁴⁵`, two-sided
+  bounded-error detection with `t` adjacency queries needs `N^{19/18}/10⁴⁸ ≤ t` in the XOR model
+  (`QuantumQueryProblems.FourCycle.Lower.detection_lower`), also for graphs on two public parts
+  of sizes `N/2` and `N - N/2` promised to have at most one four-cycle
+  (`QuantumQueryProblems.FourCycle.Lower.unique_bipartite_detection_lower`); the value-oracle
+  versions (`_std`) give `N^{19/18}/(2·10⁴⁸) ≤ t`. The plan is
+  `four-cycle/FORMALIZATION_PLAN.md`, the correspondence with the paper
+  `four-cycle/PAPER_CORRESPONDENCE.md`. The proof: the rectangle
+  combinatorics (`Lower.Rectangles`); the rectangle-free and planted laws, the planting bound and
+  the five-point local comparison map (`Lower.Distributions`, `Lower.LocalComparison`); the
+  degree tail, the interaction counts and the star estimates (block) and (move)
+  (`Lower.Interactions`, `Lower.StarAverages`); the rectangle sums and the query bound for the
+  comparison map `Υ` (`Lower.RectangleSums`, `Lower.QueryError`, `Lower.QueryBound`); the
+  parameters and the planted finding bound `√σ ≤ (t + 4)√K n^{-19/18}` for `n ≥ 10⁶`
+  (`Lower.Parameters`, `Lower.Verifier`, `Lower.Finding`); a finder with `672t` value queries and
+  success at least `49/4096` built from any promised `t`-query decider (`Lower.Masks`,
+  `Lower.MaskedFinder`); and the transport to all graph sizes (`Lower.Main`).
+* **Upper bound** (`QuantumQueryProblems.FourCycle.Upper`, endpoints in
+  `QuantumQueryProblems.FourCycle.Upper.Main`): Theorem 1 of *A log-free quantum query upper bound
+  for four-cycle detection* (draft of 19 November 2026). With `K = 8192(1 + √55)`, bounded-error
+  detection on all graphs on `Fin N` needs at most `K·2^{1/4}·N^{5/4}` value queries
+  (`QuantumQueryProblems.FourCycle.Upper.detection_upper_std`) and `2K·2^{1/4}·N^{5/4}` XOR
+  queries (`detection_upper`); on any promise whose four-cycle-free members satisfy
+  `∑_v deg(v)² ≤ N D²` (`D ≥ 1`), at most `K·N·√D`, resp. `2K·N·√D`
+  (`detection_upper_rms_std`, `detection_upper_rms`). The plan is
+  `four-cycle/UPPER_BOUND_PLAN.md`. The proof: query histories and the first disagreement lemma
+  (`Upper.Histories`), the dual adversary solution (`Upper.Dual`), the witness sizes
+  (`Upper.WitnessCosts`), the degree moment of four-cycle-free graphs (`Upper.DegreeMoment`), and
+  the extraction of the algorithm (`Upper.Main`).
+
+* **The standard oracle** (`QuantumQueryProblems.FourCycle.Plain`). The endpoints above use the
+  library's oracle model, whose XOR oracle has an idle query index and a blank answer, and read
+  graphs through `Sym2 (Fin N)`, diagonal pairs included. The library's standard XOR model
+  (`QuantumQueryComplexity.Quantum.PlainOracle`), with basis `ι × Bool × W` and oracle
+  `|i, b, w⟩ ↦ |i, b ⊕ a i, w⟩`, has exactly the same query counts as its XOR model whenever the
+  index type is nonempty (`QuantumQueryComplexity.Plain.plainQueryCounts_eq`). `PlainEndpoints`
+  restates both bounds in the standard model with
+  the pairs of distinct vertices as indices, with the same constants: `Plain.detection_lower_plain`
+  and `Plain.unique_bipartite_detection_lower_plain` (`N^{19/18}/10⁴⁸ ≤ t` for `N ≥ 10⁴⁵`),
+  `Plain.detection_upper_plain` (`2K·2^{1/4}·N^{5/4}` for `N ≥ 2`) and
+  `Plain.detection_upper_rms_plain` (`2K·N·√D`).
+
+Both bounds read the graph through `Lower.adjRead` and decide `Lower.fourCycleAnswer`
+(`FourCycle/Basic.lean`). The tests are `FourCycle/Test/Endpoints.lean` and
+`FourCycle/Test/Axioms.lean`.
+-/

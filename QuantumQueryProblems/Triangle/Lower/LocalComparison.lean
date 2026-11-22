@@ -1,4 +1,5 @@
 import QuantumQueryProblems.Triangle.Lower.Distributions
+import QuantumQueryComplexity.Quantum.Records.ReadPhase
 import QuantumQueryComplexity.Quantum.Transfer.Sector
 
 set_option linter.style.header false
@@ -62,138 +63,10 @@ noncomputable def fourMap (T : Tri G) : Matrix (posDist G q T).Supp (negDist G q
       ((∑ i ∈ triEdges G T, if x.1 = setT G T {i} y.1 then 1 else 0)
         - 2 * if x.1 = setT G T ∅ y.1 then 1 else 0)
 
-/-! ### Private helpers -/
+/-! ### Private helpers
 
-section Helpers
-
-variable {Ω : Type} [Fintype Ω] [DecidableEq Ω]
-
-private lemma wvec_add'' (ρ : FinDist Ω) (f g : JVec ρ.Supp A) (x : ρ.Supp) :
-    ρ.wvec (f + g) x = ρ.wvec f x + ρ.wvec g x := by
-  funext a
-  simp [FinDist.wvec, mul_add]
-
-private lemma wvec_sub'' (ρ : FinDist Ω) (f g : JVec ρ.Supp A) (x : ρ.Supp) :
-    ρ.wvec (f - g) x = ρ.wvec f x - ρ.wvec g x := by
-  funext a
-  simp [FinDist.wvec, mul_sub]
-
-private lemma wvec_smul'' (ρ : FinDist Ω) (c : ℂ) (f : JVec ρ.Supp A) (x : ρ.Supp) :
-    ρ.wvec (c • f) x = c • ρ.wvec f x := by
-  funext a
-  simp only [FinDist.wvec, Pi.smul_apply, Matrix.smul_apply, smul_eq_mul]
-  ring
-
-private lemma wvec_sum'' (ρ : FinDist Ω) {β : Type*} (s : Finset β) (f : β → JVec ρ.Supp A)
-    (x : ρ.Supp) : ρ.wvec (∑ i ∈ s, f i) x = ∑ i ∈ s, ρ.wvec (f i) x := by
-  funext a
-  simp [FinDist.wvec, Finset.mul_sum, Matrix.sum_apply]
-
-private lemma wvec_diagonal_mul (ρ : FinDist Ω) (d : ρ.Supp → ℂ) (f : JVec ρ.Supp A)
-    (x : ρ.Supp) : ρ.wvec (Matrix.diagonal d * f) x = d x • ρ.wvec f x := by
-  funext a
-  simp only [FinDist.wvec, Pi.smul_apply, Matrix.diagonal_mul, smul_eq_mul]
-  ring
-
-private lemma eq_of_wvec (ρ : FinDist Ω) {f g : JVec ρ.Supp A}
-    (h : ∀ x, ρ.wvec f x = ρ.wvec g x) : f = g := by
-  rw [← ρ.ofWvec_wvec f, ← ρ.ofWvec_wvec g]
-  congr 1
-  funext x
-  exact h x
-
-private lemma sum_ite_mul_wvec (ρ : FinDist Ω) (f : JVec ρ.Supp A) (z : Ω) (a : A) :
-    ∑ x : ρ.Supp, (if x.1 = z then (1 : ℂ) else 0) * ρ.wvec f x a = ρ.wvecAt f z a := by
-  by_cases h : 0 < ρ.mass z
-  · rw [Finset.sum_eq_single ⟨z, h⟩, FinDist.wvecAt, dite_eq_left h, ite_eq_left rfl, one_mul]
-    · intro x _ hx
-      rw [ite_eq_right (fun h' => hx (Subtype.ext h')), zero_mul]
-    · simp
-  · rw [FinDist.wvecAt, dite_eq_right h]
-    refine Finset.sum_eq_zero fun x _ => ?_
-    rw [ite_eq_right (fun h' => h (by rw [← h']; exact x.2)), zero_mul]
-
-private lemma sum_ite_eq_one (ρ : FinDist Ω) {z : Ω} (hz : 0 < ρ.mass z) :
-    ∑ x : ρ.Supp, (if x.1 = z then (1 : ℂ) else 0) = 1 := by
-  rw [Finset.sum_eq_single ⟨z, hz⟩ (fun x _ hx => ite_eq_right fun h => hx (Subtype.ext h))
-    (by simp)]
-  exact ite_eq_left rfl
-
-private lemma wvec_readPhase_mul {ι : Type} [Fintype ι] [DecidableEq ι]
-    (ρ : FinDist (ι → Bool)) (e : ι) (f : JVec ρ.Supp A) (x : ρ.Supp) :
-    ρ.wvec (readPhase (fun x : ρ.Supp => x.1) e * f) x
-      = (if x.1 e then (-1 : ℂ) else 1) • ρ.wvec f x := by
-  rw [readPhase, wvec_diagonal_mul]
-
-private lemma wvecAt_readPhase_mul {ι : Type} [Fintype ι] [DecidableEq ι]
-    (ρ : FinDist (ι → Bool)) (e : ι) (f : JVec ρ.Supp A) (z : ι → Bool) :
-    ρ.wvecAt (readPhase (fun x : ρ.Supp => x.1) e * f) z
-      = (if z e then (-1 : ℂ) else 1) • ρ.wvecAt f z := by
-  by_cases h : 0 < ρ.mass z
-  · rw [FinDist.wvecAt, FinDist.wvecAt, dite_eq_left h, dite_eq_left h, wvec_readPhase_mul]
-  · rw [FinDist.wvecAt, FinDist.wvecAt, dite_eq_right h, dite_eq_right h, smul_zero]
-
-private lemma sum_le_sum_of_injective {α β : Type*} [Fintype α] [Fintype β] {φ : α → β}
-    (hφ : Function.Injective φ) (g : β → ℝ) (hg : ∀ b, 0 ≤ g b) :
-    ∑ a, g (φ a) ≤ ∑ b, g b := by
-  classical
-  rw [← Finset.sum_image (fun a _ b _ h => hφ h)]
-  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun b _ _ => hg b
-
-private lemma normSq_sum_le {ι : Type*} (s : Finset ι) (z : ι → ℂ) :
-    Complex.normSq (∑ k ∈ s, z k) ≤ s.card * ∑ k ∈ s, Complex.normSq (z k) := by
-  rw [Complex.normSq_eq_norm_sq]
-  calc ‖∑ k ∈ s, z k‖ ^ 2 ≤ (∑ k ∈ s, ‖z k‖) ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le _ _) 2
-    _ ≤ s.card * ∑ k ∈ s, ‖z k‖ ^ 2 := by
-        simpa using Finset.sum_mul_sq_le_sq_mul_sq s (fun _ => (1 : ℝ)) (fun k => ‖z k‖)
-    _ = _ := by simp [Complex.normSq_eq_norm_sq]
-
-private lemma jNormSq_sum_le {X : Type} [Fintype X] {ι : Type*} (s : Finset ι)
-    (g : ι → JVec X A) : jNormSq (∑ k ∈ s, g k) ≤ s.card * ∑ k ∈ s, jNormSq (g k) := by
-  simp only [jNormSq, qNormSq_def, Matrix.sum_apply]
-  calc ∑ x, ∑ a, Complex.normSq (∑ k ∈ s, g k x a)
-      ≤ ∑ x, ∑ a, s.card * ∑ k ∈ s, Complex.normSq (g k x a) :=
-        Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun a _ => normSq_sum_le s _
-    _ = s.card * ∑ k ∈ s, ∑ x, ∑ a, Complex.normSq (g k x a) := by
-        simp only [← Finset.mul_sum]
-        congr 1
-        calc ∑ x, ∑ a, ∑ k ∈ s, Complex.normSq (g k x a)
-            = ∑ x, ∑ k ∈ s, ∑ a, Complex.normSq (g k x a) :=
-              Finset.sum_congr rfl fun x _ => Finset.sum_comm
-          _ = _ := Finset.sum_comm
-
-private lemma jNormSq_add_sum_le {X : Type} [Fintype X] {ι : Type*} (a : JVec X A)
-    (s : Finset ι) (h : ι → JVec X A) :
-    jNormSq (a + ∑ i ∈ s, h i) ≤ (s.card + 1) * (jNormSq a + ∑ i ∈ s, jNormSq (h i)) := by
-  have e1 : a + ∑ i ∈ s, h i = ∑ k : Option s, Option.elim k a (fun i => h i) := by
-    rw [Fintype.sum_option]
-    simp only [Option.elim_none, Option.elim_some, Finset.sum_coe_sort s h]
-  have e2 : jNormSq a + ∑ i ∈ s, jNormSq (h i)
-      = ∑ k : Option s, jNormSq (Option.elim k a (fun i => h i)) := by
-    rw [Fintype.sum_option]
-    simp only [Option.elim_none, Option.elim_some]
-    rw [Finset.sum_coe_sort s (fun i => jNormSq (h i))]
-  rw [e1, e2]
-  have := jNormSq_sum_le (Finset.univ : Finset (Option s)) fun k => Option.elim k a (fun i => h i)
-  simpa [Finset.card_univ, Fintype.card_option] using this
-
-private lemma jNormSq_smul'' {X : Type} [Fintype X] (c : ℂ) (f : JVec X A) :
-    jNormSq (c • f) = Complex.normSq c * jNormSq f := by
-  unfold jNormSq
-  rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun x _ => qNormSq_smul c (f x)
-
-open scoped MatrixOrder in
-private lemma jNormSq_condDiff_mul_le {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ]
-    [DecidableEq σ] (ρ : FinDist (ι → σ)) (i : ι) (f : JVec ρ.Supp A) :
-    jNormSq (ρ.condDiff i * f) ≤ jNormSq f := by
-  have h : (ρ.condDiff i)ᴴ * ρ.condDiff i ≤ ((1 : ℝ) : ℂ) • (1 : Matrix ρ.Supp ρ.Supp ℂ) := by
-    rw [(ρ.condDiff_isHermitian i).eq, ρ.condDiff_mul_self, Complex.ofReal_one, one_smul]
-    exact ρ.condDiff_le_one i
-  simpa using jNormSq_mul_le_smul h f
-
-end Helpers
+The generic facts about weighted vectors come from the library (`FinDist.wvec_add`, …,
+`jNormSq_finsetSum_le`, `FinDist.jNormSq_condDiff_mul_le`, `FinDist.wvec_readPhase_mul`). -/
 
 section SetT
 
@@ -276,7 +149,7 @@ theorem wvec_fourMap_mul (T : Tri G) (f : JVec (negDist G q).Supp A)
   have hν : (Real.sqrt ((posDist G q T).mass y) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr y.2).ne'
   funext a
-  simp only [Pi.sub_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ← sum_ite_mul_wvec]
+  simp only [Pi.sub_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ← FinDist.sum_ite_mul_wvec]
   rw [Finset.sum_comm, Finset.mul_sum, ← Finset.sum_sub_distrib]
   simp only [FinDist.wvec, Pi.smul_apply, smul_eq_mul, Matrix.mul_apply, Finset.mul_sum]
   refine Finset.sum_congr rfl fun x _ => ?_
@@ -290,9 +163,9 @@ theorem wvec_fourMap_mul (T : Tri G) (f : JVec (negDist G q).Supp A)
 /-- `T_T f = f₀ + ∑_{i∈T} (fᵢ − f₀)`. -/
 theorem fourMap_mul_eq (T : Tri G) (f : JVec (negDist G q).Supp A) :
     fourMap G q T * f = fZero G q T f + ∑ i ∈ triEdges G T, (fOne G q T i f - fZero G q T f) := by
-  refine eq_of_wvec (posDist G q T) fun y => ?_
-  rw [wvec_fourMap_mul, wvec_add'', wvec_sum'']
-  simp only [wvec_sub'', fZero, fOne, FinDist.wvec_ofWvec]
+  refine FinDist.eq_of_wvec (posDist G q T) fun y => ?_
+  rw [wvec_fourMap_mul, FinDist.wvec_add, FinDist.wvec_sum]
+  simp only [FinDist.wvec_sub, fZero, fOne, FinDist.wvec_ofWvec]
   rw [Finset.sum_sub_distrib, Finset.sum_const, card_triEdges]
   module
 
@@ -311,7 +184,7 @@ theorem jNormSq_fZero_le (T : Tri G) (f : JVec (negDist G q).Supp A) :
       emptyPt_coe, mul_assoc]
   rw [FinDist.jNormSq_eq_sum_wvec, FinDist.jNormSq_eq_sum_wvec, Finset.sum_congr rfl
     fun y _ => key y, ← Finset.mul_sum]
-  exact mul_le_mul_of_nonneg_left (sum_le_sum_of_injective (emptyPt_injective G q T) g
+  exact mul_le_mul_of_nonneg_left (sum_comp_le_sum_of_injective (emptyPt_injective G q T) g
     fun x => mul_nonneg ((negDist G q).mass_nonneg _) (qNormSq_nonneg _)) (rT_pos G q T).le
 
 /-- **(5.9), second part**: `‖f_i^(T) − f₀^(T)‖² ≤ (r_T / p) ‖Dᵢ f‖²` for an edge `i` of `T`. -/
@@ -335,12 +208,12 @@ theorem jNormSq_fOne_sub_fZero_le (T : Tri G) {i : Coord G} (hi : i ∈ triEdges
     rw [hg]
     dsimp only
     rw [ite_eq_left ⟨by rw [emptyPt_coe, setT_of_mem G hi]; rfl,
-      by rw [emptyPt_coe]; exact free_setT_empty G q T hy hi⟩, wvec_sub'', fOne, fZero,
+      by rw [emptyPt_coe]; exact free_setT_empty G q T hy hi⟩, FinDist.wvec_sub, fOne, fZero,
       FinDist.wvec_ofWvec, FinDist.wvec_ofWvec, posDist_mass_eq G q T hy,
       ← FinDist.wvecAt_coe, emptyPt_coe, update_setT_empty G hi]
     field_simp
   rw [hD, FinDist.jNormSq_eq_sum_wvec, Finset.sum_congr rfl fun y _ => key y, ← Finset.mul_sum]
-  refine mul_le_mul_of_nonneg_left (sum_le_sum_of_injective (emptyPt_injective G q T) g
+  refine mul_le_mul_of_nonneg_left (sum_comp_le_sum_of_injective (emptyPt_injective G q T) g
     fun x => ?_) (div_nonneg (rT_pos G q T).le hp.le)
   rw [hg]
   dsimp only
@@ -366,9 +239,10 @@ theorem fourMap_mulVec_ket (T : Tri G) :
     field_simp
   simp only [Matrix.mulVec, dotProduct, hcoef]
   rw [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_comm, ← Finset.mul_sum,
-    Finset.sum_congr rfl fun i hi => sum_ite_eq_one (negDist G q)
+    Finset.sum_congr rfl fun i hi => FinDist.sum_ite_eq_one (negDist G q)
       (mass_pos_negDist_setT G q T hy (singleton_ssubset_triEdges G T hi)),
-    sum_ite_eq_one (negDist G q) (mass_pos_negDist_setT G q T hy (empty_ssubset_triEdges G T)),
+    FinDist.sum_ite_eq_one (negDist G q)
+      (mass_pos_negDist_setT G q T hy (empty_ssubset_triEdges G T)),
     Finset.sum_const, card_triEdges, FinDist.ket]
   norm_num
 
@@ -378,7 +252,7 @@ theorem jNormSq_fourMap_mul_le (T : Tri G) (f : JVec (negDist G q).Supp A) :
       ≤ 4 * rT G q T * (jNormSq f
           + 1 / q.p * ∑ i ∈ triEdges G T, jNormSq ((negDist G q).condDiff i * f)) := by
   rw [fourMap_mul_eq]
-  have key := jNormSq_add_sum_le (fZero G q T f) (triEdges G T)
+  have key := jNormSq_add_finsetSum_le (fZero G q T f) (triEdges G T)
     (fun i => fOne G q T i f - fZero G q T f)
   rw [card_triEdges] at key
   have h0 := jNormSq_fZero_le G q T f
@@ -401,7 +275,7 @@ theorem jNormSq_fourMap_mul_le_div (T : Tri G) (f : JVec (negDist G q).Supp A) :
   have h := jNormSq_fourMap_mul_le G q T f
   have hD : ∑ i ∈ triEdges G T, jNormSq ((negDist G q).condDiff i * f) ≤ 3 * jNormSq f := by
     calc _ ≤ ∑ i ∈ triEdges G T, jNormSq f :=
-          Finset.sum_le_sum fun i _ => jNormSq_condDiff_mul_le _ i f
+          Finset.sum_le_sum fun i _ => FinDist.jNormSq_condDiff_mul_le _ i f
       _ = 3 * jNormSq f := by rw [Finset.sum_const, card_triEdges, nsmul_eq_mul]; norm_num
   have hp := q.pos
   have hr := rT_pos G q T
@@ -450,11 +324,12 @@ theorem phaseComm_fourMap_mul_of_mem (T : Tri G) {e : Coord G} (he : e ∈ triEd
       = (-2 : ℂ) • ∑ i ∈ (triEdges G T).erase e, (fOne G q T i f - fZero G q T f) := by
   have hcard : ((triEdges G T).erase e).card = 2 := by
     rw [Finset.card_erase_of_mem he, card_triEdges]
-  refine eq_of_wvec (posDist G q T) fun y => ?_
+  refine FinDist.eq_of_wvec (posDist G q T) fun y => ?_
   have hye : y.1 e = true := present_of_uniqueTri G (uniq G q y) e he
-  rw [phaseComm, Matrix.sub_mul, Matrix.mul_assoc, Matrix.mul_assoc, wvec_sub'',
-    wvec_readPhase_mul, wvec_fourMap_mul, wvec_fourMap_mul, wvec_smul'', wvec_sum'']
-  simp only [wvecAt_readPhase_mul, wvec_sub'', fOne, fZero, FinDist.wvec_ofWvec, hye,
+  rw [phaseComm, Matrix.sub_mul, Matrix.mul_assoc, Matrix.mul_assoc, FinDist.wvec_sub,
+    FinDist.wvec_readPhase_mul, wvec_fourMap_mul, wvec_fourMap_mul, FinDist.wvec_smul,
+    FinDist.wvec_sum]
+  simp only [FinDist.wvecAt_readPhase_mul, FinDist.wvec_sub, fOne, fZero, FinDist.wvec_ofWvec, hye,
     setT_of_mem G he]
   rw [← Finset.add_sum_erase _ _ he, ← Finset.add_sum_erase _ _ he]
   have hsum : ∑ x ∈ (triEdges G T).erase e,
@@ -479,8 +354,8 @@ theorem jNormSq_phaseComm_fourMap_mul_le (T : Tri G) {e : Coord G} (he : e ∈ t
           * ∑ i ∈ (triEdges G T).erase e, jNormSq ((negDist G q).condDiff i * f) := by
   have hcard : ((triEdges G T).erase e).card = 2 := by
     rw [Finset.card_erase_of_mem he, card_triEdges]
-  rw [phaseComm_fourMap_mul_of_mem G q T he f, jNormSq_smul'']
-  have h1 := jNormSq_sum_le ((triEdges G T).erase e) fun i => fOne G q T i f - fZero G q T f
+  rw [phaseComm_fourMap_mul_of_mem G q T he f, jNormSq_smul]
+  have h1 := jNormSq_finsetSum_le ((triEdges G T).erase e) fun i => fOne G q T i f - fZero G q T f
   rw [hcard] at h1
   have h2 : ∑ i ∈ (triEdges G T).erase e, jNormSq (fOne G q T i f - fZero G q T f)
       ≤ rT G q T / q.p * ∑ i ∈ (triEdges G T).erase e, jNormSq ((negDist G q).condDiff i * f) := by
