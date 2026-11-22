@@ -1,4 +1,5 @@
 import QuantumQueryProblems.WeldedTrees
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
 # Welded trees: definition checks on small instances
@@ -32,6 +33,10 @@ and the completion state of `{0 ↦ 1}` is computed coordinate by coordinate.
   and loop erasure.
 * Databases ([WT26, Section 2]): the update `I[x → y]` evicts a conflicting preimage, the inverse,
   the erasure, the number of completions to a permutation, and normalized completion states.
+* Belovs's transduction (upper bound, milestone UB4): the ratios `C_k`, the amplitudes and the
+  layer-level identity at small heights, computed exactly; on `cycleInput` (height `2`) and a
+  height-`3` instance with proved column functions, catalyst coordinates, the transduction with
+  its sign, the catalyst norms `47/16` and `7/2`, and `⟨s|U|s⟩ = 1/3`.
 -/
 
 open QuantumQueryComplexity QuantumQueryProblems.WeldedTrees QuantumOracle
@@ -274,7 +279,7 @@ open Upper Matrix
 example : (List.range 5).map (ratioC 1) = [1, 2, 1, 1 / 2, 1] ∧
     (List.range 7).map (ratioC 2) = [1, 2, 1, 2, 4, 2, 1] ∧
     (List.range 9).map (ratioC 3) = [1, 2, 1, 2, 1, 1 / 2, 1, 1 / 2, 1] := by
-  sorry
+  norm_num [List.range_succ, ratioC, layerWeight, exitWeight]
 
 /-- The amplitudes per unit weight on layers `0, …, 2n + 2` at heights `1` and `2`. The first is
 the coefficient `1` of `|s⟩`, the last the coefficient `(−1)^{n+1}` of `|t⟩` over
@@ -283,7 +288,7 @@ example : (List.range 5).map (amp2 1) = [1, 1, -1 / 2, -1 / 2, 1] ∧
     (List.range 5).map (amp3 1) = [1, -1 / 2, -1 / 2, 1, 1] ∧
     (List.range 7).map (amp2 2) = [1, 1, -1 / 2, -1 / 2, 1, 1, -1 / 2] ∧
     (List.range 7).map (amp3 2) = [1, -1 / 2, -1 / 2, 1 / 4, 1 / 4, -1 / 2, -1 / 2] := by
-  sorry
+  norm_num [List.range_succ, amp2, amp3, ratioC, layerWeight, exitWeight]
 
 /-- The layer-level identity at height `1`, on every column: at even columns (part `A`) the
 amplitudes of `v₂` on the two layers agree and `v₃` sums to zero, at odd columns (part `B`) the
@@ -295,7 +300,10 @@ example : ∀ c ≤ 3,
     (c % 2 = 1 → extDown 1 c * edgeWeight 1 c * amp2 1 c +
         extUp 1 c * edgeWeight 1 (c + 1) * amp2 1 (c + 1) = 0 ∧
       amp3 1 c = amp3 1 (c + 1)) := by
-  sorry
+  intro c hc
+  interval_cases c <;>
+    norm_num [extDown, extUp, edgeWeight, upDeg, downDeg, amp2, amp3, ratioC, layerWeight,
+      exitWeight]
 
 /-- The layer-level identity at height `2`, on every column. -/
 example : ∀ c ≤ 5,
@@ -305,15 +313,33 @@ example : ∀ c ≤ 5,
     (c % 2 = 1 → extDown 2 c * edgeWeight 2 c * amp2 2 c +
         extUp 2 c * edgeWeight 2 (c + 1) * amp2 2 (c + 1) = 0 ∧
       amp3 2 c = amp3 2 (c + 1)) := by
-  sorry
+  intro c hc
+  interval_cases c <;>
+    norm_num [extDown, extUp, edgeWeight, upDeg, downDeg, amp2, amp3, ratioC, layerWeight,
+      exitWeight]
+
+theorem layerSum_one :
+    (1 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 3, layerWeight 1 k * (amp2 1 k + amp3 1 k) ^ 2 = 5 / 4 := by
+  norm_num [show Finset.Icc 1 3 = ({1, 2, 3} : Finset ℕ) by decide, amp2, amp3, ratioC,
+    layerWeight, exitWeight]
+
+theorem layerSum_two :
+    (1 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 5, layerWeight 2 k * (amp2 2 k + amp3 2 k) ^ 2 = 47 / 16 := by
+  norm_num [show Finset.Icc 1 5 = ({1, 2, 3, 4, 5} : Finset ℕ) by decide, amp2, amp3, ratioC,
+    layerWeight, exitWeight]
+
+theorem layerSum_three :
+    (1 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 7, layerWeight 3 k * (amp2 3 k + amp3 3 k) ^ 2 = 7 / 2 := by
+  norm_num [show Finset.Icc 1 7 = ({1, 2, 3, 4, 5, 6, 7} : Finset ℕ) by decide, amp2, amp3,
+    ratioC, layerWeight, exitWeight]
 
 /-- The catalyst norms `‖v‖²` at heights `1`, `2`, `3` from the layer formula of
 `qNormSq_catalyst`: `5/4`, `47/16` and `7/2` (the values `1.25`, `2.94`, `3.50` of plan §3.2),
 below `5(n + 1)`. -/
 example : (1 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 3, layerWeight 1 k * (amp2 1 k + amp3 1 k) ^ 2 = 5 / 4 ∧
     (1 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 5, layerWeight 2 k * (amp2 2 k + amp3 2 k) ^ 2 = 47 / 16 ∧
-    (1 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 7, layerWeight 3 k * (amp2 3 k + amp3 3 k) ^ 2 = 7 / 2 := by
-  sorry
+    (1 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 7, layerWeight 3 k * (amp2 3 k + amp3 3 k) ^ 2 = 7 / 2 :=
+  ⟨layerSum_one, layerSum_two, layerSum_three⟩
 
 /-- Statements about every column of a column function with values in `Fin m`, by cases on the
 label (the kernel decides the cases). -/
@@ -391,19 +417,36 @@ example : catalyst (nbLabel cycleInput) cycleCol (some 0, some 1) = 1 / 4 ∧
     catalyst (nbLabel cycleInput) cycleCol (some 1, some 0) = 0 ∧
     catalyst (nbLabel cycleInput) cycleCol (some 1, some 3) = 0 ∧
     catalyst (nbLabel cycleInput) cycleCol (some 3, some 2) = 0 := by
-  sorry
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [catalyst_some_some, ite_eq_left (by decide +kernel),
+      show edgeLayer cycleCol 0 1 = 1 by decide +kernel]
+    norm_num [amp2, amp3, ratioC, layerWeight, exitWeight]
+  · rw [catalyst_some_some, ite_eq_left (by decide +kernel),
+      show edgeLayer cycleCol 3 10 = 3 by decide +kernel]
+    norm_num [amp2, amp3, ratioC, layerWeight, exitWeight]
+  · rw [catalyst_some_some, ite_eq_left (by decide +kernel),
+      show edgeLayer cycleCol 8 7 = 5 by decide +kernel]
+    norm_num [amp2, amp3, ratioC, layerWeight, exitWeight]
+  · rw [catalyst_some_some, ite_eq_left (by decide +kernel),
+      show edgeLayer cycleCol 3 1 = 2 by decide +kernel]
+    norm_num [amp2, amp3, ratioC, layerWeight, exitWeight]
+  · rw [catalyst_some_some, ite_eq_right (by decide +kernel)]
+  · rw [catalyst_some_some, ite_eq_right (by decide +kernel)]
+  · rw [catalyst_some_some, ite_eq_right (by decide +kernel)]
 
 /-- The transduction at height `2` (even, so the sign is `(−1)^3 = −1`):
 `−U (|s⟩ + v) = −|t⟩ + v`. -/
 example : (-walkU (nbLabel cycleInput) cycleCol 7) *ᵥ
       (srcVec 2 + catalyst (nbLabel cycleInput) cycleCol) =
     -tgtVec 7 + catalyst (nbLabel cycleInput) cycleCol := by
-  sorry
+  rw [neg_walkU_mulVec_srcVec_add_catalyst (by norm_num) cycleInput_inv isColumnFn_cycleCol]
+  norm_num
 
 /-- The catalyst norm at height `2`, `‖v‖² = 47/16`, and the sign test `⟨s|U|s⟩ = 1/3`. -/
 example : qNormSq (catalyst (nbLabel cycleInput) cycleCol) = 47 / 16 ∧
-    qInner (srcVec 2) (walkU (nbLabel cycleInput) cycleCol 7 *ᵥ srcVec 2) = 1 / 3 := by
-  sorry
+    qInner (srcVec 2) (walkU (nbLabel cycleInput) cycleCol 7 *ᵥ srcVec 2) = 1 / 3 :=
+  ⟨(qNormSq_catalyst (by norm_num) cycleInput_inv isColumnFn_cycleCol).trans layerSum_two,
+    qInner_srcVec_walkU_srcVec (by norm_num) cycleInput_inv isColumnFn_cycleCol⟩
 
 /-! ### Height `3`
 
@@ -488,7 +531,10 @@ example : (-walkU h3F h3Col 60) *ᵥ (srcVec 3 + catalyst h3F h3Col) =
       tgtVec 60 + catalyst h3F h3Col ∧
     qNormSq (catalyst h3F h3Col) = 7 / 2 ∧
     qInner (srcVec 3) (walkU h3F h3Col 60 *ᵥ srcVec 3) = 1 / 3 := by
-  sorry
+  refine ⟨?_, (qNormSq_catalyst (by norm_num) h3F_inv isColumnFn_h3Col).trans layerSum_three,
+    qInner_srcVec_walkU_srcVec (by norm_num) h3F_inv isColumnFn_h3Col⟩
+  rw [neg_walkU_mulVec_srcVec_add_catalyst (by norm_num) h3F_inv isColumnFn_h3Col]
+  norm_num
 
 end Transduction
 
