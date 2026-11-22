@@ -129,9 +129,10 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
 * The upper bounds (`Upper/Main`, plan `docs/welded-trees/UPPER_BOUND_PLAN.md`): exit finding with
   `10⁴ (n + 1)` and shortest-path finding with `⌊10⁴ (n + 1) 2^{n/3}⌋` adjacency-list queries on
   every valid instance, their word-XOR and value-oracle versions, and the tightness against the
-  lower bounds. Statements of milestone UB0; the four core statements are proved in UB5–UB7
-  (`exit_finding` in UB5, and with it `exit_finding_word`; `path_finding` in UB6, and with it
-  `path_finding_word`, `pathfinding_tight_adjacency` and `pathfinding_tight_word`).
+  lower bounds. Statements of milestone UB0, all proved: `exit_finding` in UB5, and with it
+  `exit_finding_word`; `path_finding` in UB6, and with it `path_finding_word`,
+  `pathfinding_tight_adjacency` and `pathfinding_tight_word`; `exit_finding_value` and
+  `path_finding_value` in UB7, and with them `pathfinding_tight_value`.
   Valid instances as layered graphs (`Upper/Layers`, milestone UB3): at positive height no parallel
   edges, the degrees and layer sizes, and the exit test; at every height the column sizes and the
   distance `2n + 1`; nonbacktracking walks to the leaves,
@@ -152,7 +153,7 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   amplification through a derived oracle of depth `3 (n + 1)`, at least `2^a` marked strings by
   Hall's condition), and the splice of the two walks; a shortest walk with probability at least
   `(207/256)(8/9) ≥ 2/3` and `pathBudget n ≤ 10⁴ (n + 1) 2^{n/3}` queries.
-  The value oracle (`Upper/Main`, milestone UB7, statements for review): one adjacency-list query
-  from six value queries (`adjacency_value_simulation`: the three colored values at `v`, decoded by
-  `valuePort`), which carries exit finding and pathfinding to the value oracle.
+  The value oracle (`Upper/Main`, milestone UB7): one adjacency-list query from six value queries
+  (`adjacency_value_simulation`: the three colored values at `v`, decoded by `valuePort`), which
+  carries exit finding and pathfinding to the value oracle.
 -/
