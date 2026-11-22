@@ -1,16 +1,19 @@
 import QuantumQueryComplexity.Test.AxiomSupport
 import QuantumQueryProblems.Triangle
+import QuantumQueryProblems.Test.TriangleUpperExamples
 
 /-!
-# Axiom audit: the triangle finding lower bound
+# Axiom audit: the triangle finding lower and upper bounds
 
 Compiled by the default build (target `QuantumQueryProblemsChecks`), and run directly on
 every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/TriangleAxioms.lean
 
-Every declaration of the nineteen modules under `QuantumQueryProblems/Triangle/Lower/` may depend
-only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
+Every declaration of the nineteen modules under `QuantumQueryProblems/Triangle/Lower/` and the nine
+under `QuantumQueryProblems/Triangle/Upper/`, and of the small-instance checks
+`QuantumQueryProblems/Test/TriangleUpperExamples.lean`, may depend only on `propext`,
+`Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
 contributes no declaration also fails, as does a missing pin.
 
@@ -18,7 +21,12 @@ The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pin
 graph facts, the distributions and their positivity, Lemmas 5.3–5.6 of Cornelissen–Gilani–Zhou
 with the displayed estimates used to prove them, Theorem 5.1 and Theorem 1.1, each in both oracle
 models, and the triangle detection bound with the facts it rests on: the detection cost, its
-monotonicity and regularity, the finder and its parts, and the detection endpoints.
+monotonicity and regularity, the finder and its parts, and the detection endpoints. For the
+log-free upper bound of Carette–Laurière–Magniez (whose block arc systems are the library's
+`LearningGraph/BlockSys.lean`, audited there and here transitively) the pins are the
+triangle dichotomy and the locality of the residual candidates, the sampling bound, the subset
+stage, the paths, weights and both costs of the certificate, the dual solution, and the six
+upper-bound endpoints.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -42,7 +50,17 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Triangle.Lower.Tests,
     QuantumQueryProblems.Triangle.Lower.FinderCost,
     QuantumQueryProblems.Triangle.Lower.Finder,
-    QuantumQueryProblems.Triangle.Lower.Detection]
+    QuantumQueryProblems.Triangle.Lower.Detection,
+    QuantumQueryProblems.Triangle.Upper.Candidates,
+    QuantumQueryProblems.Triangle.Upper.Sampling,
+    QuantumQueryProblems.Triangle.Upper.SubsetStages,
+    QuantumQueryProblems.Triangle.Upper.Construction,
+    QuantumQueryProblems.Triangle.Upper.PosCost,
+    QuantumQueryProblems.Triangle.Upper.NegCost,
+    QuantumQueryProblems.Triangle.Upper.Parameters,
+    QuantumQueryProblems.Triangle.Upper.Main,
+    QuantumQueryProblems.Triangle.Upper.PlainEndpoints,
+    QuantumQueryProblems.Test.TriangleUpperExamples]
   pins [
     QuantumQueryProblems.Triangle.Lower.card_triEdges,
     QuantumQueryProblems.Triangle.Lower.card_triEdges_inter_le_one,
@@ -138,4 +156,38 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Triangle.Lower.detCost_le_of_decides,
     QuantumQueryProblems.Triangle.Lower.detCost_lower,
     QuantumQueryProblems.Triangle.Lower.detection_lower,
-    QuantumQueryProblems.Triangle.Lower.detection_lower_std]
+    QuantumQueryProblems.Triangle.Lower.detection_lower_std,
+    QuantumQueryProblems.Triangle.Upper.crossEdges_insert,
+    QuantumQueryProblems.Triangle.Upper.card_crossEdges_le,
+    QuantumQueryProblems.Triangle.Upper.isTri_graphOf_iff,
+    QuantumQueryProblems.Triangle.Upper.agree_eq_zero_of_isTri,
+    QuantumQueryProblems.Triangle.Upper.mk_mem_candPairs_iff,
+    QuantumQueryProblems.Triangle.Upper.mk_mem_candPairs_of_isTri,
+    QuantumQueryProblems.Triangle.Upper.not_cliqueFree_iff_meets_or_cand,
+    QuantumQueryProblems.Triangle.Upper.candPairs_fillRec,
+    QuantumQueryProblems.Triangle.Upper.card_mul_choose_le,
+    QuantumQueryProblems.Triangle.Upper.sum_card_candPairs_le,
+    QuantumQueryProblems.Triangle.Upper.choose_setup_le,
+    QuantumQueryProblems.Triangle.Upper.choose_add1_le,
+    QuantumQueryProblems.Triangle.Upper.choose_add2_le,
+    QuantumQueryProblems.Triangle.Upper.choose_cont_le,
+    QuantumQueryProblems.Triangle.Upper.subsetStage_le,
+    QuantumQueryProblems.Triangle.Upper.Blk.load_not_isDiag,
+    QuantumQueryProblems.Triangle.Upper.sum_blk,
+    QuantumQueryProblems.Triangle.Upper.triWit_spec,
+    QuantumQueryProblems.Triangle.Upper.sum_triMu,
+    QuantumQueryProblems.Triangle.Upper.triPath_nodup,
+    QuantumQueryProblems.Triangle.Upper.triPath_telescope,
+    QuantumQueryProblems.Triangle.Upper.condOf_pos_of_triMass,
+    QuantumQueryProblems.Triangle.Upper.posCost_le_one,
+    QuantumQueryProblems.Triangle.Upper.negCost_le,
+    QuantumQueryProblems.Triangle.Upper.sizes_pow,
+    QuantumQueryProblems.Triangle.Upper.negBound_pow_eq,
+    QuantumQueryProblems.Triangle.Upper.negBound_pow_le,
+    QuantumQueryProblems.Triangle.Upper.hasDualOn_triDetect,
+    QuantumQueryProblems.Triangle.Upper.detCost_pow_four_le,
+    QuantumQueryProblems.Triangle.Upper.detCost_upper,
+    QuantumQueryProblems.Triangle.Upper.detection_upper,
+    QuantumQueryProblems.Triangle.Upper.finding_upper,
+    QuantumQueryProblems.Triangle.Plain.detection_upper_plain,
+    QuantumQueryProblems.Triangle.Plain.finding_upper_plain]

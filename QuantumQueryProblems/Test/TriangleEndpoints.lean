@@ -8,18 +8,22 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/TriangleEndpoints.lean
 
-The six endpoints are restated here in full, with every hypothesis and constant written out, and
-each restatement is proved by the theorem it restates. A change that weakens an endpoint, or
+The six endpoints of the lower bound and the six of the log-free upper bound (Carette–Laurière–
+Magniez, Theorem 5.1) are restated here in full, with every hypothesis and constant written out,
+and each restatement is proved by the theorem it restates. A change that weakens an endpoint, or
 changes what it says, breaks this file. The axioms of the endpoints are checked by
 `TriangleAxioms.lean`.
 
-Every bound holds for every finite workspace `W`, every algorithm `A` on it and every query count
-`t`. Two checks state Theorem 1.1 in its usual form: no algorithm, on any finite workspace, finds
-a triangle with probability at least `2/3` on every graph that has one, using fewer queries than
-the bound. The last checks instantiate the endpoints at concrete workspaces.
+Every **lower** bound holds for every finite workspace `W`, every algorithm `A` on it and every
+query count `t`. The **upper** bounds are existential in the other order: one finite workspace, one
+algorithm and one query count, chosen before the graph, work for every graph. Two checks state
+Theorem 1.1 in its usual form: no algorithm, on any finite workspace, finds a triangle with
+probability at least `2/3` on every graph that has one, using fewer queries than the bound. The last
+checks instantiate the endpoints at concrete workspaces.
 -/
 
-open QuantumQueryComplexity QuantumQueryProblems.Triangle.Lower
+open QuantumQueryComplexity QuantumQueryComplexity.Plain QuantumQueryProblems.Triangle.Lower
+  QuantumQueryProblems.Triangle.Upper QuantumQueryProblems.Triangle.Plain
 
 /-! ## Theorem 5.1: planted triangles in a host graph -/
 
@@ -123,6 +127,74 @@ example {N : ℕ} (hN : 300000000 ≤ N) :
         2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G b => IsDetectOut G b) G := by
   rintro ⟨W, _, _, A, t, ht, hA⟩
   exact (detection_lower hN A t hA).not_gt ht
+
+/-! ## The log-free upper bound (Carette–Laurière–Magniez, Theorem 5.1) -/
+
+/-- **The detection cost**: for every `N` (including `0`), triangle detection on all pair-bit
+strings of `N` vertices (diagonal bits arbitrary) has bounded-error XOR query complexity at most
+`16793600 · N^{5/4}`. -/
+example (N : ℕ) : (detCost N : ℝ) ≤ 16793600 * (N : ℝ) ^ ((5 : ℝ) / 4) :=
+  detCost_upper N
+
+/-- The detection cost is pinned between the two bounds for `N ≥ 3·10⁸`. -/
+example {N : ℕ} (hN : 300000000 ≤ N) :
+    (N : ℝ) ^ ((13 : ℝ) / 12) / 20000000000000000 ≤ detCost N ∧
+      (detCost N : ℝ) ≤ 16793600 * (N : ℝ) ^ ((5 : ℝ) / 4) :=
+  ⟨detCost_lower hN, detCost_upper N⟩
+
+/-- **The detector**, XOR oracle on `Sym2 (Fin N)`: some algorithm on a finite workspace says
+whether an `N`-vertex graph contains a triangle, correctly with probability at least `2/3` on every
+graph, using at most `16793600 · N^{5/4}` queries. -/
+example (N : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Sym2 (Fin N)) Bool Bool W)
+      (t : ℕ), (t : ℝ) ≤ 16793600 * (N : ℝ) ^ ((5 : ℝ) / 4) ∧
+      ∀ G : SimpleGraph (Fin N),
+        2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G b => IsDetectOut G b) G :=
+  detection_upper N
+
+/-- **The finder**, value oracle on `Sym2 (Fin N)`: for `N ≥ 1`, some algorithm on a finite
+workspace returns three pairwise adjacent vertices with probability at least `2/3` on every graph
+containing a triangle, using at most `(10¹¹ · 16793600 + 1200) · N^{5/4}` queries. -/
+example {N : ℕ} (hN : 1 ≤ N) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Sym2 (Fin N)) Bool (Fin N × Fin N × Fin N) W) (q : ℕ),
+      (q : ℝ) ≤ (100000000000 * 16793600 + 1200) * (N : ℝ) ^ ((5 : ℝ) / 4) ∧
+      ∀ G : SimpleGraph (Fin N), ¬ G.CliqueFree 3 →
+        2 / 3 ≤ successProbOn A q adjRead (fun G o => IsTriangleOut G o) G :=
+  finding_upper hN
+
+/-- The standard read of a graph: the bit of a pair of distinct vertices is `1` iff it is an
+edge. -/
+example {N : ℕ} (G : SimpleGraph (Fin N)) (e : OffDiag N) :
+    offRead G e = true ↔ e.1 ∈ G.edgeSet := by
+  simp [offRead, adjRead]
+
+/-- **The detector in the standard XOR model** on the pairs of distinct vertices, for `N ≥ 2`:
+at most `16793600 · N^{5/4}` queries, correct with probability at least `2/3` on every graph. -/
+example {N : ℕ} (hN : 2 ≤ N) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : PAlg (OffDiag N) Bool W) (t : ℕ),
+      (t : ℝ) ≤ 16793600 * (N : ℝ) ^ ((5 : ℝ) / 4) ∧
+      ∀ G : SimpleGraph (Fin N),
+        2 / 3 ≤ goodProb A.readout (fun b => IsDetectOut G b) (A.state (offRead G) t) :=
+  detection_upper_plain hN
+
+/-- **The finder in the standard XOR model** on the pairs of distinct vertices, for `N ≥ 2`: at
+most `2 (10¹¹ · 16793600 + 1200) · N^{5/4}` queries, a triangle with probability at least `2/3` on
+every graph containing one. -/
+example {N : ℕ} (hN : 2 ≤ N) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : PAlg (OffDiag N) (Fin N × Fin N × Fin N) W) (t : ℕ),
+      (t : ℝ) ≤ 2 * (100000000000 * 16793600 + 1200) * (N : ℝ) ^ ((5 : ℝ) / 4) ∧
+      ∀ G : SimpleGraph (Fin N), ¬ G.CliqueFree 3 →
+        2 / 3 ≤ goodProb A.readout (fun o => IsTriangleOut G o) (A.state (offRead G) t) :=
+  finding_upper_plain hN
+
+/-- **The dual certificate** behind the bound: for `L ≥ 2`, a dual adversary solution of cost
+`32 L⁵` for triangle detection on `L⁴` vertices, on all pair-bit strings. -/
+example {L : ℕ} (hL : 2 ≤ L) :
+    HasDualOn (id : (Sym2 (Fin (L ^ 4)) → Bool) → Sym2 (Fin (L ^ 4)) → Bool)
+      (triDetect (L ^ 4)) (32 * (L : ℝ) ^ 5) :=
+  hasDualOn_triDetect hL
 
 /-! ## Concrete workspaces -/
 
