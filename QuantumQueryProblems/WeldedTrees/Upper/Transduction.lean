@@ -88,8 +88,8 @@ Milestone UB4: all statements are proved.
   (`ratioC_succ_of_even`, `ratioC_succ_of_odd`) and the degree balance
   `extDown · w_c · W_{c+1} = extUp · w_{c+1} · W_c` (`degree_balance`).
 * **The reflection laws** hold because the stars of one part are pairwise orthogonal
-  (`qInner_starVec_eq_zero`), so `starProj` fixes each star and kills its orthogonal complement
-  (`refl_mulVec`).
+  (`qInner_starVec_eq_zero`), so `starProj` fixes each selected star and kills the orthogonal
+  complement of their span (`refl_mulVec`).
 * **The four facts** evaluate the stars at register states (`starVec_some_some_of_inA`, …,
   `qInner_starVec_of_inB`) and sum over the neighbors of a vertex by their column
   (`sum_nbrSet_eq`, with the degrees of UB3). The transduction then follows from the four actions
@@ -238,8 +238,9 @@ theorem ratioC_succ_of_odd (n : ℕ) {k : ℕ} (hk : k % 2 = 1) :
   rw [ratioC, neg_one_zpow_nat, ite_eq_right (show ¬ (k + 1) % 2 = 1 by omega), zpow_one]
 
 /-- **Degree balance**: a vertex of column `c` meets `extDown n c` edges of layer `c` and
-`extUp n c` of layer `c + 1`, and the column has `W_c / extDown = W_{c+1} / extUp` vertices
-(weighted by the dangling edges' weights). -/
+`extUp n c` of layer `c + 1`, and the column has
+`W_c / (extDown · w_c) = W_{c+1} / (extUp · w_{c+1})` vertices, with the edge weights
+`w_k = edgeWeight n k` (`1` except at the exit's dangling edge). -/
 theorem degree_balance (n : ℕ) {c : ℕ} (hc : c ≤ 2 * n + 1) :
     (extDown n c : ℝ) * edgeWeight n c * layerWeight n (c + 1) =
       extUp n c * edgeWeight n (c + 1) * layerWeight n c := by
