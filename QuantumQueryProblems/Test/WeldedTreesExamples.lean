@@ -43,8 +43,8 @@ and the completion state of `{0 ↦ 1}` is computed coordinate by coordinate.
   register walk with its sign test, and the budgets.
 * Pathfinding (upper bound, milestone UB6): the parameters and budgets, the bit words; on the same
   two instances, the left walks and their leaves, the right walks, the marked bits and their count,
-  and the splice (a shortest walk for a marked string, the first adjacent stored walk when two are,
-  the empty list otherwise).
+  and the splice (a shortest walk for a marked string, the first adjacent stored walk in storage
+  order when two are, the empty list otherwise).
 -/
 
 open QuantumQueryComplexity QuantumQueryProblems.WeldedTrees QuantumOracle
@@ -822,6 +822,35 @@ example : spliceOut (nbLabel cycleInput) 7 (leftWalks (nbLabel cycleInput)) (som
     rfl
   · simp only [spliceOut]
     erw [find3]
+
+/-- The stored walks of `cycleInput` in the reverse order: leaves `5`, then `3`. -/
+def cycleSwapped (b : Fin 2) : List.Vector (Label 2) 2 :=
+  leftWalks (nbLabel cycleInput) (if b = 0 then ⟨1, by decide⟩ else ⟨0, by decide⟩)
+
+/-- **The first stored walk, in storage order**: with the stored walks reversed (leaves `5`, `3`),
+the right leaf `12`, joined to both, is spliced with the walk to `5`, the first stored one, not
+with the walk to the smaller label `3`. -/
+example : spliceOut (nbLabel cycleInput) 7 cycleSwapped (some ⟨1, by decide⟩) =
+    [2, 5, 12, 9, 7] := by
+  have hleaves : walkLeaves cycleSwapped = ![5, 3] := by
+    funext b
+    fin_cases b
+    · change (leftWalks (nbLabel cycleInput) ⟨1, by decide⟩).toList.getLastD 0 = 5
+      rw [cycle_leftWalks.2]
+      rfl
+    · change (leftWalks (nbLabel cycleInput) ⟨0, by decide⟩).toList.getLastD 0 = 3
+      rw [cycle_leftWalks.1]
+      rfl
+  have hfind : (List.finRange 2).find? (fun b => decide (walkLeaves cycleSwapped b ∈
+      nbrSet (nbLabel cycleInput) (nbEnd (nbLabel cycleInput) 7 (bitsOf 2 1)))) = some 0 := by
+    rw [hleaves, cycle_rightEnds.2.1]
+    decide +kernel
+  simp only [spliceOut]
+  erw [hfind]
+  change (leftWalks (nbLabel cycleInput) ⟨1, by decide⟩).toList ++
+    (7 :: nbWalk (nbLabel cycleInput) 7 (bitsOf 2 1)).reverse = _
+  rw [cycle_leftWalks.2, cycle_rightWalks.2]
+  rfl
 
 /-- The candidates of the nonbacktracking steps on the height-`3` instance used below. -/
 theorem h3_erases : (nbrSet h3F 0).erase 0 = {17, 34} ∧ (nbrSet h3F 17).erase 0 = {3, 51} ∧

@@ -15,13 +15,14 @@ set_option linter.unusedFintypeInType false
 
 Pathfinding with `O(n · 2^{n/3})` adjacency-list queries: §3.6 of
 `docs/welded-trees/UPPER_BOUND_PLAN.md`, after the sketch in [WT26, §1]. Find the exit, walk from
-the entrance to `2^{n/3}` leaves, and search the leaves reached from the exit for one joined to a
-stored leaf by a weld edge; the two walks and that edge form a shortest walk.
+the entrance to `2^a` leaves, where `a = ⌈n/3⌉`, and search the leaves reached from the exit for one
+joined to a stored leaf by a weld edge; the two walks and that edge form a shortest walk.
 
 The parameters are `a = leftBits n = ⌈n/3⌉` and `b = searchBits n = ⌈(n − a)/2⌉`. Bit strings are
 read least significant bit first (`bitsOf m i`: the `m` lowest bits of `i`), and a nonbacktracking
 walk takes, at each step, the smallest (`false`) or second smallest (`true`) neighbor other than
-the previous label (UB3's `nbWalk`, `nbEnd`).
+the previous label, and stays at the current label when that neighbor is absent (UB3's `nbWalk`,
+`nbEnd`; on the root-to-leaf walks of a valid instance it is always present).
 
 ## The stages
 
