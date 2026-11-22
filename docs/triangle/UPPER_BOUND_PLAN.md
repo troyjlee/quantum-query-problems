@@ -152,7 +152,7 @@ Implemented in `QuantumQueryProblems/Triangle/Upper/`, at library pin `dbdbee7`.
 adds modules unrelated to this plan on top of `6690a50`. The plan's step files map to modules as
 follows:
 
-- *Arcs*: `Arcs.lean`, holding the block arc systems and `hasDualOn_of_paths`.
+- *Arcs*: the block arc systems and `hasDualOn_of_paths`, first in `Arcs.lean`; since the library pin `a43a2fb` they are the library's `LearningGraph/BlockSys.lean`, generalized to promise problems.
 - *Candidates*: `Candidates.lean`.
 - *Sampling*: `Sampling.lean`.
 - *SubsetStages*: `SubsetStages.lean`.

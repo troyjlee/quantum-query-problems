@@ -10,7 +10,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/TriangleAxioms.lean
 
-Every declaration of the nineteen modules under `QuantumQueryProblems/Triangle/Lower/` and the ten
+Every declaration of the nineteen modules under `QuantumQueryProblems/Triangle/Lower/` and the nine
 under `QuantumQueryProblems/Triangle/Upper/`, and of the small-instance checks
 `QuantumQueryProblems/Test/TriangleUpperExamples.lean`, may depend only on `propext`,
 `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -22,7 +22,8 @@ graph facts, the distributions and their positivity, Lemmas 5.3–5.6 of Corneli
 with the displayed estimates used to prove them, Theorem 5.1 and Theorem 1.1, each in both oracle
 models, and the triangle detection bound with the facts it rests on: the detection cost, its
 monotonicity and regularity, the finder and its parts, and the detection endpoints. For the
-log-free upper bound of Carette–Laurière–Magniez the pins are the block arc system lemmas, the
+log-free upper bound of Carette–Laurière–Magniez (whose block arc systems are the library's
+`LearningGraph/BlockSys.lean`, audited there and here transitively) the pins are the
 triangle dichotomy and the locality of the residual candidates, the sampling bound, the subset
 stage, the paths, weights and both costs of the certificate, the dual solution, and the six
 upper-bound endpoints.
@@ -50,7 +51,6 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Triangle.Lower.FinderCost,
     QuantumQueryProblems.Triangle.Lower.Finder,
     QuantumQueryProblems.Triangle.Lower.Detection,
-    QuantumQueryProblems.Triangle.Upper.Arcs,
     QuantumQueryProblems.Triangle.Upper.Candidates,
     QuantumQueryProblems.Triangle.Upper.Sampling,
     QuantumQueryProblems.Triangle.Upper.SubsetStages,
@@ -157,13 +157,6 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Triangle.Lower.detCost_lower,
     QuantumQueryProblems.Triangle.Lower.detection_lower,
     QuantumQueryProblems.Triangle.Lower.detection_lower_std,
-    QuantumQueryProblems.Triangle.Upper.BlockSys.sum_load_firstDiff,
-    QuantumQueryProblems.Triangle.Upper.BlockSys.arcSys_cross,
-    QuantumQueryProblems.Triangle.Upper.BlockSys.arcSys_cost_neg,
-    QuantumQueryProblems.Triangle.Upper.BlockSys.arcSys_cost_pos,
-    QuantumQueryProblems.Triangle.Upper.sum_pathMass_mul,
-    QuantumQueryProblems.Triangle.Upper.posCost_le_of_budget,
-    QuantumQueryProblems.Triangle.Upper.hasDualOn_of_paths,
     QuantumQueryProblems.Triangle.Upper.crossEdges_insert,
     QuantumQueryProblems.Triangle.Upper.card_crossEdges_le,
     QuantumQueryProblems.Triangle.Upper.isTri_graphOf_iff,

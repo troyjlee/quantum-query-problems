@@ -64,7 +64,7 @@ theorem hasDualOn_triDetect {L : ℕ} (hL : 2 ≤ L) :
   have hN : (0 : ℝ) < 1024 * (L : ℝ) ^ 10 := by
     have : (0 : ℝ) < L := by exact_mod_cast hL1
     positivity
-  have h := hasDualOn_of_paths (triSys (L ^ 4) (L ^ 2) (L ^ 3) (L ^ 2)) (triDetect (L ^ 4))
+  have h := hasDualOn_of_paths (triSys (L ^ 4) (L ^ 2) (L ^ 3) (L ^ 2)) id (triDetect (L ^ 4))
     (triMu (L ^ 2) (L ^ 3) (L ^ 2)) triPath (triSys_cond_nonneg _ _ _ _)
     triPath_nodup (fun _ hx => sum_triMu hS hx)
     (fun _ _ _ hx hy hp => triPath_telescope hx hy hp)
