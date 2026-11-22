@@ -99,7 +99,8 @@ theorem two_mul_sqrt_div_sqrt_clockSize (n : ℕ) :
 /-! ### Verification -/
 
 /-- **The verification of a trial's output `u`** from the three port answers `s` at `u`: keep `u`
-if `u ≠ 0` and the answers pass the exit test, and return `none` otherwise. -/
+if `u ≠ 0` and the answers pass the exit test, and return `none` otherwise. It is applied to the
+answers of three completed reads at `u` (`QAlg.postQuery` with the ports `portAddr n (some u)`). -/
 def exitCheck (u : Label n) (s : ReadScratch (Option (Label n)) 3) : Option (Label n) :=
   if u ≠ 0 ∧ ExitPorts s then some u else none
 

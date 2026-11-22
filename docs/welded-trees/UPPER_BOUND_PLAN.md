@@ -235,7 +235,8 @@ unitary, so it costs no queries.
 **Operators.** Up to normalization, `φ_u` is `∑_{w ∈ nbrSet F u} |w⟩`, plus `√W₀ |⊥⟩` if `u = 0`, plus
 `√W_{2n+2} |⊥⟩` if `u` passes the exit test. The diffusion `D` acts on the second register, controlled by the first
 label `u`, as `D_u = I − 2|φ_u⟩⟨φ_u|`: it negates `φ_u` and fixes its orthogonal complement, as [Bel24] negates the
-star spans. `D` is the identity when the first register is `⊥` or `u` has no neighbor. The sign matters. Mathlib's
+star spans. `D` is the identity on the row `⊥` and on the rows with `φ_u = 0`, which on a valid instance of positive
+height are the labels outside the graph (the entrance row always has the `|⊥⟩` term). The sign matters. Mathlib's
 `Submodule.reflection` is `2P − I`, the negative of this on each active row but not on the identity rows, and the
 difference survives a full step: on the entrance dangling edge `⟨s|U|s⟩` is `1/3` for [Bel24]'s walk and `−1/3` for
 the other sign. The catalyst identity alone does not tell them apart, so UB5 also tests the embedding on `|s⟩`. The

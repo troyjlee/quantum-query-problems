@@ -49,9 +49,11 @@ columns) to `B` (odd columns), so its embedding here is the identity. Call a reg
 **oriented** (`Oriented col`) if its first label, when present, is in `A` and its second label,
 when present, is in `B`. The edge states `|u, w⟩` (`u ∈ A`) and the dangling states `|0, ⊥⟩`,
 `|⊥, e⟩` are oriented. On a vector supported on oriented states, `D` acts as `R_A`, `Sw D Sw` as
-`R_B`, and so `U_reg` as `U = R_B R_A` (`regWalk_mulVec_of_oriented`). This is the double cover
-`G × K₂` of [Bel24, §2.2]: the states oriented from `B` to `A` form the second component, where
-`U_reg` differs from `U`, and the walk started at `|s⟩` never enters it.
+`R_B`, and so `U_reg` as `U = R_B R_A` (`regWalk_mulVec_of_oriented`). The oriented states also
+include non-edges such as `|u, w⟩` with `u ∈ A`, `w ∈ B` not adjacent, and `|⊥, ⊥⟩`; both walks fix
+them. This is the double cover `G × K₂` of [Bel24, §2.2]: the reversals of the edge states and of
+the two dangling edges (`|w, u⟩`, `|⊥, 0⟩`, `|e, ⊥⟩`) span the second component, where `U_reg`
+differs from `U`, and the walk started at `|s⟩` never enters it.
 
 ## Main statements
 
@@ -90,9 +92,10 @@ def portAddr (n : ℕ) : Option (Label n) → Fin 3 → Option (Label n × Fin 3
   | some u => fun j => some (u, j)
   | none => fun _ => none
 
-/-- **The exit test on port answers** (UB3's `exitTest_iff` without its guard `u ≠ 0`): port `1`
-holds a label and port `2` holds `none`. Slot `j` of the scratch holds `some (adjOf F (u, j))`
-after the reads. -/
+/-- **The exit test on port answers** (UB3's `exitTest_iff` without its guard `u ≠ 0`): slot `1` is
+not `some none` and slot `2` is `some none`. After the reads at a label `u`, slot `j` holds
+`some (adjOf F (u, j))`, and the test says that port `1` holds a label and port `2` holds `none`.
+On a scratch content that no completed read produces (slot `1` blank), it need not mean that. -/
 def ExitPorts (s : ReadScratch (Option (Label n)) 3) : Prop :=
   s 1 ≠ some none ∧ s 2 = some none
 
@@ -113,7 +116,9 @@ noncomputable def diffBlock {D : Type} [Fintype D] [DecidableEq D] (φ : D → �
   1 - (2 : ℂ) • (((qNormSq φ : ℂ)⁻¹) • vecMulVec φ (star φ))
 
 /-- **The blocks of the diffusion**: `D_u = diffBlock (portVec n u s)` on the row of a label `u`
-with port answers `s`, and the identity on the row `⊥`. -/
+with port answers `s`, and the identity on the row `⊥`. A row with `φ_u = 0` is also the identity;
+on a valid instance of positive height these are the labels outside the graph. The entrance row
+is never the identity: `φ_0` has `|⊥⟩` with weight `1` for every table. -/
 noncomputable def diffBlocks (n : ℕ) :
     Option (Label n) → ReadScratch (Option (Label n)) 3 →
       Matrix (Option (Label n)) (Option (Label n)) ℂ
@@ -142,7 +147,7 @@ def walkPriv (p : WalkReg n) : Prop := p.1 ≠ none ∧ p.2 ≠ none
 
 /-- **Oriented register states**: the first label, when present, is in part `A` (an even column),
 and the second label, when present, is in part `B` (an odd column). The edge states of UB4 and
-the two dangling edges are oriented. -/
+the two dangling edges are oriented; so are the non-edges between the two parts and `|⊥, ⊥⟩`. -/
 def Oriented (col : Label n → Option ℕ) (p : WalkReg n) : Prop :=
   (∀ u, p.1 = some u → InA col u) ∧ (∀ w, p.2 = some w → InB col w)
 
