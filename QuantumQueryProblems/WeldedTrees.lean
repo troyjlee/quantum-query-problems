@@ -39,6 +39,7 @@ import QuantumQueryProblems.WeldedTrees.WordSim
 import QuantumQueryProblems.WeldedTrees.Lower.OracleModels
 import QuantumQueryProblems.WeldedTrees.Upper.Main
 import QuantumQueryProblems.WeldedTrees.Upper.Layers
+import QuantumQueryProblems.WeldedTrees.Upper.Transduction
 
 /-!
 # Welded trees
@@ -130,4 +131,8 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   edges, the degrees and layer sizes, and the exit test; at every height the column sizes and the
   distance `2n + 1`; nonbacktracking walks to the leaves,
   Hall's condition for the weld, and the assembled shortest path.
+  Belovs's transduction (`Upper/Transduction`, milestone UB4, statements for review): on the edge
+  space of a valid instance of positive height, extended by two dangling edges, one step
+  `U = R_B R_A` of the walk satisfies `−U (|s⟩ + v) = (−1)^{n+1} |t⟩ + v` exactly, with an explicit
+  catalyst `v` of squared norm at most `5(n + 1)` [Bel24, Theorem 8].
 -/

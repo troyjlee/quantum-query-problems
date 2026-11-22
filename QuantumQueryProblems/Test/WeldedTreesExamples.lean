@@ -257,4 +257,234 @@ example (I : Database 3) : ‖ConsistentState.vector I‖ = 1 ∧
     ((3 - I.size).factorial : ℝ) * ConsistentState.amplitude I ^ 2 = 1 :=
   ⟨ConsistentState.vector_norm I, ConsistentState.factorial_mul_amplitude_sq I⟩
 
+/-! ## Upper bound: Belovs's transduction (milestone UB4)
+
+The layer coefficients of `Upper/Transduction.lean` at heights `1`, `2` and `3`, and the
+transduction on valid instances of heights `2` (`cycleInput`, with the column function
+`cycleCol`) and `3` (`h3F`, with `h3Col`). Height `1` has no valid instance (`Label 1` has `5`
+elements, the columns need `6`), so it checks only the layer-level identity. The amplitudes per
+unit weight are all `±2^{−j}`, so the checks are exact rational arithmetic. -/
+
+section Transduction
+
+open Upper Matrix
+
+/-- The ratios `C_0, …, C_{2n+2}` at heights `1`, `2`, `3` (the table of plan §3.2, and
+`C_{2n+2} = 1`). -/
+example : (List.range 5).map (ratioC 1) = [1, 2, 1, 1 / 2, 1] ∧
+    (List.range 7).map (ratioC 2) = [1, 2, 1, 2, 4, 2, 1] ∧
+    (List.range 9).map (ratioC 3) = [1, 2, 1, 2, 1, 1 / 2, 1, 1 / 2, 1] := by
+  sorry
+
+/-- The amplitudes per unit weight on layers `0, …, 2n + 2` at heights `1` and `2`. The first is
+the coefficient `1` of `|s⟩`, the last the coefficient `(−1)^{n+1}` of `|t⟩` over
+`√W_{2n+2}` (`W_4 = 1` at height `1`, `W_6 = 4` at height `2`). -/
+example : (List.range 5).map (amp2 1) = [1, 1, -1 / 2, -1 / 2, 1] ∧
+    (List.range 5).map (amp3 1) = [1, -1 / 2, -1 / 2, 1, 1] ∧
+    (List.range 7).map (amp2 2) = [1, 1, -1 / 2, -1 / 2, 1, 1, -1 / 2] ∧
+    (List.range 7).map (amp3 2) = [1, -1 / 2, -1 / 2, 1 / 4, 1 / 4, -1 / 2, -1 / 2] := by
+  sorry
+
+/-- The layer-level identity at height `1`, on every column: at even columns (part `A`) the
+amplitudes of `v₂` on the two layers agree and `v₃` sums to zero, at odd columns (part `B`) the
+reverse. -/
+example : ∀ c ≤ 3,
+    (c % 2 = 0 → amp2 1 c = amp2 1 (c + 1) ∧
+      extDown 1 c * edgeWeight 1 c * amp3 1 c +
+        extUp 1 c * edgeWeight 1 (c + 1) * amp3 1 (c + 1) = 0) ∧
+    (c % 2 = 1 → extDown 1 c * edgeWeight 1 c * amp2 1 c +
+        extUp 1 c * edgeWeight 1 (c + 1) * amp2 1 (c + 1) = 0 ∧
+      amp3 1 c = amp3 1 (c + 1)) := by
+  sorry
+
+/-- The layer-level identity at height `2`, on every column. -/
+example : ∀ c ≤ 5,
+    (c % 2 = 0 → amp2 2 c = amp2 2 (c + 1) ∧
+      extDown 2 c * edgeWeight 2 c * amp3 2 c +
+        extUp 2 c * edgeWeight 2 (c + 1) * amp3 2 (c + 1) = 0) ∧
+    (c % 2 = 1 → extDown 2 c * edgeWeight 2 c * amp2 2 c +
+        extUp 2 c * edgeWeight 2 (c + 1) * amp2 2 (c + 1) = 0 ∧
+      amp3 2 c = amp3 2 (c + 1)) := by
+  sorry
+
+/-- The catalyst norms `‖v‖²` at heights `1`, `2`, `3` from the layer formula of
+`qNormSq_catalyst`: `5/4`, `47/16` and `7/2` (the values `1.25`, `2.94`, `3.50` of plan §3.2),
+below `5(n + 1)`. -/
+example : (1 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 3, layerWeight 1 k * (amp2 1 k + amp3 1 k) ^ 2 = 5 / 4 ∧
+    (1 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 5, layerWeight 2 k * (amp2 2 k + amp3 2 k) ^ 2 = 47 / 16 ∧
+    (1 / 4 : ℝ) * ∑ k ∈ Finset.Icc 1 7, layerWeight 3 k * (amp2 3 k + amp3 3 k) ^ 2 = 7 / 2 := by
+  sorry
+
+/-- Statements about every column of a column function with values in `Fin m`, by cases on the
+label (the kernel decides the cases). -/
+theorem forall_col_map_val {L : Type} {m : ℕ} {a : L → Option (Fin m)} {P : L → ℕ → Prop}
+    (h : ∀ u (d : Fin m), a u = some d → P u d.val) :
+    ∀ u c, (a u).map Fin.val = some c → P u c := by
+  intro u c hc
+  cases hd : a u with
+  | none => simp [hd] at hc
+  | some d =>
+    have he : d.val = c := by simpa [hd] using hc
+    subst he
+    exact h u d hd
+
+/-! ### Height `2`: `cycleInput` -/
+
+/-- The columns of `cycleInput` (entrance `0`, exit `7`): `0`; `1, 2`; `3, …, 6`; `10, …, 13`;
+`8, 9`; `7`. The labels `14, 15, 16` are not vertices. -/
+def cycleAddr (u : Label 2) : Option (Fin 6) :=
+  if u = 0 then some 0 else if u ≤ 2 then some 1 else if u ≤ 6 then some 2
+  else if u = 7 then some 5 else if u ≤ 9 then some 4 else if u ≤ 13 then some 3 else none
+
+/-- The column function of `cycleInput`. -/
+def cycleCol (u : Label 2) : Option ℕ := (cycleAddr u).map Fin.val
+
+/-- The weld of `cycleInput` between columns `2` and `3`, in cycle order. -/
+def cycleWeldSeq (i : Fin 8) : Label 2 := ![3, 10, 4, 13, 6, 11, 5, 12] i
+
+/-- `cycleCol` is a column function of `cycleInput`. -/
+theorem isColumnFn_cycleCol : IsColumnFn 2 (nbLabel cycleInput) 0 7 cycleCol := by
+  refine ⟨by decide +kernel, by decide +kernel,
+    forall_col_map_val (P := fun _ c => c ≤ 2 * 2 + 1) (by decide +kernel),
+    by decide +kernel, ?_,
+    forall_col_map_val (P := fun u c =>
+      (Finset.univ.filter fun α => nbLabel cycleInput u α ≠ u ∧
+        cycleCol (nbLabel cycleInput u α) = some (c + 1)).card = upDeg 2 c ∧
+      (Finset.univ.filter fun α => nbLabel cycleInput u α ≠ u ∧
+        ∃ c', cycleCol (nbLabel cycleInput u α) = some c' ∧ c' + 1 = c).card = downDeg 2 c)
+      (by decide +kernel), ?_⟩
+  · intro u c α hu
+    exact forall_col_map_val (P := fun u c => ∀ α : Color, nbLabel cycleInput u α ≠ u →
+      cycleCol (nbLabel cycleInput u α) = some (c + 1) ∨
+        ∃ c', cycleCol (nbLabel cycleInput u α) = some c' ∧ c' + 1 = c)
+      (by decide +kernel) u c hu α
+  · let G : SimpleGraph (Label 2) := SimpleGraph.fromRel fun a b =>
+      cycleCol a = some 2 ∧ cycleCol b = some (2 + 1) ∧ ∃ α, nbLabel cycleInput a α = b
+    have adj : ∀ i : Fin 7, G.Adj (cycleWeldSeq i.castSucc) (cycleWeldSeq i.succ) := by
+      simp only [G, SimpleGraph.fromRel_adj]
+      decide +kernel
+    have reach (k : Fin 8) : G.Reachable (cycleWeldSeq 0) (cycleWeldSeq k) := by
+      induction k using Fin.induction with
+      | zero => exact .rfl
+      | succ i ih => exact ih.trans (adj i).reachable
+    have covers : ∀ u : Label 2, (cycleCol u = some 2 ∨ cycleCol u = some (2 + 1)) →
+        ∃ k, cycleWeldSeq k = u := by
+      decide +kernel
+    intro u v hu hv
+    obtain ⟨i, rfl⟩ := covers u hu
+    obtain ⟨j, rfl⟩ := covers v hv
+    exact (reach i).symm.trans (reach j)
+
+/-- The involutions of `cycleInput`. -/
+theorem cycleInput_inv : ∀ l α, nbLabel cycleInput (nbLabel cycleInput l α) α = l :=
+  (isWeldedTrees_of_mass_pos le_rfl _ mass_cycleInput_pos).1
+
+/-- The catalyst on four register states of `cycleInput`: the edges `0 — 1` (layer `1`),
+`3 — 10` (layer `3`) and `8 — 7` (layer `5`), each oriented from its even column, carry
+`(amp2 + amp3)/2 = 1/4, −1/8, 1/4`; the reversed pair `(1, 0)` is not an edge state. -/
+example : catalyst (nbLabel cycleInput) cycleCol (some 0, some 1) = 1 / 4 ∧
+    catalyst (nbLabel cycleInput) cycleCol (some 3, some 10) = -1 / 8 ∧
+    catalyst (nbLabel cycleInput) cycleCol (some 8, some 7) = 1 / 4 ∧
+    catalyst (nbLabel cycleInput) cycleCol (some 1, some 0) = 0 := by
+  sorry
+
+/-- The transduction at height `2` (even, so the sign is `(−1)^3 = −1`):
+`−U (|s⟩ + v) = −|t⟩ + v`. -/
+example : (-walkU (nbLabel cycleInput) cycleCol 7) *ᵥ
+      (srcVec 2 + catalyst (nbLabel cycleInput) cycleCol) =
+    -tgtVec 7 + catalyst (nbLabel cycleInput) cycleCol := by
+  sorry
+
+/-- The catalyst norm at height `2`, `‖v‖² = 47/16`, and the sign test `⟨s|U|s⟩ = 1/3`. -/
+example : qNormSq (catalyst (nbLabel cycleInput) cycleCol) = 47 / 16 ∧
+    qInner (srcVec 2) (walkU (nbLabel cycleInput) cycleCol 7 *ᵥ srcVec 2) = 1 / 3 := by
+  sorry
+
+/-! ### Height `3`
+
+A valid instance of height `3`, from the probes of the UB3 statement review: two heaps of `15`
+structural vertices (`0, …, 14` and `15, …, 29`) whose leaves are joined by one alternating cycle,
+relabelled by `i ↦ 17 i mod 65` (so the entrance is `0` and the exit `17 · 15 mod 65 = 60`). -/
+
+/-- The label of structural vertex `i`. -/
+def h3Label (i : ℕ) : Label 3 := ⟨17 * i % 65, Nat.mod_lt _ (by decide)⟩
+
+/-- The structural vertex of a label (`23 = 17⁻¹ mod 65`). -/
+def h3Raw (v : Label 3) : ℕ := 23 * v.val % 65
+
+/-- The colored neighbors of the structural vertices `0, …, 29`. -/
+def h3Rows : Array (Array ℕ) := #[
+  #[1, 0, 2], #[0, 3, 4], #[6, 5, 0], #[7, 1, 8], #[9, 10, 1], #[11, 2, 12], #[2, 13, 14],
+  #[3, 23, 22], #[23, 24, 3], #[4, 25, 24], #[25, 4, 26], #[5, 26, 27], #[27, 28, 5],
+  #[29, 6, 28], #[22, 29, 6], #[17, 15, 16], #[18, 19, 15], #[15, 21, 20], #[16, 22, 23],
+  #[24, 16, 25], #[26, 27, 17], #[28, 17, 29], #[14, 18, 7], #[8, 7, 18], #[19, 8, 9],
+  #[10, 9, 19], #[20, 11, 10], #[12, 20, 11], #[21, 12, 13], #[13, 14, 21]]
+
+/-- The neighbor function of the height-`3` instance (a label that is not a vertex is fixed). -/
+def h3F (u : Label 3) (a : Color) : Label 3 :=
+  h3Label (((h3Rows[h3Raw u]?).getD #[])[a.val]?.getD (h3Raw u))
+
+/-- The columns of the height-`3` instance, by structural vertex. -/
+def h3Addr (u : Label 3) : Option (Fin 8) :=
+  let v := h3Raw u
+  if v < 1 then some 0 else if v < 3 then some 1 else if v < 7 then some 2
+  else if v < 15 then some 3 else if v < 16 then some 7 else if v < 18 then some 6
+  else if v < 22 then some 5 else if v < 30 then some 4 else none
+
+/-- The column function of the height-`3` instance. -/
+def h3Col (u : Label 3) : Option ℕ := (h3Addr u).map Fin.val
+
+/-- The weld of the height-`3` instance between columns `3` and `4`, in cycle order. -/
+def h3WeldSeq (i : Fin 16) : Label 3 :=
+  h3Label (if i.val % 2 = 0 then 7 + i.val / 2 else 22 + (i.val / 2 + 1) % 8)
+
+/-- The involutions of the height-`3` instance. -/
+theorem h3F_inv : ∀ l α, h3F (h3F l α) α = l := by
+  decide +kernel
+
+/-- `h3Col` is a column function of the height-`3` instance, with exit `60`. -/
+theorem isColumnFn_h3Col : IsColumnFn 3 h3F 0 60 h3Col := by
+  refine ⟨by decide +kernel, by decide +kernel,
+    forall_col_map_val (P := fun _ c => c ≤ 2 * 3 + 1) (by decide +kernel),
+    by decide +kernel, ?_,
+    forall_col_map_val (P := fun u c =>
+      (Finset.univ.filter fun α => h3F u α ≠ u ∧ h3Col (h3F u α) = some (c + 1)).card =
+        upDeg 3 c ∧
+      (Finset.univ.filter fun α => h3F u α ≠ u ∧
+        ∃ c', h3Col (h3F u α) = some c' ∧ c' + 1 = c).card = downDeg 3 c)
+      (by decide +kernel), ?_⟩
+  · intro u c α hu
+    exact forall_col_map_val (P := fun u c => ∀ α : Color, h3F u α ≠ u →
+      h3Col (h3F u α) = some (c + 1) ∨ ∃ c', h3Col (h3F u α) = some c' ∧ c' + 1 = c)
+      (by decide +kernel) u c hu α
+  · let G : SimpleGraph (Label 3) := SimpleGraph.fromRel fun a b =>
+      h3Col a = some 3 ∧ h3Col b = some (3 + 1) ∧ ∃ α, h3F a α = b
+    have adj : ∀ i : Fin 15, G.Adj (h3WeldSeq i.castSucc) (h3WeldSeq i.succ) := by
+      simp only [G, SimpleGraph.fromRel_adj]
+      decide +kernel
+    have reach (k : Fin 16) : G.Reachable (h3WeldSeq 0) (h3WeldSeq k) := by
+      induction k using Fin.induction with
+      | zero => exact .rfl
+      | succ i ih => exact ih.trans (adj i).reachable
+    have covers : ∀ u : Label 3, (h3Col u = some 3 ∨ h3Col u = some (3 + 1)) →
+        ∃ k, h3WeldSeq k = u := by
+      decide +kernel
+    intro u v hu hv
+    obtain ⟨i, rfl⟩ := covers u hu
+    obtain ⟨j, rfl⟩ := covers v hv
+    exact (reach i).symm.trans (reach j)
+
+/-- So the height-`3` instance is valid. -/
+example : IsWeldedTrees 3 h3F 0 60 := ⟨h3F_inv, h3Col, isColumnFn_h3Col⟩
+
+/-- The transduction at height `3` (odd, so the sign is `(−1)^4 = 1`): `−U (|s⟩ + v) = |t⟩ + v`;
+the catalyst norm `‖v‖² = 7/2`; and the sign test `⟨s|U|s⟩ = 1/3`. -/
+example : (-walkU h3F h3Col 60) *ᵥ (srcVec 3 + catalyst h3F h3Col) =
+      tgtVec 60 + catalyst h3F h3Col ∧
+    qNormSq (catalyst h3F h3Col) = 7 / 2 ∧
+    qInner (srcVec 3) (walkU h3F h3Col 60 *ᵥ srcVec 3) = 1 / 3 := by
+  sorry
+
+end Transduction
+
 end WeldedTreesExamples
