@@ -41,6 +41,10 @@ and the completion state of `{0 ↦ 1}` is computed coordinate by coordinate.
   the reflection block; on the same two instances, the port reads of the diffusion, the vector
   `φ_u`, the verification (accepting the exit, rejecting the entrance), the transduction for the
   register walk with its sign test, and the budgets.
+* Pathfinding (upper bound, milestone UB6): the parameters and budgets, the bit words; on the same
+  two instances, the left walks and their leaves, the right walks, the marked bits and their count,
+  and the splice (a shortest walk for a marked string, the first adjacent stored walk when two are,
+  the empty list otherwise).
 -/
 
 open QuantumQueryComplexity QuantumQueryProblems.WeldedTrees QuantumOracle
@@ -660,5 +664,260 @@ example : clockSize 2 = 960 ∧ exitBudget 2 = 23046 ∧ exitBudget 2 ≤ 10 ^ 4
   decide
 
 end Walk
+
+/-! ## Upper bound: pathfinding (milestone UB6)
+
+The stages of `Upper/Collision.lean` on the two valid instances: the parameters and budgets, the
+bit words, the left walks and their leaves, the right leaves, the marked bits and their count, and
+the splice, which outputs a shortest walk for a marked string and the empty list otherwise. -/
+
+section Pathfinding
+
+open Upper
+
+/-- **Parameters and budgets**: `a = ⌈n/3⌉` and `b = ⌈(n − a)/2⌉` at heights `0, 2, 3, 16`, and the
+pathfinding budgets `7785`, `23 643` (the plan's value) and `31 524` at heights `0, 2, 3`. -/
+example : leftBits 0 = 0 ∧ searchBits 0 = 0 ∧ pathBudget 0 = 7785 ∧
+    leftBits 2 = 1 ∧ searchBits 2 = 1 ∧ pathBudget 2 = 23643 ∧
+    leftBits 3 = 1 ∧ searchBits 3 = 1 ∧ pathBudget 3 = 31524 ∧
+    leftBits 16 = 6 ∧ searchBits 16 = 5 := by
+  decide
+
+/-- **Bit words**, least significant bit first: `6 = 0·1 + 1·2 + 1·4`, and the left words are the
+`a` bits of `b` followed by zeros. -/
+example : bitsOf 3 6 = [false, true, true] ∧ leftWord 2 ⟨0, by decide⟩ = [false, false] ∧
+    leftWord 2 ⟨1, by decide⟩ = [true, false] ∧
+    leftWord 3 ⟨1, by decide⟩ = [true, false, false] := by
+  decide
+
+/-- The candidates of the nonbacktracking steps on `cycleInput` used below (a neighbor set with the
+previous label erased). The kernel evaluates them; the steps then follow by sorting. -/
+theorem path_erases : (nbrSet (nbLabel cycleInput) 0).erase 0 = {1, 2} ∧
+    (nbrSet (nbLabel cycleInput) 1).erase 0 = {3, 4} ∧
+    (nbrSet (nbLabel cycleInput) 2).erase 0 = {5, 6} ∧
+    (nbrSet (nbLabel cycleInput) 7).erase 7 = {8, 9} ∧
+    (nbrSet (nbLabel cycleInput) 8).erase 7 = {10, 11} ∧
+    (nbrSet (nbLabel cycleInput) 9).erase 7 = {12, 13} := by
+  decide +kernel
+
+/-- **Stage 1 at height `2`** (`a = 1`): the left words `[false, false]` and `[true, false]` give
+the walks `0 → 1 → 3` and `0 → 2 → 5` (the smallest and second smallest neighbor at the entrance,
+then the smallest new neighbor). -/
+theorem cycle_leftWalks : (leftWalks (nbLabel cycleInput) ⟨0, by decide⟩).toList = [1, 3] ∧
+    (leftWalks (nbLabel cycleInput) ⟨1, by decide⟩).toList = [2, 5] := by
+  obtain ⟨h0, h1, h2, -, -, -⟩ := path_erases
+  have w0 : leftWord 2 ⟨0, by decide⟩ = [false, false] := by decide
+  have w1 : leftWord 2 ⟨1, by decide⟩ = [true, false] := by decide
+  refine ⟨?_, ?_⟩
+  · change nbWalk _ 0 (leftWord 2 ⟨0, by decide⟩) = _
+    rw [w0]
+    simp [nbWalk, nbWalkFrom, nbStep, h0, h1, Finset.sort_insert, Finset.sort_singleton]
+  · change nbWalk _ 0 (leftWord 2 ⟨1, by decide⟩) = _
+    rw [w1]
+    simp [nbWalk, nbWalkFrom, nbStep, h0, h2, Finset.sort_insert, Finset.sort_singleton]
+
+/-- The stored leaves at height `2` are `3` and `5`, two labels of column `2`. -/
+theorem cycle_walkLeaves : walkLeaves (leftWalks (nbLabel cycleInput)) = ![3, 5] := by
+  obtain ⟨h0, h1⟩ := cycle_leftWalks
+  funext b
+  fin_cases b
+  · simp only [walkLeaves]; rw [h0]; rfl
+  · simp only [walkLeaves]; rw [h1]; rfl
+
+/-- The ends of the right walks from the exit `7` along the `2` bits of `r = 0, 1, 2, 3` (least
+significant first): the four leaves `10, 12, 11, 13` of column `3`. -/
+theorem cycle_rightEnds : nbEnd (nbLabel cycleInput) 7 (bitsOf 2 0) = 10 ∧
+    nbEnd (nbLabel cycleInput) 7 (bitsOf 2 1) = 12 ∧
+    nbEnd (nbLabel cycleInput) 7 (bitsOf 2 2) = 11 ∧
+    nbEnd (nbLabel cycleInput) 7 (bitsOf 2 3) = 13 := by
+  obtain ⟨-, -, -, h7, h8, h9⟩ := path_erases
+  have b0 : bitsOf 2 0 = [false, false] := by decide
+  have b1 : bitsOf 2 1 = [true, false] := by decide
+  have b2 : bitsOf 2 2 = [false, true] := by decide
+  have b3 : bitsOf 2 3 = [true, true] := by decide
+  rw [b0, b1, b2, b3]
+  simp [nbEnd, nbPair, nbStep, h7, h8, h9, Finset.sort_insert, Finset.sort_singleton]
+
+/-- **The marked bits at height `2`**: the right leaves `10` (neighbors `3, 4, 8`), `12` (`3, 5, 9`)
+and `11` (`5, 6, 8`) are joined to a stored leaf, `13` (`4, 6, 9`) is not. -/
+theorem cycle_marked :
+    markedBit (nbLabel cycleInput) 7 (walkLeaves (leftWalks (nbLabel cycleInput))) =
+      ![true, true, true, false] := by
+  obtain ⟨e0, e1, e2, e3⟩ := cycle_rightEnds
+  have key (r : Fin (2 ^ 2)) :
+      markedBit (nbLabel cycleInput) 7 (walkLeaves (leftWalks (nbLabel cycleInput))) r =
+        decide (∃ b : Fin 2, (![3, 5] : Fin 2 → Label 2) b ∈
+          nbrSet (nbLabel cycleInput) (nbEnd (nbLabel cycleInput) 7 (bitsOf 2 r))) := by
+    unfold markedBit
+    rw [cycle_walkLeaves]
+    exact rfl
+  funext r
+  fin_cases r
+  · rw [key]; erw [e0]; decide +kernel
+  · rw [key]; erw [e1]; decide +kernel
+  · rw [key]; erw [e2]; decide +kernel
+  · rw [key]; erw [e3]; decide +kernel
+
+/-- Three strings are marked at height `2`, at least `2^a = 2` (`le_markedCount`). -/
+example : markedCount (markedBit (nbLabel cycleInput) 7
+    (walkLeaves (leftWalks (nbLabel cycleInput)))) = 3 := by
+  rw [cycle_marked]
+  decide
+
+/-- The right walks from `7` along the bits of `0` and `1`. -/
+theorem cycle_rightWalks : nbWalk (nbLabel cycleInput) 7 (bitsOf 2 0) = [8, 10] ∧
+    nbWalk (nbLabel cycleInput) 7 (bitsOf 2 1) = [9, 12] := by
+  obtain ⟨-, -, -, h7, h8, h9⟩ := path_erases
+  have b0 : bitsOf 2 0 = [false, false] := by decide
+  have b1 : bitsOf 2 1 = [true, false] := by decide
+  rw [b0, b1]
+  simp [nbWalk, nbWalkFrom, nbStep, h7, h8, h9, Finset.sort_insert, Finset.sort_singleton]
+
+/-- **Stage 3 at height `2`.** For `r = 0` the leaf `10` is joined to the stored leaf `3`: the
+output is the left walk `1, 3`, then `10, 8` and the exit, a shortest walk (`2n + 1 = 5` labels).
+For `r = 1` the leaf `12` is joined to both stored leaves, and the first stored walk is used. The
+unmarked `r = 3` and the outcome `none` give the empty list. -/
+example : spliceOut (nbLabel cycleInput) 7 (leftWalks (nbLabel cycleInput)) (some ⟨0, by decide⟩) =
+      [1, 3, 10, 8, 7] ∧
+    spliceOut (nbLabel cycleInput) 7 (leftWalks (nbLabel cycleInput)) (some ⟨1, by decide⟩) =
+      [1, 3, 12, 9, 7] ∧
+    spliceOut (nbLabel cycleInput) 7 (leftWalks (nbLabel cycleInput)) (some ⟨3, by decide⟩) = [] ∧
+    spliceOut (nbLabel cycleInput) 7 (leftWalks (nbLabel cycleInput)) none = [] ∧
+    IsShortestWalk (nbLabel cycleInput) 0 [1, 3, 10, 8, 7] 7 ∧
+    IsShortestWalk (nbLabel cycleInput) 0 [1, 3, 12, 9, 7] 7 := by
+  have hF : IsWeldedTrees 2 (nbLabel cycleInput) 0 7 :=
+    ⟨cycleInput_inv, cycleCol, isColumnFn_cycleCol⟩
+  obtain ⟨e0, e1, -, e3⟩ := cycle_rightEnds
+  obtain ⟨w0, w1⟩ := cycle_rightWalks
+  have find0 : (List.finRange (2 ^ leftBits 2)).find? (fun b =>
+      decide (walkLeaves (leftWalks (nbLabel cycleInput)) b ∈
+        nbrSet (nbLabel cycleInput) (nbEnd (nbLabel cycleInput) 7 (bitsOf 2 0)))) =
+      some ⟨0, by decide⟩ := by
+    rw [cycle_walkLeaves, e0]
+    decide +kernel
+  have find1 : (List.finRange (2 ^ leftBits 2)).find? (fun b =>
+      decide (walkLeaves (leftWalks (nbLabel cycleInput)) b ∈
+        nbrSet (nbLabel cycleInput) (nbEnd (nbLabel cycleInput) 7 (bitsOf 2 1)))) =
+      some ⟨0, by decide⟩ := by
+    rw [cycle_walkLeaves, e1]
+    decide +kernel
+  have find3 : (List.finRange (2 ^ leftBits 2)).find? (fun b =>
+      decide (walkLeaves (leftWalks (nbLabel cycleInput)) b ∈
+        nbrSet (nbLabel cycleInput) (nbEnd (nbLabel cycleInput) 7 (bitsOf 2 3)))) = none := by
+    rw [cycle_walkLeaves, e3]
+    decide +kernel
+  refine ⟨?_, ?_, ?_, rfl, isShortestWalk_of_length hF (by decide +kernel) rfl,
+    isShortestWalk_of_length hF (by decide +kernel) rfl⟩
+  · simp only [spliceOut]
+    erw [find0]
+    simp only
+    rw [cycle_leftWalks.1]
+    erw [w0]
+    rfl
+  · simp only [spliceOut]
+    erw [find1]
+    simp only
+    rw [cycle_leftWalks.1]
+    erw [w1]
+    rfl
+  · simp only [spliceOut]
+    erw [find3]
+
+/-- The candidates of the nonbacktracking steps on the height-`3` instance used below. -/
+theorem h3_erases : (nbrSet h3F 0).erase 0 = {17, 34} ∧ (nbrSet h3F 17).erase 0 = {3, 51} ∧
+    (nbrSet h3F 34).erase 0 = {20, 37} ∧ (nbrSet h3F 3).erase 17 = {23, 40} ∧
+    (nbrSet h3F 20).erase 34 = {9, 57} ∧ (nbrSet h3F 60).erase 60 = {12, 29} ∧
+    (nbrSet h3F 12).erase 60 = {46, 63} ∧ (nbrSet h3F 29).erase 60 = {15, 32} ∧
+    (nbrSet h3F 46).erase 12 = {1, 49} ∧ (nbrSet h3F 63).erase 12 = {18, 35} ∧
+    (nbrSet h3F 15).erase 29 = {4, 52} ∧ (nbrSet h3F 32).erase 29 = {21, 38} := by
+  decide +kernel
+
+/-- **Stage 1 at height `3`** (`a = 1`): the walks `0 → 17 → 3 → 23` and `0 → 34 → 20 → 9`. -/
+theorem h3_leftWalks : (leftWalks h3F ⟨0, by decide⟩).toList = [17, 3, 23] ∧
+    (leftWalks h3F ⟨1, by decide⟩).toList = [34, 20, 9] := by
+  obtain ⟨h0, h17, h34, h3, h20, -⟩ := h3_erases
+  have w0 : leftWord 3 ⟨0, by decide⟩ = [false, false, false] := by decide
+  have w1 : leftWord 3 ⟨1, by decide⟩ = [true, false, false] := by decide
+  refine ⟨?_, ?_⟩
+  · change nbWalk _ 0 (leftWord 3 ⟨0, by decide⟩) = _
+    rw [w0]
+    simp [nbWalk, nbWalkFrom, nbStep, h0, h17, h3, Finset.sort_insert, Finset.sort_singleton]
+  · change nbWalk _ 0 (leftWord 3 ⟨1, by decide⟩) = _
+    rw [w1]
+    simp [nbWalk, nbWalkFrom, nbStep, h0, h34, h20, Finset.sort_insert, Finset.sort_singleton]
+
+/-- The stored leaves at height `3` are `23` and `9`, two labels of column `3`. -/
+theorem h3_walkLeaves : walkLeaves (leftWalks h3F) = ![23, 9] := by
+  obtain ⟨h0, h1⟩ := h3_leftWalks
+  funext b
+  fin_cases b
+  · simp only [walkLeaves]; rw [h0]; rfl
+  · simp only [walkLeaves]; rw [h1]; rfl
+
+/-- The eight right walks from the exit `60`, along the `3` bits of `r = 0, …, 7`. Their ends are
+the eight labels of column `4`. -/
+theorem h3_rightWalks : nbWalk h3F 60 (bitsOf 3 0) = [12, 46, 1] ∧
+    nbWalk h3F 60 (bitsOf 3 1) = [29, 15, 4] ∧ nbWalk h3F 60 (bitsOf 3 2) = [12, 63, 18] ∧
+    nbWalk h3F 60 (bitsOf 3 3) = [29, 32, 21] ∧ nbWalk h3F 60 (bitsOf 3 4) = [12, 46, 49] ∧
+    nbWalk h3F 60 (bitsOf 3 5) = [29, 15, 52] ∧ nbWalk h3F 60 (bitsOf 3 6) = [12, 63, 35] ∧
+    nbWalk h3F 60 (bitsOf 3 7) = [29, 32, 38] := by
+  obtain ⟨-, -, -, -, -, h60, h12, h29, h46, h63, h15, h32⟩ := h3_erases
+  have b : bitsOf 3 0 = [false, false, false] ∧ bitsOf 3 1 = [true, false, false] ∧
+      bitsOf 3 2 = [false, true, false] ∧ bitsOf 3 3 = [true, true, false] ∧
+      bitsOf 3 4 = [false, false, true] ∧ bitsOf 3 5 = [true, false, true] ∧
+      bitsOf 3 6 = [false, true, true] ∧ bitsOf 3 7 = [true, true, true] := by decide
+  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7⟩ := b
+  rw [b0, b1, b2, b3, b4, b5, b6, b7]
+  simp [nbWalk, nbWalkFrom, nbStep, h60, h12, h29, h46, h63, h15, h32, Finset.sort_insert,
+    Finset.sort_singleton]
+
+/-- **The marked bits at height `3`**: the strings `1, 2, 3, 6`, whose right leaves `4, 18, 21, 35`
+are joined to a stored leaf. -/
+theorem h3_marked : markedBit h3F 60 (walkLeaves (leftWalks h3F)) =
+      ![false, true, true, true, false, false, true, false] := by
+  obtain ⟨r0, r1, r2, r3, r4, r5, r6, r7⟩ := h3_rightWalks
+  have key (r : Fin (2 ^ 3)) :
+      markedBit h3F 60 (walkLeaves (leftWalks h3F)) r =
+        decide (∃ b : Fin 2, (![23, 9] : Fin 2 → Label 3) b ∈
+          nbrSet h3F ((nbWalk h3F 60 (bitsOf 3 r)).getLastD 60)) := by
+    unfold markedBit
+    rw [h3_walkLeaves, getLastD_nbWalk]
+    exact rfl
+  funext r
+  fin_cases r
+  · rw [key]; erw [r0]; decide +kernel
+  · rw [key]; erw [r1]; decide +kernel
+  · rw [key]; erw [r2]; decide +kernel
+  · rw [key]; erw [r3]; decide +kernel
+  · rw [key]; erw [r4]; decide +kernel
+  · rw [key]; erw [r5]; decide +kernel
+  · rw [key]; erw [r6]; decide +kernel
+  · rw [key]; erw [r7]; decide +kernel
+
+/-- Four strings are marked at height `3`, at least `2^a = 2`. -/
+example : markedCount (markedBit h3F 60 (walkLeaves (leftWalks h3F))) = 4 := by
+  rw [h3_marked]
+  decide
+
+/-- **Stage 3 at height `3`**: for `r = 1` the right leaf `4` is joined to the stored leaf `9`, and
+the output `34, 20, 9, 4, 15, 29, 60` is a shortest walk (`2n + 1 = 7` labels). -/
+example : spliceOut h3F 60 (leftWalks h3F) (some ⟨1, by decide⟩) =
+      [34, 20, 9, 4, 15, 29, 60] ∧
+    IsShortestWalk h3F 0 [34, 20, 9, 4, 15, 29, 60] 60 := by
+  refine ⟨?_, isShortestWalk_of_length ⟨h3F_inv, h3Col, isColumnFn_h3Col⟩
+    (by decide +kernel) rfl⟩
+  have hfind : (List.finRange (2 ^ leftBits 3)).find? (fun b =>
+      decide (walkLeaves (leftWalks h3F) b ∈ nbrSet h3F (nbEnd h3F 60 (bitsOf 3 1)))) =
+      some ⟨1, by decide⟩ := by
+    rw [h3_walkLeaves, ← getLastD_nbWalk, h3_rightWalks.2.1]
+    decide +kernel
+  simp only [spliceOut]
+  erw [hfind]
+  simp only
+  rw [h3_leftWalks.2]
+  erw [h3_rightWalks.2.1]
+  rfl
+
+end Pathfinding
 
 end WeldedTreesExamples

@@ -42,6 +42,7 @@ import QuantumQueryProblems.WeldedTrees.Upper.Layers
 import QuantumQueryProblems.WeldedTrees.Upper.Transduction
 import QuantumQueryProblems.WeldedTrees.Upper.Walk
 import QuantumQueryProblems.WeldedTrees.Upper.Exit
+import QuantumQueryProblems.WeldedTrees.Upper.Collision
 
 /-!
 # Welded trees
@@ -145,4 +146,9 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   (`Upper/Exit`): the transducer algorithm [BJY23, Theorem 5.5] with a clock of `320 (n + 1)`
   values, a verification of the exit test and two trials give the exit with probability at least
   `207/256` and never a wrong label, with `7680 (n + 1) + 6` queries.
+  Pathfinding (`Upper/Collision`, milestone UB6, statements for review): after the exit, `2^a`
+  left walks (`a = ⌈n/3⌉`), two searches of the right leaves for one joined to a stored leaf
+  (amplitude amplification through a derived oracle of depth `3 (n + 1)`, at least `2^a` marked
+  strings by Hall's condition), and the splice of the two walks; a shortest walk with probability
+  at least `(207/256)(8/9) ≥ 2/3` and `pathBudget n ≤ 10⁴ (n + 1) 2^{n/3}` queries.
 -/
