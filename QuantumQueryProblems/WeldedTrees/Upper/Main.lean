@@ -31,7 +31,8 @@ is always `1`). The query counts in the statements are the headline bounds; the 
 fewer queries (the plan's `7680 (n + 1) + 6` and `pathBudget n`) and are padded with idle queries.
 
 The word-XOR oracle of the paper and the value oracle `Function.uncurry F` follow at six times the
-queries (`adjacency_simulation`, and a simulation of adjacency queries by value queries). The
+queries (`adjacency_simulation`, and `adjacency_value_simulation`, which decodes each port from the
+three colored values with `valuePort`). The
 tightness statements pair the pathfinding upper bound with the worst-case lower bounds; since a
 shortest walk is a walk, both bounds apply to finding any walk and to finding a shortest one.
 
@@ -39,8 +40,10 @@ This file freezes the statements. `exit_finding` is proved (milestone UB5, from 
 law `exists_exitTrial` of `Upper/Exit.lean`, padded to the headline count), and so is
 `path_finding` (milestone UB6, from `exists_pathAlg` of `Upper/Collision.lean`, padded likewise).
 The two statements `exit_finding_value` and `path_finding_value` are deferred to milestone UB7
-(`sorry`); the word-XOR versions follow from the adjacency-list ones by `adjacency_simulation`, and
-the tightness statements from the upper bounds and the proved worst-case lower bounds.
+(`sorry`), which adds the value-oracle simulation `adjacency_value_simulation` and the decoding
+`valuePort` with `valuePort_uncurry` (statements for review, `sorry`). The word-XOR versions
+follow from the adjacency-list ones by `adjacency_simulation`, and the tightness statements from
+the upper bounds and the proved worst-case lower bounds.
 
 ## Main statements
 
@@ -49,6 +52,8 @@ The success notion `IsShortestWalk` is defined in `Upper/Basic.lean`.
 * `exit_finding`, `path_finding`: the adjacency-list upper bounds.
 * `exit_finding_word`, `path_finding_word`, `exit_finding_value`, `path_finding_value`: the other
   two oracle models.
+* `valuePort`, `valuePort_uncurry`, `adjacency_value_simulation`: one adjacency-list query from
+  six value queries (milestone UB7).
 * `pathfinding_tight_adjacency`, `pathfinding_tight_value`, `pathfinding_tight_word`: the upper and
   lower bounds together, for `n ≥ 16`.
 -/
@@ -138,6 +143,33 @@ theorem path_finding_word (n : ℕ) :
   obtain ⟨W, _, _, A, hA⟩ := path_finding n
   obtain ⟨W', _, _, B, hB⟩ := adjacency_simulation A
   exact ⟨W', inferInstance, inferInstance, B, fun F e hF => (hA F e hF).trans_eq (hB _ F _).symm⟩
+
+/-- **Decoding a port from the three colored values** at `v` (milestone UB7): port `j` is the
+`j`-th of the labels `ls α` other than `v`, in increasing order, and `none` if there are at most `j`
+of them. The label-valued analogue of `adjPort`, which decodes the same port from word answers. -/
+def valuePort (v : Label n) (j : Fin 3) (ls : Color → Label n) : Option (Label n) :=
+  (((Finset.univ.image ls).erase v).sort (· ≤ ·))[j.val]?
+
+/-- On the value oracle's answers at `v`, the decoding is the adjacency list, for every neighbor
+function `F`. -/
+theorem valuePort_uncurry (F : Label n → Color → Label n) (p : Label n × Fin 3) :
+    valuePort p.1 p.2 (fun α => Function.uncurry F (p.1, α)) = adjOf F p := by
+  sorry
+
+/-- **One adjacency-list query costs six value queries** (milestone UB7; the library's
+`exists_readsSim` with the three non-adaptive reads `(v, α)`, `α ∈ Color`, decoded by
+`valuePort`). Every algorithm `A` making queries to the adjacency list `adjOf F` has a simulation
+`B` on a larger finite workspace, independent of `F`, such that for every `q`, every neighbor
+function `F` and every relation `G` on outputs, `B` after `6q` value queries to the label table
+`Function.uncurry F` succeeds with the probability that `A` after `q` adjacency queries succeeds. -/
+theorem adjacency_value_simulation {O W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Label n × Fin 3) (Option (Label n)) O W) :
+    ∃ (W' : Type) (_ : Fintype W') (_ : DecidableEq W')
+      (B : QAlg (Label n × Color) (Label n) O W'),
+      ∀ (q : ℕ) (F : Label n → Color → Label n) (G : O → Prop) [DecidablePred G],
+        goodProb B.readout G (B.state (Function.uncurry F) (6 * q)) =
+          goodProb A.readout G (A.state (adjOf F) q) := by
+  sorry
 
 /-- **Exit finding with `6 · 10⁴ (n + 1)` value queries** to the label table `(l, α) ↦ F l α`. -/
 theorem exit_finding_value (n : ℕ) :

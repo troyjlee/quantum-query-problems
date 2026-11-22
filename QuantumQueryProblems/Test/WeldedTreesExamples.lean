@@ -45,6 +45,9 @@ and the completion state of `{0 ↦ 1}` is computed coordinate by coordinate.
   two instances, the left walks and their leaves, the right walks, the marked bits and their count,
   and the splice (a shortest walk for a marked string, the first adjacent stored walk in storage
   order when two are, the empty list otherwise).
+* The value oracle (upper bound, milestone UB7): the port decoding `valuePort` from the three
+  colored values, on `cycleInput` at the entrance, an inner vertex and a label that is not a vertex,
+  and on answers no graph produces (the label itself, a repeated label, unsorted labels).
 -/
 
 open QuantumQueryComplexity QuantumQueryProblems.WeldedTrees QuantumOracle
@@ -948,5 +951,46 @@ example : spliceOut h3F 60 (leftWalks h3F) (some ⟨1, by decide⟩) =
   rfl
 
 end Pathfinding
+
+/-! ### The value oracle
+
+The port decoding `valuePort` of the value-oracle simulation (milestone UB7): port `j` of `v` is
+the `j`-th of the three values other than `v`, in increasing order. -/
+
+section ValueOracle
+
+open Upper
+
+/-- The labels other than `v` among the three values at the labels of the tests below. The
+kernel evaluates them; the ports then follow by sorting. -/
+theorem value_erases :
+    (Finset.univ.image (nbLabel cycleInput 0)).erase 0 = {1, 2} ∧
+    (Finset.univ.image (nbLabel cycleInput 3)).erase 3 = {1, 10, 12} ∧
+    (Finset.univ.image (nbLabel cycleInput 16)).erase 16 = ∅ ∧
+    (Finset.univ.image (![5, 9, 9] : Color → Label 2)).erase 5 = {9} ∧
+    (Finset.univ.image (![12, 3, 7] : Color → Label 2)).erase 5 = {3, 7, 12} := by
+  decide +kernel
+
+/-- On the values of `cycleInput`: the entrance `0` (neighbors `1`, `2`, third port empty), the
+column-`2` vertex `3` (neighbors `1`, `10`, `12`), and the label `16`, which is not a vertex
+(every color a fixed point, three empty ports). These agree with the port reads of the walk
+tests above. -/
+example : (fun j => valuePort 0 j (nbLabel cycleInput 0)) = ![some 1, some 2, none] ∧
+    (fun j => valuePort 3 j (nbLabel cycleInput 3)) = ![some 1, some 10, some 12] ∧
+    (fun j => valuePort 16 j (nbLabel cycleInput 16)) = ![none, none, none] := by
+  obtain ⟨h0, h3, h16, -, -⟩ := value_erases
+  refine ⟨?_, ?_, ?_⟩ <;> funext j <;> fin_cases j <;>
+    simp [valuePort, h0, h3, h16, Finset.sort_insert, Finset.sort_singleton]
+
+/-- On answers no graph produces, at the label `5` of height `2`: the value `5` itself is no
+neighbor and a repeated value counts once (`![5, 9, 9]`: one port), and the ports are sorted
+whatever the order of the colors (`![12, 3, 7]`: `3`, `7`, `12`). -/
+example : (fun j => valuePort 5 j (![5, 9, 9] : Color → Label 2)) = ![some 9, none, none] ∧
+    (fun j => valuePort 5 j (![12, 3, 7] : Color → Label 2)) = ![some 3, some 7, some 12] := by
+  obtain ⟨-, -, -, h1, h2⟩ := value_erases
+  refine ⟨?_, ?_⟩ <;> funext j <;> fin_cases j <;>
+    simp [valuePort, h1, h2, Finset.sort_insert, Finset.sort_singleton]
+
+end ValueOracle
 
 end WeldedTreesExamples

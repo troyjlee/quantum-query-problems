@@ -152,4 +152,7 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   amplification through a derived oracle of depth `3 (n + 1)`, at least `2^a` marked strings by
   Hall's condition), and the splice of the two walks; a shortest walk with probability at least
   `(207/256)(8/9) ≥ 2/3` and `pathBudget n ≤ 10⁴ (n + 1) 2^{n/3}` queries.
+  The value oracle (`Upper/Main`, milestone UB7, statements for review): one adjacency-list query
+  from six value queries (`adjacency_value_simulation`: the three colored values at `v`, decoded by
+  `valuePort`), which carries exit finding and pathfinding to the value oracle.
 -/
