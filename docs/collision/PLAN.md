@@ -172,6 +172,23 @@ The certificate is a block arc system (step 1d), with $k \le n/2$ and conductanc
 - **Step 2 is the largest piece:** sums over $\mathrm{Perm}\,\iota \times \mathrm{Perm}\,\sigma$, the reduction of monomials on one-hot points, and the falling-factorial algebra. Prove the single-monomial counting identity first, in injection form, and check it on small cases with `decide`.
 - **The centre lemma's constants** need $d! \ge (d/e)^d$ and some log estimates. Keep the constants generous.
 
+## Status (2026-11-23)
+
+Steps 2–4 and the acceptance items are formalized in the `Collision` target (loop B). The
+correspondence with the papers is [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md). The final
+statements differ from the estimates above as follows:
+- **Constants:** `n ≤ 10⁶ d³` (`C_deg`), `n^{1/3}/200` (`C_L = 200`), `57344 n^{1/3}`
+  (`C_U = 7 · 8192`); one-hot `n^{1/3}/400` and `114688 n^{1/3}`.
+- **`qQuery_lower`** needs only `n` even and `n ≤ |σ|` (for `n = 0` the bound is `0`); the sandwich
+  keeps `2 ≤ n`.
+- **Kutin's inputs** are parametrized by `(q₁, a, q₂, b)` with `q₁ a + q₂ b = n`, so a valid triple
+  is `(q₁ a, a, b)`; `exists_symm_polynomial` evaluates `R` at `(q₁ a, a, b)`.
+- **The certificate** (`hasDualOn_upper`, for `1 ≤ k`, `2k ≤ n ≤ 8k³`) has cost `6k`. Its
+  conductances are `2k²/Z` (setup) and `2/Z` (final), `Z = n C(n − 2, k − 1)`, so that the positive
+  cost is at most `1` by budgets and the negative cost at most `36k²`.
+- **The combination step** needs no case split on `k`: both cases give `k − 2 ≤ 240 d²` and
+  `n < 2k(2000 d + 1)`, hence `n < 968484 d³`.
+
 ## Decisions (settled 2026-11-22)
 
 - **D1.** The generic tools (1a–1d) go to the library as a PR first, matching the pin policy.
