@@ -18,6 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The build output of every problem together no longer fits on the runner's disk when
+      # lean-action saves `.lake` to the cache, so remove preinstalled toolchains we never use.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
       # Fetches the pinned dependencies from GitHub, gets the Mathlib build cache, and builds
       # the default targets: every problem and the checks.
       - name: Build all problems and checks
