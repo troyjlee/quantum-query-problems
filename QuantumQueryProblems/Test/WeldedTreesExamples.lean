@@ -50,7 +50,7 @@ coordinate by coordinate.
   colored values, on `cycleInput` at the entrance, an inner vertex and a label that is not a vertex,
   and on two explicit rows testing the exclusion of the label itself, deduplication and sorting.
 * Valid instances as layered graphs (upper bound, milestone UB3; checks added in UB8): on the same
-  two instances, the column and layer sizes, the exit test over all labels, the four
+  two instances, the column and layer sizes and the exit test over all labels; the four
   nonbacktracking walks from each root at height `2`, and a walk that is not shortest.
 -/
 
@@ -1018,13 +1018,16 @@ example : (∀ c : Fin 6, (Finset.univ.filter fun l => cycleCol l = some (c : �
       2 ^ min (c : ℕ) (2 * 3 + 1 - c) := by
   decide +kernel
 
-/-- **Layer sizes** (`card_layer`): at height `2` the layer between columns `c` and `c + 1` has
-`2^{min(c+1, 5−c)}` edges, counted as pairs `(u, w)` with `u` in column `c`: `2, 4, 8, 4, 2`, the
-weld (`c = 2`) having `8`. -/
-example : ∀ c : Fin 5, (Finset.univ.filter fun p : Label 2 × Label 2 =>
+/-- **Layer sizes** (`card_layer`): the layer between columns `c` and `c + 1` (`c ≤ 2n`) has
+`2^{min(c+1, 2n+1−c)}` edges, counted as pairs `(u, w)` with `u` in column `c`: `2, 4, 8, 4, 2` at
+height `2` and `2, 4, 8, 16, 8, 4, 2` at height `3`, the weld (`c = n`) having `8` and `16`. -/
+example : (∀ c : Fin 5, (Finset.univ.filter fun p : Label 2 × Label 2 =>
       cycleCol p.1 = some (c : ℕ) ∧ cycleCol p.2 = some ((c : ℕ) + 1) ∧
         p.2 ∈ nbrSet (nbLabel cycleInput) p.1).card =
-      2 ^ min ((c : ℕ) + 1) (2 * 2 + 1 - c) := by
+      2 ^ min ((c : ℕ) + 1) (2 * 2 + 1 - c)) ∧
+    ∀ c : Fin 7, (Finset.univ.filter fun p : Label 3 × Label 3 =>
+      h3Col p.1 = some (c : ℕ) ∧ h3Col p.2 = some ((c : ℕ) + 1) ∧ p.2 ∈ nbrSet h3F p.1).card =
+      2 ^ min ((c : ℕ) + 1) (2 * 3 + 1 - c) := by
   decide +kernel
 
 /-- Ports `1` and `2` of the adjacency list say that a label has exactly two neighbors: port `1`

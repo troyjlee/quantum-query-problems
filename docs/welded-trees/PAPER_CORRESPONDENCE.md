@@ -1720,6 +1720,12 @@ truncated at `0` in Lean, which is the paper's for `r ≤ s`).
   simulations with overheads `2` and `6`.
 - **The worst case** is over every `F`, `e` with `IsWeldedTrees n F 0 e`, seen through
   `oracleOf F` (word-XOR), `Function.uncurry F` (value) or `adjOf F` (adjacency list).
+- **The upper bounds of §1** (the exit-finding quantum walk and the `O(n 2^{n/3})`-query
+  pathfinding algorithm through collision finding [BHT98]) are not part of this correspondence.
+  After the lower bound, they were formalized under the plan `UPPER_BOUND_PLAN.md`: exit finding
+  from Belovs's discrete-time walk and the transducer theorem of Belovs, Jeffery and Yolcu,
+  pathfinding from the sketch of §1. They are mapped in
+  [`UPPER_BOUND_CORRESPONDENCE.md`](UPPER_BOUND_CORRESPONDENCE.md).
 - **What is quantified.** Every finite workspace `W` (`Fintype`, `DecidableEq`), every algorithm
   (`QAlg`: initial state, unitaries and readout independent of the input) and every `q ≥ 1`. The
   hard distribution `D_sing n ℓ` depends only on `n` and `ℓ` and is fixed before the workspace and
@@ -1785,12 +1791,6 @@ truncated at `0` in Lean, which is the paper's for `r ≤ s`).
   `√(2|V_n|/M) = O(N^{−1/2})` of the current-record state `Φ(t)`. It explains why the walk keeps
   its position but no path. No proof of Sections 3–4 uses it, and the lower bound does not need
   it; the plan puts it out of scope.
-- **The upper bounds of §1**: the exit-finding quantum walk and the `O(n 2^{n/3})`-query
-  pathfinding algorithm through collision finding [BHT98]. They are not part of this
-  correspondence: after the lower bound, they were formalized under the plan
-  `UPPER_BOUND_PLAN.md`, exit finding from Belovs's discrete-time walk and the transducer theorem of
-  Belovs, Jeffery and Yolcu, pathfinding from the sketch of §1, and are mapped in
-  [`UPPER_BOUND_CORRESPONDENCE.md`](UPPER_BOUND_CORRESPONDENCE.md).
 - **A minimum-query-complexity wrapper** (the query count as an infimum, per oracle model).
   Omitted by the owner's decision in WT9. It would need nonemptiness (an algorithm reading the
   whole table) and an exclusion of zero-query worst-case success `2/3` (two valid instances with

@@ -26,8 +26,9 @@ formalized, by source:
 
 - [Bel24]: the extended graph with its two dangling edges, the star states (2), the walk
   `U = R_B R_A` of Definition 4 and its diffuse-and-shift implementation (§2.2), and Theorem 8
-  specialized to welded trees graphs of every height, with Theorem 6 as its odd case, as an exact
-  catalyst identity with an explicit catalyst of squared norm at most `5 (n + 1)`.
+  specialized to welded trees graphs of every positive height `n ≥ 1`, with Theorem 6 as its odd
+  case, as an exact catalyst identity with an explicit catalyst of squared norm at most
+  `5 (n + 1)`. (At height `0`, which exit finding handles without the walk, the identity fails.)
 - [BJY23]: Theorem 5.5 with an arbitrary catalyst, in the library `quantum-query-complexity`
   (milestone UB1).
 - [LLL24]: Appendix A is the model of the diffusion gadget, which is the library's read gadget
@@ -175,7 +176,7 @@ and `Lower/Main` (`query_lower_bound_worstCase_explicit`).
 | [Bel24, §5]: `\|S_{i−1}\| d⁺_{i−1} = \|S_i\| d⁻_i = \|L_i\|` and `W_i = \|L_i\|` | `card_layer` (`1 ≤ n`): `2^{min(c+1, 2n+1−c)}` edges between columns `c` and `c + 1`; `card_edgeLayer` (UB4) | As in the source | |
 | [Bel24, §2.2]: the algorithm "can test whether `u` is marked"; [Bel24, §5]: "an oracle that can tell whether a vertex `v` equals `t`" | `exitTest_iff` (`1 ≤ n`): `u ≠ 0 ∧ adjOf F (u, 1) ≠ none ∧ adjOf F (u, 2) = none ↔ u = e` | Change of statement | No marking oracle (below) |
 | implicit in [WT26, §1] ("a shortest entrance-exit path") | `two_mul_add_one_le_length` (every walk from `0` to `e` has at least `2n + 1` labels, every height), `isShortestWalk_of_length`, `IsShortestWalk.nodup`, `IsShortestWalk.isWalk` | As in the source | Implicit; the success notion is a change of statement (below) |
-| [WT26, §1]: "a nonbacktracking walk of length `n` from the entrance finds a leaf on the left side of the weld, and a nonbacktracking walk of length `n` from the exit finds a leaf on the right side" | `nbStep`, `nbPair`, `nbWalkFrom`, `nbWalk`, `nbEnd`, `nbParent`; `isWalk_nbWalk_entrance`, `isWalk_nbWalk_exit` (`1 ≤ n`, at most `n` steps: a walk to its end, in column `bs.length`, resp. `2n + 1 − bs.length`) | As in the source | Bit `false` (`true`) takes the smallest (second smallest) neighbor other than the previous label |
+| [WT26, §1]: "a nonbacktracking walk of length `n` from the entrance finds a leaf on the left side of the weld, and a nonbacktracking walk of length `n` from the exit finds a leaf on the right side" | `nbStep`, `nbPair`, `nbWalkFrom`, `nbWalk`, `nbEnd`, `nbParent`; `length_nbWalk` (one label per bit), `getLastD_nbWalk` (the last label is `nbEnd`), `dropLast_getLastD_nbWalk` (the one before is `nbParent`), `take_nbWalk` (prefixes of the walk are the walks of prefixes of the bits); `isWalk_nbWalk_entrance`, `isWalk_nbWalk_exit` (`1 ≤ n`, at most `n` steps: a walk to its end, in column `bs.length`, resp. `2n + 1 − bs.length`) | As in the source | Bit `false` (`true`) takes the smallest (second smallest) neighbor other than the previous label |
 | implicit in [WT26, §1] (the collision search over leaves) | `nbEnd_entrance_injOn`, `exists_nbEnd_entrance`, `nbEnd_exit_injOn`, `exists_nbEnd_exit` (the end is a bijection from bit lists of length `n` onto column `n`, resp. `n + 1`); `nbrSet_erase_nbParent_exit` | As in the source | Implicit |
 | none | `card_le_card_weldNbrs` (`\|S\| ≤ \|N(S) ∩ col⁻¹(n + 1)\|` for `S ⊆ col⁻¹(n)`, Hall's condition) | Change of proof | Gives the count of marked strings (below) |
 | [WT26, §1]: a shortest entrance–exit path "by joining two root-to-leaf paths across a single weld edge" | `isWalk_reverse`, `isShortestWalk_splice`: `nbWalk F 0 bl ++ (e :: nbWalk F e br).reverse` is a shortest walk for bit lists of length `n` whose ends are adjacent | As in the source | |
@@ -190,7 +191,7 @@ and `Lower/Main` (`query_lower_bound_worstCase_explicit`).
 | [Bel24, §5]: `W_i = \|L_i\|`, `C_k = ∏_{i=1}^{k} (W_{i−1}/W_i)^{(−1)^i}`, and the choice of `W_{n+1}` with `C_{n+1} = 1` | `layerWeight`, `ratioC`, `ratioC_eq` (the values of `C_k`), `ratioC_two_mul_add_two` (`C_{2n+2} = 1`), `card_edgeLayer` | As in the source | `2n + 1` layers, `W_k = 2^{min(k, 2n+2−k)}`; the plan's table of `C_k` is `ratioC_eq` |
 | [Bel24, proof of Theorem 8]: `v₂ = ∑_k (−1)^{⌊k/2⌋} √C_k \|L_k⟩` and `v₃ = ∑_k (−1)^{⌈k/2⌉} (1/√C_k) \|L_k⟩`; (15): the catalyst `(v₂ + v₃)/2` | `amp2`, `amp3` (the values per edge), `catalyst2`, `catalyst3`, `catalyst`, `catalyst_eq_zero_of_none` | As in the source | `amp2 n k = (−1)^{⌊k/2⌋} √(C_k/W_k)`, `amp3 n k = (−1)^{⌈k/2⌉}/√(C_k W_k)`; the catalyst vanishes on every register state with a `⊥` |
 | [Bel24, proof of Theorem 8], on the flattened graph `Ḡ′`: `\|s⟩ + v₂ ∈ span{ψ_v : v ∈ Ā}`, `v₂ + (−1)^{(n+1)/2} \|t⟩ ⊥ span{ψ_v : v ∈ B̄}`, `\|s⟩ + v₃ ⊥ span{ψ_v : v ∈ Ā}`, `v₃ + (−1)^{(n+1)/2} \|t⟩ ∈ span{ψ_v : v ∈ B̄}` | `srcVec_add_catalyst2_mem_span`, `catalyst2_add_tgtVec_orthogonal`, `srcVec_add_catalyst3_orthogonal`, `catalyst3_add_tgtVec_mem_span` (`1 ≤ n`, sign `σ`) | Change of proof | On `G′` itself, column by column, without Proposition 9; orthogonality is stated star by star |
-| [Bel24, proof of Theorem 8], the coefficient identities behind these four facts | `extDown`, `extUp`, `edgeWeight`, `degree_balance`, `ratioC_succ_of_even`, `ratioC_succ_of_odd`, `amp2_even`, `amp2_odd`, `amp3_even`, `amp3_odd`, `sum_nbrSet_eq` | Change of proof | One scalar identity per column, for every `n` |
+| [Bel24, proof of Theorem 8], the coefficient identities behind these four facts | `extDown`, `extUp`, `edgeWeight`, `degree_balance`, `ratioC_succ_of_even`, `ratioC_succ_of_odd`, `amp2_even`, `amp2_odd`, `amp3_even`, `amp3_odd`, `sum_nbrSet_eq` | Change of proof | One scalar identity per column, for every `n ≥ 1` (`sum_nbrSet_eq` uses the degrees of positive height) |
 | [Bel24, (13)–(15)]: the actions of `R_A` and `R_B` on the four vectors, and `−U (\|s⟩ + v) = (−1)^{(n+1)/2} \|t⟩ + v` | `neg_mul_mulVec_of_four`, `neg_walkU_mulVec_srcVec_add_catalyst` (`1 ≤ n`): `−U (\|s⟩ + v) = σ \|t⟩ + v` | Change of statement | One valid instance, an exact identity; Belovs's `n` is the number of layers, here `2n + 1` (below) |
 | [Bel24, Theorem 8]: transduction complexity at most `(1/2) ∑_k (C_k + 1/C_k)` | `qNormSq_catalyst` (`‖v‖² = (1/4) ∑_{k=1}^{2n+1} W_k (amp2 n k + amp3 n k)²`), `qNormSq_catalyst_le` (`‖v‖² ≤ 5 (n + 1)`) | Change of statement | Below |
 | [Bel24, Theorem 6] (odd depth): `−U` transduces `\|s⟩` into `\|t⟩` with transduction complexity at most `3 (n + 1)` | the odd case of `neg_walkU_mulVec_srcVec_add_catalyst` (`σ = 1`) with `qNormSq_catalyst_le` | Change of statement | The bound `5 (n + 1)`, not `3 (n + 1)` (below) |
@@ -204,7 +205,7 @@ and `Lower/Main` (`query_lower_bound_worstCase_explicit`).
 | [BJY23, Theorem 5.5] (restated as [Bel24, Theorem 3]): an algorithm with `K` controlled applications of `S` maps `ξ` to within `2 √(W(S, ξ)/K)` of `τ` | `QuantumQueryComplexity.Transducer.circuit`, `QuantumQueryComplexity.Transducer.ctrlAt`, `QuantumQueryComplexity.Transducer.tick`, `QuantumQueryComplexity.Transducer.prep`, `QuantumQueryComplexity.Transducer.circuit_close` (`≤ 2‖v‖/√K` for every catalyst `v`) | Change of statement | Any catalyst (below) |
 | the same, with queries | `QuantumQueryComplexity.exists_transducerRoutine`, `QuantumQueryComplexity.exists_transducerRoutine_encoded`, `QuantumQueryComplexity.exists_transducerRoutine_of_realizes` (`K · R.len` queries), `QuantumQueryComplexity.Transducer.routine` | Change of statement | Routines of the query model (below) |
 | [BJY23, Example 5.3] | the library's `Test/Transducer.lean` | As in the source | A library check |
-| [Bel24, §2.2]: diffuse and shift: `D` reflects the states `ψ_{(u,0)} = \|u⟩ ⊗ ∑_v √w_{uv} \|v⟩`, the shift swaps the two registers, the dangling edges are `\|s⟩\|⊥⟩` and `\|⊥⟩\|t⟩` | `portAddr`, `ExitPorts`, `portVec`, `diffBlock`, `diffBlocks`, `diffMat`, `swapMat`, `regWalk` (`U_reg = Sw D Sw D`), `diffBlock_mulVec_self`, `diffBlock_mulVec_of_orthogonal`, `portVec_adjOf`, `regWalk_mem_unitaryGroup` | Change of statement | `φ_u` from three port reads; unitary on every table (below) |
+| [Bel24, §2.2]: diffuse and shift: `D` reflects the states `ψ_{(u,0)} = \|u⟩ ⊗ ∑_v √w_{uv} \|v⟩`, the shift swaps the two registers, the dangling edges are `\|s⟩\|⊥⟩` and `\|⊥⟩\|t⟩` | `portAddr`, `ExitPorts`, `portVec`, `diffBlock`, `diffBlocks`, `diffMat`, `swapMat`, `regWalk` (`U_reg = Sw D Sw D`), `diffBlock_mem_unitaryGroup` (each block is unitary, for every `φ`), `diffBlock_mulVec_self`, `diffBlock_mulVec_of_orthogonal`, `portVec_adjOf`, `regWalk_mem_unitaryGroup` | Change of statement | `φ_u` from three port reads; unitary on every table (below) |
 | [Bel24, §2.2]: in `G × K₂`, `D = R_{V×{0}}` and `SDS = R_{V×{1}}`, so `U = SDSD` is one step of the walk, which stays in the first component | `Oriented`, `regWalk_mulVec_of_oriented` (`1 ≤ n`): `U_reg ψ = U ψ` for `ψ` supported on oriented states | Change of proof | Below |
 | [Bel24, Theorem 8] for the register walk, with public space `ℂ^{E′}` (§2.2) | `walkPriv`, `neg_regWalk_mulVec_srcVec_add_catalyst`, `regWalk_transduces`, `exists_regWalk_transduces` (`‖v‖² ≤ 5 (n + 1)`, `1 ≤ n`) | Change of statement | Every register state with a `⊥` is public (below) |
 | none | `qInner_srcVec_regWalk_srcVec`: `⟨s\|U_reg\|s⟩ = 1/3` | Change of statement | The sign test for the register walk |
@@ -228,7 +229,7 @@ and `Lower/Main` (`query_lower_bound_worstCase_explicit`).
 | [WT26, §1]: nonbacktracking walks of length `n` from the entrance to left leaves | `leftBits`, `leftBits_le`, `bitsOf`, `leftWord`, `length_leftWord`, `leftWord_injective`, `leftWalks`, `walkLeaves`, `realizes_leftWalks` (`3n · 2^a` queries, output with probability one); `PortTree`, `portSet`, `portSet_adjOf`, `portRow`, `relabelTree`, `walkTree`, `eachTree`; `QuantumQueryComplexity.ReadTree`, `QuantumQueryComplexity.ReadTree.realizes` (G1) | Change of proof | `2^a` walks, `a = ⌈n/3⌉` (below) |
 | [WT26, §1]: "we can determine with two queries whether a given left leaf is connected to a given right leaf" | `markedBit`, `leafTree`, `markTree`, `markTree_eval` (a decision tree of depth `3 (n + 1)`) | Change of proof | A membership test of a right leaf's ports against all stored leaves (below) |
 | [WT26, §1]: "Using the collision algorithm of [BHT98], with each root-to-leaf evaluation costing `O(n)` queries, we can then find a pair of connected leaves in `O(n · 2^{n/3})` queries." | `searchBits`, `one_le_searchRounds`, `bitsFn`, `bitsFn_bijective`, `exists_bitsOf_eq`, `le_markedCount`, `exists_searchOnce`, `exists_searchTrial`, `searchStageBudget`; `QuantumQueryComplexity.searchAlg`, `QuantumQueryComplexity.searchBudget`, `QuantumQueryComplexity.markedCount`, `QuantumQueryComplexity.two_thirds_le_searchReturnProb`, `QuantumQueryComplexity.searchAlg_prob_some_of_unmarked`, `QuantumQueryComplexity.treeInput`, `QuantumQueryComplexity.exists_treeSim` (G2) | Change of proof | Amplitude amplification over the right walks, Hall's condition, a derived oracle (below) |
-| [WT26, §1]: the output joins two root-to-leaf paths across a single weld edge | `spliceOut`, `spliceTree`, `realizes_spliceOut` (`3 (n + 1)` queries), `isShortestWalk_spliceOut` | As in the source | `L ++ (e :: R).reverse`, `2n + 1` labels |
+| [WT26, §1]: the output joins two root-to-leaf paths across a single weld edge | `spliceOut`, `spliceTree`, `realizes_spliceOut` (`3 (n + 1)` queries), `isShortestWalk_spliceOut` | As in the source | `L ++ (e :: R).reverse` with `2n + 1` labels for a marked string; `[]` when the search returns `none` or no stored leaf is adjacent |
 | [WT26, §1]: the composed algorithm | `exists_collisionAlg` (`collisionBudget n` queries, success `≥ 8/9` given the exit), `exists_pathAlg_pos` (`≥ 23/32`), `isShortestWalk_zero`, `exists_pathAlg` (`pathBudget n` queries, every `n`); `sum_good_qProb_eq`, `sum_good_qProb_le`, `sum_image_good_qProb`; `QuantumQueryComplexity.Realizes`, `QuantumQueryComplexity.Realizes.bind` | Change of proof | Exact outcome laws (below) |
 | [WT26, §1, p. 2]: `O(n · 2^{n/3})` queries | `collisionBudget`, `pathBudget`, `pathBudget_eq`, `pathBudget_le`, `pathBudget_le_floor`, `path_finding`; `QuantumQueryComplexity.padAlg_state` | Explicit constant | Constants below |
 
@@ -358,8 +359,10 @@ distance. Milestone UB3 proves the distance: every walk from `0` to `e` has at l
 labels (`two_mul_add_one_le_length`), so a walk with `2n + 1` labels is shortest
 (`isShortestWalk_of_length`). A shortest walk visits no label twice, the entrance included
 (`IsShortestWalk.nodup`), so it is a path in the paper's sense, and it is a walk
-(`IsShortestWalk.isWalk`), the success notion of the lower bound. The algorithm outputs
-`L ++ (e :: R).reverse`, exactly `2n + 1` labels (`spliceOut`, `isShortestWalk_spliceOut`).
+(`IsShortestWalk.isWalk`), the success notion of the lower bound. When the search returns a
+marked string, the algorithm outputs `L ++ (e :: R).reverse`, exactly `2n + 1` labels (`spliceOut`,
+`isShortestWalk_spliceOut`); when it returns `none`, or no stored leaf is adjacent (which has
+probability zero on a marked string), it outputs `[]`, which is not a walk.
 
 ### Theorems 6 and 8 of [Bel24]: one instance, an explicit catalyst, `‖v‖² ≤ 5 (n + 1)`
 
@@ -434,10 +437,13 @@ diffusion `diffMat x` reflects the second register about `φ_u`, controlled by t
 first register, and is the identity on the row `⊥`. `φ_u` is computed from the three port answers
 alone (`portVec`): the coefficient of `|w⟩` is the number of ports holding `w`, and the coefficient
 of `|⊥⟩` is `1` at `u = 0`, `√W_{2n+2}` at a label `u ≠ 0` that passes the exit test, and `0`
-otherwise. The diffusion is defined, and unitary, for every table `x`
-(`regWalk_mem_unitaryGroup`). On a valid instance of positive height `φ_u` is the star of `u`
-(`portVec_adjOf`). The privacy predicate of the transduction is `walkPriv` ("both registers hold
-labels"), so every register state with a `⊥` is public, not only `|s⟩` and `|t⟩`. This is harmless:
+otherwise. The diffusion is defined, and unitary, for every table `x`: every block is unitary
+(`diffBlock_mem_unitaryGroup`, `diffBlocks_mem_unitaryGroup`), hence so is the controlled matrix
+`diffMat x = readCtrlMat (portAddr n) (diffBlocks n) x` (the library's
+`readCtrlMat_mem_unitaryGroup`), and so is the walk (`regWalk_mem_unitaryGroup`). On a valid
+instance of positive height `φ_u` is the star of `u` (`portVec_adjOf`). The privacy predicate of
+the transduction is `walkPriv` ("both registers hold labels"), so every register state with a `⊥`
+is public, not only `|s⟩` and `|t⟩`. This is harmless:
 the transducer theorem needs only unitarity and the catalyst identity, and the catalyst vanishes on
 every state with a `⊥` (`catalyst_eq_zero_of_none`). `regWalk_transduces` states the transduction
 as the library's `Transduces walkPriv`, and `exists_regWalk_transduces` gives a catalyst with
@@ -535,8 +541,10 @@ supported on oriented states (`regWalk_mulVec_of_oriented`): the stars of UB4 ar
 `φ_u` placed in a row (`starVec_eq_rowVec_of_inA`, `starVec_eq_rowVec_of_inB`), so the columns of
 `D` at oriented states are those of `R_A` and the columns of `Sw D Sw` those of `R_B`
 (`diffMat_apply_eq_refl`), and `R_A` keeps such vectors supported on oriented states
-(`starVec_eq_zero_of_not_oriented`). The oriented states are the first component of `G × K₂` with
-the dangling edges, plus non-edges `|u, w⟩` (`u ∈ A`, `w ∈ B`) and `|⊥, ⊥⟩`, which both walks fix.
+(`starVec_eq_zero_of_not_oriented`). Besides the edges of the first component of `G × K₂` and the
+two dangling edges `|0, ⊥⟩` and `|⊥, e⟩`, the oriented states include the non-edges `|u, w⟩`, the
+states `|u, ⊥⟩` with `u ≠ 0` and `|⊥, w⟩` with `w ≠ e` (always `u ∈ A`, `w ∈ B`), and `|⊥, ⊥⟩`; no
+star has a coefficient there, so both walks fix them.
 `|s⟩` and the catalyst are supported on oriented states (`srcVec_eq_zero_of_not_oriented`,
 `catalyst_eq_zero_of_not_oriented`), so the transduction of UB4 carries over
 (`neg_regWalk_mulVec_srcVec_add_catalyst`).
@@ -664,7 +672,7 @@ non-adaptive case of G2, with the three reads `(v, α)`, `α ∈ Color`, and the
 | Constant | Lean | Where it comes from |
 | --- | --- | --- |
 | `W_{2n+2} = 1` (odd `n`), `4` (even `n`) | `exitWeight`, `ratioC_two_mul_add_two` | `C_{2n+2} = 1` ([Bel24, Theorem 8]) |
-| `C_k ∈ {1/2, 1, 2}` (odd `n`), `{1, 2, 4}` (even `n`) | `ratioC_eq` | Belovs's recursion with `W_{k−1}/W_k = 1/2` for `k ≤ n + 1` and `2` beyond |
+| `C_k ∈ {1/2, 1, 2}` (odd `n`), `{1, 2, 4}` (even `n`), for `k ≤ 2n + 1` | `ratioC_eq` | Belovs's recursion with `W_{k−1}/W_k = 1/2` for `1 ≤ k ≤ n + 1` and `2` for `n + 2 ≤ k ≤ 2n + 1`; the terminal step `W_{2n+1}/W_{2n+2} = 2/exitWeight n` (`2` for odd `n`, `1/2` for even `n`) gives `C_{2n+2} = 1` (`ratioC_two_mul_add_two`) |
 | `‖v‖² ≤ 5 (n + 1)` | `qNormSq_catalyst_le` | `(1/2) ∑_{k=1}^{2n+1} (C_k + 1/C_k) ≤ (17/8)(2n + 1)`, since `C_k + 1/C_k ≤ 17/4` |
 | `K = 320 (n + 1)` | `clockSize` | `2 √(5 (n + 1))/√K = 1/4` (`two_mul_sqrt_div_sqrt_clockSize`) |
 | `6` queries per diffusion, `12` per walk step | `exists_diffRoutine`, `exists_walkRoutine` | Three port reads and three unreads; two diffusions per step |
@@ -706,7 +714,7 @@ are explicit but not optimized.
 - Proposition 9 and (12): the four facts are proved on `G′` directly.
 - Theorem 2 ([BJY23, Theorem 5.1]) and the transduction complexity `W(S, ξ)` as a quantity.
 - The bound `3 (n + 1)` of Theorem 6 and its estimate (11): the Lean bound is `5 (n + 1)` at every
-  height.
+  positive height.
 - Time and gate counts: the "`O(K)` other elementary operations" of Theorem 3, and the
   implementation details of the primitives beyond queries.
 
@@ -756,8 +764,8 @@ are explicit but not optimized.
   checks the definitions on `cycleInput` (height `2`, exit `7`) and a height-`3` instance `h3F`
   (exit `60`):
   - the layered structure of UB3: the column sizes `1, 2, 4, 4, 2, 1` and `1, 2, 4, 8, 8, 4, 2, 1`,
-    the layer sizes at height `2`, the exit test over all labels, the four nonbacktracking walks
-    from each root at height `2`, and a walk that is not shortest;
+    the layer sizes `2, 4, 8, 4, 2` and `2, 4, 8, 16, 8, 4, 2`, the exit test over all labels, the
+    four nonbacktracking walks from each root at height `2`, and a walk that is not shortest;
   - the transduction of UB4, with the catalyst norms `47/16` and `7/2` and `⟨s|U|s⟩ = 1/3`;
   - the walk and exit finding of UB5: the port reads, `φ_u`, the verification accepting the exit
     and rejecting the entrance, and the budgets;
