@@ -9,16 +9,17 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/WeldedTreesExamples.lean
 
-Small cases that the definitions of [WT26, Sections 2–3] must get right, as the formalization plan
-(§7) asks. Most checks are at height `n = 2`: labels `0, …, 16` (`M = 2^{2n} = 16`), words of
-`2n + 1 = 5` bits, structural vertices `0, …, 13` (the tree `T₁` is `0, …, 6` with root `0`, the
-tree `T₂` is `7, …, 13` with root `7`, and both have leaves at heap indices `3, …, 6`), and `ℓ = 0`:
-the permuted classes are then the three weld classes and the three classes of parent edges of the
-leaves of `T₁` (column `n`), and the fixtures use the identity on the tree classes. Most finite
-graph, walk and verifier checks are evaluated by the kernel (`decide +kernel`), so they test the
-definitions themselves; the mass and validity examples apply `Dsing_mass` and
-`isWeldedTrees_of_mass_pos` to the checked fixtures, the database checks use the database lemmas,
-and the completion state of `{0 ↦ 1}` is computed coordinate by coordinate.
+Small cases that the definitions of [WT26, Sections 2–3] and of the upper bounds must get right, as
+the formalization plans ask (`FORMALIZATION_PLAN.md` §7, `UPPER_BOUND_PLAN.md` §5 UB8). Most checks
+are at height `n = 2`: labels `0, …, 16` (`M = 2^{2n} = 16`), words of `2n + 1 = 5` bits, structural
+vertices `0, …, 13` (the tree `T₁` is `0, …, 6` with root `0`, the tree `T₂` is `7, …, 13` with root
+`7`, and both have leaves at heap indices `3, …, 6`), and `ℓ = 0`: the permuted classes are then the
+three weld classes and the three classes of parent edges of the leaves of `T₁` (column `n`), and the
+fixtures use the identity on the tree classes. Most finite graph, walk and verifier checks are
+evaluated by the kernel (`decide +kernel`), so they test the definitions themselves; the mass and
+validity examples apply `Dsing_mass` and `isWeldedTrees_of_mass_pos` to the checked fixtures, the
+database checks use the database lemmas, and the completion state of `{0 ↦ 1}` is computed
+coordinate by coordinate.
 
 * Addresses: a missing color, a label that is not a vertex, and an address above `M` are three
   different cases of the oracle.
@@ -48,6 +49,9 @@ and the completion state of `{0 ↦ 1}` is computed coordinate by coordinate.
 * The value oracle (upper bound, milestone UB7): the port decoding `valuePort` from the three
   colored values, on `cycleInput` at the entrance, an inner vertex and a label that is not a vertex,
   and on two explicit rows testing the exclusion of the label itself, deduplication and sorting.
+* Valid instances as layered graphs (upper bound, milestone UB3; checks added in UB8): on the same
+  two instances, the column and layer sizes, the exit test over all labels, the four
+  nonbacktracking walks from each root at height `2`, and a walk that is not shortest.
 -/
 
 open QuantumQueryComplexity QuantumQueryProblems.WeldedTrees QuantumOracle
@@ -993,5 +997,83 @@ example : (fun j => valuePort 5 j (![5, 9, 9] : Color → Label 2)) = ![some 9, 
     simp [valuePort, h1, h2, Finset.sort_insert, Finset.sort_singleton]
 
 end ValueOracle
+
+/-! ## Upper bound: valid instances as layered graphs (milestone UB3)
+
+The layered structure of `Upper/Layers.lean` on the two valid instances of the transduction
+section, `cycleInput` (height `2`, column function `cycleCol`, exit `7`) and `h3F` (height `3`,
+`h3Col`, exit `60`), computed from the definitions: the column and layer sizes, the exit test over
+all labels, the four nonbacktracking walks from each root at height `2`, and a walk that is not
+shortest. -/
+
+section Layers
+
+open Upper
+
+/-- **Column sizes** (`card_column`): column `c ≤ 2n + 1` has `2^{min(c, 2n+1−c)}` labels, that is
+`1, 2, 4, 4, 2, 1` at height `2` and `1, 2, 4, 8, 8, 4, 2, 1` at height `3`. -/
+example : (∀ c : Fin 6, (Finset.univ.filter fun l => cycleCol l = some (c : ℕ)).card =
+      2 ^ min (c : ℕ) (2 * 2 + 1 - c)) ∧
+    ∀ c : Fin 8, (Finset.univ.filter fun l => h3Col l = some (c : ℕ)).card =
+      2 ^ min (c : ℕ) (2 * 3 + 1 - c) := by
+  decide +kernel
+
+/-- **Layer sizes** (`card_layer`): at height `2` the layer between columns `c` and `c + 1` has
+`2^{min(c+1, 5−c)}` edges, counted as pairs `(u, w)` with `u` in column `c`: `2, 4, 8, 4, 2`, the
+weld (`c = 2`) having `8`. -/
+example : ∀ c : Fin 5, (Finset.univ.filter fun p : Label 2 × Label 2 =>
+      cycleCol p.1 = some (c : ℕ) ∧ cycleCol p.2 = some ((c : ℕ) + 1) ∧
+        p.2 ∈ nbrSet (nbLabel cycleInput) p.1).card =
+      2 ^ min ((c : ℕ) + 1) (2 * 2 + 1 - c) := by
+  decide +kernel
+
+/-- Ports `1` and `2` of the adjacency list say that a label has exactly two neighbors: port `1`
+holds a label and port `2` is empty. -/
+theorem ports_two_iff {n : ℕ} (F : Label n → Color → Label n) (u : Label n) :
+    (adjOf F (u, 1) ≠ none ∧ adjOf F (u, 2) = none) ↔ (nbrSet F u).card = 2 := by
+  change (((nbrSet F u).sort (· ≤ ·))[1]? ≠ none ∧ ((nbrSet F u).sort (· ≤ ·))[2]? = none) ↔ _
+  simp only [ne_eq, List.getElem?_eq_none_iff, Finset.length_sort]
+  omega
+
+/-- **The exit test** (`exitTest_iff`) over all labels: the entrance `0` passes the port test
+(port `1` holds a label, port `2` is empty), which is why the test excludes it, and among the other
+labels only the exit passes: `7` at height `2`, `60` at height `3`. -/
+example : (adjOf (nbLabel cycleInput) (0, 1) ≠ none ∧ adjOf (nbLabel cycleInput) (0, 2) = none) ∧
+    (∀ u : Label 2, (u ≠ 0 ∧ adjOf (nbLabel cycleInput) (u, 1) ≠ none ∧
+      adjOf (nbLabel cycleInput) (u, 2) = none) ↔ u = 7) ∧
+    (adjOf h3F (0, 1) ≠ none ∧ adjOf h3F (0, 2) = none) ∧
+    ∀ u : Label 3, (u ≠ 0 ∧ adjOf h3F (u, 1) ≠ none ∧ adjOf h3F (u, 2) = none) ↔ u = 60 := by
+  simp only [ports_two_iff]
+  decide +kernel
+
+/-- **Nonbacktracking walks** (`nbWalk`; bit `false` takes the smaller candidate): at height `2`
+the four bit lists of length `2` lead from the entrance to the four labels `3, 4, 5, 6` of column
+`2`, and from the exit to the four labels `10, 11, 12, 13` of column `3`, so the end of the walk
+is a bijection onto the column (`nbEnd_entrance_injOn`, `exists_nbEnd_entrance` and their exit
+versions). -/
+example : nbWalk (nbLabel cycleInput) 0 [false, false] = [1, 3] ∧
+    nbWalk (nbLabel cycleInput) 0 [false, true] = [1, 4] ∧
+    nbWalk (nbLabel cycleInput) 0 [true, false] = [2, 5] ∧
+    nbWalk (nbLabel cycleInput) 0 [true, true] = [2, 6] ∧
+    nbWalk (nbLabel cycleInput) 7 [false, false] = [8, 10] ∧
+    nbWalk (nbLabel cycleInput) 7 [false, true] = [8, 11] ∧
+    nbWalk (nbLabel cycleInput) 7 [true, false] = [9, 12] ∧
+    nbWalk (nbLabel cycleInput) 7 [true, true] = [9, 13] := by
+  obtain ⟨h0, h1, h2, h7, h8, h9⟩ := path_erases
+  simp [nbWalk, nbWalkFrom, nbStep, h0, h1, h2, h7, h8, h9, Finset.sort_insert,
+    Finset.sort_singleton]
+
+/-- **Shortest walks** (`IsShortestWalk`): on `cycleInput` the walk `0 → 1 → 0 → 1 → 3 → 10 → 8 →
+7` reaches the exit but is not shortest, since `0 → 1 → 3 → 10 → 8 → 7` has `2n + 1 = 5` labels
+and is shortest (`isShortestWalk_of_length`). A shortest walk visits no label twice
+(`IsShortestWalk.nodup`); the first walk revisits `0` and `1`. -/
+example : IsWalk (nbLabel cycleInput) 0 [1, 0, 1, 3, 10, 8, 7] 7 ∧
+    ¬ IsShortestWalk (nbLabel cycleInput) 0 [1, 0, 1, 3, 10, 8, 7] 7 ∧
+    IsShortestWalk (nbLabel cycleInput) 0 [1, 3, 10, 8, 7] 7 := by
+  have hw : IsWalk (nbLabel cycleInput) 0 [1, 3, 10, 8, 7] 7 := by decide +kernel
+  refine ⟨by decide +kernel, fun h => absurd (h.2 _ hw) (by decide), ?_⟩
+  exact isShortestWalk_of_length ⟨cycleInput_inv, cycleCol, isColumnFn_cycleCol⟩ hw rfl
+
+end Layers
 
 end WeldedTreesExamples

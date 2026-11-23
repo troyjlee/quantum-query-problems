@@ -67,8 +67,8 @@ on each edge of layer `k`, and `v₃` the value `amp3 n k = (−1)^{⌈k/2⌉} /
   `−1/3` and still satisfies the catalyst identity. So UB5 checks this value on `|s⟩`.
 
 The instance-level statements assume positive height `1 ≤ n` (so `n ≥ 2`, since height `1` has no
-valid instance): at height `0` a valid instance may join the roots by a double edge, which the
-neighbor sets collapse.
+valid instance): at height `0` a valid instance joins the roots by a double edge (both up-colors
+of the entrance lead to the exit), which the neighbor sets collapse.
 
 ## The layer-level identities
 

@@ -65,7 +65,7 @@ pathBudget n = 7680 (n + 1) + 6 + 3n · 2^a + 2 · 2 · 3 (n + 1) · 8 · 2^b + 
              ≤ 10⁴ (n + 1) · 2^{n/3}
 ```
 
-(`pathBudget_eq`, `pathBudget_le`), since `2^a ≤ 2 · 2^{n/3}` and `2^b ≤ √2 · 2^{n/3}`; for example
+(`pathBudget_eq`, `pathBudget_le`), since `2^a, 2^b ≤ 2 · 2^{n/3}` (`3a, 3b ≤ n + 3`); for example
 `23 643` queries at height `2` (`⌊10⁴ · 3 · 2^{2/3}⌋ = 47 622`). The endpoint `path_finding` of
 milestone UB0 (`Upper/Main.lean`) follows by padding with idle queries (the library's `padAlg`) to
 the headline count (`pathBudget_le_floor`).

@@ -22,6 +22,11 @@ results (the transducer theorem, the query gadget, decision trees and derived or
 decision, 2026-11-21). The UB0 declarations are committed (`Upper/Basic.lean`, `Upper/Main.lean`) for owner review;
 nothing is frozen until the owner accepts them.
 
+**Status (2026-11-23):** complete. Milestones UB0–UB7 are proved (sorry-free, standard axioms only) on the pinned
+library, and UB8 adds the correspondence with the sources, `UPPER_BOUND_CORRESPONDENCE.md`, the driver checks and the
+README entry. Where the proofs departed from this plan, the correspondence and the module documentation are
+authoritative; the plan is otherwise kept as written.
+
 ## 1. Sources and baseline
 
 | Tag | Source | Local copy | SHA-256 |

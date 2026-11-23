@@ -132,7 +132,9 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   lower bounds. Statements of milestone UB0, all proved: `exit_finding` in UB5, and with it
   `exit_finding_word`; `path_finding` in UB6, and with it `path_finding_word`,
   `pathfinding_tight_adjacency` and `pathfinding_tight_word`; `exit_finding_value` and
-  `path_finding_value` in UB7, and with them `pathfinding_tight_value`.
+  `path_finding_value` in UB7, and with them `pathfinding_tight_value`. The correspondence with the
+  sources is `docs/welded-trees/UPPER_BOUND_CORRESPONDENCE.md` (milestone UB8); the endpoints are
+  restated in `Test/WeldedTreesEndpoints.lean`.
   Valid instances as layered graphs (`Upper/Layers`, milestone UB3): at positive height no parallel
   edges, the degrees and layer sizes, and the exit test; at every height the column sizes and the
   distance `2n + 1`; nonbacktracking walks to the leaves,

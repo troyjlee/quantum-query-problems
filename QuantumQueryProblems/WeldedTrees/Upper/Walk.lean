@@ -24,7 +24,7 @@ in the first register, the **diffusion** reflects the second register about the 
 whose `⊥`-coefficient `c_u` is `1` at the entrance `u = 0` (the dangling edge `ss′`, weight
 `W₀ = 1`), `√W_{2n+2}` at a label `u ≠ 0` that passes the exit test of UB3 (port `1` holds a label
 and port `2` is `none`; on a valid instance of positive height this is exactly the exit), and `0`
-otherwise. At height `0` a valid instance may join the two roots by two parallel edges; the exit
+otherwise. At height `0` a valid instance joins the two roots by two parallel edges; the exit
 then has a single neighbor and fails the test, which is why the statements about valid instances
 assume `1 ≤ n` (exit finding handles height `0` separately).
 

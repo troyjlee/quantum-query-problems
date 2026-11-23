@@ -17,7 +17,7 @@ two parts: the involutions `∀ l α, F (F l α) α = l` and a column function `
 
 * **No parallel edges** at positive height `n ≥ 1`: two colors at a label never lead to the same
   other label (`eq_of_nbLabel_eq`). So at positive height the neighbor sets `nbrSet` of the
-  adjacency list have the degrees of the graph. (At height `0` two colors may join the roots.)
+  adjacency list have the degrees of the graph. (At height `0` two colors join the roots.)
 * **Columns and layers:** neighbors lie in adjacent columns (`col_of_mem_nbrSet`); labels outside
   the columns are isolated (`nbrSet_eq_empty`); at positive height a vertex of column `c` has
   `upDeg n c` distinct neighbors in column `c + 1` and `downDeg n c` in column `c − 1`

@@ -42,10 +42,11 @@ The transducer algorithm of Belovs, Jeffery and Yolcu [BJY23, Theorem 5.5] (the 
 
 The library's `firstOf` runs two trials independently and returns the first output that is not
 `none`. It fails with probability at most `(7/16)² = 49/256` (`pr_firstOf_none`) and never returns a
-wrong label (`bad_firstOf_le`), so it returns `some e` with probability at least `207/256`, with
-`exitBudget n = 2 (12 K + 3) = 7680 (n + 1) + 6` queries (`exists_exitTrial`). This is the
-**option-valued law** that pathfinding (milestone UB6) composes with `Realizes.bind`: combining
-only the `2/3` of the endpoint with the `8/9` of the search would give `16/27 < 2/3`.
+wrong label (`OTrial.pr_orElse_some`, `OTrial.pr_never_some`), so it returns `some e` with
+probability at least `207/256`, with `exitBudget n = 2 (12 K + 3) = 7680 (n + 1) + 6` queries
+(`exists_exitTrial`). This is the **option-valued law** that pathfinding (milestone UB6) composes
+with `Realizes.bind`: combining only the `2/3` of the endpoint with the `8/9` of the search would
+give `16/27 < 2/3`.
 
 At height `0` the exit of a valid instance is always `1` (`eq_one_of_isWeldedTrees_zero`;
 `Label 0` has two elements), and the trial that announces `some 1` without a query, padded to
