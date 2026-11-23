@@ -22,8 +22,9 @@ the query bounds for constant success, on average and in the worst case; and ver
 - two additions: label-only outputs (the paper's outputs carry the color of each edge), and the
   value-oracle and adjacency-list models, reached by exact simulations with word-XOR queries.
 
-Appendix A and the upper bounds of Section 1 are not formalized (see
-[not formalized](#not-formalized)).
+Appendix A is not formalized (see [not formalized](#not-formalized)). The upper bounds sketched in
+Section 1 are formalized from other sources under a separate plan; their correspondence is
+[`UPPER_BOUND_CORRESPONDENCE.md`](UPPER_BOUND_CORRESPONDENCE.md).
 
 [WT26] takes its database notation from [Car26], and from [CM26] the properties (13) of the
 isometry `I_s` (Theorem 4.2 and Lemma 4.10 there), the bound (11) (Lemma 4.9) and the swap-query
@@ -1309,8 +1310,9 @@ permutation, and uncomputes with `k` more queries. `value_simulation` is the cas
 colors at `labelWord v`, decoded by `adjPort`, `adjPort_oracleOf`; six queries). Both hold for
 every neighbor function `F`. A word query is never replaced by Boolean queries. The adjacency list
 uses the neighbor set: on valid instances of positive height no two colors at a vertex lead to
-the same label (checked in the WT9 statement review; not a theorem of the repository), so there
-is one port per incident edge; on arbitrary tables a repeated label occupies one port.
+the same label (checked in the WT9 statement review, and proved later as
+`Upper.eq_of_nbLabel_eq` in milestone UB3 of the upper bounds), so there is one port per incident
+edge; on arbitrary tables a repeated label occupies one port.
 
 **The endpoints.** Per model, Theorem 1.1 and the two query bounds, not Theorem 4.1 at general
 `ℓ` (owner decision): `theorem_1_1_value` (`48 · 10¹⁵`), `query_lower_bound_value` and
@@ -1718,6 +1720,12 @@ truncated at `0` in Lean, which is the paper's for `r ≤ s`).
   simulations with overheads `2` and `6`.
 - **The worst case** is over every `F`, `e` with `IsWeldedTrees n F 0 e`, seen through
   `oracleOf F` (word-XOR), `Function.uncurry F` (value) or `adjOf F` (adjacency list).
+- **The upper bounds of §1** (the exit-finding quantum walk and the `O(n 2^{n/3})`-query
+  pathfinding algorithm through collision finding [BHT98]) are not part of this correspondence.
+  After the lower bound, they were formalized under the plan `UPPER_BOUND_PLAN.md`: exit finding
+  from Belovs's discrete-time walk and the transducer theorem of Belovs, Jeffery and Yolcu,
+  pathfinding from the sketch of §1. They are mapped in
+  [`UPPER_BOUND_CORRESPONDENCE.md`](UPPER_BOUND_CORRESPONDENCE.md).
 - **What is quantified.** Every finite workspace `W` (`Fintype`, `DecidableEq`), every algorithm
   (`QAlg`: initial state, unitaries and readout independent of the input) and every `q ≥ 1`. The
   hard distribution `D_sing n ℓ` depends only on `n` and `ℓ` and is fixed before the workspace and
@@ -1783,9 +1791,6 @@ truncated at `0` in Lean, which is the paper's for `r ≤ s`).
   `√(2|V_n|/M) = O(N^{−1/2})` of the current-record state `Φ(t)`. It explains why the walk keeps
   its position but no path. No proof of Sections 3–4 uses it, and the lower bound does not need
   it; the plan puts it out of scope.
-- **The upper bounds of §1**: the exit-finding quantum walk and the `O(n 2^{n/3})`-query
-  pathfinding algorithm through collision finding [BHT98]. Out of scope (plan): the project is the
-  lower bound.
 - **A minimum-query-complexity wrapper** (the query count as an infimum, per oracle model).
   Omitted by the owner's decision in WT9. It would need nonemptiness (an algorithm reading the
   whole table) and an exclusion of zero-query worst-case success `2/3` (two valid instances with
@@ -1800,7 +1805,7 @@ truncated at `0` in Lean, which is the paper's for `r ≤ s`).
 ## Checks
 
 - [`Test/WeldedTreesAxioms.lean`](../../QuantumQueryProblems/Test/WeldedTreesAxioms.lean):
-  every declaration of the thirty-nine welded trees modules, private helpers included, depends
+  every declaration of the thirty-nine lower-bound modules, private helpers included, depends
   only on `propext`, `Classical.choice` and `Quot.sound`, with pins on the results above;
   [`Test/KimOracleAxioms.lean`](../../QuantumQueryProblems/Test/KimOracleAxioms.lean) does the
   same for the vendored Kim formalization.
@@ -1829,4 +1834,6 @@ truncated at `0` in Lean, which is the paper's for `r ≤ s`).
     completion state of `{0 ↦ 1}` (amplitude `1/√2` on its two completions, `0` elsewhere), and
     normalized completion states.
 
-All three are compiled by the default build and run directly with `lake env lean --trust=0`.
+All three are compiled by the default build and run directly with `lake env lean --trust=0`. They
+also hold the checks of the upper bounds (the seven `Upper/*` modules, their endpoints and their
+small instances), described in [`UPPER_BOUND_CORRESPONDENCE.md`](UPPER_BOUND_CORRESPONDENCE.md).

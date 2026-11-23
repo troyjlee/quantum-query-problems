@@ -37,6 +37,12 @@ import QuantumQueryProblems.WeldedTrees.Lower.Assembly
 import QuantumQueryProblems.WeldedTrees.Lower.Main
 import QuantumQueryProblems.WeldedTrees.WordSim
 import QuantumQueryProblems.WeldedTrees.Lower.OracleModels
+import QuantumQueryProblems.WeldedTrees.Upper.Main
+import QuantumQueryProblems.WeldedTrees.Upper.Layers
+import QuantumQueryProblems.WeldedTrees.Upper.Transduction
+import QuantumQueryProblems.WeldedTrees.Upper.Walk
+import QuantumQueryProblems.WeldedTrees.Upper.Exit
+import QuantumQueryProblems.WeldedTrees.Upper.Collision
 
 /-!
 # Welded trees
@@ -120,4 +126,36 @@ Welded Trees is Hard*, arXiv:2611.05912v1 [WT26]. The plan is
   word-XOR queries; Theorem 1.1 and the query bounds for the value oracle on the label table and
   for the adjacency-list oracle, with explicit constants (milestone WT9). These are restated in
   full in `Test/WeldedTreesEndpoints.lean` too.
+* The upper bounds (`Upper/Main`, plan `docs/welded-trees/UPPER_BOUND_PLAN.md`): exit finding with
+  `10⁴ (n + 1)` and shortest-path finding with `⌊10⁴ (n + 1) 2^{n/3}⌋` adjacency-list queries on
+  every valid instance, their word-XOR and value-oracle versions, and the tightness against the
+  lower bounds. Statements of milestone UB0, all proved: `exit_finding` in UB5, and with it
+  `exit_finding_word`; `path_finding` in UB6, and with it `path_finding_word`,
+  `pathfinding_tight_adjacency` and `pathfinding_tight_word`; `exit_finding_value` and
+  `path_finding_value` in UB7, and with them `pathfinding_tight_value`. The correspondence with the
+  sources is `docs/welded-trees/UPPER_BOUND_CORRESPONDENCE.md` (milestone UB8); the endpoints are
+  restated in `Test/WeldedTreesEndpoints.lean`.
+  Valid instances as layered graphs (`Upper/Layers`, milestone UB3): at positive height no parallel
+  edges, the degrees and layer sizes, and the exit test; at every height the column sizes and the
+  distance `2n + 1`; nonbacktracking walks to the leaves,
+  Hall's condition for the weld, and the assembled shortest path.
+  Belovs's transduction (`Upper/Transduction`, milestone UB4): on the edge
+  space of a valid instance of positive height, extended by two dangling edges, one step
+  `U = R_B R_A` of the walk satisfies `−U (|s⟩ + v) = (−1)^{n+1} |t⟩ + v` exactly, with an explicit
+  catalyst `v` of squared norm at most `5(n + 1)` [Bel24, Theorem 8].
+  The walk with adjacency-list queries (`Upper/Walk`, milestone UB5): the
+  diffusion `D` reads the three ports of the label in the first register and reflects the second
+  about `φ_u`; `U_reg = Sw D Sw D` agrees with `U` on the oriented states, and the `12`-query
+  routine realizes `−U_reg`, which transduces `|s⟩` into `(−1)^{n+1} |t⟩`. Exit finding
+  (`Upper/Exit`): the transducer algorithm [BJY23, Theorem 5.5] with a clock of `320 (n + 1)`
+  values, a verification of the exit test and two trials give the exit with probability at least
+  `207/256` and never a wrong label, with `7680 (n + 1) + 6` queries.
+  Pathfinding (`Upper/Collision`, milestone UB6): after the exit, `2^a` left walks
+  (`a = ⌈n/3⌉`), two searches of the right leaves for one joined to a stored leaf (amplitude
+  amplification through a derived oracle of depth `3 (n + 1)`, at least `2^a` marked strings by
+  Hall's condition), and the splice of the two walks; a shortest walk with probability at least
+  `(207/256)(8/9) ≥ 2/3` and `pathBudget n ≤ 10⁴ (n + 1) 2^{n/3}` queries.
+  The value oracle (`Upper/Main`, milestone UB7): one adjacency-list query from six value queries
+  (`adjacency_value_simulation`: the three colored values at `v`, decoded by `valuePort`), which
+  carries exit finding and pathfinding to the value oracle.
 -/

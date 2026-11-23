@@ -1,7 +1,7 @@
 import QuantumQueryProblems.WeldedTrees
 
 /-!
-# Endpoint statements of the welded trees pathfinding lower bound
+# Endpoint statements of the welded trees pathfinding bounds
 
 Compiled by the default build (target `QuantumQueryProblemsChecks`), and run directly on
 every CI run:
@@ -31,14 +31,22 @@ for the existential endpoints, as in the paper; every height for the explicit on
 outputs), `2 · 10¹⁵` (label-only outputs), `6 · 10¹⁵` (Theorem 1.1, `ℓ = ⌊2n/3⌋`), and
 `c = 1/(18 · 10¹⁵)` in the query bounds.
 
-**Other oracle models (milestone WT9).** The last section restates the generic simulation of value
-queries by word-XOR queries, the value-oracle and adjacency-list simulations (`2` and `6` word
+**Other oracle models (milestone WT9).** The fourth section restates the generic simulation of
+value queries by word-XOR queries, the value-oracle and adjacency-list simulations (`2` and `6` word
 queries per query), and Theorem 1.1 and the query bounds (average and worst case) for the value
 oracle on the label table (`48 · 10¹⁵`, `c = 1/(36 · 10¹⁵)`) and for the adjacency-list oracle
 (`1296 · 10¹⁵`, `c = 1/(108 · 10¹⁵)`). There the algorithm makes the library's standard queries
 `|i, ⊥⟩ ↔ |i, y i⟩` (`QAlg.state`, the swap oracle `oracleMap`) to the table `y`, and the average
 is the library's `FinDist.avgSuccessProb`; the section first unfolds that model and the adjacency
 list.
+
+**The upper bounds (plan `docs/welded-trees/UPPER_BOUND_PLAN.md`).** The last section restates
+the endpoints of `Upper/Main.lean`: exit finding with `10⁴ (n + 1)` and shortest-path finding with
+`⌊10⁴ (n + 1) 2^{n/3}⌋` adjacency-list queries, six times these with the word-XOR and value
+oracles, the simulation of one adjacency-list query by six value queries (with the decoding
+`valuePort`), and the three tightness statements (`n ≥ 16`), which pair the pathfinding upper
+bound with the worst-case lower bounds above. Success is the shortest walk `IsShortestWalk`,
+unfolded there; the algorithm is fixed before the input and succeeds on every valid instance.
 -/
 
 open Matrix QuantumQueryComplexity QuantumQueryProblems.WeldedTrees
@@ -366,3 +374,160 @@ example {n : ℕ} (hn : 16 ≤ n) (W : Type) [Fintype W] [DecidableEq W]
       2 / 3 ≤ goodProb A.readout (fun p => IsWalk F 0 p e) (A.state (adjOf F) q)) :
     1 / (108 * 10 ^ 15) * ((2 : ℝ) ^ n / (n + 1)) ^ ((1 : ℝ) / 3) ≤ q :=
   query_lower_bound_worstCase_adjacency hn W A hq hA
+
+/-! ## The upper bounds
+
+The endpoints of the upper bounds (`Upper/Main.lean`, plan `docs/welded-trees/UPPER_BOUND_PLAN.md`):
+exit finding and shortest-path finding in the three oracle models, the value-oracle simulation,
+and the tightness statements. Each algorithm, its finite workspace and its query count are fixed
+before the input; success is required on every valid labelled welded trees graph of height `n`
+with entrance `0` (`IsWeldedTrees n F 0 e`, every `n`), with probability at least `2/3`. -/
+
+section Upper
+
+open QuantumQueryProblems.WeldedTrees.Upper
+
+/-- **The success notion**: a shortest walk from `z` to `e` is a walk (labels only, the start
+omitted) no longer than any walk from `z` to `e`. -/
+example {n : ℕ} (F : Label n → Color → Label n) (z e : Label n) (p : List (Label n)) :
+    IsShortestWalk F z p e ↔
+      IsWalk F z p e ∧ ∀ p' : List (Label n), IsWalk F z p' e → p.length ≤ p'.length :=
+  Iff.rfl
+
+/-! ### The adjacency list -/
+
+/-- **Exit finding with `10⁴ (n + 1)` adjacency-list queries** ([Bel24, Theorem 8] through
+[BJY23, Theorem 5.5]): the output is the exit label with probability at least `2/3`. -/
+example (n : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Label n × Fin 3) (Option (Label n)) (Label n) W),
+      ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ goodProb A.readout (fun l => l = e) (A.state (adjOf F) (10 ^ 4 * (n + 1))) :=
+  exit_finding n
+
+open scoped Classical in
+/-- **Pathfinding with `⌊10⁴ (n + 1) 2^{n/3}⌋` adjacency-list queries** ([WT26, §1]): the output
+is a shortest entrance–exit walk with probability at least `2/3`. -/
+example (n : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Label n × Fin 3) (Option (Label n)) (List (Label n)) W),
+      ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ goodProb A.readout (fun p => IsShortestWalk F 0 p e)
+          (A.state (adjOf F) ⌊(10 : ℝ) ^ 4 * (n + 1) * (2 : ℝ) ^ ((n : ℝ) / 3)⌋₊) :=
+  path_finding n
+
+/-! ### The paper's word-XOR oracle -/
+
+/-- **Exit finding with `6 · 10⁴ (n + 1)` word-XOR queries.** -/
+example (n : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Query n) (Word n) (Label n) W),
+      ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ wordSuccessProb A (6 * (10 ^ 4 * (n + 1))) (oracleOf F) (fun l => l = e) :=
+  exit_finding_word n
+
+open scoped Classical in
+/-- **Pathfinding with `6 ⌊10⁴ (n + 1) 2^{n/3}⌋` word-XOR queries.** -/
+example (n : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Query n) (Word n) (List (Label n)) W),
+      ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ wordSuccessProb A (6 * ⌊(10 : ℝ) ^ 4 * (n + 1) * (2 : ℝ) ^ ((n : ℝ) / 3)⌋₊)
+          (oracleOf F) (fun p => IsShortestWalk F 0 p e) :=
+  path_finding_word n
+
+/-! ### The value oracle: the label table `(l, α) ↦ F l α` -/
+
+/-- **The port decoding**: port `j` of `v` from the three values `ls α` is the `j`-th (from `0`)
+of the distinct values other than `v`, in increasing order, `none` past the last. -/
+example {n : ℕ} (v : Label n) (j : Fin 3) (ls : Color → Label n) :
+    valuePort v j ls = (((Finset.univ.image ls).erase v).sort (· ≤ ·))[j.val]? :=
+  rfl
+
+/-- On the values at `v`, the decoding is the adjacency list, for every neighbor function. -/
+example {n : ℕ} (F : Label n → Color → Label n) (p : Label n × Fin 3) :
+    valuePort p.1 p.2 (fun α => Function.uncurry F (p.1, α)) = adjOf F p :=
+  valuePort_uncurry F p
+
+/-- **One adjacency-list query costs six value queries**, for every neighbor function `F`. -/
+example {n : ℕ} {O W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Label n × Fin 3) (Option (Label n)) O W) :
+    ∃ (W' : Type) (_ : Fintype W') (_ : DecidableEq W')
+      (B : QAlg (Label n × Color) (Label n) O W'),
+      ∀ (q : ℕ) (F : Label n → Color → Label n) (G : O → Prop) [DecidablePred G],
+        goodProb B.readout G (B.state (Function.uncurry F) (6 * q)) =
+          goodProb A.readout G (A.state (adjOf F) q) :=
+  adjacency_value_simulation A
+
+/-- **Exit finding with `6 · 10⁴ (n + 1)` value queries.** -/
+example (n : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Label n × Color) (Label n) (Label n) W),
+      ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ goodProb A.readout (fun l => l = e)
+          (A.state (Function.uncurry F) (6 * (10 ^ 4 * (n + 1)))) :=
+  exit_finding_value n
+
+open scoped Classical in
+/-- **Pathfinding with `6 ⌊10⁴ (n + 1) 2^{n/3}⌋` value queries.** -/
+example (n : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Label n × Color) (Label n) (List (Label n)) W),
+      ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ goodProb A.readout (fun p => IsShortestWalk F 0 p e)
+          (A.state (Function.uncurry F)
+            (6 * ⌊(10 : ℝ) ^ 4 * (n + 1) * (2 : ℝ) ^ ((n : ℝ) / 3)⌋₊)) :=
+  path_finding_value n
+
+/-! ### Tightness: the upper and lower bounds together, for `n ≥ 16` -/
+
+open scoped Classical in
+/-- **With the adjacency list**: a shortest walk from `⌊10⁴ (n + 1) 2^{n/3}⌋` queries, and every
+algorithm finding an entrance–exit walk with probability `2/3` on every valid instance from `q ≥ 1`
+queries has `q ≥ (2^n/(n + 1))^{1/3}/(108 · 10¹⁵)`. -/
+example {n : ℕ} (hn : 16 ≤ n) :
+    (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Label n × Fin 3) (Option (Label n)) (List (Label n)) W),
+      ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ goodProb A.readout (fun p => IsShortestWalk F 0 p e)
+          (A.state (adjOf F) ⌊(10 : ℝ) ^ 4 * (n + 1) * (2 : ℝ) ^ ((n : ℝ) / 3)⌋₊)) ∧
+    ∀ (W : Type) [Fintype W] [DecidableEq W]
+      (A : QAlg (Label n × Fin 3) (Option (Label n)) (List (Label n)) W) (q : ℕ), 1 ≤ q →
+      (∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ goodProb A.readout (fun p => IsWalk F 0 p e) (A.state (adjOf F) q)) →
+      1 / (108 * 10 ^ 15) * ((2 : ℝ) ^ n / (n + 1)) ^ ((1 : ℝ) / 3) ≤ q :=
+  pathfinding_tight_adjacency hn
+
+open scoped Classical in
+/-- **With the value oracle**: `6 ⌊10⁴ (n + 1) 2^{n/3}⌋` queries suffice, and
+`q ≥ (2^n/(n + 1))^{1/3}/(36 · 10¹⁵)` are needed. -/
+example {n : ℕ} (hn : 16 ≤ n) :
+    (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Label n × Color) (Label n) (List (Label n)) W),
+      ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ goodProb A.readout (fun p => IsShortestWalk F 0 p e)
+          (A.state (Function.uncurry F)
+            (6 * ⌊(10 : ℝ) ^ 4 * (n + 1) * (2 : ℝ) ^ ((n : ℝ) / 3)⌋₊))) ∧
+    ∀ (W : Type) [Fintype W] [DecidableEq W]
+      (A : QAlg (Label n × Color) (Label n) (List (Label n)) W) (q : ℕ), 1 ≤ q →
+      (∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ goodProb A.readout (fun p => IsWalk F 0 p e) (A.state (Function.uncurry F) q)) →
+      1 / (36 * 10 ^ 15) * ((2 : ℝ) ^ n / (n + 1)) ^ ((1 : ℝ) / 3) ≤ q :=
+  pathfinding_tight_value hn
+
+open scoped Classical in
+/-- **With the paper's word-XOR oracle**: `6 ⌊10⁴ (n + 1) 2^{n/3}⌋` queries suffice, and
+`q ≥ (2^n/(n + 1))^{1/3}/(18 · 10¹⁵)` are needed. -/
+example {n : ℕ} (hn : 16 ≤ n) :
+    (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+      (A : QAlg (Query n) (Word n) (List (Label n)) W),
+      ∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ wordSuccessProb A (6 * ⌊(10 : ℝ) ^ 4 * (n + 1) * (2 : ℝ) ^ ((n : ℝ) / 3)⌋₊)
+          (oracleOf F) (fun p => IsShortestWalk F 0 p e)) ∧
+    ∀ (W : Type) [Fintype W] [DecidableEq W] (A : QAlg (Query n) (Word n) (List (Label n)) W)
+      (q : ℕ), 1 ≤ q →
+      (∀ (F : Label n → Color → Label n) (e : Label n), IsWeldedTrees n F 0 e →
+        2 / 3 ≤ wordSuccessProb A q (oracleOf F) (fun p => IsWalk F 0 p e)) →
+      1 / (18 * 10 ^ 15) * ((2 : ℝ) ^ n / (n + 1)) ^ ((1 : ℝ) / 3) ≤ q :=
+  pathfinding_tight_word hn
+
+end Upper
