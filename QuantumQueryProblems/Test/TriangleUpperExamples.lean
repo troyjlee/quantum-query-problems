@@ -326,7 +326,7 @@ private noncomputable def weight (t : V) : ℝ := if t ∈ ({2, 3, 4, 5} : Finse
 -- Measure the cross using the library's ArcSystem.cross with all the positive
 -- mass routed through just this subset stage. The original conductances are used.
 theorem library_cross :
-    (sys.arcSys (triDetect 12) (fun _ => pathMass weight innerPath) 1).cross x y = 1 := by
+    (sys.arcSys id (triDetect 12) (fun _ => pathMass weight innerPath) 1).cross x y = 1 := by
   have hx : triDetect 12 x = true :=
     (triDetect_eq_true_iff _).mpr ⟨0, 1, 6, isTri_graphOf_iff.mpr (by decide)⟩
   have hy : triDetect 12 y = false := by
@@ -368,7 +368,7 @@ theorem library_cross :
       norm_num
     · rw [c3]
       norm_num
-  rw [sys.arcSys_cross one_ne_zero (triSys_cond_nonneg _ _ _ _) hx hy supported,
+  rw [sys.arcSys_cross one_ne_zero hx hy supported,
     sum_pathMass_mul _ _ (fun t => by simp [innerPath])]
   simp only [weight, ite_mul, zero_mul, sum_ite_mem, univ_inter]
   exact conditional_cross

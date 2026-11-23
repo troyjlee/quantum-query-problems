@@ -1,5 +1,5 @@
 import QuantumQueryProblems.Triangle.Lower.DetectCost
-import QuantumQueryProblems.Triangle.Upper.Arcs
+import QuantumQueryComplexity.LearningGraph.BlockSys
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
