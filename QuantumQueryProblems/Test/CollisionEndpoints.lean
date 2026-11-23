@@ -10,7 +10,10 @@ every CI run:
     lake env lean --trust=0 QuantumQueryProblems/Test/CollisionEndpoints.lean
 
 The endpoints of `docs/collision/PLAN.md` are restated here in full, with every hypothesis and
-constant written out, and each restatement is proved by the theorem it restates. A change that
+constant written out, and each restatement is proved by the theorem it restates. So are the public
+facts they rest on: the problem's definitions and relabelling facts, the counting identities, and
+Kutin's symmetrization (Lemma 2.2) with the definitions of the symmetrized value and of Kutin's
+input. A change that
 weakens an endpoint, or changes what it says, breaks this file. The axioms of the endpoints are
 checked by `CollisionAxioms.lean`.
 
@@ -28,7 +31,7 @@ to its one-hot oracle (`oneHotQQueryOn`). `n^{1/3}` is the real power `(n : ℝ)
 
 open Finset QuantumQueryComplexity QuantumQueryProblems.Collision
 
-/-! ## The problem -/
+/-! ## The problem and its basic facts -/
 
 /-- `IsTwoToOne x`: every value of `x` is taken by exactly two positions. -/
 example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] (x : ι → σ) :
@@ -44,6 +47,123 @@ example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq �
 example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
     (x : Promise ι σ) : collFun x = decide (IsTwoToOne x.1) :=
   rfl
+
+/-- With at least one position, an injective input is not two-to-one. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] [Nonempty ι]
+    {x : ι → σ} (hx : Function.Injective x) : ¬ IsTwoToOne x :=
+  not_isTwoToOne_of_injective hx
+
+/-- With at least one position, `collFun` is `false` on injective inputs. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] [Nonempty ι]
+    (x : Promise ι σ) (hx : Function.Injective x.1) : collFun x = false :=
+  collFun_of_injective x hx
+
+/-- `collFun` is `true` on two-to-one inputs. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    (x : Promise ι σ) (hx : IsTwoToOne x.1) : collFun x = true :=
+  collFun_of_isTwoToOne x hx
+
+/-- Relabelling positions and values preserves injectivity. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] {x : ι → σ}
+    (hx : Function.Injective x) (π : Equiv.Perm ι) (τ : Equiv.Perm σ) :
+    Function.Injective (τ ∘ x ∘ π) :=
+  injective_perm_comp hx π τ
+
+/-- Relabelling positions and values preserves two-to-one inputs. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] {x : ι → σ}
+    (hx : IsTwoToOne x) (π : Equiv.Perm ι) (τ : Equiv.Perm σ) : IsTwoToOne (τ ∘ x ∘ π) :=
+  hx.perm_comp π τ
+
+/-- `collFun` is determined by the observed input. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] :
+    ∀ x y : Promise ι σ, (Subtype.val x : ι → σ) = Subtype.val y → collFun x = collFun y :=
+  collFun_det
+
+/-! ## Counting -/
+
+/-- Averaging a function of `π • e` over the permutations of `α` is averaging it over all
+embeddings: `|δ ↪ α| · ∑_π G(π • e) = |Perm α| · ∑_φ G(φ)`. -/
+example {δ α : Type} [Fintype δ] [DecidableEq δ] [Fintype α] [DecidableEq α] (e : δ ↪ α)
+    (G : (δ ↪ α) → ℝ) :
+    (Fintype.card (δ ↪ α) : ℝ) * ∑ π : Equiv.Perm α, G (π • e) =
+      (Fintype.card (Equiv.Perm α) : ℝ) * ∑ φ : δ ↪ α, G φ :=
+  card_embedding_mul_sum_perm e G
+
+/-- Embeddings into pairwise disjoint targets number a product of falling factorials. -/
+example {δ κ β : Type} [Fintype δ] [DecidableEq δ] [Fintype κ] [DecidableEq κ] [Fintype β]
+    [DecidableEq β] (c : δ → κ) (A : κ → Finset β)
+    (hA : Pairwise fun l l' => Disjoint (A l) (A l')) :
+    #{φ : δ ↪ β | ∀ d, φ d ∈ A (c d)} = ∏ l, (#(A l)).descFactorial #{d | c d = l} :=
+  card_embedding_mem_disjoint c A hA
+
+/-- The falling factorial as a real product. -/
+example (x s : ℕ) : ((x.descFactorial s : ℕ) : ℝ) = ∏ r ∈ range s, ((x : ℝ) - r) :=
+  cast_descFactorial_eq_prod x s
+
+/-! ## Kutin's symmetrization (Lemma 2.2) -/
+
+/-- The symmetrized value: the average of `p` at the one-hot points of all relabellings. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    (p : MvPolynomial (ι × σ) ℝ) (x : ι → σ) :
+    symAvg p x = (∑ π : Equiv.Perm ι, ∑ τ : Equiv.Perm σ, evalBool p (oneHot (τ ∘ x ∘ π))) /
+      ((Fintype.card (Equiv.Perm ι) : ℝ) * Fintype.card (Equiv.Perm σ)) :=
+  rfl
+
+/-- An upper bound at every relabelling bounds the symmetrized value. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    {p : MvPolynomial (ι × σ) ℝ} {x : ι → σ} {c : ℝ}
+    (h : ∀ (π : Equiv.Perm ι) (τ : Equiv.Perm σ), evalBool p (oneHot (τ ∘ x ∘ π)) ≤ c) :
+    symAvg p x ≤ c :=
+  symAvg_le h
+
+/-- A lower bound at every relabelling bounds the symmetrized value. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    {p : MvPolynomial (ι × σ) ℝ} {x : ι → σ} {c : ℝ}
+    (h : ∀ (π : Equiv.Perm ι) (τ : Equiv.Perm σ), c ≤ evalBool p (oneHot (τ ∘ x ∘ π))) :
+    c ≤ symAvg p x :=
+  le_symAvg h
+
+/-- Kutin's input: the positions are split by an equivalence into `q₁` blocks of size `a` and
+`q₂` blocks of size `b` (`kutinEquiv`), and each block gets its own value through an embedding of
+the block labels (`kutinValues`). -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] {q₁ a q₂ b : ℕ}
+    (h : q₁ * a + q₂ * b = Fintype.card ι) (hσ : q₁ + q₂ ≤ Fintype.card σ) (i : ι) :
+    kutinFun h hσ i =
+      (kutinValues hσ : Fin q₁ ⊕ Fin q₂ ↪ σ)
+        (Sum.map Prod.fst Prod.fst
+          ((kutinEquiv h : ι ≃ (Fin q₁ × Fin a) ⊕ (Fin q₂ × Fin b)) i)) :=
+  rfl
+
+/-- The fibre of Kutin's input over the label of a block has the block's size (`a` for the first
+`q₁` blocks, `b` for the other `q₂`). -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] {q₁ a q₂ b : ℕ}
+    (h : q₁ * a + q₂ * b = Fintype.card ι) (hσ : q₁ + q₂ ≤ Fintype.card σ)
+    (w : Fin q₁ ⊕ Fin q₂) :
+    #{i | kutinFun h hσ i = kutinValues hσ w} = Sum.elim (fun _ => a) (fun _ => b) w :=
+  card_kutinFun_fibre h hσ w
+
+/-- With blocks of size one, Kutin's input is one-to-one. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] {q₁ q₂ : ℕ}
+    (h : q₁ * 1 + q₂ * 1 = Fintype.card ι) (hσ : q₁ + q₂ ≤ Fintype.card σ) :
+    Function.Injective (kutinFun h hσ) :=
+  kutinFun_injective h hσ
+
+/-- With blocks of size two, Kutin's input is two-to-one. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ] {q₁ q₂ : ℕ}
+    (h : q₁ * 2 + q₂ * 2 = Fintype.card ι) (hσ : q₁ + q₂ ≤ Fintype.card σ) :
+    IsTwoToOne (kutinFun h hσ) :=
+  kutinFun_isTwoToOne h hσ
+
+/-- **Lemma 2.2**: one polynomial `R` in three variables, of total degree at most that of `p`,
+chosen before the parameters, takes the symmetrized value of `p` at Kutin's input at
+`(q₁ a, a, b)`, for every `q₁ a + q₂ b = n` with `q₁ + q₂ ≤ |σ|`. -/
+example {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+    (p : MvPolynomial (ι × σ) ℝ) :
+    ∃ R : MvPolynomial (Fin 3) ℝ, R.totalDegree ≤ p.totalDegree ∧
+      ∀ (q₁ a q₂ b : ℕ) (h : q₁ * a + q₂ * b = Fintype.card ι)
+        (hσ : q₁ + q₂ ≤ Fintype.card σ),
+        MvPolynomial.eval ![(q₁ : ℝ) * a, (a : ℝ), (b : ℝ)] R = symAvg p (kutinFun h hσ) :=
+  exists_symm_polynomial p
 
 /-! ## The lower bound (Kutin, Theorem 1.1, two-to-one case) -/
 

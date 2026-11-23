@@ -1,6 +1,6 @@
 # Formalizing the collision problem
 
-The target is the $\Theta(n^{1/3})$ bounded-error query complexity of the collision problem: given $x : \iota \to \sigma$ with $|\iota| = n$, promised to be one-to-one or two-to-one, decide which. The lower bound follows Kutin's polynomial-method proof, which works for range $|\sigma| \ge n$. The upper bound is Brassard–Høyer–Tapp (BHT), proved here as a dual adversary certificate. The problem gets a new Lake target `Collision` under `QuantumQueryProblems/Collision/`. Generic tools go to the library first (step 1). This plan is written against problems revision `94e477f`, library pin `dbdbee7` and Lean `v4.35.0-rc2`. [Kutin, Theory of Computing 1 (2005) 29–36](https://theoryofcomputing.org/articles/v001a002/) · [Aaronson–Shi, J. ACM 51 (2004)](https://doi.org/10.1145/1008731.1008735) · [BHT, arXiv:quant-ph/9805082](https://arxiv.org/abs/quant-ph/9805082)
+The target is the $\Theta(n^{1/3})$ bounded-error query complexity of the collision problem: given $x : \iota \to \sigma$ with $|\iota| = n$, promised to be one-to-one or two-to-one, decide which. The lower bound follows Kutin's polynomial-method proof, which works for range $|\sigma| \ge n$. The upper bound is Brassard–Høyer–Tapp (BHT), proved here as a dual adversary certificate. The problem gets a new Lake target `Collision` under `QuantumQueryProblems/Collision/`. Generic tools go to the library first (step 1). This plan is written against problems revision `94e477f`, library pin `dbdbee7` and Lean `v4.35.0-rc2`. [Kutin, Theory of Computing 1 (2005) 29–36](https://theoryofcomputing.org/articles/v001a002/) · [Aaronson–Shi, J. ACM 51 (2004)](https://doi.org/10.1145/1008731.1008735) · [BHT, arXiv:quant-ph/9705002](https://arxiv.org/abs/quant-ph/9705002)
 
 ## Approach
 
@@ -182,7 +182,9 @@ statements differ from the estimates above as follows:
 - **`qQuery_lower`** needs only `n` even and `n ≤ |σ|` (for `n = 0` the bound is `0`); the sandwich
   keeps `2 ≤ n`.
 - **Kutin's inputs** are parametrized by `(q₁, a, q₂, b)` with `q₁ a + q₂ b = n`, so a valid triple
-  is `(q₁ a, a, b)`; `exists_symm_polynomial` evaluates `R` at `(q₁ a, a, b)`.
+  (`a, b ≥ 1`) is `(q₁ a, a, b)`; `exists_symm_polynomial` evaluates `R` at `(q₁ a, a, b)`. The
+  parameters also allow a block size `0` (empty blocks, labels not taken); the lower bound uses
+  only `a, b ≥ 1`.
 - **The certificate** (`hasDualOn_upper`, for `1 ≤ k`, `2k ≤ n ≤ 8k³`) has cost `6k`. Its
   conductances are `2k²/Z` (setup) and `2/Z` (final), `Z = n C(n − 2, k − 1)`, so that the positive
   cost is at most `1` by budgets and the negative cost at most `36k²`.

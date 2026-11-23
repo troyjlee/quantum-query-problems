@@ -7,7 +7,9 @@ This document maps the `Collision` library target to the papers it formalizes:
   Theorem 1.1 for two-to-one inputs (`r = 2`), Theorem 2.1 (Paturi) in two special cases,
   Lemma 2.2 and Section 3.
 - **[BHT]** G. Brassard, P. Høyer and A. Tapp, *Quantum cryptanalysis of hash and claw-free
-  functions*, LATIN 1998, [arXiv:quant-ph/9805082](https://arxiv.org/abs/quant-ph/9805082). The
+  functions*, LATIN 1998, LNCS 1380, [doi:10.1007/BFb0054319](https://doi.org/10.1007/BFb0054319);
+  preprint *Quantum algorithm for the collision problem*,
+  [arXiv:quant-ph/9705002](https://arxiv.org/abs/quant-ph/9705002). The
   `O(n^{1/3})` upper bound.
 - **[BBCMW]** R. Beals, H. Buhrman, R. Cleve, M. Mosca and R. de Wolf, *Quantum lower bounds by
   polynomials*, J. ACM 48 (2001). The polynomial method, in the library's one-hot form with
@@ -55,11 +57,11 @@ the promise) and `|σ| ≥ n`, Kutin's range. All statements are restated in ful
 | [Kut] / [BHT] | Lean | Class |
 | --- | --- | --- |
 | [Kut] §2.1, the polynomial method in the variables `δ_{i,j}` ([BBCMW], Aaronson) | library `ComputesWithErrorOn.exists_approx_polynomial_oneHot`: a `t`-query algorithm gives a polynomial of degree `≤ 2t` in the one-hot variables, within `ε` on the promise and in `[0, 1]` at every input | As in the paper (Kutin's oracle is additive, `\|i, j⟩ ↦ \|i, f(i) + j⟩`; the library's swaps a blank and the value; the degree argument is the same) |
-| [Kut] Theorem 2.1 (Paturi), cited without proof and with hidden constants | library `sq_natDegree_ge_of_endpoint_jump` (bounded by `B` at `1, …, K`, jump `c` between `1` and `2` ⟹ `min((K−1)/4, c(K−1)/(8B)) ≤ d²`) and `natDegree_ge_of_center_bump` (bounded by `1` at `0, …, L`, value `≥ 5` within `2` of `L/2` ⟹ `L ≤ 2000 d`), from Markov's and Bernstein's inequalities | Change of statement: the two special cases used, with explicit constants |
+| [Kut] Theorem 2.1 (Paturi), cited without proof and with hidden constants | library `sq_natDegree_ge_of_endpoint_jump` (bounded by `B` at `1, …, K`, jump `c` between `1` and `2` ⟹ `min((K−1)/4, c(K−1)/(8B)) ≤ d²`) and `natDegree_ge_of_center_bump` (bounded by `1` at `0, …, L`, `\|p(ξ)\| ≥ 5` at a real `ξ` within `2` of `L/2` ⟹ `L ≤ 2000 d`), from Markov's and Bernstein's inequalities | Change of statement: the two special cases used, with explicit constants |
 | [Kut] Lemma 2.2: `Q(m, a, b)` is a polynomial of degree `≤ d` at valid triples | `exists_symm_polynomial`, with `symAvg` (average over `Perm ι × Perm σ`) and `kutinFun` (`q₁` blocks of size `a`, `q₂` of size `b`, `m = q₁ a`) | Change of proof: the paper asserts the two probabilities; here they are counted (`card_embedding_mul_sum_perm`, `card_embedding_mem_disjoint`, `cast_descFactorial_eq_prod`) |
 | [Kut] §3, facts at valid triples: `0 ≤ Q ≤ 1`, `Q(m,1,1) ≤ 1/3`, `Q(m,2,2) ≥ 2/3` | `symAvg_le`, `le_symAvg`, `kutinFun_injective`, `kutinFun_isTwoToOne`, `injective_perm_comp`, `IsTwoToOne.perm_comp` | As in the paper |
-| [Kut] §3, Case I (`Q(M,1,2) ≥ 1/2`) and Case II | inside `degree_lower`, with `M = 2⌊n/4⌋` and threshold `5` | Change of proof (below) |
-| [BHT] algorithm: sample `k ≈ n^{1/3}` values, then Grover search for a partner | `hasDualOn_upper`: a block arc system (library `BlockSys.hasDualOn_of_paths`) of cost `6k` for `1 ≤ k`, `2k ≤ n ≤ 8k³`; `qQuery_upper` via the library's extraction `qQueryOn_third_le_of_hasDualOn_uniform` (`8192(1 + c)`) | Change of proof: a dual adversary certificate, not BHT's algorithm |
+| [Kut] §3, Case I (`Q(M,1,2) ≥ 1/2`) and Case II | inside `degree_lower`, with `M = 2⌊n/4⌋` and threshold `\|g(k)\| ≥ 5` | Change of proof (below) |
+| [BHT] algorithm: sample `k ≈ n^{1/3}` values, then Grover search for a partner | `hasDualOn_upper`: a block arc system (library `hasDualOn_of_paths`) of cost `6k` for `1 ≤ k`, `2k ≤ n ≤ 8k³`; `qQuery_upper` via the library's extraction `qQueryOn_third_le_of_hasDualOn_uniform` (`8192(1 + c)`) | Change of proof: a dual adversary certificate, not BHT's algorithm |
 
 ## Changes of proof
 
@@ -99,8 +101,8 @@ the promise) and `|σ| ≥ n`, Kutin's range. All statements are restated in ful
   declaration of the `Collision` modules and of the examples uses only `propext`,
   `Classical.choice` and `Quot.sound`, with pins on the statements above.
 - [`Test/CollisionExamples.lean`](../../QuantumQueryProblems/Test/CollisionExamples.lean): small
-  instances (the promise at `n = 2`, Kutin's inputs, a direct average of one variable, the counting
-  formula against enumeration, constants excluded by the degree bound, the certificate at
+  instances (the promise at `n = 2`, Kutin's inputs, direct averages of one variable and of
+  `δ_{0,0} δ_{1,0}` at the mixed input `(0, 1, 2, 2)`, the counting formula against enumeration, constants excluded by the degree bound, the certificate at
   `n = 2` and `n = 8`).
 
 Build with `lake build Collision QuantumQueryProblemsChecks`; CI runs every check with

@@ -11,7 +11,8 @@ set_option linter.unusedFintypeInType false
 # The collision upper bound
 
 G. Brassard, P. Høyer and A. Tapp, *Quantum cryptanalysis of hash and claw-free functions*,
-arXiv:quant-ph/9805082: collision is decided with `O(n^{1/3})` queries. Here the bound is proved
+LATIN 1998, LNCS 1380, doi:10.1007/BFb0054319 (arXiv:quant-ph/9705002, *Quantum algorithm for the
+collision problem*): collision is decided with `O(n^{1/3})` queries. Here the bound is proved
 by a dual adversary certificate, a block arc system of the library
 (`QuantumQueryComplexity.LearningGraph.BlockSys`), not by BHT's algorithm (classical sampling
 followed by Grover search). No hypothesis on the range is needed.

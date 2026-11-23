@@ -47,6 +47,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Collision.le_symAvg,
     QuantumQueryProblems.Collision.kutinFun_injective,
     QuantumQueryProblems.Collision.kutinFun_isTwoToOne,
+    QuantumQueryProblems.Collision.card_kutinFun_fibre,
     QuantumQueryProblems.Collision.exists_symm_polynomial,
     QuantumQueryProblems.Collision.degree_lower,
     QuantumQueryProblems.Collision.queries_lower,
@@ -58,6 +59,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Collision.oneHotQQuery_upper,
     QuantumQueryProblems.Collision.oneHotQQuery_sandwich,
     QuantumQueryProblems.Collision.Examples.symAvg_X,
+    QuantumQueryProblems.Collision.Examples.symAvg_mixed,
     QuantumQueryProblems.Collision.Examples.kutin_2_1_1_2,
     QuantumQueryProblems.Collision.Examples.const_not_approx,
     QuantumQueryProblems.Collision.Examples.bht_cost_8]

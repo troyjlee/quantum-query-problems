@@ -16,8 +16,10 @@ S. Kutin, *Quantum lower bound for the collision problem with small range*, Theo
   over all permutations `π` of the positions and `τ` of the values.
 * `kutinFun h hσ`, for `q₁ a + q₂ b = n` and `q₁ + q₂ ≤ |σ|`: an input that is `a`-to-one on
   `m = q₁ a` positions, taking `q₁` values there, and `b`-to-one on the other `q₂ b` positions,
-  taking `q₂` other values. Kutin writes it for the valid triples `(m, a, b)`: `a ∣ m` and
-  `b ∣ n - m`.
+  taking `q₂` other values, when `a, b ≥ 1`. Kutin writes it for the valid triples `(m, a, b)`:
+  `a, b ≥ 1`, `a ∣ m` and `b ∣ n - m`. The parameters also allow a block size `0`; those blocks
+  are then empty and their labels are not taken (the fibre over them is empty,
+  `card_kutinFun_fibre`).
 * `exists_symm_polynomial` (Kutin, Lemma 2.2): there is a real polynomial `R` in three variables,
   of total degree at most that of `p`, with `R(q₁ a, a, b) = symAvg p (kutinFun h hσ)` at every
   such parameter.
@@ -89,8 +91,9 @@ noncomputable def kutinValues {q₁ q₂ : ℕ} (hσ : q₁ + q₂ ≤ Fintype.c
   (Function.Embedding.nonempty_of_card_le (by simpa using hσ)).some
 
 /-- **Kutin's input** for `q₁ a + q₂ b = n`: constant on each of `q₁` blocks of `a` positions and
-`q₂` blocks of `b` positions, with distinct values on distinct blocks. It is `a`-to-one on
-`m = q₁ a` positions and `b`-to-one on the other `n - m`. -/
+`q₂` blocks of `b` positions, with distinct labels (values) on distinct blocks. For `a, b ≥ 1` it is
+`a`-to-one on `m = q₁ a` positions and `b`-to-one on the other `n - m`; a block size `0` gives
+empty blocks, whose labels are not taken. -/
 noncomputable def kutinFun {q₁ a q₂ b : ℕ} (h : q₁ * a + q₂ * b = Fintype.card ι)
     (hσ : q₁ + q₂ ≤ Fintype.card σ) : ι → σ :=
   fun i => kutinValues hσ (Sum.map Prod.fst Prod.fst (kutinEquiv h i))
