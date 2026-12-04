@@ -1,5 +1,9 @@
 # Welded trees lower bound formalization plan
 
+> **Historical working plan.** Written before and during the formalization and kept as a
+> record; it is not maintained, so statuses, dates and file names in it may be out of date. For
+> what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
+
 Formalize the quantum query lower bound for finding an entrance–exit path in a welded trees graph from Joseph Carolan, Andrew M. Childs, Matthew Coudron, Amin Shiraz Gilani, David Miloschewsky, and Supartha Podder, *Algorithmic Wave-Particle Duality: Pathfinding in Welded Trees is Hard*. The principal endpoint is Theorem 4.1, with Theorem 1.1 and the constant-success query lower bound as corollaries.
 
 The problem-specific development belongs in `quantum-query-problems`, with target `WeldedTrees` and namespace `QuantumQueryProblems.WeldedTrees`. Reusable word-oracle, compressed-permutation, and operator results belong in `quantum-query-complexity`. This is a plan only; no implementation or theorem statement has been committed or frozen.
@@ -8,13 +12,13 @@ The proposed repository destination for this document is `docs/welded-trees/FORM
 
 ## 1. Sources and baseline
 
-The authoritative source for this plan is the [supplied PDF](</Users/troylee/Downloads/1369 (1).pdf>), 49 PDF pages. Page references below use its printed page numbers; PDF page numbers are one larger. Its SHA-256 is:
+The source for this plan was a PDF of the paper, 49 PDF pages. Page references below use its printed page numbers; PDF page numbers are one larger. Its SHA-256 is:
 
 ```text
 b31400a0b1170c6bf496a911e0fcaf4a9e25ccee3bbb7d870f8bc9acc8328b9b
 ```
 
-The public bibliographic reference is [arXiv:2611.05912v1](https://arxiv.org/abs/2611.05912v1), abbreviated **[WT26]** below. The local PDF is the version to pin for statement review; the bibliographic match does not establish byte identity with the arXiv PDF.
+The public reference is [arXiv:2611.05912v1](https://arxiv.org/abs/2611.05912v1), abbreviated **[WT26]** below. That PDF was the version pinned for statement review; it matches the arXiv entry bibliographically, which does not establish byte identity with the arXiv PDF.
 
 The main imported mathematical dependencies are:
 

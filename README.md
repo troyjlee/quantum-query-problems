@@ -26,8 +26,10 @@ upper and lower bounds side by side.
   with its files under `QuantumQueryProblems/<Problem>/`. Lower and upper bounds live in
   `Lower/` and `Upper/`, with namespaces to match. Four-cycle detection has its own source
   directory, `four-cycle/` (`srcDir` of the `FourCycle` target), with the same module prefix.
-- Each problem has a paper correspondence under `docs/<problem>/`, which separates changes of
-  statement from changes of proof.
+- Each problem has a paper correspondence, which separates changes of statement from changes of
+  proof: under `docs/<problem>/`, and for four-cycle detection in `four-cycle/`. Minimum s–t cut,
+  whose paper is a draft, has notes on its construction in `docs/minimum-st-cut/README.md`
+  instead. The plans next to them are historical working notes.
 - Checks live in `QuantumQueryProblems/Test/` (for four-cycle detection, in
   `four-cycle/QuantumQueryProblems/FourCycle/Test/`): for each problem, an axiom audit of every
   declaration and its endpoint statements restated in full. The default build compiles them
@@ -84,3 +86,10 @@ depends on an axiom other than `propext`, `Classical.choice` and `Quot.sound`, i
 `sorryAx`. The endpoint check fails if an endpoint statement changes. CI runs the build and every
 check in `QuantumQueryProblems/Test/` and `four-cycle/QuantumQueryProblems/FourCycle/Test/` on
 each push to `main` and on every pull request.
+
+## License and attribution
+
+Apache License 2.0 (see [`LICENSE`](LICENSE)). The vendored code in `vendor/kim-cpo/` keeps its
+own licenses (see [Vendored code](#vendored-code)). Formalization by Troy Lee, with AI-assisted
+development using Claude and Codex. The paper correspondences credit the underlying mathematical
+sources.

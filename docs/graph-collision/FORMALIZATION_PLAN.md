@@ -1,5 +1,9 @@
 # Graph collision: Lean formalization plan
 
+> **Historical working plan.** Written before and during the formalization and kept as a
+> record; it is not maintained, so statuses, dates and file names in it may be out of date. For
+> what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
+
 Status (2026-11-15): the lower-bound track L1–L6 is complete and audited in
 `e514f5b` (milestones GC-1–GC-5), including Theorems 6.1 and 1.2 in the value and
 XOR oracle models. On the upper-bound track, U1's primitives are in the library
@@ -521,8 +525,8 @@ Acceptance: the full low-degree bound
 on all inputs and a worst-case query limit.
 
 **Decisions (2026-11-13).** The user approved the four U6 statements (`917aae0`,
-with the documentation corrections `79a8bc9`; reviews `GRAPHCOLLISION-U6-REVIEW.md`
-and `GRAPHCOLLISION-U6-CODEX-REVIEW.md`):
+with the documentation corrections `79a8bc9`, after two statement reviews that
+are not part of this repository):
 
 - **The sharp (4.3).** The rendered (4.3) has `√(a|M ∩ A|)·v/δ²`. U5's
   `estimateBudget` (`√(aRv/δ²)`) is valid but too weak for Lemma 4.8, so
@@ -575,8 +579,8 @@ all known graphs. No hypothetical sampler, walk, reduction, or algorithm-cost
 contract remains as an endpoint hypothesis.
 
 **Decisions (2026-11-14).** The user approved the seven U7 statements (`19029fb`,
-with the documentation correction `855e380`; reviews `GRAPHCOLLISION-U7-REVIEW.md`
-and `GRAPHCOLLISION-U7-CODEX-REVIEW.md`):
+with the documentation correction `855e380`, after two statement reviews that
+are not part of this repository):
 
 - **The statement set:** `exists_upper` (the outcome law), `theorem_1_1` (an
   algorithm on a finite workspace with error `ε` on every input),

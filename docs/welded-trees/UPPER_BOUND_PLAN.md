@@ -1,5 +1,9 @@
 # Welded trees upper bound formalization plan
 
+> **Historical working plan.** Written before and during the formalization and kept as a
+> record; it is not maintained, so statuses, dates and file names in it may be out of date. For
+> what is formalized, see [`UPPER_BOUND_CORRESPONDENCE.md`](UPPER_BOUND_CORRESPONDENCE.md).
+
 Formalize the matching upper bounds for welded trees graphs, to go with the lower bound of
 `FORMALIZATION_PLAN.md` (complete: Theorems 4.1 and 1.1 of [WT26], the query bounds, and the value-oracle and
 adjacency-list models). There are two algorithmic results:
@@ -29,12 +33,12 @@ authoritative; the plan is otherwise kept as written.
 
 ## 1. Sources and baseline
 
-| Tag | Source | Local copy | SHA-256 |
-| --- | --- | --- | --- |
-| [Bel24] | A. Belovs, *Global Phase Helps in Quantum Search: Yet Another Look at the Welded Tree Problem*, [arXiv:2404.19476v1](https://arxiv.org/abs/2404.19476v1), 14 pages | `~/TEX/TRIANGLE_LOWER/belovs-upper.pdf` | `34425e4b4a247d4cbc3732f16fb07ba7b755bbcad781692fde5a8188ab6df896` |
-| [BJY23] | A. Belovs, S. Jeffery, D. Yolcu, *Taming Quantum Time Complexity*, [arXiv:2311.15873v3](https://arxiv.org/abs/2311.15873v3), 81 pages | `~/TEX/TRIANGLE_LOWER/belovs-taming.pdf` | `d5a4ec66024540dc407148de06a6342932e3fcb368bb7f46eb0ea9c2478e2624` |
-| [LLL24] | G. Li, L. Li, J. Luo, *Recovering the original simplicity: succinct and deterministic quantum algorithm for the welded tree problem*, [arXiv:2304.08395](https://arxiv.org/abs/2304.08395), 27 pages | `~/TEX/TRIANGLE_LOWER/tmp/pdfs/lilluo/lilluo.pdf` | `dde6146047ad82b625dd1967d98c3d8151decf004fb59d3fa08d19012e942bfb` |
-| [WT26] | the lower-bound paper, §1 (printed p. 2), the `O(n · 2^{n/3})` pathfinding sketch | see `FORMALIZATION_PLAN.md` | as there |
+| Tag | Source | SHA-256 of the PDF used |
+| --- | --- | --- |
+| [Bel24] | A. Belovs, *Global Phase Helps in Quantum Search: Yet Another Look at the Welded Tree Problem*, [arXiv:2404.19476v1](https://arxiv.org/abs/2404.19476v1), 14 pages | `34425e4b4a247d4cbc3732f16fb07ba7b755bbcad781692fde5a8188ab6df896` |
+| [BJY23] | A. Belovs, S. Jeffery, D. Yolcu, *Taming Quantum Time Complexity*, [arXiv:2311.15873v3](https://arxiv.org/abs/2311.15873v3), 81 pages | `d5a4ec66024540dc407148de06a6342932e3fcb368bb7f46eb0ea9c2478e2624` |
+| [LLL24] | G. Li, L. Li, J. Luo, *Recovering the original simplicity: succinct and deterministic quantum algorithm for the welded tree problem*, [arXiv:2304.08395](https://arxiv.org/abs/2304.08395), 27 pages | `dde6146047ad82b625dd1967d98c3d8151decf004fb59d3fa08d19012e942bfb` |
+| [WT26] | the lower-bound paper, §1 (printed p. 2), the `O(n · 2^{n/3})` pathfinding sketch | see `FORMALIZATION_PLAN.md` |
 
 What each source contributes:
 
@@ -367,7 +371,7 @@ New generic work, in the library `quantum-query-complexity` (owner decision, 202
 
 ## 5. Implementation milestones
 
-Each milestone from UB1 on has a statement review (statements with `sorry`, a Codex review, owner acceptance), then a
+Each milestone from UB1 on has a statement review (statements with `sorry`, a review, owner acceptance), then a
 proof loop. **UB0 is a statement freeze only.** Its endpoint statements stay `sorry` until UB5–UB7 prove them, as the
 WT0 endpoints of the lower bound did until WT8. The strict build of the intermediate proof loops tolerates exactly
 those pending `sorry` warnings in `Upper/Main.lean`, and the axiom driver excludes that module until UB7 removes the

@@ -2,7 +2,8 @@
 
 This document maps the `Triangle` library target to Cornelissen, Gilani and Zhou, *A Quantum
 Lower Bound for Triangle Finding* [CGZ]. It covers Theorem 1.1 and all of Section 5. Section,
-lemma, equation and page numbers refer to the manuscript version consulted on 4 November 2026. It
+lemma, equation and page numbers refer to the version consulted on 4 November 2026; the paper was
+posted that day as arXiv:2611.06751v1. It
 also covers the decision version of Theorem 1.1, which [CGZ] state on page 3 without proof, proved
 here through the search-to-decision reduction of [CGP26, Lemma 3.4]
 ([triangle detection](#triangle-detection)). The log-free `O(N^{5/4})` upper bound of
@@ -429,13 +430,14 @@ depends on a default value.
   the detection work). The CI workflow repeats the build and both checks on every push to `main`
   and on every pull request.
 
-This correspondence was prepared with AI assistance and checked against the [CGZ] manuscript
+This correspondence was prepared with AI assistance and checked against [CGZ]
 and the Lean statements; that review was AI-assisted, not independent.
 
 ## Reference
 
 - **[CGZ]** Arjan Cornelissen, Amin Shiraz Gilani and Xingyu Zhou, *A Quantum Lower Bound for
-  Triangle Finding*, manuscript (2026). Numbers refer to the version consulted on 4 November 2026.
+  Triangle Finding*, [arXiv:2611.06751v1](https://arxiv.org/abs/2611.06751v1) (2026). Numbers
+  refer to the version consulted on 4 November 2026, the day v1 was posted.
 - **[CGP26]** Arjan Cornelissen, Amin Shiraz Gilani and Subhasree Patro, *Quantum algorithms for
   path and cycle containment problems*, APPROX/RANDOM 2026; arXiv:2605.09017v2. Lemma 3.4
   (search to decision with constant overhead) and Lemma 2.5 (amplification).

@@ -244,7 +244,7 @@ variable {n ℓ m : ℕ} {X : Type} [Fintype X]
 
 /-! ### Boundary patterns inside the constraint spaces -/
 
-/-- **The old boundary hits are a function of the enlarged fixed data** (Codex, review of WT6):
+/-- **The old boundary hits are a function of the enlarged fixed data**:
 multiplying an element of `compCoef H A c X` by the indicator that the `B`-hits inside `A` form
 the set `F` keeps it in `compCoef H A c X` (inside the component the hits lie in the chosen tree
 component, whose placement is fixed data; outside it the indicator is a function of the outside).

@@ -1,6 +1,10 @@
 # Lean plan for quantum cut sparsification by random edge sampling
 
-Formalize the forest-packing proof in `~/TEX/MINCUT/QUANTUM/quantum-cut-sparsification.tex`. The deliverables are a finite-workspace quantum algorithm for general accuracy and its specialization at $\epsilon=1/100$ for milestone U3. In the copy of *Quantum complexity of minimum cut* beside the TeX file, bounded enumeration is Theorem 11 and sparsification is Theorem 13. The note cites a version with different numbering. [Minimum-cut project plan](FORMALIZATION_PLAN.md#u3-a-constant-accuracy-quantum-sparsifier)
+> **Historical working plan.** Written before and during the formalization and kept as a
+> record; it is not maintained, so statuses, dates and file names in it may be out of date. For
+> what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
+
+Formalize the forest-packing proof of the note `quantum-cut-sparsification.tex`. The deliverables are a finite-workspace quantum algorithm for general accuracy and its specialization at $\epsilon=1/100$ for milestone U3. In the version of *Quantum complexity of minimum cut* used with the note, bounded enumeration is Theorem 11 and sparsification is Theorem 13. The note cites a version with different numbering. [Minimum-cut project plan](FORMALIZATION_PLAN.md#u3-a-constant-accuracy-quantum-sparsifier)
 
 ## Status
 

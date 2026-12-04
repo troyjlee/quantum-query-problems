@@ -1,5 +1,9 @@
 # Formalizing the log-free triangle upper bound
 
+> **Historical working plan.** Written before and during the formalization and kept as a
+> record; it is not maintained, so statuses, dates and file names in it may be out of date. For
+> what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md#the-log-free-upper-bound-clm).
+
 The target is the $O(N^{5/4})$ bounded-error adjacency-query upper bound of Carette, Laurière and Magniez (CLM). Prove their Boolean detection bound by a dual adversary witness, then obtain an algorithm that returns three triangle vertices using the finder already proved in this project. The new proof belongs under `QuantumQueryProblems/Triangle/Upper/` in the existing `Triangle` Lake target. This plan uses problems revision `22053ea`, its library pin `6690a50` and Lean `v4.35.0-rc2`. [CLM, Theorem 5.1 and Appendix A](https://arxiv.org/pdf/1609.07786#page=12) · [Le Gall’s original upper bound](https://arxiv.org/abs/1407.0085) · [Repository conventions at the target revision](https://github.com/troyjlee/quantum-query-problems/blob/22053ea099407970e1b3835fb4e48ec7f60f9f7d/README.md#conventions)
 
 ## Public statements
@@ -165,3 +169,4 @@ The endpoints are `detCost_upper` (`K_D = 16793600`), `detection_upper` and `fin
 (`K_F = 10¹¹ K_D + 1200`), plus `Plain.detection_upper_plain` and `Plain.finding_upper_plain`.
 [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md#the-log-free-upper-bound-clm) maps them to
 [CLM].
+

@@ -4545,7 +4545,7 @@ private theorem deld_mem_fixSet_of_adj {H : AbsForest n m} {a y : Fin m} (hay : 
   simp only [fixSet, Finset.mem_filter, Finset.mem_univ, true_and]
   exact Or.inr ⟨a, mem_treeComp_self H ϕ a, hay⟩
 
-/-- **Per-vertex collision of the leaf, same component** (Codex's MINOR 1): for `v ≠ y` in the
+/-- **Per-vertex collision of the leaf, same component**: for `v ≠ y` in the
 component of `a`, `‖1[X_y = X_v] √μ f_a‖² ≤ 8/N ‖√μ f_a‖²`. The part where `v` is fixed at `a` is a
 fixed–fixed coincidence: it lies in `S ∩ ker Π^{inj}` and is orthogonal to `1[X_y = X_v] f_a` (the
 minimal-norm property of `f` and the orthogonality of `g` to functions of `W^fix_a`); where `v` is
@@ -5743,7 +5743,7 @@ private def deldRF {k : ℕ} (G : AbsForest n k) (F : Finset (Fin k)) (r : Fin k
       fun ϕ hϕ => hf2 ϕ (right_ne_zero_of_smul (show c • f ϕ ≠ 0 from hϕ)),
       fun d hd => Submodule.smul_mem _ c (hf3 d hd)⟩
 
-/-- **Per-vertex collision of the leaf, other component** (Codex's MINOR 1): for `v` outside the
+/-- **Per-vertex collision of the leaf, other component**: for `v` outside the
 component of `a`, `‖1[X_y = X_v] √μ f_a‖² ≤ 8/N ‖√μ f_a‖² ≤ 16/N ‖√μ f‖²`. Decompose `f_a` at `v`
 keeping it fixed at `a` (`deld_weldDecomp_rootFixed`; for `F ∩ U_v ≠ ∅` the indicator split); the
 terms where `v` is fixed (the root term and the children of `v` across a weld) give fixed–fixed
@@ -6154,7 +6154,7 @@ private theorem deld_one_sub_sum_deldWt (hn : 16 ≤ n) (hℓ2 : 2 ≤ ℓ) (h�
 
 /-! ### The redecomposition of the non-root part in `H − y` -/
 
-/-- **The non-root part of the Case-2 coefficient in `H − y`** (Codex's fix for zero-survival
+/-- **The non-root part of the Case-2 coefficient in `H − y`** (it handles the zero-survival
 placements). For `y ∉ F`, the part `g` of the split (it does not depend on `ϕ y`, lies in `S(H, F)`
 and is `μ`-orthogonal to the functions of `W^fix_a`) gives `g⁻ = g(· ∪ {y ↦ z₀})` in `S(H − y, F⁻)`;
 let `r` be the `ν`-orthogonal projection of `g⁻` onto the coefficients fixed at `a'` and
@@ -6892,7 +6892,7 @@ theorem del_diagProj_comm {Y : Type*} [Fintype Y] (P Q : Y → Prop) (v : Euclid
   split_ifs <;> rfl
 
 /-- **Case 2 of the deletion estimate, one shape** [WT26, proof of Lemma 4.6, "Instead, assume
-that `J†` deletes `y`", with the fix of Codex's statement review, MINOR 1]. Let `H` (on `m + 1`
+that `J†` deletes `y`", with a correction found in statement review]. Let `H` (on `m + 1`
 vertices, at most `t + 1` records) have the queried vertex `a` (labelled `p`, `l = labelOfPt p`)
 with the edge `a —α— y` to an unlabelled leaf `y`, and `H⁻ = AbsForest.dropLeaf H y`. Then the
 image `J† ψ_H` of the part of `ψ` on the databases of `H` is within `100 η_t ‖ψ_H‖` of a vector of

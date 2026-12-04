@@ -1,5 +1,9 @@
 # Four-cycle detection in Lean
 
+> **Historical working plan.** Written before and during the formalization and kept as a
+> record; it is not maintained, so statuses, dates and file names in it may be out of date. For
+> what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
+
 The first priority is Theorem 1 of *A superlinear quantum query lower bound for four-cycle detection* (`four-cycle-lower-bound.tex`). It gives a two-sided bounded-error **decision** lower bound of `Ω(N^{19/18})` for adjacency queries, even when the bipartition is public and the input contains at most one four-cycle.
 
 A second track formalizes Theorem 1 of *A log-free quantum query upper bound for four-cycle detection* (`four-cycle-upper-bound.tex`). Its worst-case bound is $O(N^{5/4})$, removing the logarithmic factors in the Childs–Kothari bound. Both drafts are dated 19 November 2026 and both tracks use the same graph predicate and adjacency read.

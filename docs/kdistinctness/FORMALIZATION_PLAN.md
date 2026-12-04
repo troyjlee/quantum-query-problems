@@ -1,9 +1,12 @@
 # k-distinctness upper bound formalization plan
 
-Prepared 2026-11-19. Revised 2026-11-20 after a Codex review (verdict REVISE: one blocker, six
-major and three minor findings, all checked and incorporated). The review is kept locally (not
-committed, like the other audits) in `audits/AUDIT-KD-UPPER-PLAN-2026-11-20.md` of the main
-worktree. Approved 2026-11-20 with the total function (KU5) in scope.
+> **Historical working plan.** Written before and during the formalization and kept as a
+> record; it is not maintained, so statuses, dates and file names in it may be out of date. For
+> what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
+
+Prepared 2026-11-19. Revised 2026-11-20 after a review (verdict REVISE: one blocker, six major
+and three minor findings, all checked and incorporated; the review is not part of this
+repository). Approved 2026-11-20 with the total function (KU5) in scope.
 
 Status 2026-11-21: KU0 statements written and reviewed (17 `sorry`s, see
 [KU0](#ku0-statements-for-review)); KU1 merged in the library (PR #11); KU2 proved
@@ -40,14 +43,13 @@ cost, and then use the library's dual-to-algorithm theorem.
 
 - **Paper.** [Bel12] = arXiv:1205.1534v2 (FOCS 2012, pp. 207–216). This plan was written from the
   arXiv v2 TeX source; the e-print archive has SHA-256
-  `00c2c482b1e310b46009f7b6cd26495b938ae425f8b865a77aa7804e30ff788f`. No local PDF exists yet;
-  save one next to [Bel26] (`~/TEX/TRIANGLE_LOWER/belovs.pdf`) and record its hash here before
-  implementation. Numbering below is that of v2: Definition 1 (adversary bound), Theorem 2
+  `00c2c482b1e310b46009f7b6cd26495b938ae425f8b865a77aa7804e30ff788f`. Numbering below is that of
+  v2: Definition 1 (adversary bound), Theorem 2
   (`Q = Θ(ADV±)`), Definitions 3–4 and Theorem 5 (learning graphs), Theorem 6 (symmetric flows),
   Theorem 7 (graph collision, `O(√n α^{1/6})`), **Theorem 8 (k-distinctness)**, Lemma 9 (the
   block contributions). Sections: 2 preliminaries, 3 outline, 4 graph collision, 5 first
   (incorrect) attempt, 6 final version.
-- **[Bel26]** = arXiv:2604.05133v2, `~/TEX/TRIANGLE_LOWER/belovs.pdf`. Its Theorem 6.16 is stated
+- **[Bel26]** = arXiv:2604.05133v2. Its Theorem 6.16 is stated
   for the search version; it says the decision lower bound follows by the standard reduction
   from search to decision, which is not formalized.
 - **Repositories.** `quantum-query-problems` at `main` = `982eae0`, library
@@ -419,9 +421,8 @@ frozen: no endpoint mentions them, so KU3 fixes them. A numerical mirror of the 
 pairs for `k = 2, 3, 4` (12 size profiles with `r + k ≤ n`, random positive weights): all equal
 `1`. The same check fails for a wrong stage-II sign or with stage II removed.
 
-**Codex statement review 2026-11-20** (verdict REVISE; kept locally as
-`audits/AUDIT-KD-KU0-STATEMENTS-2026-11-20.md` of the main worktree). All findings checked and
-applied: `kdFun_eq_true_iff_of_kBounded` was false at `k = 0` on the empty word (now `1 ≤ k`); the
+**Statement review 2026-11-20** (verdict REVISE; not part of this repository). All findings
+checked and applied: `kdFun_eq_true_iff_of_kBounded` was false at `k = 0` on the empty word (now `1 ≤ k`); the
 endpoint driver now restates all ten endpoints; (C3) keeps `∏(r_i + 1)` (the simplified form
 needs `r_i ≥ 1`); `certElem 0 = none`; docstrings state the validity scope of `keyLabel`, `IsVs`,
 `insertCert` and `qNorm`, and both uses of uniqueness in [Bel12]; the plan's real Theorem 8 bound

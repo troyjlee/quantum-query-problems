@@ -1,5 +1,9 @@
 # Minimum cut quantum query formalization plan
 
+> **Historical working plan.** Written before and during the formalization and kept as a
+> record; it is not maintained, so statuses, dates and file names in it may be out of date. For
+> what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
+
 Prepared 2026-11-18. Status (2026-11-18): the lower bounds (MC0 shared layer, MC1, MC2) are
 proved: Theorem 27, Lemma 28, Lemma 30, Theorem 29 and Corollary 31, with the statements approved
 at `043f81e` (see [Lower-bound statements](#lower-bound-statements-for-review) for the decisions
@@ -50,11 +54,9 @@ computed by exhaustive finite search without further input queries.
 
 ## Source and repository baseline
 
-All paper numbers and pages refer to the supplied 33-page PDF:
-`~/TEX/TRIANGLE_LOWER/Quantum_complexity_of_minimum_cut.pdf`.
-Its SHA-256 is
+All paper numbers and pages refer to a 33-page PDF of the paper, whose SHA-256 is
 `eea54fe61f29ddc70344dc2b1a75e74ba2d0cae18fa601dc440c6e04bda7169a`.
-The [arXiv entry](https://arxiv.org/abs/2011.09823) identifies the paper; the local
+The [arXiv entry](https://arxiv.org/abs/2011.09823) identifies the paper; that
 PDF is the authority for the numbering and statement discrepancies below.
 
 The inspected repository is `quantum-query-problems` at

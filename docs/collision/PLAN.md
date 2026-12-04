@@ -1,5 +1,9 @@
 # Formalizing the collision problem
 
+> **Historical working plan.** Written before and during the formalization and kept as a
+> record; it is not maintained, so statuses, dates and file names in it may be out of date. For
+> what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
+
 The target is the $\Theta(n^{1/3})$ bounded-error query complexity of the collision problem: given $x : \iota \to \sigma$ with $|\iota| = n$, promised to be one-to-one or two-to-one, decide which. The lower bound follows Kutin's polynomial-method proof, which works for range $|\sigma| \ge n$. The upper bound is Brassard–Høyer–Tapp (BHT), proved here as a dual adversary certificate. The problem gets a new Lake target `Collision` under `QuantumQueryProblems/Collision/`. Generic tools go to the library first (step 1). This plan is written against problems revision `94e477f`, library pin `dbdbee7` and Lean `v4.35.0-rc2`. [Kutin, Theory of Computing 1 (2005) 29–36](https://theoryofcomputing.org/articles/v001a002/) · [Aaronson–Shi, J. ACM 51 (2004)](https://doi.org/10.1145/1008731.1008735) · [BHT, arXiv:quant-ph/9705002](https://arxiv.org/abs/quant-ph/9705002)
 
 ## Approach
