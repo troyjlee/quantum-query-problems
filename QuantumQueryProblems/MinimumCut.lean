@@ -17,6 +17,7 @@ import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Packing
 import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Sampling
 import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Filter
 import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.LearnPacking
+import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.LowerBound
 import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Main
 import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Matrix
 import QuantumQueryProblems.MinimumCut.Upper.Sparsifier.Array
@@ -52,12 +53,13 @@ Quantum query bounds for the minimum cut of a weighted graph, after Simon Apers 
   and the adjacency array (`LearnArray`); and the cut sparsifier of the plan's milestone U3: cut
   projections, the canonical forest packing, one sampling round, insertion and filtering, learning
   the packing (`Sparsifier.Projection`, `Sparsifier.Packing`, `Sparsifier.Sampling`,
-  `Sparsifier.Filter`, `Sparsifier.LearnPacking`), the rounds composed on a table of slots
-  (`Sparsifier.Main`), and the adjacency matrix and adjacency array forms with the constant-accuracy
-  instances (`Sparsifier.Matrix`, `Sparsifier.Array`); the composition of relation solvers
-  (`Compose`); the exact part of Theorem 17 with the corrected threshold of Algorithm 6, line 5
-  (`Template`); the read-all caps (`ReadAll`); Theorem 17 for any oracle and Theorem 19 in both
-  models, with the cut edges (`Main`); Theorem 19 for the paper's oracles, which add the
+  `Sparsifier.Filter`, `Sparsifier.LearnPacking`), and its optimality on tables, the lower bound
+  `√(N k (n − 1))/341` for `2 k (n − 1) ≤ N` (`Sparsifier.LowerBound`); the rounds composed on a
+  table of slots (`Sparsifier.Main`), and the adjacency matrix and adjacency array forms with the
+  constant-accuracy instances (`Sparsifier.Matrix`, `Sparsifier.Array`); the composition of relation
+  solvers (`Compose`); the exact part of Theorem 17 with the corrected threshold of Algorithm 6,
+  line 5 (`Template`); the read-all caps (`ReadAll`); Theorem 17 for any oracle and Theorem 19 in
+  both models, with the cut edges (`Main`); Theorem 19 for the paper's oracles, which add the
   answer into the answer register (`PaperOracles`); and the budgets of Theorem 19 in closed
   polylogarithmic form, with Theorem 19 restated through them (`Closed`).
 -/

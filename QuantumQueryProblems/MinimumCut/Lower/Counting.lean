@@ -73,7 +73,9 @@ private lemma dotProduct_mulVec_eq_sum_rect {m n : Type*} [Fintype m] [Fintype n
     x ⬝ᵥ A *ᵥ y = ∑ i, ∑ j, x i * A i j * y j := by
   simp [dotProduct, Matrix.mulVec, Finset.mul_sum, mul_assoc]
 
-private lemma schur_test {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
+/-- **A weighted Schur test**: if `B² ≤ F·G` entrywise for nonnegative `F`, `G` whose row sums
+(of `F`) are at most `α` and column sums (of `G`) at most `β`, then `‖B‖ ≤ √(αβ)`. -/
+theorem schur_test {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
     (B F G : Matrix m n ℝ) (hF : ∀ i j, 0 ≤ F i j) (hG : ∀ i j, 0 ≤ G i j)
     (hFG : ∀ i j, B i j ^ 2 ≤ F i j * G i j) {α β : ℝ}
     (hrow : ∀ i, ∑ j, F i j ≤ α) (hcol : ∀ j, ∑ i, G i j ≤ β) :

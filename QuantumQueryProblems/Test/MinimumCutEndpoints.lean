@@ -15,12 +15,12 @@ what it says, breaks this file. A further section restates the same endpoints fo
 additive oracles; the remaining sections restate the upper-bound results so far: Lemma 2, the
 structural lemma; bounded enumeration (Theorem 11), Proposition 14 and the subroutines of Lemma
 18; and, for the cut sparsifier, cut projections, the canonical forest packing, one sampling
-round, insertion and filtering, learning the packing, and the composed sparsifier on a table of
-slots with its adjacency matrix and adjacency array forms and their constant-accuracy (U3)
-instances; and Theorem 17 (the corrected template of Algorithm 6) and Theorem 19 in both models,
-with the cut edges and the read-all caps, in the native oracle and in the paper's additive
-oracles, and its budgets bounded by closed polylogarithmic forms, with Theorem 19 restated
-through them.
+round, insertion and filtering, learning the packing and its lower bound on tables, and the
+composed sparsifier on a table of slots with its adjacency matrix and adjacency array forms and
+their constant-accuracy (U3) instances; and Theorem 17 (the corrected template of Algorithm 6)
+and Theorem 19 in both models, with the cut edges and the read-all caps, in the native oracle and
+in the paper's additive oracles, and its budgets bounded by closed polylogarithmic forms, with
+Theorem 19 restated through them.
 
 Every lower bound holds for every finite workspace `W`, every algorithm `A` on it and every query
 count `q`, in the native value oracle or (`PaperOracles`) the paper's additive oracles; the
@@ -1093,6 +1093,29 @@ example {τ : Type} [Fintype τ] [DecidableEq τ] (en : τ → Sym2 V) (wt : τ 
         (fun x => recs (read x) (canon en wt k (fun i => lift i (read x i)) Finset.univ))
         ((1 / 2) ^ t) :=
   learnPacking_lift en wt k lift read ht
+
+/-- **Learning the canonical packing is optimal on tables**, up to its logarithmic factors: for
+`2 k (n − 1) ≤ N`, every algorithm, on every finite workspace, that outputs the records of the
+canonical packing of `k` forests of every table of `N` slots on `n` vertices with probability at
+least `2/3` after `q` queries has `√(N k (n − 1))/341 ≤ q`, when the alphabet has a letter of
+nonpositive weight and, for any two distinct vertices, a letter of positive weight with those
+endpoints. -/
+example (en : σ → Sym2 V) (wt : σ → ℝ) (k : ℕ)
+    (hN : 2 * (k * (Fintype.card V - 1)) ≤ Fintype.card ι)
+    (hblank : ∃ s, wt s ≤ 0) (hedge : ∀ u v : V, u ≠ v → ∃ s, en s = s(u, v) ∧ 0 < wt s)
+    {W : Type} [Fintype W] [DecidableEq W] (A : QAlg ι σ (Finset (ι × σ)) W) (q : ℕ)
+    (hA : ∀ a : ι → σ, 1 - 1 / 3 ≤ A.prob a q (recs a (canon en wt k a Finset.univ))) :
+    √((Fintype.card ι : ℝ) * (k * (Fintype.card V - 1) : ℕ)) / 341 ≤ q :=
+  learnPacking_lower en wt k hN hblank hedge A q hA
+
+/-- **The same bound for the slots alone**, without their letters. -/
+example (en : σ → Sym2 V) (wt : σ → ℝ) (k : ℕ)
+    (hN : 2 * (k * (Fintype.card V - 1)) ≤ Fintype.card ι)
+    (hblank : ∃ s, wt s ≤ 0) (hedge : ∀ u v : V, u ≠ v → ∃ s, en s = s(u, v) ∧ 0 < wt s)
+    {W : Type} [Fintype W] [DecidableEq W] (A : QAlg ι σ (Finset ι) W) (q : ℕ)
+    (hA : ∀ a : ι → σ, 1 - 1 / 3 ≤ A.prob a q (canon en wt k a Finset.univ)) :
+    √((Fintype.card ι : ℝ) * (k * (Fintype.card V - 1) : ℕ)) / 341 ≤ q :=
+  learnPacking_lower_slots en wt k hN hblank hedge A q hA
 
 end SparsifierLearn
 
