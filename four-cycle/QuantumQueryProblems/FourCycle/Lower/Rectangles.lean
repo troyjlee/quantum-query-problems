@@ -30,7 +30,7 @@ the paper is square, `α = β = Fin n`.
   rectangle (`Rect.eq_of_opposite`).
 * **Incidences** of a fixed query `e = (u, v)`. There are `(a-1)(b-1)` rectangles through `e`
   (`card_mem_edges`), `(n-1)²` in the square case (`card_mem_edges_fin`). The four
-  multiplicities of the paper's table (Lemma "Rectangle multiplicities") are, in the square case,
+  multiplicities of the paper's Lemma 11(d) and (e) are, in the square case,
   `n-1`, `1`, `(n-1)(n-2)` and `n-2`:
   - an edge adjacent to `e` lies in `a-1` (sharing `u`) or `b-1` (sharing `v`) rectangles through
     `e` (`card_mem_edges_adj_row`, `card_mem_edges_adj_col`);
@@ -635,7 +635,7 @@ end Counting
 
 /-! ### The multiplicity table in the square case
 
-The "copies per edge" column of the paper's table: `n-1`, `1`, `(n-1)(n-2)`, `n-2`. The entry
+The multiplicities of the paper's Lemma 11(d) and (e): `n-1`, `1`, `(n-1)(n-2)`, `n-2`. The entry
 `1` (an edge opposite to `e`) is `card_mem_edges_opp` itself. -/
 
 section Square

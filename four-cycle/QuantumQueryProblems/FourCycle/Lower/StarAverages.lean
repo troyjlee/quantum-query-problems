@@ -8,9 +8,9 @@ set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
 
 /-!
-# Star averages: the estimates (block) and (move)
+# Star averages: the estimates (block) and (move) of Lemma 19
 
-The averaging operators of the paper's Section 3 ("Resampling the four vertex stars") for the
+The averaging operators of the paper's Section 5 ("Averaging over stars") for the
 negative law `μ`. All conditional differences `Dⱼ` are those of `μ`
 (`(negDist n q).condDiff j`).
 

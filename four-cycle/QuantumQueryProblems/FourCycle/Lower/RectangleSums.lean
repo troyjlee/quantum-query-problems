@@ -8,9 +8,9 @@ set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
 
 /-!
-# Sums over rectangles: Lemma "Rectangle multiplicities"
+# Sums over rectangles: Lemma 20 (Rectangle sums)
 
-Fix the queried edge `e = (u, v)`. The paper's Lemma `lem:sums` (Rectangle multiplicities) sums
+Fix the queried edge `e = (u, v)`. The paper's Lemma 20 (Rectangle sums) sums
 the conditional variances `‖Dᵢ F_C f‖²` over the rectangles meeting `e`. These are
 * `𝒜` (`rectThrough e`): the rectangles through `e`;
 * `𝓑_u` (`oneEndRow u v`): the rectangles containing the row `u` and avoiding the column `v`;
@@ -40,17 +40,17 @@ and `2n²K` for `𝓑_u` and `𝓑_v`. Then (move) (`rectAvg_move`) is applied t
 
 **Constants.** Assume `np ≥ 1`, `1000n²p³ ≤ 1`, `μ(max_w deg_x(w) > D) ≤ b` and `R ≥ 1`. The
 exceptional coefficient of (move) is `64p²(4n)²b/R² = 1024n²p²b/R²`.
-* **(sa)** (`rectangle_sums_through`):
+* **Lemma 20, (5)** (`rectangle_sums_through`):
   `S_A ≤ (36nR + 3n²p/R)‖f‖² + (12n²b + 3072n⁴p²b/R²)‖f‖∞²`, and so
   `S_A ≤ (36nR + 3n²p/R)‖f‖² + 780n⁴b‖f‖∞²` (`rectangle_sums_through_le`).
-* **(sb)** (`rectangle_sums_oneEndRow`, `rectangle_sums_oneEndCol`):
+* **Lemma 20, (6)** (`rectangle_sums_oneEndRow`, `rectangle_sums_oneEndCol`):
   `S_B ≤ (24n²R + 2n³p/R)‖f‖² + (8n³b + 2048n⁵p²b/R²)‖f‖∞²`, and so
   `S_B ≤ (24n²R + 2n³p/R)‖f‖² + 520n⁵b‖f‖∞²` (`rectangle_sums_oneEndRow_le`,
   `rectangle_sums_oneEndCol_le`), for both `𝓑_u` and `𝓑_v`.
 
 All hold for joint vectors on every finite workspace `A`.
 
-**The resolvent identity** (the paper's (res)): `[Q_e, F_C] = (h_C(e)/R) F_C K_e F_C` with
+**The resolvent identity** (the paper's Lemma 9): `[Q_e, F_C] = (h_C(e)/R) F_C K_e F_C` with
 `K_e = [D_e, Q_e]` the library's `FinDist.recordComm` (`rectAvg_phase_comm`), an instance of
 the library's (4.15), `FinDist.phaseOp_comm_resolvent`.
 -/
@@ -409,7 +409,7 @@ private lemma sum_move_le (h1 : 1 ≤ (n : ℝ) * q.p) (h2 : 1000 * (n : ℝ) ^ 
 
 /-! ## The lemma -/
 
-/-- **Lemma (Rectangle multiplicities), (sa).** Assume `np ≥ 1`, `1000n²p³ ≤ 1` and
+/-- **Lemma 20 (Rectangle sums), (5).** Assume `np ≥ 1`, `1000n²p³ ≤ 1` and
 `μ(max_w deg_x(w) > D) ≤ b`. For every edge `e`, every `R ≥ 1` and every joint vector `f` on a
 finite workspace,
 `∑_{C∈𝒜} ∑_{i∈C∖{e}} ‖Dᵢ F_C f‖² ≤ (36nR + 3n²p/R)‖f‖² + (12n²b + 3072n⁴p²b/R²)‖f‖∞²`. -/
@@ -435,7 +435,7 @@ theorem rectangle_sums_through (h1 : 1 ≤ (n : ℝ) * q.p)
     (card_through_pairs (u, v))).trans_eq ?_
   ring
 
-/-- **Lemma (Rectangle multiplicities), (sb) for `𝓑_u`.** Under the same hypotheses, for all
+/-- **Lemma 20 (Rectangle sums), (6) for `𝓑_u`.** Under the same hypotheses, for all
 `u`, `v`, every `R ≥ 1` and every joint vector `f` on a finite workspace,
 `∑_{C∈𝓑_u} ∑_{i∈C} ‖Dᵢ F_C f‖² ≤ (24n²R + 2n³p/R)‖f‖² + (8n³b + 2048n⁵p²b/R²)‖f‖∞²`. -/
 theorem rectangle_sums_oneEndRow (h1 : 1 ≤ (n : ℝ) * q.p)
@@ -460,7 +460,7 @@ theorem rectangle_sums_oneEndRow (h1 : 1 ≤ (n : ℝ) * q.p)
     (card_pairs_le (card_oneEndRow_le u v))).trans_eq ?_
   ring
 
-/-- **Lemma (Rectangle multiplicities), (sb) for `𝓑_v`.** Under the same hypotheses, for all
+/-- **Lemma 20 (Rectangle sums), (6) for `𝓑_v`.** Under the same hypotheses, for all
 `u`, `v`, every `R ≥ 1` and every joint vector `f` on a finite workspace,
 `∑_{C∈𝓑_v} ∑_{i∈C} ‖Dᵢ F_C f‖² ≤ (24n²R + 2n³p/R)‖f‖² + (8n³b + 2048n⁵p²b/R²)‖f‖∞²`. -/
 theorem rectangle_sums_oneEndCol (h1 : 1 ≤ (n : ℝ) * q.p)
@@ -504,7 +504,7 @@ private lemma p_sq_div_le (hR : 1 ≤ R) : q.p ^ 2 / R ^ 2 ≤ 1 / 4 := by
   calc q.p ^ 2 / R ^ 2 ≤ q.p ^ 2 / 1 := div_le_div_of_nonneg_left (sq_nonneg _) one_pos hR2
     _ ≤ 1 / 4 := by rw [div_one]; exact hp2
 
-/-- The exceptional term of (sa): `(12n²b + 3072n⁴p²b/R²)‖f‖∞² ≤ 780n⁴b‖f‖∞²`. -/
+/-- The exceptional term of (5): `(12n²b + 3072n⁴p²b/R²)‖f‖∞² ≤ 780n⁴b‖f‖∞²`. -/
 private lemma exc_A_le {b : ℝ} (hb : (negDist n q).probOf (fun x => dThr n q < maxDegIn x) ≤ b)
     (hR : 1 ≤ R) (f : JVec (negDist n q).Supp A) :
     (12 * (n : ℝ) ^ 2 * b + 3072 * (n : ℝ) ^ 4 * q.p ^ 2 * b / R ^ 2)
@@ -523,7 +523,7 @@ private lemma exc_A_le {b : ℝ} (hb : (negDist n q).probOf (fun x => dThr n q <
     nlinarith
   exact mul_le_mul_of_nonneg_right (by linarith) ((negDist n q).infNormSq_nonneg f)
 
-/-- The exceptional term of (sb): `(8n³b + 2048n⁵p²b/R²)‖f‖∞² ≤ 520n⁵b‖f‖∞²`. -/
+/-- The exceptional term of (6): `(8n³b + 2048n⁵p²b/R²)‖f‖∞² ≤ 520n⁵b‖f‖∞²`. -/
 private lemma exc_B_le {b : ℝ} (hb : (negDist n q).probOf (fun x => dThr n q < maxDegIn x) ≤ b)
     (hR : 1 ≤ R) (f : JVec (negDist n q).Supp A) :
     (8 * (n : ℝ) ^ 3 * b + 2048 * (n : ℝ) ^ 5 * q.p ^ 2 * b / R ^ 2)
@@ -542,7 +542,7 @@ private lemma exc_B_le {b : ℝ} (hb : (negDist n q).probOf (fun x => dThr n q <
     nlinarith
   exact mul_le_mul_of_nonneg_right (by linarith) ((negDist n q).infNormSq_nonneg f)
 
-/-- **(sa) in the paper's form**:
+/-- **(5) in the paper's form**:
 `∑_{C∈𝒜} ∑_{i∈C∖{e}} ‖Dᵢ F_C f‖² ≤ (36nR + 3n²p/R)‖f‖² + 780n⁴b‖f‖∞²`. -/
 theorem rectangle_sums_through_le (h1 : 1 ≤ (n : ℝ) * q.p)
     (h2 : 1000 * (n : ℝ) ^ 2 * q.p ^ 3 ≤ 1) {b : ℝ}
@@ -555,7 +555,7 @@ theorem rectangle_sums_through_le (h1 : 1 ≤ (n : ℝ) * q.p)
   refine (rectangle_sums_through h1 h2 hb e hR f).trans (add_le_add le_rfl ?_)
   exact exc_A_le hb hR f
 
-/-- **(sb) in the paper's form**, for `𝓑_u`:
+/-- **(6) in the paper's form**, for `𝓑_u`:
 `∑_{C∈𝓑_u} ∑_{i∈C} ‖Dᵢ F_C f‖² ≤ (24n²R + 2n³p/R)‖f‖² + 520n⁵b‖f‖∞²`. -/
 theorem rectangle_sums_oneEndRow_le (h1 : 1 ≤ (n : ℝ) * q.p)
     (h2 : 1000 * (n : ℝ) ^ 2 * q.p ^ 3 ≤ 1) {b : ℝ}
@@ -568,7 +568,7 @@ theorem rectangle_sums_oneEndRow_le (h1 : 1 ≤ (n : ℝ) * q.p)
   refine (rectangle_sums_oneEndRow h1 h2 hb u v hR f).trans (add_le_add le_rfl ?_)
   exact exc_B_le hb hR f
 
-/-- **(sb) in the paper's form**, for `𝓑_v`:
+/-- **(6) in the paper's form**, for `𝓑_v`:
 `∑_{C∈𝓑_v} ∑_{i∈C} ‖Dᵢ F_C f‖² ≤ (24n²R + 2n³p/R)‖f‖² + 520n⁵b‖f‖∞²`. -/
 theorem rectangle_sums_oneEndCol_le (h1 : 1 ≤ (n : ℝ) * q.p)
     (h2 : 1000 * (n : ℝ) ^ 2 * q.p ^ 3 ≤ 1) {b : ℝ}
@@ -587,7 +587,7 @@ private lemma readPhase_eq_phaseOp (e : Fin n × Fin n) :
     readPhase (fun x : (negDist n q).Supp => x.1) e = (negDist n q).phaseOp e :=
   rfl
 
-/-- **(res)**: `[Q_e, F_C] = (h_C(e)/R) F_C K_e F_C` with `K_e = [D_e, Q_e]`
+/-- **Lemma 9 of the paper**: `[Q_e, F_C] = (h_C(e)/R) F_C K_e F_C` with `K_e = [D_e, Q_e]`
 (`FinDist.recordComm`), for `R > 0`. -/
 theorem rectAvg_phase_comm (hR : 0 < R) (C : Rect (Fin n) (Fin n)) (e : Fin n × Fin n) :
     readPhase (fun x : (negDist n q).Supp => x.1) e * rectAvg n q R C

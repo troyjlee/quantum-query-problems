@@ -9,11 +9,12 @@ set_option linter.unusedFintypeInType false
 /-!
 # The dual adversary solution for four-cycle detection
 
-*A log-free quantum query upper bound for four-cycle detection*, "Weights and witness sizes" and
-the vector form of the Boolean dual adversary bound (Carette–Laurière–Magniez, Definition 2.1).
+*A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for Four-Cycle Detection*,
+Section 8 ("Weights and vectors", Lemma 29), and the vector form of the dual adversary bound
+(the paper's Theorem 10, from Carette–Laurière–Magniez, Definition 2.1).
 
 Each query node `q` gets two positive weights `w₀(q), w₁(q)` (`weight t`), with a parameter
-`t > 0`:
+`t > 0` (the paper's `λ`):
 
 * a row node whose recorded answers contain `k` ones: `w₀ = h(k) = (t + k)(t + k + 1)/t` (`hW`),
   `w₁ = N`;
@@ -121,8 +122,9 @@ theorem sum_posCoef_sq {t : ℝ} (ht : 0 < t) (H : SimpleGraph (Fin N)) (v u : F
     rw [one_div, ← mul_inv, Real.mul_self_sqrt hw, one_div]
   · simp [posCoef, posCoefW, posPay, hq]
 
-/-- **The filtered inner product is one, for any positive node weights** (the manuscript's
-(dual) identity): for `G` without a four-cycle, a pair `(v, u)` of opposite vertices of a
+/-- **The filtered inner product is one, for any positive node weights** (the paper's
+Lemma 29, the constraint of its Theorem 10): for `G` without a four-cycle, a pair `(v, u)` of
+opposite vertices of a
 four-cycle of `H` and weights `w` with `w_b(q) > 0`,
 `∑_{e : G_e ≠ H_e} ⟨negCoefW w G e, posCoefW w H e⟩ = 1`. -/
 theorem filtered_negCoefW_posCoefW {w : Bool → Node N → ℝ} (hw : ∀ b q, 0 < w b q)

@@ -18,7 +18,9 @@ The endpoints of `Lower.Main` and `Upper.Main` are stated in the library's oracl
 standard model (`QuantumQueryComplexity.Quantum.PlainOracle`): the query register ranges over
 the **pairs of distinct vertices** (`OffDiag N`), the answer register is a bit, and a query maps
 `|e, b, w⟩` to `|e, b ⊕ [e ∈ E(G)], w⟩`.
-The constants are those of the XOR-model endpoints.
+The constants are those of the XOR-model endpoints. Theorems 1 and 2 are those of [4C],
+*A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for Four-Cycle Detection*
+(draft, December 2026).
 
 * **Lower bounds** (`detection_lower_plain`, `unique_bipartite_detection_lower_plain`). A
   standard-model decider is a library decider with the same query count (`xorComputes_toXor`).
@@ -138,7 +140,7 @@ private lemma plain_of_xorQueryCounts {N : ℕ} (hN : 2 ≤ N) {X : Type} [Finty
   exact ⟨_, _, _, (C.restrictIdx offIdx).toPlain (offDiagPoint hN),
     plainComputes_toPlain (offDiagPoint hN) hD⟩
 
-/-- **[4CU] Theorem 1 in the standard model, the algorithm.** For `N ≥ 2`, some algorithm on a
+/-- **[4C] Theorem 2 in the standard model, the algorithm.** For `N ≥ 2`, some algorithm on a
 finite workspace decides four-cycle detection on every graph on `Fin N` with error at most `1/3`,
 using at most `2K·2^{1/4}·N^{5/4}` standard XOR queries to the pairs of distinct vertices,
 `K = 8192(1 + √55)`. -/
@@ -151,7 +153,7 @@ theorem exists_plain_upper {N : ℕ} (hN : 2 ≤ N) :
   push_cast
   linarith
 
-/-- **[4CU] Theorem 1 in the standard model.** For `N ≥ 2`, four-cycle detection on all graphs on
+/-- **[4C] Theorem 2 in the standard model.** For `N ≥ 2`, four-cycle detection on all graphs on
 `Fin N` has bounded-error query complexity at most `2K·2^{1/4}·N^{5/4}` in the standard XOR model
 with the pairs of distinct vertices as indices, `K = 8192(1 + √55)`. -/
 theorem detection_upper_plain {N : ℕ} (hN : 2 ≤ N) :
@@ -161,7 +163,7 @@ theorem detection_upper_plain {N : ℕ} (hN : 2 ≤ N) :
   exact (Nat.cast_le.mpr (Nat.sInf_le hq)).trans hle
 
 open Classical in
-/-- **[4CU] Theorem 1 under a degree promise, in the standard model.** For `N ≥ 2`, every promise
+/-- **[4C] Theorem 2 under a degree promise, in the standard model.** For `N ≥ 2`, every promise
 `P` on graphs on `Fin N` and every `D ≥ 1` such that each promised graph without a four-cycle has
 `∑_v deg(v)² ≤ N D²`, four-cycle detection on `{G // P G}` has bounded-error query complexity at
 most `2K·N·√D` in the standard XOR model with the pairs of distinct vertices as indices. Positive

@@ -18,12 +18,12 @@ contributes no declaration also fails, as does a missing pin.
 
 The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pins are the
 protected statements of the lower bound (milestones 1–7 of `FORMALIZATION_PLAN.md`): the rectangle
-combinatorics, the input laws and the planting bound, the five-point map and Lemma `lem:local`,
+combinatorics, the input laws and the planting bound, the five-point map (Lemma 15),
 the degree tail, the interaction counts and the star estimates, the rectangle sums and the query
 bound, the parameters and the planted finding bound, the vertex masks and the masked finder, and
-the endpoints of Theorem 1 in both oracle models; and, for the log-free upper bound, the query
+the endpoints of Theorem 1 in both oracle models; and, for the upper bound (Theorem 2), the query
 histories and the first disagreement lemma, the dual solution, the witness sizes, the degree
-moment and the endpoints of its Theorem 1 in both oracle models; and both bounds restated in the
+moment and the endpoints of Theorem 2 in both oracle models; and both bounds restated in the
 library's standard XOR model (whose equivalence with the XOR model the library audits).
 -/
 

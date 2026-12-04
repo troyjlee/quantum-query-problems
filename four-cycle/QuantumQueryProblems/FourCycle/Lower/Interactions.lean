@@ -18,7 +18,7 @@ edges of `B_w` present in `x` (`degIn x w`). The degree threshold is `D = ⌈4np
   `4^{deg_x(w)}`, whose mean is `(1 + 3p)^n ≤ e^{3np}`. By domination (the library's
   `CondBern.probOf_le_prior`) and a union bound over the `2n` vertices,
   `b := μ(max_w deg_x(w) > D) ≤ 2n exp(−c₀ np)` (`negDist_probOf_maxDegIn_gt`).
-* **Interaction counts** (the paper's Lemma `lem:interact`), stated against the library's
+* **Interaction counts** (the paper's Lemma 17), stated against the library's
   `CondBern.Interact` and `CondBern.blockInteract` for the rectangle law `negCB n q`:
   - if every vertex has degree at most `D` in `x`, a coordinate `i = (u, v)` interacts with at
     most `3D²` coordinates (`card_interact_le`): at most `D²` in its row (each needs a present
@@ -392,7 +392,7 @@ private lemma card_interact_opp_le {i : Fin n × Fin n} {x : Fin n × Fin n → 
         (by rw [card_rowNbrs]; exact degIn_le hD _)
     _ = D ^ 2 := (sq D).symm
 
-/-- **Interaction counts on the whole graph** (Lemma `lem:interact`, first part). If every vertex
+/-- **Interaction counts on the whole graph** (Lemma 17(a)). If every vertex
 has degree at most `D` in `x`, a coordinate `i` interacts with at most `3D²` other coordinates:
 `D²` in its row, `D²` in its column and `D²` disjoint from it. -/
 theorem card_interact_le {x : Fin n × Fin n → Bool} {D : ℕ} (hx : maxDegIn x ≤ D)
@@ -444,7 +444,7 @@ theorem maxDegIn_outStar_le (w : Vert n) (x : Fin n × Fin n → Bool) :
   split_ifs at h
   exact h
 
-/-- **Interaction counts inside a star** (Lemma `lem:interact`, second part). If the graph
+/-- **Interaction counts inside a star** (Lemma 17(b)). If the graph
 outside the star `B_w` has all degrees at most `D`, a coordinate `i ∈ B_w` interacts with at most
 `D²` other coordinates of `B_w`. This holds for every setting of the coordinates of `B_w`: the
 hypothesis does not depend on them (`outStar_congr`). -/

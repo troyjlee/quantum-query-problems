@@ -16,17 +16,17 @@ outputs an `Option (Rect (Fin n) (Fin n))`, the output type of the masked finder
 `maskedFinder_successProbOn`: any present rectangle counts. On the support of `μ_C` the only
 present rectangle is `C`, so a valid output names `C`.
 
-The paper's verifier (end of the paragraph "The comparison criterion" of Section 2) "checks that
-the output specifies two vertices in each part, then queries the four cross edges". Here the
-output type already consists of two rows and two columns, so the check is that the output is not
-`none`, and it costs no queries. The verifier `rectVerifier` then reads the four edges of `C` with
+The paper's verifier (Section 7, before Theorem 26) queries the four edges of an output rectangle
+and accepts if all are present; on the output `⊥` it makes four arbitrary queries and rejects.
+Here the output type is `Option (Rect …)`, with `none` for `⊥`, so the check that the output is
+not `none` costs no queries. The verifier `rectVerifier` then reads the four edges of `C` with
 four XOR queries, in a fixed enumeration of `C.edges` (`rectEdge`), and accepts iff all four bits
 are one. It accepts exactly the valid outputs (`rectVerifier_accepts_iff`), and it rejects every
 output on a rectangle-free input, in particular on the support of `μ`
 (`rectVerifier_rejects_of_mass_pos_negDist`). `rectVerifier_complete` and `rectVerifier_sound`
 are the two hypotheses of the library's comparison theorem (`theorem_4_1`, `theorem_4_1_std`) for
 the laws `μ` and `μ⁺`; with `v = 4` they give the factor `t + 4` of the paper's comparison bound
-(label `eq:hybrid`).
+(Theorem 5, with `ℓ = 4`).
 
 Through the library's `QAlg.appendVerifier`, the queried bits stay in ancillary registers. The
 output `none` is mapped to a fixed default coordinate (`defaultCoord`); it is never relevant,

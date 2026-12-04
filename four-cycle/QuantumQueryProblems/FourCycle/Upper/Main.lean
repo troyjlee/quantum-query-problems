@@ -9,10 +9,11 @@ set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
 
 /-!
-# Theorem 1: a log-free `O(N^{5/4})` upper bound for four-cycle detection
+# Theorem 2: a log-free `O(N^{5/4})` upper bound for four-cycle detection
 
-**Theorem 1** of *A log-free quantum query upper bound for four-cycle detection* (draft of
-19 November 2026), with the explicit constant `K = upperConst = 8192(1 + √55)`. The input is a
+**Theorem 2** of *A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for
+Four-Cycle Detection* (draft, December 2026), with the explicit constant
+`K = upperConst = 8192(1 + √55)`. The input is a
 graph `G` on `Fin N` read in the unordered adjacency model (`Lower.adjRead`, the read of the lower
 bound), and the answer is `Lower.fourCycleAnswer G` (`true` iff `G` contains a four-cycle). The
 bounds are on the library's bounded-error query complexities at error `1/3`: `qQueryOn` for the
@@ -112,7 +113,7 @@ lemma sum_card_nbrs_sq {N : ℕ} (G : SimpleGraph (Fin N)) :
   rw [card_nbrs]
 
 open Classical in
-/-- **Theorem 1 under a degree promise (value oracle).** For every promise `P` on graphs on
+/-- **Theorem 2 under a degree promise (value oracle).** For every promise `P` on graphs on
 `Fin N` and every `D ≥ 1` such that each promised graph without a four-cycle has
 `∑_v deg(v)² ≤ N D²`, four-cycle detection on `{G // P G}` has bounded-error value-oracle query
 complexity at most `K·N·√D`, `K = 8192(1 + √55)`. -/
@@ -126,7 +127,7 @@ theorem detection_upper_rms_std {N : ℕ} (P : SimpleGraph (Fin N) → Prop) [De
   exact (Nat.cast_le.mpr (Nat.sInf_le hq)).trans hle
 
 open Classical in
-/-- **Theorem 1 under a degree promise (XOR oracle)**: at most `2K·N·√D`. -/
+/-- **Theorem 2 under a degree promise (XOR oracle)**: at most `2K·N·√D`. -/
 theorem detection_upper_rms {N : ℕ} (P : SimpleGraph (Fin N) → Prop) [DecidablePred P]
     {D : ℝ} (hD : 1 ≤ D)
     (hP : ∀ G, P G → ¬ HasFourCycle G → ∑ v, (G.degree v : ℝ) ^ 2 ≤ N * D ^ 2) :
@@ -178,7 +179,7 @@ theorem exists_queryCount_upper (N : ℕ) :
   refine ⟨q, hq, hle.trans_eq ?_⟩
   rw [mul_assoc, mul_sqrt_sqrt_two_mul, ← mul_assoc]
 
-/-- **Theorem 1 (value oracle).** Four-cycle detection on all graphs on `Fin N` has bounded-error
+/-- **Theorem 2 (value oracle).** Four-cycle detection on all graphs on `Fin N` has bounded-error
 value-oracle query complexity at most `K·2^{1/4}·N^{5/4}`, `K = 8192(1 + √55)`. -/
 theorem detection_upper_std (N : ℕ) :
     (qQueryOn (fun G : SimpleGraph (Fin N) => adjRead G) (fun G => fourCycleAnswer G)
@@ -186,7 +187,7 @@ theorem detection_upper_std (N : ℕ) :
   obtain ⟨q, hq, hle⟩ := exists_queryCount_upper N
   exact (Nat.cast_le.mpr (Nat.sInf_le hq)).trans hle
 
-/-- **Theorem 1 (XOR oracle)**: at most `2K·2^{1/4}·N^{5/4}`. -/
+/-- **Theorem 2 (XOR oracle)**: at most `2K·2^{1/4}·N^{5/4}`. -/
 theorem detection_upper (N : ℕ) :
     (xorQQueryOn (fun G : SimpleGraph (Fin N) => adjRead G) (fun G => fourCycleAnswer G)
       (1 / 3) : ℝ) ≤ 2 * upperConst * 2 ^ ((1 : ℝ) / 4) * (N : ℝ) ^ ((5 : ℝ) / 4) := by

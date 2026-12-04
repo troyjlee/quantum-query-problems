@@ -9,9 +9,9 @@ set_option linter.unusedFintypeInType false
 /-!
 # The witness sizes
 
-*A log-free quantum query upper bound for four-cycle detection*, "Reading the first
-neighborhood", "Checking a second vertex" and "Summing over vertices". Write `d = |S|` for the
-degree of the scanned vertex `v` and `t ≥ 1` for the weight parameter.
+*A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for Four-Cycle Detection*,
+Lemma 30 (Witness sizes). Write `d = |S|` for the degree of the scanned vertex `v` and `t ≥ 1`
+for the weight parameter (the paper's `λ`).
 
 * **Positive row**: each zero costs `1/N`, and the ones together cost
   `∑_{k<d} 1/h(k) = 1 − t/(t + d) ≤ 1`, since `1/h(k) = t(1/(t+k) − 1/(t+k+1))`; at most `2`.

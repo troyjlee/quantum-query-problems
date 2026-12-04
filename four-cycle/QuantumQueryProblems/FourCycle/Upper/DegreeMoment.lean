@@ -9,8 +9,8 @@ set_option linter.unusedFintypeInType false
 /-!
 # The degree moment of a four-cycle-free graph
 
-*A log-free quantum query upper bound for four-cycle detection*, end of the proof of Theorem 1:
-"counting length-two paths by their endpoints". Ordered walks `a, v, b` of length two (with
+*A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for Four-Cycle Detection*,
+Lemma 31 (Degree moment). Ordered walks `a, v, b` of length two (with
 `a = b` allowed) are counted once by their center, giving `∑_v d_v²`, and once by their endpoint
 pair, giving `∑_{a,b} |N(a) ∩ N(b)|` (`sum_degree_sq_eq`). In a graph without four-cycles the
 diagonal contributes `∑_a d_a ≤ N(N − 1)` and each of the `N(N − 1)` off-diagonal pairs at most

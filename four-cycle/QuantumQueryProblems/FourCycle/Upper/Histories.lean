@@ -10,8 +10,9 @@ set_option linter.unusedFintypeInType false
 /-!
 # Query histories of the four-cycle witnesses
 
-*A log-free quantum query upper bound for four-cycle detection* (draft of 19 November 2026),
-"Query histories". The witnesses of the dual adversary bound follow two scans of the adjacency
+*A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for Four-Cycle Detection*,
+Section 8 ("Query nodes") and Lemma 28 (First disagreement). The witnesses of the dual adversary
+bound follow two scans of the adjacency
 matrix of a graph `G` on `Fin N`, read through `Lower.adjRead`:
 
 * **the row of `v`**: query `{v, w}` for every `w`, in the library's fixed order `idxRank` on

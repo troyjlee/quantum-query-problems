@@ -3,6 +3,10 @@
 > **Historical working plan.** Written before and during the formalization and kept as a
 > record; it is not maintained, so statuses, dates and file names in it may be out of date. For
 > what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
+> `four-cycle-upper-bound.tex` was later merged into
+> *A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for Four-Cycle Detection*
+> (draft, December 2026), where its Theorem 1 is Theorem 2; the correspondence uses the merged
+> paper's numbering.
 
 Prove Theorem 1 of `four-cycle-upper-bound.tex` by formalizing the bound under a degree promise first. A bound on the root-mean-square degree of **negative** inputs gives a decision algorithm using $O(N\sqrt D)$ queries. A counting lemma for four-cycle-free graphs then gives $O(N^{5/4})$ on all graphs. Positive inputs may have arbitrary degrees and any number of four-cycles. Manuscript: *A log-free quantum query upper bound for four-cycle detection*, Theorem 1 (draft of 19 November 2026, `four-cycle-upper-bound.tex`, not in this repository) · [Four-cycle project layout](FORMALIZATION_PLAN.md#directory-and-build-target)
 

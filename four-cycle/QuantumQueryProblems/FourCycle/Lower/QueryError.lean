@@ -10,27 +10,26 @@ set_option linter.unusedFintypeInType false
 /-!
 # The comparison map and the structure of the query error
 
-The comparison map of the paper's Section 3 ("Resampling the four vertex stars": "Set
-`(Υf)_C = T_C F_C f`") averages first, with the four-star average `F_C` (`rectAvg`, Section 3), and
-applies the five-point local comparison `T_C` (`fiveMap`, Section 2, "A local comparison map")
-afterwards. With `M` the number of rectangles, in the ket
+The comparison map of the paper's Definition 21, `(Υf)_C = T_C F_C f`, averages first, with the
+four-star average `F_C` (`rectAvg`, Section 5), and applies the five-point local map `T_C`
+(`fiveMap`, Section 4.3) afterwards. With `M` the number of rectangles, in the ket
 representation of the labelled positive law `μ⁺` (`posMix`),
 
   `Υ f = M^{-1/2} ∑_C ∑_{y ∈ supp μ_C} √μ_C(y) (T_C F_C f)ʸ ⊗ |C, y⟩`   (`upsilon`).
 
 Its workspace vector at `(C, y)` under `μ⁺` is `(T_C F_C f)ʸ` (`wvec_upsilon_mul`).
 `F_C|μ⟩ = |μ⟩` and `T_C|μ⟩ = |μ_C⟩` give `Υ|μ⟩ = |μ⁺⟩` (`upsilon_mulVec_ket`): `Υ` preserves
-constants, as required by the comparison criterion (paper, "The comparison criterion").
+constants, as required by the comparison criterion (the paper's Theorem 5).
 
 For a queried coordinate `e`, the query error splits over the rectangles. On positive inputs a
 vector `g = (g_C)_C` has squared norm `M⁻¹ ∑_C ‖g_C‖²_{L²(μ_C)}`; writing
 `g_C = (Q⁺ₑT_CF_C − T_CF_CQₑ) f`, we have `‖(Q⁺ₑΥ − ΥQₑ) f‖² = M⁻¹ ∑_C ‖g_C‖²`
-(`jNormSq_phaseComm_upsilon`), and (paper, Section "The lower bound")
+(`jNormSq_phaseComm_upsilon`), and (the paper's Lemma 22)
 
   `g_C = (Q⁺ₑT_C − T_CQₑ) F_C f + T_C [Qₑ, F_C] f`         (`phaseComm_fiveMap_rectAvg`),
-  `[Qₑ, F_C] = (h_C(e)/R) F_C Kₑ F_C`                     (the paper's (res), `rectAvg_phase_comm`),
+  `[Qₑ, F_C] = (h_C(e)/R) F_C Kₑ F_C`                   (the paper's Lemma 9, `rectAvg_phase_comm`),
 
-where `Kₑ = [Dₑ, Qₑ]` is the library's `FinDist.recordComm` and (res) is the library's
+where `Kₑ = [Dₑ, Qₑ]` is the library's `FinDist.recordComm` and Lemma 9 is the library's
 `FinDist.phaseOp_comm_resolvent` for the weights `h_C`. If `C` contains neither endpoint of `e`
 (`h_C(e) = 0`), then `e ∉ C` and `g_C = 0` (`phaseComm_fiveMap_rectAvg_eq_zero`).
 
@@ -52,7 +51,8 @@ theorem posDist_mass_pos_of_posMix [Nonempty (Rect (Fin n) (Fin n))] (cy : (posM
     0 < (posDist n q cy.1.1).mass cy.1.2 :=
   ((FinDist.mass_pos_mixture_iff _ _ cy.1.1 cy.1.2).mp cy.2).2
 
-/-- **The comparison map** `Υ : X → Y`, `(Υf)_C = T_C F_C f` (paper, Section 3): the block of
+/-- **The comparison map** `Υ : X → Y`, `(Υf)_C = T_C F_C f` (the paper's Definition 21): the
+block of
 `(C, y)` is `M^{-1/2}` times row `y` of `T_C F_C`, where `M` is the number of rectangles. -/
 noncomputable def upsilon [Nonempty (Rect (Fin n) (Fin n))] (R : ℝ) :
     Matrix (posMix n q).Supp (negDist n q).Supp ℂ :=
@@ -178,7 +178,7 @@ theorem jNormSq_phaseComm_upsilon [Nonempty (Rect (Fin n) (Fin n))] (R : ℝ) (e
       (fun x : (negDist n q).Supp => x.1) (fiveMap n q C * rectAvg n q R C) e * f
         : JVec (posDist n q C).Supp A) y))
 
-/-- **The per-rectangle discrepancy** (paper, Section "The lower bound"):
+/-- **The per-rectangle discrepancy** (the paper's Lemma 22):
 `Q⁺ₑT_CF_C − T_CF_CQₑ = (Q⁺ₑT_C − T_CQₑ)F_C + T_C[Qₑ, F_C]`. -/
 theorem phaseComm_fiveMap_rectAvg (R : ℝ) (C : Rect (Fin n) (Fin n)) (e : Fin n × Fin n) :
     phaseComm (fun y : (posDist n q C).Supp => y.1) (fun x : (negDist n q).Supp => x.1)

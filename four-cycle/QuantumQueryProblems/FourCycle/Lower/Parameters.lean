@@ -8,11 +8,10 @@ set_option linter.unusedFintypeInType false
 /-!
 # Choosing the parameters
 
-The end of the section "The lower bound" of the paper (tex lines ~339–356), just before the proof
-of Theorem 1, fixes the edge density and the amount of averaging and evaluates the coefficients
-of the comparison criterion.
+Lemma 25 of the paper (Section 7) fixes the edge density and the amount of averaging and
+evaluates the coefficients of the comparison criterion.
 
-* **Parameters.** `p = n^{-2/3}/100` (`pOf`, as a `Density`: `qOf n`; paper line 77) and
+* **Parameters.** `p = n^{-2/3}/100` (`pOf`, as a `Density`: `qOf n`) and
   `R = (np)^{2/3}` (`ROf`), which balances the first and last terms of `Mα`. Then
   `np = n^{1/3}/100` (`n_mul_qOf_p`). For `n ≥ 10⁶`: `np ≥ 1` (`one_le_n_mul_p`),
   `1000 n² p³ ≤ 1` (`thousand_mul_le`), `1/p ≤ n` (`inv_p_le`) and `R ≥ 1` (`one_le_ROf`).

@@ -19,26 +19,28 @@ edge `e` and every finite workspace, with
 (`alphaShape qbK₁ n q R` and `betaShape qbK₂ n b` from `Lower/Parameters.lean`), where `M` is the
 number of rectangles and `b` bounds the degree tail.
 
-Paper: Section "The lower bound", equations (a) and (b) and the averaging over the `M` labels.
+Paper: Lemma 23 (One rectangle) and Proposition 24 (The query bound), with Lemma 22 for the
+averaging over the `M` labels.
 
 Throughout, `e = (u, v)` is the queried edge, `g_C = (Q⁺ₑT_CF_C − T_CF_CQₑ) f`, and we assume
 `np ≥ 1`, `1000n²p³ ≤ 1`, `μ(max degree > D) ≤ b` and `R ≥ 1`; in particular `1/p ≤ n` and
 `n ≥ 1`. By `phaseComm_fiveMap_rectAvg`, `g_C = (Q⁺ₑT_C − T_CQₑ) F_C f + T_C [Qₑ, F_C] f`, and
 `[Qₑ, F_C] = (h_C(e)/R) F_C Kₑ F_C` (`rectAvg_phase_comm`).
 
-* **`C ∈ 𝒜`** (`rectThrough e`, `h_C(e) = 2`). The first term is bounded by (localphase)
-  (`jNormSq_phaseComm_fiveMap_mul_le`), the second by the operator form of (local)
+* **`C ∈ 𝒜`** (`rectThrough e`, `h_C(e) = 2`). The first term is bounded by Lemma 15(d)
+  (`jNormSq_phaseComm_fiveMap_mul_le`), the second by the operator form of Lemma 15(c)
   (`jNormSq_fiveMap_mul_le_div`) and the library's (4.15), `‖[Qₑ, F_C]‖² ≤ 4h_C(e)²p/R²`:
-  `‖g_C‖² ≤ (408/p) ∑_{i∈C∖e} ‖DᵢF_Cf‖² + (13600/R²)‖f‖²` (`g_A_le`). With (sa) and
+  `‖g_C‖² ≤ (408/p) ∑_{i∈C∖e} ‖DᵢF_Cf‖² + (13600/R²)‖f‖²` (`g_A_le`). With (5) and
   `|𝒜| ≤ n²` this gives `sum_rectThrough_le`.
 * **`C ∈ 𝓑_u` or `C ∈ 𝓑_v`** (`oneEndRow u v`, `oneEndCol u v`, `h_C(e) = 1`, `e ∉ C`). The
   first term vanishes and `g_C = T_C q_C`, `q_C = R⁻¹ F_C Kₑ F_C f`. We use the
-  conditional-variance form of (local) (`jNormSq_fiveMap_mul_le`); the operator form would lose a
+  conditional-variance form of Lemma 15(c) (`jNormSq_fiveMap_mul_le`); the operator form would
+  lose a
   factor `1/p`. For `i ∈ C`, `Dᵢ Kₑ = Kₑ Dᵢ + [Dᵢ, Kₑ]` and (move) (`rectAvg_move`) give
   `‖Dᵢq_C‖² ≤ (32p/R²)‖DᵢF_Cf‖² + (36p²/R²)‖f‖² + (4τ/R⁴)‖f‖∞²` with `τ = 64p²(4n)²b`
   (`jNormSq_condDiff_q_le`), hence
   `‖g_C‖² ≤ (12580p/R²)‖f‖² + (2720/R²) ∑_{i∈C} ‖DᵢF_Cf‖² + (1360τ/(pR⁴))‖f‖∞²` (`g_B_le`).
-  With (sb) and `|𝓑_u|, |𝓑_v| ≤ n³/2` this gives `sum_oneEndRow_le` and `sum_oneEndCol_le`.
+  With (6) and `|𝓑_u|, |𝓑_v| ≤ n³/2` this gives `sum_oneEndRow_le` and `sum_oneEndCol_le`.
 * **The query bound** (`queryBound`): the other rectangles contribute nothing
   (`phaseComm_fiveMap_rectAvg_eq_zero`), and dividing by `M` (`jNormSq_phaseComm_upsilon`) gives
   the criterion with `K₁ = K₂ = 10¹²` (`qbK₁`, `qbK₂`).
@@ -52,7 +54,7 @@ it with `K₁ = K₂ = 10¹²`, which leaves ample room. The coefficients come f
 * `r_C ≤ 17` (`rC_le`);
 * `‖Kₑ‖² ≤ 4p`, `‖Kₑ f‖∞² ≤ 4‖f‖∞²`, `‖[Dᵢ, Kₑ]‖² ≤ 4p²` (`i ≠ e`) and
   `‖[Qₑ, F_C]‖² ≤ 4h_C(e)²p/R²`;
-* the constants of (local), (localphase), (move), (sa) and (sb).
+* the constants of Lemma 15(c) and (d), (move), (5) and (6).
 -/
 
 namespace QuantumQueryProblems.FourCycle

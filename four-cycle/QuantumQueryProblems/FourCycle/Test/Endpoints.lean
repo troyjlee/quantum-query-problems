@@ -8,9 +8,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Endpoints.lean
 
-The endpoints of Theorem 1 of *A superlinear quantum query lower bound for four-cycle detection*
-are restated here in full, with every hypothesis and constant written out, and each restatement
-is proved by the theorem it restates. A change that weakens an endpoint, or changes what it says,
+The endpoints of Theorems 1 and 2 of [4C], *A Superlinear Quantum Query Lower Bound and a
+Log-Free Upper Bound for Four-Cycle Detection* (draft, December 2026), are restated here in
+full, with every hypothesis and constant written out, and each restatement is proved by the
+theorem it restates. A change that weakens an endpoint, or changes what it says,
 breaks this file. The axioms of the endpoints are checked by `Axioms.lean`.
 
 The first checks pin down the input model and the answer in elementary terms: what a four-cycle
@@ -195,7 +196,7 @@ example {N : ℕ} (hN : 10 ^ 45 ≤ N)
 
 /-! ## The log-free upper bound
 
-Theorem 1 of *A log-free quantum query upper bound for four-cycle detection*, with
+Theorem 2 of [4C], with
 `K = upperConst = 8192(1 + √55)`. The bounds are on the library's bounded-error query
 complexities at error `1/3`: a single algorithm and finite workspace, chosen before the input,
 is correct with probability at least `2/3` on every input of the domain. -/
@@ -206,7 +207,7 @@ open QuantumQueryProblems.FourCycle.Upper
 example : upperConst = 8192 * (1 + Real.sqrt 55) := rfl
 
 open Classical in
-/-- **Theorem 1 under a degree promise**, XOR oracle. For every promise `P` on graphs on `Fin N`
+/-- **Theorem 2 under a degree promise**, XOR oracle. For every promise `P` on graphs on `Fin N`
 and every `D ≥ 1` such that each promised graph without a four-cycle has `∑_v deg(v)² ≤ N D²`,
 four-cycle detection on `{G // P G}` takes at most `2K·N·√D` XOR queries. Positive inputs may have
 any degrees. -/
@@ -217,26 +218,26 @@ example {N : ℕ} (P : SimpleGraph (Fin N) → Prop) [DecidablePred P] {D : ℝ}
   detection_upper_rms P hD hP
 
 open Classical in
-/-- **Theorem 1 under a degree promise**, value oracle: at most `K·N·√D`. -/
+/-- **Theorem 2 under a degree promise**, value oracle: at most `K·N·√D`. -/
 example {N : ℕ} (P : SimpleGraph (Fin N) → Prop) [DecidablePred P] {D : ℝ} (hD : 1 ≤ D)
     (hP : ∀ G, P G → ¬ HasFourCycle G → ∑ v, (G.degree v : ℝ) ^ 2 ≤ N * D ^ 2) :
     (qQueryOn (fun x : {G // P G} => adjRead x.val) (fun x => fourCycleAnswer x.val) (1 / 3) : ℝ)
       ≤ upperConst * N * Real.sqrt D :=
   detection_upper_rms_std P hD hP
 
-/-- **Theorem 1**, XOR oracle on all graphs on `Fin N`: at most `2K·2^{1/4}·N^{5/4}` queries. -/
+/-- **Theorem 2**, XOR oracle on all graphs on `Fin N`: at most `2K·2^{1/4}·N^{5/4}` queries. -/
 example (N : ℕ) :
     (xorQQueryOn (fun G : SimpleGraph (Fin N) => adjRead G) (fun G => fourCycleAnswer G)
       (1 / 3) : ℝ) ≤ 2 * upperConst * 2 ^ ((1 : ℝ) / 4) * (N : ℝ) ^ ((5 : ℝ) / 4) :=
   detection_upper N
 
-/-- **Theorem 1**, value oracle on all graphs: at most `K·2^{1/4}·N^{5/4}` queries. -/
+/-- **Theorem 2**, value oracle on all graphs: at most `K·2^{1/4}·N^{5/4}` queries. -/
 example (N : ℕ) :
     (qQueryOn (fun G : SimpleGraph (Fin N) => adjRead G) (fun G => fourCycleAnswer G)
       (1 / 3) : ℝ) ≤ upperConst * 2 ^ ((1 : ℝ) / 4) * (N : ℝ) ^ ((5 : ℝ) / 4) :=
   detection_upper_std N
 
-/-- **Theorem 1 as an existence statement**: some algorithm on a finite workspace decides
+/-- **Theorem 2 as an existence statement**: some algorithm on a finite workspace decides
 four-cycle detection on all graphs with error at most `1/3` using at most `K·2^{1/4}·N^{5/4}`
 value queries. The complexity bounds above are not vacuous: they come from this witness. -/
 example (N : ℕ) :
@@ -391,7 +392,7 @@ example {N : ℕ} (hN : 10 ^ 45 ≤ N) :
   rintro ⟨W, _, _, A, t, ht, hA⟩
   exact (detection_lower_plain hN A t hA).not_gt ht
 
-/-- **[4CU] Theorem 1 in the standard model, the algorithm**: for `N ≥ 2`, a workspace, an algorithm
+/-- **[4C] Theorem 2 in the standard model, the algorithm**: for `N ≥ 2`, a workspace, an algorithm
 and a query count. -/
 example {N : ℕ} (hN : 2 ≤ N) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : PAlg (OffDiag N) Bool W) (q : ℕ),
@@ -401,14 +402,14 @@ example {N : ℕ} (hN : 2 ≤ N) :
   obtain ⟨q, ⟨W, hW, hW', A, hA⟩, hq⟩ := exists_plain_upper hN
   exact ⟨W, hW, hW', A, q, hq, hA⟩
 
-/-- **[4CU] Theorem 1 in the standard model.** -/
+/-- **[4C] Theorem 2 in the standard model.** -/
 example {N : ℕ} (hN : 2 ≤ N) :
     (plainQQueryOn (fun G : SimpleGraph (Fin N) => offRead G) (fun G => fourCycleAnswer G)
       (1 / 3) : ℝ) ≤ 2 * upperConst * 2 ^ ((1 : ℝ) / 4) * (N : ℝ) ^ ((5 : ℝ) / 4) :=
   detection_upper_plain hN
 
 open Classical in
-/-- **[4CU] Theorem 1 under a degree promise, in the standard model.** -/
+/-- **[4C] Theorem 2 under a degree promise, in the standard model.** -/
 example {N : ℕ} (hN : 2 ≤ N) (P : SimpleGraph (Fin N) → Prop) [DecidablePred P] {D : ℝ}
     (hD : 1 ≤ D) (hP : ∀ G, P G → ¬ HasFourCycle G → ∑ v, (G.degree v : ℝ) ^ 2 ≤ N * D ^ 2) :
     (plainQQueryOn (fun x : {G // P G} => offRead x.val) (fun x => fourCycleAnswer x.val)

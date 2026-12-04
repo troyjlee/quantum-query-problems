@@ -3,6 +3,9 @@
 > **Historical working plan.** Written before and during the formalization and kept as a
 > record; it is not maintained, so statuses, dates and file names in it may be out of date. For
 > what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
+> The two drafts it cites, of 19 November 2026, were later merged into one paper,
+> *A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for Four-Cycle Detection*
+> (draft, December 2026); the correspondence uses the merged paper's numbering.
 
 The first priority is Theorem 1 of *A superlinear quantum query lower bound for four-cycle detection* (`four-cycle-lower-bound.tex`). It gives a two-sided bounded-error **decision** lower bound of `Ω(N^{19/18})` for adjacency queries, even when the bipartition is public and the input contains at most one four-cycle.
 

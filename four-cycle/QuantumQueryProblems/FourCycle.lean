@@ -22,8 +22,9 @@ import QuantumQueryProblems.FourCycle.PlainEndpoints
 Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
 
 * **Lower bound** (`QuantumQueryProblems.FourCycle.Lower`, endpoints in
-  `QuantumQueryProblems.FourCycle.Lower.Main`): Theorem 1 of *A superlinear quantum query lower
-  bound for four-cycle detection* (draft of 19 November 2026). For `N ≥ 10⁴⁵`, two-sided
+  `QuantumQueryProblems.FourCycle.Lower.Main`): Theorem 1 of *A Superlinear Quantum Query Lower
+  Bound and a Log-Free Upper Bound for Four-Cycle Detection* (draft, December 2026). For
+  `N ≥ 10⁴⁵`, two-sided
   bounded-error detection with `t` adjacency queries needs `N^{19/18}/10⁴⁸ ≤ t` in the XOR model
   (`QuantumQueryProblems.FourCycle.Lower.detection_lower`), also for graphs on two public parts
   of sizes `N/2` and `N - N/2` promised to have at most one four-cycle
@@ -41,8 +42,8 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   success at least `49/4096` built from any promised `t`-query decider (`Lower.Masks`,
   `Lower.MaskedFinder`); and the transport to all graph sizes (`Lower.Main`).
 * **Upper bound** (`QuantumQueryProblems.FourCycle.Upper`, endpoints in
-  `QuantumQueryProblems.FourCycle.Upper.Main`): Theorem 1 of *A log-free quantum query upper bound
-  for four-cycle detection* (draft of 19 November 2026). With `K = 8192(1 + √55)`, bounded-error
+  `QuantumQueryProblems.FourCycle.Upper.Main`): Theorem 2 of the same paper. With
+  `K = 8192(1 + √55)`, bounded-error
   detection on all graphs on `Fin N` needs at most `K·2^{1/4}·N^{5/4}` value queries
   (`QuantumQueryProblems.FourCycle.Upper.detection_upper_std`) and `2K·2^{1/4}·N^{5/4}` XOR
   queries (`detection_upper`); on any promise whose four-cycle-free members satisfy

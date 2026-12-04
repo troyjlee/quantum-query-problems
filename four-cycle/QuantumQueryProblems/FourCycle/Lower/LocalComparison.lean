@@ -8,9 +8,9 @@ set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
 
 /-!
-# The five-point local comparison map (Lemma `local`)
+# The five-point local comparison map (Lemma 15)
 
-The local comparison of the paper's Section 2 ("A local comparison map", Lemma `lem:local`).
+The local map of the paper's Section 4.3 ("The local map", Lemma 15).
 For a rectangle `C` and `y` in the support of `μ_C`, write `z` for the coordinates of `y` outside
 `C`; these lie in `G_C`. The map `T_C` combines the workspace vectors at five negative inputs:
 `(z, ∅)` (all four edges of `C` removed, `setC n C ∅ y`) and `(z, {i})` (only the edge `i` of
@@ -28,20 +28,20 @@ identity `μ_C(z, C) = r_C μ(z, ∅)` (`posDist_mass_eq`) and the conditional-v
 
 where `Dᵢ` is the conditional difference of `μ` (`FinDist.condDiff`). Norms are those of the
 library's weighted coordinates (`jNormSq`), so they are taken under the law of the corresponding
-input. All constants are explicit in terms of `r_C` (`rC`), which is at most `17` in the
-parameter range of the lower bound (`rC_le`); the paper hides them in `≲`.
+input. All constants are explicit in terms of `r_C` (`rC`), as in the paper, and `r_C ≤ 17`
+in the parameter range of the lower bound (`rC_le`, the paper's Lemma 14(c)).
 
-## Main results (Lemma `local`)
+## Main results (Lemma 15)
 
 * `fiveMap_mulVec_ket` — constant preservation: `T_C|μ⟩ = |μ_C⟩`.
-* `jNormSq_fiveMap_mul_le` — **(local)**, conditional-variance form:
+* `jNormSq_fiveMap_mul_le` — **Lemma 15(c)**, conditional-variance form:
   `‖T_C f‖² ≤ 5 r_C (‖f‖² + (1/p) ∑_{i∈C} ‖Dᵢ f‖²)`.
-* `jNormSq_fiveMap_mul_le_div` — **(local)**, operator form: `‖T_C f‖² ≤ (25 r_C / p) ‖f‖²`.
+* `jNormSq_fiveMap_mul_le_div` — **Lemma 15(c)**, operator form: `‖T_C f‖² ≤ (25 r_C / p) ‖f‖²`.
 * `phaseComm_fiveMap_of_not_mem` — `Q⁺ₑT_C = T_CQₑ` for `e ∉ C`: the local query discrepancy
   vanishes.
 * `phaseComm_fiveMap_mul_of_mem` — for `e ∈ C`,
   `(Q⁺ₑT_C − T_CQₑ) f = −2 ∑_{i∈C∖e} (fᵢ − f₀)`.
-* `jNormSq_phaseComm_fiveMap_mul_le` — **(localphase)**:
+* `jNormSq_phaseComm_fiveMap_mul_le` — **Lemma 15(d)**:
   `‖(Q⁺ₑT_C − T_CQₑ) f‖² ≤ (12 r_C / p) ∑_{i∈C∖e} ‖Dᵢ f‖²`.
 -/
 
@@ -188,7 +188,7 @@ theorem fiveMap_mul_eq (C : Rect (Fin n) (Fin n)) (f : JVec (negDist n q).Supp A
   rw [Finset.sum_sub_distrib, Finset.sum_const, Rect.card_edges]
   module
 
-/-- **Lemma `local`, first estimate of the proof**: `E_{μ_C} ‖f₀‖² ≤ r_C ‖f‖²`. -/
+/-- **Lemma 15(b), first estimate**: `E_{μ_C} ‖f₀‖² ≤ r_C ‖f‖²`. -/
 theorem jNormSq_fZero_le (C : Rect (Fin n) (Fin n)) (f : JVec (negDist n q).Supp A) :
     jNormSq (fZero n q C f) ≤ rC n q C * jNormSq f := by
   set g : (negDist n q).Supp → ℝ :=
@@ -206,7 +206,7 @@ theorem jNormSq_fZero_le (C : Rect (Fin n) (Fin n)) (f : JVec (negDist n q).Supp
   exact mul_le_mul_of_nonneg_left (sum_comp_le_sum_of_injective (emptyPt_injective n q C) g
     fun x => mul_nonneg ((negDist n q).mass_nonneg _) (qNormSq_nonneg _)) (rC_pos n q C).le
 
-/-- **Lemma `local`, second estimate of the proof**: `E_{μ_C} ‖fᵢ − f₀‖² ≤ (r_C / p) ‖Dᵢ f‖²`
+/-- **Lemma 15(b), second estimate**: `E_{μ_C} ‖fᵢ − f₀‖² ≤ (r_C / p) ‖Dᵢ f‖²`
 for an edge `i` of `C`. -/
 theorem jNormSq_fOne_sub_fZero_le (C : Rect (Fin n) (Fin n)) {i : Fin n × Fin n}
     (hi : i ∈ C.edges) (f : JVec (negDist n q).Supp A) :
@@ -241,7 +241,7 @@ theorem jNormSq_fOne_sub_fZero_le (C : Rect (Fin n) (Fin n)) {i : Fin n × Fin n
   · exact mul_nonneg (mul_nonneg hp.le ((negDist n q).mass_nonneg _)) (qNormSq_nonneg _)
   · exact le_rfl
 
-/-- **Lemma `local`, constant preservation**: `T_C|μ⟩ = |μ_C⟩`. -/
+/-- **Lemma 15(a), constant preservation**: `T_C|μ⟩ = |μ_C⟩`. -/
 theorem fiveMap_mulVec_ket (C : Rect (Fin n) (Fin n)) :
     fiveMap n q C *ᵥ (negDist n q).ket = (posDist n q C).ket := by
   funext y
@@ -265,7 +265,7 @@ theorem fiveMap_mulVec_ket (C : Rect (Fin n) (Fin n)) :
     Finset.sum_const, Rect.card_edges, FinDist.ket]
   norm_num
 
-/-- **(local)**, conditional-variance form:
+/-- **Lemma 15(c)**, conditional-variance form:
 `‖T_C f‖² ≤ 5 r_C (‖f‖² + (1/p) ∑_{i∈C} ‖Dᵢ f‖²)`. -/
 theorem jNormSq_fiveMap_mul_le (C : Rect (Fin n) (Fin n)) (f : JVec (negDist n q).Supp A) :
     jNormSq (fiveMap n q C * f)
@@ -289,7 +289,7 @@ theorem jNormSq_fiveMap_mul_le (C : Rect (Fin n) (Fin n)) (f : JVec (negDist n q
         gcongr
     _ = _ := by ring
 
-/-- **(local)**, operator form: `‖T_C f‖² ≤ (25 r_C / p) ‖f‖²`. -/
+/-- **Lemma 15(c)**, operator form: `‖T_C f‖² ≤ (25 r_C / p) ‖f‖²`. -/
 theorem jNormSq_fiveMap_mul_le_div (C : Rect (Fin n) (Fin n)) (f : JVec (negDist n q).Supp A) :
     jNormSq (fiveMap n q C * f) ≤ 25 * rC n q C / q.p * jNormSq f := by
   have h := jNormSq_fiveMap_mul_le n q C f
@@ -316,7 +316,7 @@ theorem jNormSq_fiveMap_mul_le_div (C : Rect (Fin n) (Fin n)) (f : JVec (negDist
       have : 0 ≤ 5 * rC n q C * jNormSq f * (1 / q.p - 1) := mul_nonneg h4 h5
       linarith
 
-/-- **Lemma `local`, `e ∉ C`**: the five inputs agree at `e`, so `Q⁺ₑT_C = T_CQₑ` and the local
+/-- **Lemma 15(d), `e ∉ C`**: the five inputs agree at `e`, so `Q⁺ₑT_C = T_CQₑ` and the local
 query discrepancy vanishes. -/
 theorem phaseComm_fiveMap_of_not_mem (C : Rect (Fin n) (Fin n)) {e : Fin n × Fin n}
     (he : e ∉ C.edges) :
@@ -338,7 +338,7 @@ theorem phaseComm_fiveMap_of_not_mem (C : Rect (Fin n) (Fin n)) {e : Fin n × Fi
     rw [h0]
     ring
 
-/-- **Lemma `local`, the phase difference**: for an edge `e` of `C`,
+/-- **Lemma 15(d), the phase difference**: for an edge `e` of `C`,
 `(Q⁺ₑT_C − T_CQₑ) f = −2 ∑_{i∈C∖e} (fᵢ − f₀)`. -/
 theorem phaseComm_fiveMap_mul_of_mem (C : Rect (Fin n) (Fin n)) {e : Fin n × Fin n}
     (he : e ∈ C.edges) (f : JVec (negDist n q).Supp A) :
@@ -368,7 +368,7 @@ theorem phaseComm_fiveMap_mul_of_mem (C : Rect (Fin n) (Fin n)) {e : Fin n × Fi
     Bool.false_eq_true, ↓reduceIte, one_smul]
   module
 
-/-- **(localphase)**: for an edge `e` of `C`,
+/-- **Lemma 15(d)**: for an edge `e` of `C`,
 `‖(Q⁺ₑT_C − T_CQₑ) f‖² ≤ (12 r_C / p) ∑_{i∈C∖e} ‖Dᵢ f‖²`. -/
 theorem jNormSq_phaseComm_fiveMap_mul_le (C : Rect (Fin n) (Fin n)) {e : Fin n × Fin n}
     (he : e ∈ C.edges) (f : JVec (negDist n q).Supp A) :

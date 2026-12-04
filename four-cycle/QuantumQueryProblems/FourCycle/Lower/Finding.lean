@@ -10,14 +10,14 @@ set_option linter.unusedFintypeInType false
 /-!
 # The planted finding lower bound
 
-Milestone 5 of the plan (second half). The paper's comparison theorem (paragraph "The comparison
-criterion" of Section 2, tex lines ~106–140; Cornelissen–Gilani–Zhou [CGZ, Theorem 4.1]): if the
-comparison map `Υ` preserves constants and satisfies the criterion (label `eq:criterion`)
+Milestone 5 of the plan (second half). The paper's comparison theorem (Theorem 5, from
+Cornelissen–Gilani–Zhou [CGZ, Theorem 4.1]): if the comparison map `Υ` preserves constants and
+satisfies the criterion
 
   `‖(Q⁺ₑΥ − ΥQₑ) f‖² ≤ α‖f‖² + β‖f‖∞²`
 
 for every coordinate `e`, then a `t`-query algorithm finding the planted rectangle with
-probability `σ` under the positive law `μ⁺` satisfies (label `eq:hybrid`)
+probability `σ` under the positive law `μ⁺` satisfies
 
   `√σ ≤ (t + 4) √(α + mβ)`,
 
@@ -38,10 +38,10 @@ are simulated by `2t` XOR queries, giving the factor `2t + 4`).
 
 With the parameters of the end of Section "The lower bound" (`p = n^{-2/3}/100`,
 `R = (np)^{2/3}`, the degree tail `b = K₃ n^{-7}`), `√(α + n²β) ≤ √K · n^{-19/18}`
-(`sqrt_alpha_add_beta_le`), which gives the paper's `√σ ≲ (t + 4) n^{-19/18}` for `n ≥ 10⁶`
-(`finding_bound_params`, `finding_bound_params_std`). This is the distributional finding bound
-used in the proof of Theorem 1 (tex lines ~358–395), where the masked finder converts a promised
-decider into a finder.
+(`sqrt_alpha_add_beta_le`), which gives the paper's Theorem 26, `√σ ≤ (t + 4)√K n^{-19/18}`
+for `n ≥ 10⁶` (`finding_bound_params`, `finding_bound_params_std`). This is the distributional
+finding bound used in the proof of Theorem 1, where the masked finder of Lemma 27 converts a
+promised decider into a finder.
 -/
 
 namespace QuantumQueryProblems.FourCycle
@@ -68,7 +68,7 @@ private lemma iSup_add_sum_const [Nonempty (Rect (Fin n) (Fin n))] (a c : ℝ) :
 /-- **The planted finding lower bound**, XOR model. Assume `np ≥ 1`, `1000n²p³ ≤ 1`,
 `μ(max degree > D) ≤ b` and `R ≥ 1`. Every `t`-query algorithm outputting a rectangle succeeds
 under `μ⁺` with average probability `σ` satisfying `√σ ≤ (t + 4) √(α + n²β)`, where
-`α = alphaShape qbK₁ n q R` and `β = betaShape qbK₂ n b` (paper, label `eq:hybrid`). -/
+`α = alphaShape qbK₁ n q R` and `β = betaShape qbK₂ n b` (the paper's Theorem 5). -/
 theorem finding_bound [Nonempty (Rect (Fin n) (Fin n))] (h1 : 1 ≤ (n : ℝ) * q.p)
     (h2 : 1000 * (n : ℝ) ^ 2 * q.p ^ 3 ≤ 1) {b : ℝ}
     (hb : (negDist n q).probOf (fun x => dThr n q < maxDegIn x) ≤ b) {R : ℝ} (hR : 1 ≤ R)
