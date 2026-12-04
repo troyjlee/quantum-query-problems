@@ -9,7 +9,7 @@ set_option linter.unusedFintypeInType false
 /-!
 # The degree moment of a four-cycle-free graph
 
-*A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for Four-Cycle Detection*,
+*A superlinear quantum query lower bound for four-cycle detection*,
 Lemma 31 (Degree moment). Ordered walks `a, v, b` of length two (with
 `a = b` allowed) are counted once by their center, giving `∑_v d_v²`, and once by their endpoint
 pair, giving `∑_{a,b} |N(a) ∩ N(b)|` (`sum_degree_sq_eq`). In a graph without four-cycles the

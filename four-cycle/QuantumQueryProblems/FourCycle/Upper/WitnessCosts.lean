@@ -9,7 +9,7 @@ set_option linter.unusedFintypeInType false
 /-!
 # The witness sizes
 
-*A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for Four-Cycle Detection*,
+*A superlinear quantum query lower bound for four-cycle detection*,
 Lemma 30 (Witness sizes). Write `d = |S|` for the degree of the scanned vertex `v` and `t ≥ 1`
 for the weight parameter (the paper's `λ`).
 

@@ -4,7 +4,7 @@
 > record; it is not maintained, so statuses, dates and file names in it may be out of date. For
 > what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
 > `four-cycle-upper-bound.tex` was later merged into
-> *A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for Four-Cycle Detection*
+> *A superlinear quantum query lower bound for four-cycle detection*
 > (draft, December 2026), where its Theorem 1 is Theorem 2; the correspondence uses the merged
 > paper's numbering.
 

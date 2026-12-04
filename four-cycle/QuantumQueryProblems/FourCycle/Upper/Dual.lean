@@ -9,7 +9,7 @@ set_option linter.unusedFintypeInType false
 /-!
 # The dual adversary solution for four-cycle detection
 
-*A Superlinear Quantum Query Lower Bound and a Log-Free Upper Bound for Four-Cycle Detection*,
+*A superlinear quantum query lower bound for four-cycle detection*,
 Section 8 ("Weights and vectors", Lemma 29), and the vector form of the dual adversary bound
 (the paper's Theorem 10, from Carette–Laurière–Magniez, Definition 2.1).
 
