@@ -11,12 +11,13 @@ set_option linter.unusedFintypeInType false
 
 Learning the canonical packing of `k` forests of a table of `N` slots on `n` vertices
 (`learnPacking`) costs `Õ(√(N k n))` queries. This file proves that this is optimal up to the
-logarithmic factors on tables, which may hold parallel edges, when `2 k (n − 1) ≤ N`: every
-algorithm that outputs the canonical packing of every table, with its records
-(`learnPacking_lower`) or only its slots (`learnPacking_lower_slots`), with error at most `1/3`,
-makes at least `√(N k (n − 1))/341` queries. The alphabet need only have a blank (a letter of
-nonpositive weight) and, for any two distinct vertices, a letter of positive weight with those
-endpoints.
+logarithmic factors on tables, which may hold parallel edges, when `k (n − 1) > 0` and
+`2 k (n − 1) ≤ N`: every algorithm that outputs the canonical packing of every table, with its
+records (`learnPacking_lower`) or only its slots (`learnPacking_lower_slots`), with error at most
+`1/3`, makes at least `√(N k (n − 1))/341` queries. The alphabet need only have a blank (a letter
+of nonpositive weight) and, for any two distinct vertices, a letter of positive weight with those
+endpoints. When `k (n − 1) = 0` (for instance `n = 1`) the packing is empty and is output without
+queries; the bound is then `0`, and there is nothing to match.
 
 ## The hard tables
 
@@ -635,13 +636,14 @@ private theorem lower_of_determines (en : σ → Sym2 V) (wt : σ → ℝ) (k : 
     _ = 7 / 1376 * (R * s) := by ring
     _ ≤ q := hcore
 
-/-- **Learning the canonical packing is optimal on tables** (up to its logarithmic factors): for
-`2 k (n − 1) ≤ N`, every algorithm, on every finite workspace, that outputs the records of the
-canonical packing of `k` forests of every table of `N` slots on `n` vertices with error at most
-`1/3` in `q` queries has `√(N k (n − 1))/341 ≤ q`. The alphabet need only have a letter of
-nonpositive weight (a blank) and, for any two distinct vertices, a letter of positive weight with
-those endpoints; the hard tables are stars with `k` parallel copies of each edge, all of weight
-`> 0`. -/
+/-- **A lower bound for learning the canonical packing on tables**: for `2 k (n − 1) ≤ N`, every
+algorithm, on every finite workspace, that outputs the records of the canonical packing of `k`
+forests of every table of `N` slots on `n` vertices with error at most `1/3` in `q` queries has
+`√(N k (n − 1))/341 ≤ q`. For `k (n − 1) > 0` this matches `learnPacking` up to its logarithmic
+factors; for `k (n − 1) = 0` the packing is empty and the bound is `0`. The alphabet need only
+have a letter of nonpositive weight (a blank) and, for any two distinct vertices, a letter of
+positive weight with those endpoints; the hard tables are stars with `k` parallel copies of each
+edge, all of weight `> 0`. -/
 theorem learnPacking_lower (en : σ → Sym2 V) (wt : σ → ℝ) (k : ℕ)
     (hN : 2 * (k * (Fintype.card V - 1)) ≤ Fintype.card ι)
     (hblank : ∃ s, wt s ≤ 0) (hedge : ∀ u v : V, u ≠ v → ∃ s, en s = s(u, v) ∧ 0 < wt s)

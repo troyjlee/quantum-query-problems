@@ -1094,12 +1094,12 @@ example {τ : Type} [Fintype τ] [DecidableEq τ] (en : τ → Sym2 V) (wt : τ 
         ((1 / 2) ^ t) :=
   learnPacking_lift en wt k lift read ht
 
-/-- **Learning the canonical packing is optimal on tables**, up to its logarithmic factors: for
-`2 k (n − 1) ≤ N`, every algorithm, on every finite workspace, that outputs the records of the
-canonical packing of `k` forests of every table of `N` slots on `n` vertices with probability at
-least `2/3` after `q` queries has `√(N k (n − 1))/341 ≤ q`, when the alphabet has a letter of
-nonpositive weight and, for any two distinct vertices, a letter of positive weight with those
-endpoints. -/
+/-- **A lower bound for learning the canonical packing on tables**: for `2 k (n − 1) ≤ N`, every
+algorithm, on every finite workspace, that outputs the records of the canonical packing of `k`
+forests of every table of `N` slots on `n` vertices with probability at least `2/3` after `q`
+queries has `√(N k (n − 1))/341 ≤ q`, when the alphabet has a letter of nonpositive weight and,
+for any two distinct vertices, a letter of positive weight with those endpoints. For
+`k (n − 1) > 0` this matches the budget of learning the packing up to its logarithmic factors. -/
 example (en : σ → Sym2 V) (wt : σ → ℝ) (k : ℕ)
     (hN : 2 * (k * (Fintype.card V - 1)) ≤ Fintype.card ι)
     (hblank : ∃ s, wt s ≤ 0) (hedge : ∀ u v : V, u ≠ v → ∃ s, en s = s(u, v) ∧ 0 < wt s)

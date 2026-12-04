@@ -46,20 +46,20 @@ Quantum query bounds for the minimum cut of a weighted graph, after Simon Apers 
   (`HardGraph`), their cuts and Lemma 30 (`CutClassification`); one query to `M` per query to
   `G_M` (`OrderedArray`); Theorem 29 and Corollary 31 (`Main`); and the same bounds for the
   paper's oracles, which add the answer into the answer register (`PaperOracles`).
-* The upper bound (`QuantumQueryProblems.MinimumCut.Upper`): Lemma 2, the weight of the
-  contraction of the near-minimum non-star cuts, with Claims 15 and 16 (`NearCuts`); bounded
-  enumeration (Theorem 11) from the library's prediction-tree dual (`Enumeration`); Proposition 14
-  and the subroutines of Lemma 18 other than the sparsifier, in the adjacency matrix (`LearnMatrix`)
-  and the adjacency array (`LearnArray`); and the cut sparsifier of the plan's milestone U3: cut
+* The upper bound (`QuantumQueryProblems.MinimumCut.Upper`): Lemma 2, the weight of the contraction
+  of the near-minimum non-star cuts, with Claims 15 and 16 (`NearCuts`); bounded enumeration
+  (Theorem 11) from the library's prediction-tree dual (`Enumeration`); Proposition 14 and the
+  subroutines of Lemma 18 other than the sparsifier, in the adjacency matrix (`LearnMatrix`) and the
+  adjacency array (`LearnArray`); and the cut sparsifier of the plan's milestone U3: cut
   projections, the canonical forest packing, one sampling round, insertion and filtering, learning
   the packing (`Sparsifier.Projection`, `Sparsifier.Packing`, `Sparsifier.Sampling`,
-  `Sparsifier.Filter`, `Sparsifier.LearnPacking`), and its optimality on tables, the lower bound
-  `√(N k (n − 1))/341` for `2 k (n − 1) ≤ N` (`Sparsifier.LowerBound`); the rounds composed on a
-  table of slots (`Sparsifier.Main`), and the adjacency matrix and adjacency array forms with the
-  constant-accuracy instances (`Sparsifier.Matrix`, `Sparsifier.Array`); the composition of relation
-  solvers (`Compose`); the exact part of Theorem 17 with the corrected threshold of Algorithm 6,
-  line 5 (`Template`); the read-all caps (`ReadAll`); Theorem 17 for any oracle and Theorem 19 in
-  both models, with the cut edges (`Main`); Theorem 19 for the paper's oracles, which add the
-  answer into the answer register (`PaperOracles`); and the budgets of Theorem 19 in closed
-  polylogarithmic form, with Theorem 19 restated through them (`Closed`).
+  `Sparsifier.Filter`, `Sparsifier.LearnPacking`), and a lower bound on tables that matches it for
+  `k (n − 1) > 0`, `√(N k (n − 1))/341` queries for `2 k (n − 1) ≤ N` (`Sparsifier.LowerBound`); the
+  rounds composed on a table of slots (`Sparsifier.Main`), and the adjacency matrix and adjacency
+  array forms with the constant-accuracy instances (`Sparsifier.Matrix`, `Sparsifier.Array`); the
+  composition of relation solvers (`Compose`); the exact part of Theorem 17 with the corrected
+  threshold of Algorithm 6, line 5 (`Template`); the read-all caps (`ReadAll`); Theorem 17 for any
+  oracle and Theorem 19 in both models, with the cut edges (`Main`); Theorem 19 for the paper's
+  oracles, which add the answer into the answer register (`PaperOracles`); and the budgets of
+  Theorem 19 in closed polylogarithmic form, with Theorem 19 restated through them (`Closed`).
 -/
