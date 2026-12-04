@@ -54,6 +54,7 @@ open QuantumQueryComplexity.AxiomAudit
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain_offDiag,
     QuantumQueryProblems.FourCycle.Plain.exists_plain_upper,
     QuantumQueryProblems.FourCycle.Plain.detection_upper_plain,
     QuantumQueryProblems.FourCycle.Plain.detection_upper_rms_plain,

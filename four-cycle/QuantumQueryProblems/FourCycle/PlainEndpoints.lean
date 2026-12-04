@@ -24,6 +24,8 @@ The constants are those of the XOR-model endpoints.
   standard-model decider is a library decider with the same query count (`xorComputes_toXor`).
   For general graphs, the library's index restriction then extends it from the distinct pairs to
   all of `Sym2 (Fin N)` (a diagonal pair is never queried), and `Lower.detection_lower` applies.
+  On the promised bipartite graphs it restricts instead to the cross pairs, the other pairs
+  being known zeros (`unique_bipartite_detection_lower_plain_offDiag`).
 * **Upper bounds** (`exists_plain_upper`, `detection_upper_plain`,
   `detection_upper_rms_plain`). The XOR-model algorithm of `Upper.Main` is restricted from
   `Sym2 (Fin N)` to the distinct pairs (diagonal pairs are known zeros) and simulated in the
@@ -93,6 +95,34 @@ theorem unique_bipartite_detection_lower_plain {N : ℕ} (hN : 10 ^ 45 ≤ N) {W
       (fun x => fourCycleAnswer (bipGraph x.1)) (1 / 3)) :
     (N : ℝ) ^ ((19 : ℝ) / 18) / 10 ^ 48 ≤ t :=
   unique_bipartite_detection_lower hN A.toXor t (xorComputes_toXor hA)
+
+/-- **[4C] Theorem 1 in the standard model, public bipartition and at most one four-cycle, with
+the full adjacency oracle.** For `N ≥ 10⁴⁵`, an algorithm making `t` standard XOR queries to the
+pairs of distinct vertices of `Fin N`, on any finite workspace, that decides whether the graph
+contains a four-cycle with error at most `1/3` on every graph with at most one four-cycle whose
+edges all join the public parts `{0, …, N/2 − 1}` and `{N/2, …, N − 1}`, has
+`N^{19/18}/10⁴⁸ ≤ t`. The promised graphs are those of `unique_bipartite_detection_lower_plain`,
+placed on `Fin N` by `liftBip`. Every pair inside a part is a known zero, so restricting the
+algorithm to the cross pairs (`crossIdx`) gives a decider for `unique_bipartite_detection_lower`
+with the same query count. -/
+theorem unique_bipartite_detection_lower_plain_offDiag {N : ℕ} (hN : 10 ^ 45 ≤ N) {W : Type}
+    [Fintype W] [DecidableEq W] (A : PAlg (OffDiag N) Bool W) (t : ℕ)
+    (hA : PlainComputesWithErrorOn A t
+      (fun x : PromisedBip (N / 2) (N - N / 2) =>
+        offRead (liftBip (Nat.add_sub_of_le (Nat.div_le_self N 2)) x.1))
+      (fun x => fourCycleAnswer (liftBip (Nat.add_sub_of_le (Nat.div_le_self N 2)) x.1)) (1 / 3)) :
+    (N : ℝ) ^ ((19 : ℝ) / 18) / 10 ^ 48 ≤ t := by
+  have h : N / 2 + (N - N / 2) = N := Nat.add_sub_of_le (Nat.div_le_self N 2)
+  refine unique_bipartite_detection_lower hN _ t
+    (xorComputes_restrictIdx A.toXor (fun e : OffDiag N => crossIdx h e.1) t
+      (xorComputes_toXor hA) fun y => ⟨y, ?_, ?_⟩)
+  · funext e
+    change adjRead (liftBip h y.1) e.1 = _
+    rw [adjRead_liftBip]
+    rfl
+  · change fourCycleAnswer (liftBip h y.1) = fourCycleAnswer (bipGraph y.1)
+    rw [Bool.eq_iff_iff, fourCycleAnswer_eq_true_iff, fourCycleAnswer_eq_true_iff, liftBip,
+      hasFourCycle_map_iff]
 
 /-! ## Upper bounds -/
 

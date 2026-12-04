@@ -371,6 +371,17 @@ example {N : ℕ} (hN : 10 ^ 45 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
     (N : ℝ) ^ ((19 : ℝ) / 18) / 10 ^ 48 ≤ t :=
   unique_bipartite_detection_lower_plain hN A t hA
 
+/-- **[4C] Theorem 1 in the standard model**, public bipartition and at most one four-cycle, with
+the full adjacency oracle on the pairs of distinct vertices of `Fin N`. -/
+example {N : ℕ} (hN : 10 ^ 45 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : PAlg (OffDiag N) Bool W) (t : ℕ)
+    (hA : PlainComputesWithErrorOn A t
+      (fun x : PromisedBip (N / 2) (N - N / 2) =>
+        offRead (liftBip (Nat.add_sub_of_le (Nat.div_le_self N 2)) x.1))
+      (fun x => fourCycleAnswer (liftBip (Nat.add_sub_of_le (Nat.div_le_self N 2)) x.1)) (1 / 3)) :
+    (N : ℝ) ^ ((19 : ℝ) / 18) / 10 ^ 48 ≤ t :=
+  unique_bipartite_detection_lower_plain_offDiag hN A t hA
+
 /-- **[4C] Theorem 1 in the standard model**, as a nonexistence statement. -/
 example {N : ℕ} (hN : 10 ^ 45 ≤ N) :
     ¬ ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : PAlg (OffDiag N) Bool W) (t : ℕ),
