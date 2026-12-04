@@ -57,7 +57,10 @@ computed by exhaustive finite search without further input queries.
 All paper numbers and pages refer to a 33-page PDF of the paper, whose SHA-256 is
 `eea54fe61f29ddc70344dc2b1a75e74ba2d0cae18fa601dc440c6e04bda7169a`.
 The [arXiv entry](https://arxiv.org/abs/2011.09823) identifies the paper; that
-PDF is the authority for the numbering and statement discrepancies below.
+PDF is the authority for the numbering and statement discrepancies below. Its
+result numbers are those of
+[arXiv:2011.09823v4](https://arxiv.org/abs/2011.09823v4); v2 and v3 number some
+results differently.
 
 The inspected repository is `quantum-query-problems` at
 `982eae0b3e5bd8e3c2d7e19b9beac8a6bb97f943`. Its dependency is

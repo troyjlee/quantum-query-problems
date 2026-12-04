@@ -1,7 +1,9 @@
 # Minimum cut: correspondence with the paper
 
 This document maps the `MinimumCut` library target to Simon Apers and Troy Lee, *Quantum complexity
-of minimum cut* [AL]. The lower bounds of Section 6 are complete: Theorem 27 (exact counting), Lemma
+of minimum cut* [AL], numbered as in [arXiv:2011.09823v4](https://arxiv.org/abs/2011.09823v4)
+(v2 and v3 number some results differently). The lower bounds of Section 6 are complete: Theorem
+27 (exact counting), Lemma
 28 (support recovery), Lemma 30 (the cuts of the hard graphs), Theorem 29 (value, shore and
 approximate cut edges in the ordered adjacency array model) and Corollary 31 (adjacency arrays and
 the adjacency matrix), for the library's native value oracle and for the paper's additive oracles
