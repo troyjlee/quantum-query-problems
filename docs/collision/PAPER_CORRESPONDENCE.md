@@ -26,9 +26,9 @@ Unqualified Lean names are in `QuantumQueryProblems.Collision`, in the modules u
 [`QuantumQueryProblems/Collision/`](../../QuantumQueryProblems/Collision/). Names from the
 `QuantumQueryComplexity` library are written without the `QuantumQueryComplexity.` prefix. The
 library ([github.com/troyjlee/quantum-query-complexity](https://github.com/troyjlee/quantum-query-complexity))
-is pinned at `a43a2fb` (pull request #15, which added the one-hot polynomial method, Markov's and
-Bernstein's inequalities, the integer-grid lemmas and block arc systems for promise problems for
-this formalization). The plan is [`PLAN.md`](PLAN.md).
+is pinned at `194b3f5`, which includes pull request #15 (it added the one-hot polynomial method,
+Markov's and Bernstein's inequalities, the integer-grid lemmas and block arc systems for promise
+problems for this formalization). The plan is [`PLAN.md`](PLAN.md).
 
 ## The problem
 

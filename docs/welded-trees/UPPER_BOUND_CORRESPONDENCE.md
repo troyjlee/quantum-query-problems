@@ -53,7 +53,7 @@ lower-bound development, which are in `QuantumQueryProblems.WeldedTrees`: `Label
 `wordSuccessProb`, `nbrSet`, `adjOf`, `adjPort`, `adjPort_oracleOf`, `adjacency_simulation`,
 `value_simulation`, `query_lower_bound_worstCase_explicit`, `query_lower_bound_worstCase_value` and
 `query_lower_bound_worstCase_adjacency`. Declarations of the pinned library
-`quantum-query-complexity` (revision `a43a2fb`) are in the namespace `QuantumQueryComplexity`. The
+`quantum-query-complexity` (revision `194b3f5`) are in the namespace `QuantumQueryComplexity`. The
 tables write them in full; the prose writes "the library's `X`" for `QuantumQueryComplexity.X`.
 Private declarations are described, not named. Throughout, `σ = (−1)^{n+1}`, `K = clockSize n`,
 `a = leftBits n` and `b = searchBits n`.
@@ -132,7 +132,7 @@ This repository, under `QuantumQueryProblems/WeldedTrees/Upper/`, by milestone o
 - [`Main`](../../QuantumQueryProblems/WeldedTrees/Upper/Main.lean) (statements of UB0; proofs from
   UB5–UB7; UB7 adds `valuePort`, `valuePort_uncurry` and `adjacency_value_simulation`).
 
-The library `quantum-query-complexity`, pinned at `a43a2fb`; milestones UB1 and UB2 were merged
+The library `quantum-query-complexity`, pinned at `194b3f5`; milestones UB1 and UB2 were merged
 there as pull request #14:
 
 - `QuantumQueryComplexity/Quantum/Transducer.lean` (UB1): T, [BJY23, Theorem 5.5].
