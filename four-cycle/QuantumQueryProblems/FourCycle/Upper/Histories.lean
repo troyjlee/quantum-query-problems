@@ -11,9 +11,8 @@ set_option linter.unusedFintypeInType false
 # Query histories of the four-cycle witnesses
 
 *A superlinear quantum query lower bound for four-cycle detection*,
-Section 8 ("Query nodes") and Lemma 28 (First disagreement). The witnesses of the dual adversary
-bound follow two scans of the adjacency
-matrix of a graph `G` on `Fin N`, read through `Lower.adjRead`:
+Section 8.2 ("The learning graph"). The extended learning graph of `Upper.LearningGraph` follows
+two scans of the adjacency matrix of a graph `G` on `Fin N`, read through `Lower.adjRead`:
 
 * **the row of `v`**: query `{v, w}` for every `w`, in the library's fixed order `idxRank` on
   `Fin N`, obtaining the neighborhood `S = nbrs G v`;
@@ -36,8 +35,8 @@ one (`PosVisits`).
 * `hasFourCycle_iff_exists_posPair`: four-cycles are exactly pairs `u ≠ v` whose neighborhoods
   meet in at least two vertices; `card_inter_nbrs_le_one`: without a four-cycle they meet in at
   most one.
-* `existsUnique_firstDisagreement`: for a negative `G` and a positive `H` with pair `(v, u)`,
-  **exactly one** node is visited by both and reads different bits in `G` and `H`.
+* `filter_maskRow`, `onesBefore_eq_of_prefixOf_eq`: the edges of a continuation row are the common
+  neighbors in `S`, and equal prefixes have equal numbers of edges.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Upper
@@ -146,30 +145,25 @@ theorem isPosPair_posPair {H : SimpleGraph (Fin N)} (h : HasFourCycle H) :
     IsPosPair H (posPair h).1 (posPair h).2 :=
   ((hasFourCycle_iff_exists_posPair H).mp h).choose_spec
 
-/-! ## The first disagreement -/
+/-! ## Rows and continuation rows -/
 
-private theorem rowOf_eq_true_iff_mem {G : SimpleGraph (Fin N)} {v w : Fin N} :
+theorem rowOf_eq_true_iff_mem {G : SimpleGraph (Fin N)} {v w : Fin N} :
     rowOf G v w = true ↔ w ∈ nbrs G v := by
   simp [nbrs]
 
-private theorem nbrs_eq_of_rowOf_eq {G H : SimpleGraph (Fin N)} {v : Fin N}
+theorem nbrs_eq_of_rowOf_eq {G H : SimpleGraph (Fin N)} {v : Fin N}
     (h : rowOf G v = rowOf H v) : nbrs G v = nbrs H v := by
   simp only [nbrs, h]
 
-private theorem rowOf_eq_of_nbrs_eq {G H : SimpleGraph (Fin N)} {v : Fin N}
-    (h : nbrs G v = nbrs H v) : rowOf G v = rowOf H v := by
-  funext w
-  rw [Bool.eq_iff_iff, rowOf_eq_true_iff_mem, rowOf_eq_true_iff_mem, h]
-
-private theorem maskRow_of_mem {G : SimpleGraph (Fin N)} {S : Finset (Fin N)} {u w : Fin N}
+theorem maskRow_of_mem {G : SimpleGraph (Fin N)} {S : Finset (Fin N)} {u w : Fin N}
     (h : w ∈ S.erase u) : maskRow G S u w = rowOf G u w := by
   simp [maskRow, h]
 
-private theorem maskRow_of_not_mem {G : SimpleGraph (Fin N)} {S : Finset (Fin N)} {u w : Fin N}
+theorem maskRow_of_not_mem {G : SimpleGraph (Fin N)} {S : Finset (Fin N)} {u w : Fin N}
     (h : w ∉ S.erase u) : maskRow G S u w = false := by
   simp [maskRow, h]
 
-private theorem filter_maskRow (G : SimpleGraph (Fin N)) (S : Finset (Fin N)) (u : Fin N) :
+theorem filter_maskRow (G : SimpleGraph (Fin N)) (S : Finset (Fin N)) (u : Fin N) :
     univ.filter (fun w => maskRow G S u w = true) = S ∩ nbrs G u := by
   ext w
   simp only [mem_filter, mem_univ, true_and, mem_inter, mem_nbrs]
@@ -181,14 +175,7 @@ private theorem filter_maskRow (G : SimpleGraph (Fin N)) (S : Finset (Fin N)) (u
     intro hS hadj
     exact hw (Finset.mem_erase.mpr ⟨(G.ne_of_adj hadj).symm, hS⟩)
 
-private theorem onesBefore_le (r : Fin N → Bool) (w : Fin N) :
-    onesBefore r w ≤ #(univ.filter fun w' => r w' = true) := by
-  apply card_le_card
-  intro x hx
-  simp only [mem_filter, mem_univ, true_and] at hx ⊢
-  exact hx.2
-
-private theorem onesBefore_eq_of_prefixOf_eq {r r' : Fin N → Bool} {w : Fin N}
+theorem onesBefore_eq_of_prefixOf_eq {r r' : Fin N → Bool} {w : Fin N}
     (h : prefixOf r w = prefixOf r' w) : onesBefore r w = onesBefore r' w := by
   unfold onesBefore
   congr 1
@@ -196,78 +183,5 @@ private theorem onesBefore_eq_of_prefixOf_eq {r r' : Fin N → Bool} {w : Fin N}
   intro x _
   refine and_congr_right fun hx => ?_
   rw [prefixOf_eq_iff.mp h x hx]
-
-/-- **The first disagreement lemma.** For a graph `G` without a four-cycle and a pair `(v, u)` of
-opposite vertices of a four-cycle of `H`, exactly one query node is visited by both witnesses and
-reads different bits in `G` and `H`. -/
-theorem existsUnique_firstDisagreement {G H : SimpleGraph (Fin N)} (hG : ¬ HasFourCycle G)
-    {v u : Fin N} (hp : IsPosPair H v u) :
-    ∃! q : Node N, NegVisits G q ∧ PosVisits H v u q ∧ adjRead G q.edge ≠ adjRead H q.edge := by
-  by_cases hrow : rowOf G v = rowOf H v
-  · -- The rows of `v` agree: the first disagreement is in the continuation for `u`.
-    have hS : nbrs G v = nbrs H v := nbrs_eq_of_rowOf_eq hrow
-    have hne : maskRow G (nbrs G v) u ≠ maskRow H (nbrs G v) u := by
-      intro heq
-      have h1 := card_inter_nbrs_le_one hG hp.1
-      have h2 := hp.2
-      have h3 := congrArg (fun r => #(univ.filter fun w => r w = true)) heq
-      simp only [filter_maskRow] at h3
-      rw [← hS] at h2
-      omega
-    obtain ⟨w0, hw0⟩ := Finset.card_eq_one.mp (card_firstDiffSet hne)
-    have hmem : w0 ∈ firstDiffSet (maskRow G (nbrs G v) u) (maskRow H (nbrs G v) u) := by
-      rw [hw0]
-      exact mem_singleton_self w0
-    simp only [firstDiffSet, mem_filter, mem_univ, true_and] at hmem
-    obtain ⟨hdiff, hpre⟩ := hmem
-    have hw0S : w0 ∈ (nbrs G v).erase u := by
-      by_contra h
-      exact hdiff (by rw [maskRow_of_not_mem h, maskRow_of_not_mem h])
-    have hlt : onesBefore (maskRow G (nbrs G v) u) w0 < 2 := by
-      have h1 := onesBefore_le (maskRow G (nbrs G v) u) w0
-      rw [filter_maskRow] at h1
-      have h2 := card_inter_nbrs_le_one hG hp.1
-      omega
-    refine ⟨.inr (v, nbrs G v, u, w0, prefixOf (maskRow G (nbrs G v) u) w0),
-      ⟨⟨rfl, hp.1, hw0S, rfl, hlt⟩, ⟨rfl, rfl, hS, hw0S, hpre, ?_⟩, ?_⟩, ?_⟩
-    · rw [← onesBefore_eq_of_prefixOf_eq hpre]
-      exact hlt
-    · change rowOf G u w0 ≠ rowOf H u w0
-      rwa [maskRow_of_mem hw0S, maskRow_of_mem hw0S] at hdiff
-    rintro (⟨v', w, p⟩ | ⟨v', S', u', w, p⟩) ⟨hN, hP, hE⟩
-    · obtain ⟨hv, -⟩ := hP
-      subst v'
-      exact (hE (congrFun hrow w)).elim
-    · obtain ⟨hS', -, -, hpG, -⟩ := hN
-      obtain ⟨hv, hu, -, hwS, hpH, -⟩ := hP
-      subst v' u' S'
-      change rowOf G u w ≠ rowOf H u w at hE
-      have hw : w ∈ firstDiffSet (maskRow G (nbrs G v) u) (maskRow H (nbrs G v) u) := by
-        simp only [firstDiffSet, mem_filter, mem_univ, true_and]
-        refine ⟨?_, hpG.symm.trans hpH⟩
-        rwa [maskRow_of_mem hwS, maskRow_of_mem hwS]
-      rw [hw0, mem_singleton] at hw
-      subst hw hpG
-      rfl
-  · -- The rows of `v` differ: the first disagreement is in the row of `v`.
-    obtain ⟨w0, hw0⟩ := Finset.card_eq_one.mp (card_firstDiffSet hrow)
-    have hmem : w0 ∈ firstDiffSet (rowOf G v) (rowOf H v) := by
-      rw [hw0]
-      exact mem_singleton_self w0
-    simp only [firstDiffSet, mem_filter, mem_univ, true_and] at hmem
-    obtain ⟨hdiff, hpre⟩ := hmem
-    refine ⟨.inl (v, w0, prefixOf (rowOf G v) w0), ⟨rfl, ⟨rfl, hpre⟩, hdiff⟩, ?_⟩
-    rintro (⟨v', w, p⟩ | ⟨v', S', u', w, p⟩) ⟨hN, hP, hE⟩
-    · obtain ⟨hv, hpH⟩ := hP
-      subst v'
-      have hw : w ∈ firstDiffSet (rowOf G v) (rowOf H v) := by
-        simp only [firstDiffSet, mem_filter, mem_univ, true_and]
-        exact ⟨hE, hN.symm.trans hpH⟩
-      rw [hw0, mem_singleton] at hw
-      subst hw hN
-      rfl
-    · obtain ⟨hv, -, hSH, -⟩ := hP
-      subst v'
-      exact (hrow (rowOf_eq_of_nbrs_eq (hN.1.symm.trans hSH))).elim
 
 end QuantumQueryProblems.FourCycle.Upper

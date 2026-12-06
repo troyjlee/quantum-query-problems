@@ -1,5 +1,5 @@
-import QuantumQueryProblems.FourCycle.Upper.Histories
-import QuantumQueryComplexity.Promise.HasDual
+import QuantumQueryProblems.FourCycle.Upper.LearningGraph
+import QuantumQueryComplexity.LearningGraph.Extended
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -7,11 +7,11 @@ set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
 
 /-!
-# The dual adversary solution for four-cycle detection
+# The extended learning graph and the dual adversary solution for four-cycle detection
 
-*A superlinear quantum query lower bound for four-cycle detection*,
-Section 8 ("Weights and vectors", Lemma 29), and the vector form of the dual adversary bound
-(the paper's Theorem 10, from Carette–Laurière–Magniez, Definition 2.1).
+*A superlinear quantum query lower bound for four-cycle detection*, Section 8.2 ("Weights and
+flows"), Lemma 29 (The learning graph), and Theorem 28, the library's extended learning graph
+theorem (`ExtLearningGraph.hasDualOn`; Carette–Laurière–Magniez, Theorem 3.3).
 
 Each query node `q` gets two positive weights `w₀(q), w₁(q)` (`weight t`), with a parameter
 `t > 0` (the paper's `λ`):
@@ -20,20 +20,19 @@ Each query node `q` gets two positive weights `w₀(q), w₁(q)` (`weight t`), w
   `w₁ = N`;
 * a continuation node with completed neighborhood `S`: `w₀ = 1`, `w₁ = max(1, |S|)`.
 
-A negative graph `G` puts `√(w_{G_e}(q))` in coordinate `q` of its vector at the queried edge `e`
-of each visited node; a positive graph `H` along the path of its pair `(v, u)` puts
-`1/√(w_{1−H_e}(q))`. All other coordinates are zero. For **any** positive node weights `w` these
-are `negCoefW w` and `posCoefW w`, and by the first disagreement lemma their filtered inner
-product is exactly `1` (`filtered_negCoefW_posCoefW`); the construction uses the weights above
-(`negCoef t`, `posCoef t`, `filtered_negCoef_posCoef`).
-
-The library's promise dual (`DualPairOn`) needs vectors in both orders. As in the library's
-`hasDual_of_oriented`, every input carries one vector (`ownVec`: the negative coefficients divided
-by `s`, or the positive ones of the chosen pair multiplied by `s`), placed in the copy tagged by its
-own answer for the first family and by the opposite answer for the second (`upperDual`). Equal
-answers then give `0` and opposite answers give `1` in either order. With witness sizes at most
-`A` on negative and `B` on positive inputs and `s = √(√A/√B)`, both costs are at most `√A·√B`
-(`hasDualOn_upper`).
+The extended learning graph (`upperGraph`) has the vertices, arcs and labels of
+`Upper.LearningGraph`. A graph crosses each arc `a` at one node `q` (`Arc.node`). A graph `G`
+without a four-cycle has the weight `w_{G_e}(q)` on `a` if it visits `q`, with queried edge `e`,
+and `0` otherwise (`negArcWeight`); a graph `H` has the weight `w_{1−H_e}(q)` if it visits `q`
+(`posArcWeight`), and if it has a four-cycle it sends a unit flow along the path of its chosen pair
+(`pathOf`). The two weights agree where `G` and `H` agree on the tail label of an arc and differ
+at its queried edge, because they then cross it at the same node and visit that node together
+(`node_eq_and_negVisits_iff_of_agree`). The negative complexity of `G` is the total weight of the
+nodes it visits, `∑_q negPay` (`sum_negArcWeight`), and the positive complexity of `H` is
+`∑_q posPay`, the sum of `1/w_{1−H_e}(q)` along its path (`sum_posComplexity`); these are the
+squared norms of the coefficients `negCoef` and `posCoef` (`sum_negCoef_sq`, `sum_posCoef_sq`),
+whose bounds `Upper.WitnessCosts` proves.
+`hasDualOn_upper`: witness sizes at most `A` and `B` give a promise dual of cost `√A·√B`.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Upper
@@ -122,155 +121,154 @@ theorem sum_posCoef_sq {t : ℝ} (ht : 0 < t) (H : SimpleGraph (Fin N)) (v u : F
     rw [one_div, ← mul_inv, Real.mul_self_sqrt hw, one_div]
   · simp [posCoef, posCoefW, posPay, hq]
 
-/-- **The filtered inner product is one, for any positive node weights** (the paper's
-Lemma 29, the constraint of its Theorem 10): for `G` without a four-cycle, a pair `(v, u)` of
-opposite vertices of a
-four-cycle of `H` and weights `w` with `w_b(q) > 0`,
-`∑_{e : G_e ≠ H_e} ⟨negCoefW w G e, posCoefW w H e⟩ = 1`. -/
-theorem filtered_negCoefW_posCoefW {w : Bool → Node N → ℝ} (hw : ∀ b q, 0 < w b q)
-    {G H : SimpleGraph (Fin N)}
-    (hG : ¬ HasFourCycle G) {v u : Fin N} (hp : IsPosPair H v u) :
-    ∑ e, (if adjRead G e = adjRead H e then 0
-      else ∑ q, negCoefW w G e q * posCoefW w H v u e q) = 1 := by
+/-! ## The extended learning graph -/
+
+/-- **The negative weight** of an arc for a graph: what the graph pays at the node where it
+crosses the arc. -/
+noncomputable def negArcWeight (t : ℝ) (G : SimpleGraph (Fin N)) (a : Arc N) : ℝ :=
+  negPay t G (a.node G)
+
+/-- **The positive weight** of an arc for a graph: the weight of the opposite answer at the node
+where it crosses the arc, if it visits that node, and `0` otherwise. -/
+noncomputable def posArcWeight (t : ℝ) (H : SimpleGraph (Fin N)) (a : Arc N) : ℝ := by
   classical
-  have hnode : ∀ q : Node N, ∑ e, (if adjRead G e = adjRead H e then 0
-      else negCoefW w G e q * posCoefW w H v u e q)
-      = if NegVisits G q ∧ PosVisits H v u q ∧ adjRead G q.edge ≠ adjRead H q.edge
-        then 1 else 0 := by
-    intro q
-    rw [Finset.sum_eq_single q.edge]
-    · by_cases hn : NegVisits G q
-      · by_cases hpv : PosVisits H v u q
-        · by_cases hd : adjRead G q.edge = adjRead H q.edge
-          · simp [hd]
-          · have hb : (!adjRead H q.edge) = adjRead G q.edge := by
-              revert hd
-              cases adjRead G q.edge <;> cases adjRead H q.edge <;> simp
-            have hw := hw (adjRead G q.edge) q
-            simp [hd, hn, hpv, negCoefW, posCoefW, hb, (Real.sqrt_pos.2 hw).ne']
-        · simp [hpv, posCoefW]
-      · simp [hn, negCoefW]
-    · intro e _ he
-      simp [negCoefW, Ne.symm he]
-    · simp
-  calc _ = ∑ e, ∑ q, (if adjRead G e = adjRead H e then 0
-        else negCoefW w G e q * posCoefW w H v u e q) := by
-        refine Finset.sum_congr rfl fun e _ => ?_
-        split_ifs <;> simp
-    _ = ∑ q, (if NegVisits G q ∧ PosVisits H v u q ∧ adjRead G q.edge ≠ adjRead H q.edge
-          then (1 : ℝ) else 0) := by
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun q _ => hnode q
-    _ = 1 := by
-        obtain ⟨q₀, hq₀, huniq⟩ := existsUnique_firstDisagreement hG hp
-        rw [Finset.sum_eq_single q₀]
-        · simp only [hq₀, ne_eq, not_false_eq_true, and_self, ite_true]
-        · intro q _ hq
-          simp only [ite_eq_right_iff]
-          exact fun h => absurd (huniq q h) hq
-        · simp
+  exact if NegVisits H (a.node H) then weight t (!adjRead H a.edge) (a.node H) else 0
 
-/-- **The filtered inner product is one** for the weights of the construction: for `G` without a
-four-cycle and a pair `(v, u)` of opposite vertices of a four-cycle of `H`,
-`∑_{e : G_e ≠ H_e} ⟨negCoef G e, posCoef H e⟩ = 1`. -/
-theorem filtered_negCoef_posCoef {t : ℝ} (ht : 0 < t) {G H : SimpleGraph (Fin N)}
-    (hG : ¬ HasFourCycle G) {v u : Fin N} (hp : IsPosPair H v u) :
-    ∑ e, (if adjRead G e = adjRead H e then 0
-      else ∑ q, negCoef t G e q * posCoef t H v u e q) = 1 :=
-  filtered_negCoefW_posCoefW (weight_pos ht) hG hp
+open Classical in
+/-- **The path of a graph**: the path of its chosen pair if it has a four-cycle. -/
+noncomputable def pathOf (H : SimpleGraph (Fin N)) : List (Arc N) :=
+  if h : HasFourCycle H then posPath H (posPair h).1 (posPair h).2 else []
 
-/-! ## The promise dual -/
+theorem pathOf_of_hasFourCycle {H : SimpleGraph (Fin N)} (h : HasFourCycle H) :
+    pathOf H = posPath H (posPair h).1 (posPair h).2 := by
+  classical
+  rw [pathOf, dite_eq_left h]
 
-/-- **The vector of an input**: `s` times the positive coefficients of the chosen pair on a graph
-with a four-cycle, the negative coefficients divided by `s` otherwise. -/
-noncomputable def ownVec (t s : ℝ) (G : SimpleGraph (Fin N)) (e : Sym2 (Fin N)) (q : Node N) :
-    ℝ := by
-  classical exact
-    if h : HasFourCycle G then s * posCoef t G (posPair h).1 (posPair h).2 e q
-    else negCoef t G e q / s
+private theorem hasFourCycle_of_answer {H : SimpleGraph (Fin N)} (h : fourCycleAnswer H = true) :
+    HasFourCycle H :=
+  (fourCycleAnswer_eq_true_iff _).1 h
 
-/-- Only the copy carrying both tags survives in an inner product over `Bool × Node N`. -/
-private lemma sum_tag_mul_tag (a b : Bool) (f h : Node N → ℝ) :
-    ∑ k : Bool × Node N, (if k.1 = a then f k.2 else 0) * (if k.1 = b then h k.2 else 0)
-      = if a = b then ∑ q, f q * h q else 0 := by
-  rw [Fintype.sum_prod_type]
-  cases a <;> cases b <;> simp
+private theorem not_hasFourCycle_of_answer {G : SimpleGraph (Fin N)}
+    (h : fourCycleAnswer G = false) : ¬ HasFourCycle G := by
+  rw [← fourCycleAnswer_eq_true_iff, h]
+  simp
 
-/-- The filtered inner product of the own vectors of a negative and a positive graph is one. -/
-private lemma filtered_ownVec {t s : ℝ} (ht : 0 < t) (hs : s ≠ 0) {G H : SimpleGraph (Fin N)}
-    (hG : ¬ HasFourCycle G) (hH : HasFourCycle H) :
-    ∑ e, (if adjRead G e = adjRead H e then 0
-      else ∑ q, ownVec t s G e q * ownVec t s H e q) = 1 := by
-  rw [← filtered_negCoef_posCoef ht hG (isPosPair_posPair hH)]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  split_ifs
-  · rfl
-  · refine Finset.sum_congr rfl fun q _ => ?_
-    simp only [ownVec, hG, hH, dite_true, dite_false]
-    field_simp
+/-- A sum over the nodes of a function supported on the nodes a graph visits is the sum over the
+arcs at the nodes where the graph crosses them. -/
+theorem sum_arc_node {G : SimpleGraph (Fin N)} (f : Node N → ℝ)
+    (hf : ∀ q, f q ≠ 0 → NegVisits G q) : ∑ a : Arc N, f (a.node G) = ∑ q, f q := by
+  refine Fintype.sum_of_injective (Arc.node G) (Arc.node_injective G) _ _ (fun q hq => ?_)
+    fun _ => rfl
+  by_contra hne
+  exact hq ⟨q.arc, node_arc_of_negVisits (hf q hne)⟩
 
-/-- The same in the other order. -/
-private lemma filtered_ownVec' {t s : ℝ} (ht : 0 < t) (hs : s ≠ 0) {G H : SimpleGraph (Fin N)}
-    (hG : ¬ HasFourCycle G) (hH : HasFourCycle H) :
-    ∑ e, (if adjRead H e = adjRead G e then 0
-      else ∑ q, ownVec t s H e q * ownVec t s G e q) = 1 := by
-  rw [← filtered_ownVec ht hs hG hH]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  by_cases h : adjRead H e = adjRead G e
-  · simp [h]
-  · simp [h, Ne.symm h, mul_comm]
+/-- **The extended learning graph** of the four-cycle strategy, for a family of graphs
+`g : X → SimpleGraph (Fin N)` read through `Lower.adjRead` and deciding `Lower.fourCycleAnswer`:
+the vertices, arcs and labels of `Upper.LearningGraph`, the negative weights `negArcWeight`, the
+positive weights `posArcWeight`, and unit flows along the paths `pathOf`. -/
+noncomputable def upperGraph {X : Type} [Fintype X] (g : X → SimpleGraph (Fin N)) {t : ℝ}
+    (ht : 0 < t) :
+    ExtLearningGraph (fun x => adjRead (g x)) (fun x => fourCycleAnswer (g x)) (Vtx N)
+      (Arc N) :=
+  ExtLearningGraph.ofPaths Vtx.root Arc.tail Arc.head Vtx.label Arc.edge rfl label_head
+    (fun x a => negArcWeight t (g x) a) (fun x a => posArcWeight t (g x) a)
+    (fun y a _ => by
+      classical
+      unfold negArcWeight negPay
+      split_ifs
+      · exact (weight_pos ht _ _).le
+      · exact le_rfl)
+    (fun x a _ => by
+      classical
+      unfold posArcWeight
+      split_ifs
+      · exact (weight_pos ht _ _).le
+      · exact le_rfl)
+    (fun x y a _ _ hagree hd => by
+      classical
+      obtain ⟨hnode, hiff⟩ := node_eq_and_negVisits_iff_of_agree (G := g y) (H := g x)
+        fun i hi => (hagree i hi).symm
+      have hb : adjRead (g y) a.edge = !adjRead (g x) a.edge := by
+        revert hd
+        cases adjRead (g x) a.edge <;> cases adjRead (g y) a.edge <;> simp
+      unfold negArcWeight negPay posArcWeight
+      rw [Arc.edge_node, hnode, hb]
+      rw [hnode] at hiff
+      by_cases hx : NegVisits (g x) (a.node (g x))
+      · rw [ite_eq_left (hiff.mpr hx), ite_eq_left hx]
+      · rw [ite_eq_right (fun h => hx (hiff.mp h)), ite_eq_right hx])
+    (fun x => pathOf (g x))
+    (fun x hx => by
+      rw [pathOf_of_hasFourCycle (hasFourCycle_of_answer hx)]
+      exact posPath_ne_nil _ _ _)
+    (fun x hx => by
+      rw [pathOf_of_hasFourCycle (hasFourCycle_of_answer hx)]
+      exact posPath_nodup _ _ _)
+    (fun x hx => by
+      rw [pathOf_of_hasFourCycle (hasFourCycle_of_answer hx)]
+      exact posPath_isChain _ _ _)
+    (fun x hx => by
+      rw [pathOf_of_hasFourCycle (hasFourCycle_of_answer hx)]
+      exact posPath_start _ _ _)
+    (fun x a hx ha => by
+      classical
+      have h := hasFourCycle_of_answer hx
+      rw [pathOf_of_hasFourCycle h, mem_posPath] at ha
+      have hv := negVisits_of_posVisits (isPosPair_posPair h).1 ha
+      unfold posArcWeight
+      rw [ite_eq_left hv]
+      exact (weight_pos ht _ _).ne')
+    (fun x y hx hy => by
+      have h := hasFourCycle_of_answer hx
+      rw [pathOf_of_hasFourCycle h]
+      exact posPath_cert (not_hasFourCycle_of_answer hy) (isPosPair_posPair h))
 
-/-- The squared norm of an own vector: `s²` times the positive witness size, or the negative one
-divided by `s²`. -/
-private lemma sum_ownVec_sq_le {t s A B c : ℝ} {G : SimpleGraph (Fin N)}
-    (hA : ¬ HasFourCycle G → ∑ e, ∑ q, negCoef t G e q * negCoef t G e q ≤ A)
-    (hB : ∀ h : HasFourCycle G,
-      ∑ e, ∑ q, posCoef t G (posPair h).1 (posPair h).2 e q
-        * posCoef t G (posPair h).1 (posPair h).2 e q ≤ B)
-    (hAc : A / (s * s) ≤ c) (hBc : s * s * B ≤ c) :
-    ∑ e, ∑ q, ownVec t s G e q * ownVec t s G e q ≤ c := by
-  by_cases h : HasFourCycle G
-  · have hrw : ∀ e q, ownVec t s G e q * ownVec t s G e q
-        = s * s * (posCoef t G (posPair h).1 (posPair h).2 e q
-          * posCoef t G (posPair h).1 (posPair h).2 e q) := by
-      intro e q
-      simp only [ownVec, h, dite_true]
-      ring
-    simp only [hrw, ← Finset.mul_sum]
-    exact (mul_le_mul_of_nonneg_left (hB h) (mul_self_nonneg s)).trans hBc
-  · have hrw : ∀ e q, ownVec t s G e q * ownVec t s G e q
-        = negCoef t G e q * negCoef t G e q / (s * s) := by
-      intro e q
-      simp only [ownVec, h, dite_false]
-      ring
-    simp only [hrw, ← Finset.sum_div]
-    exact (div_le_div_of_nonneg_right (hA h) (mul_self_nonneg s)).trans hAc
+theorem upperGraph_p {X : Type} [Fintype X] (g : X → SimpleGraph (Fin N)) {t : ℝ} (ht : 0 < t)
+    (x : X) (a : Arc N) : (upperGraph g ht).p x a = if a ∈ pathOf (g x) then 1 else 0 := by
+  by_cases ha : a ∈ pathOf (g x) <;> simp [upperGraph, ExtLearningGraph.ofPaths, ha]
 
-/-- **The promise dual** for a family of graphs `g : X → SimpleGraph (Fin N)`, read through
-`Lower.adjRead`, deciding `Lower.fourCycleAnswer`: the own vector of `x` sits in the copy tagged
-`fourCycleAnswer (g x)` of the first family and in the copy tagged by the opposite answer of the
-second. -/
-noncomputable def upperDual {X : Type} [Fintype X] (g : X → SimpleGraph (Fin N)) {t s : ℝ}
-    (ht : 0 < t) (hs : s ≠ 0) :
-    DualPairOn (fun x => adjRead (g x)) (Bool × Node N) (fun x => fourCycleAnswer (g x)) where
-  u x e k := if k.1 = fourCycleAnswer (g x) then ownVec t s (g x) e k.2 else 0
-  v x e k := if k.1 = !fourCycleAnswer (g x) then ownVec t s (g x) e k.2 else 0
-  constraint := by
-    intro x y
-    simp only [sum_tag_mul_tag]
-    cases hx : fourCycleAnswer (g x) <;> cases hy : fourCycleAnswer (g y)
-    · simp
-    · have hGx : ¬ HasFourCycle (g x) := by rw [← fourCycleAnswer_eq_true_iff, hx]; simp
-      have hGy : HasFourCycle (g y) := (fourCycleAnswer_eq_true_iff _).1 hy
-      simpa using filtered_ownVec ht hs hGx hGy
-    · have hGx : HasFourCycle (g x) := (fourCycleAnswer_eq_true_iff _).1 hx
-      have hGy : ¬ HasFourCycle (g y) := by rw [← fourCycleAnswer_eq_true_iff, hy]; simp
-      simpa using filtered_ownVec' ht hs hGy hGx
-    · simp
+theorem upperGraph_w₀ {X : Type} [Fintype X] (g : X → SimpleGraph (Fin N)) {t : ℝ} (ht : 0 < t)
+    (x : X) (a : Arc N) : (upperGraph g ht).w₀ x a = negArcWeight t (g x) a := rfl
+
+theorem upperGraph_w₁ {X : Type} [Fintype X] (g : X → SimpleGraph (Fin N)) {t : ℝ} (ht : 0 < t)
+    (x : X) (a : Arc N) : (upperGraph g ht).w₁ x a = posArcWeight t (g x) a := rfl
+
+/-- **The negative complexity** of a graph is the total weight of the nodes it visits. -/
+theorem sum_negArcWeight (t : ℝ) (G : SimpleGraph (Fin N)) :
+    ∑ a, negArcWeight t G a = ∑ q, negPay t G q := by
+  classical
+  refine sum_arc_node _ fun q hq => ?_
+  unfold negPay at hq
+  by_contra hv
+  exact hq (by rw [ite_eq_right hv])
+
+/-- **The positive complexity** of a graph with a four-cycle is the sum of the reciprocal weights
+along the path of its chosen pair. -/
+theorem sum_posComplexity {X : Type} [Fintype X] (g : X → SimpleGraph (Fin N)) {t : ℝ}
+    (ht : 0 < t) (x : X) (h : HasFourCycle (g x)) :
+    ∑ a, (upperGraph g ht).p x a ^ 2 / (upperGraph g ht).w₁ x a
+      = ∑ q, posPay t (g x) (posPair h).1 (posPair h).2 q := by
+  classical
+  have hu := (isPosPair_posPair h).1
+  rw [← sum_arc_node (G := g x) _ fun q hq => by
+    unfold posPay at hq
+    by_contra hv
+    exact hq (by rw [ite_eq_right fun hp => hv (negVisits_of_posVisits hu hp)])]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [upperGraph_p, upperGraph_w₁, pathOf_of_hasFourCycle h]
+  simp only [mem_posPath]
+  unfold posPay posArcWeight
+  rw [Arc.edge_node]
+  by_cases ha : PosVisits (g x) (posPair h).1 (posPair h).2 (a.node (g x))
+  · rw [ite_eq_left ha, ite_eq_left ha, ite_eq_left (negVisits_of_posVisits hu ha)]
+    ring
+  · rw [ite_eq_right ha, ite_eq_right ha]
+    ring
 
 /-- **The dual certificate.** If every graph of the family without a four-cycle has negative
 witness size at most `A > 0` and every graph with a four-cycle has positive witness size at most
-`B > 0` (for its chosen pair), the family has a promise dual of cost at most `√A·√B`. -/
+`B > 0` (for its chosen pair), the family has a promise dual of cost at most `√A·√B`: the extended
+learning graph theorem applied to `upperGraph`. -/
 theorem hasDualOn_upper {X : Type} [Fintype X] (g : X → SimpleGraph (Fin N)) {t A B : ℝ}
     (ht : 0 < t) (hA0 : 0 < A) (hB0 : 0 < B)
     (hA : ∀ x, ¬ HasFourCycle (g x) →
@@ -280,26 +278,15 @@ theorem hasDualOn_upper {X : Type} [Fintype X] (g : X → SimpleGraph (Fin N)) {
         * posCoef t (g x) (posPair h).1 (posPair h).2 e q ≤ B) :
     HasDualOn (fun x => adjRead (g x)) (fun x => fourCycleAnswer (g x))
       (Real.sqrt A * Real.sqrt B) := by
-  classical
-  set s : ℝ := Real.sqrt (Real.sqrt A / Real.sqrt B)
-  have hsA : 0 < Real.sqrt A := Real.sqrt_pos.2 hA0
-  have hsB : 0 < Real.sqrt B := Real.sqrt_pos.2 hB0
-  have hs0 : 0 < s := Real.sqrt_pos.2 (div_pos hsA hsB)
-  have hss : s * s = Real.sqrt A / Real.sqrt B := Real.mul_self_sqrt (div_pos hsA hsB).le
-  have hloadB : s * s * B ≤ Real.sqrt A * Real.sqrt B := by
-    rw [hss, div_mul_eq_mul_div, mul_div_assoc, Real.div_sqrt]
-  have hloadA : A / (s * s) ≤ Real.sqrt A * Real.sqrt B := by
-    rw [hss, div_div_eq_mul_div, mul_comm A, mul_div_assoc, Real.div_sqrt, mul_comm]
-  refine hasDualOn_of_dualPairOn (upperDual g ht hs0.ne') ⟨fun x => ?_, fun x => ?_⟩
-  · change ∑ i, ∑ k : Bool × Node N,
-      (if k.1 = fourCycleAnswer (g x) then ownVec t s (g x) i k.2 else 0)
-        * (if k.1 = fourCycleAnswer (g x) then ownVec t s (g x) i k.2 else 0) ≤ _
-    simp only [sum_tag_mul_tag, ↓reduceIte]
-    exact sum_ownVec_sq_le (hA x) (hB x) hloadA hloadB
-  · change ∑ i, ∑ k : Bool × Node N,
-      (if k.1 = !fourCycleAnswer (g x) then ownVec t s (g x) i k.2 else 0)
-        * (if k.1 = !fourCycleAnswer (g x) then ownVec t s (g x) i k.2 else 0) ≤ _
-    simp only [sum_tag_mul_tag, ↓reduceIte]
-    exact sum_ownVec_sq_le (hA x) (hB x) hloadA hloadB
+  rw [← Real.sqrt_mul hA0.le]
+  refine (upperGraph g ht).hasDualOn hA0 hB0 (fun y hy => ?_) (fun x hx => ?_)
+  · have hle := hA y (not_hasFourCycle_of_answer hy)
+    rw [sum_negCoef_sq ht] at hle
+    simpa only [upperGraph_w₀, sum_negArcWeight] using hle
+  · have h := hasFourCycle_of_answer hx
+    have hle := hB x h
+    rw [sum_posCoef_sq ht] at hle
+    rw [sum_posComplexity g ht x h]
+    exact hle
 
 end QuantumQueryProblems.FourCycle.Upper
