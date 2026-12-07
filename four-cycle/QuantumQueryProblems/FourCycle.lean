@@ -49,8 +49,9 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   queries (`detection_upper`); on any promise whose four-cycle-free members satisfy
   `∑_v deg(v)² ≤ N D²` (`D ≥ 1`), at most `K·N·√D`, resp. `2K·N·√D`
   (`detection_upper_rms_std`, `detection_upper_rms`). The plan is
-  `four-cycle/UPPER_BOUND_PLAN.md`. The proof: query histories and the first disagreement lemma
-  (`Upper.Histories`), the dual adversary solution (`Upper.Dual`), the witness sizes
+  `four-cycle/UPPER_BOUND_PLAN.md`. The proof: query histories (`Upper.Histories`), the extended
+  learning graph of Carette, Laurière and Magniez (`Upper.LearningGraph`) and its dual adversary
+  solution by the library's `ExtLearningGraph.hasDualOn` (`Upper.Dual`), the witness sizes
   (`Upper.WitnessCosts`), the degree moment of four-cycle-free graphs (`Upper.DegreeMoment`), and
   the extraction of the algorithm (`Upper.Main`).
 
