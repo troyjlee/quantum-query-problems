@@ -4,7 +4,7 @@
 > record; it is not maintained, so statuses, dates and file names in it may be out of date. For
 > what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
 
-Formalize the forest-packing proof of the note `quantum-cut-sparsification.tex`. The deliverables are a finite-workspace quantum algorithm for general accuracy and its specialization at $\epsilon=1/100$ for milestone U3. In the version of *Quantum complexity of minimum cut* used with the note, bounded enumeration is Theorem 11 and sparsification is Theorem 13. The note cites a version with different numbering. [Minimum-cut project plan](FORMALIZATION_PLAN.md#u3-a-constant-accuracy-quantum-sparsifier)
+Formalize the forest-packing proof of [CS]. The deliverables are a finite-workspace quantum algorithm for general accuracy and its specialization at $\epsilon=1/100$ for milestone U3. In the version of *Quantum complexity of minimum cut* used with [CS], bounded enumeration is Theorem 11 and sparsification is Theorem 13. [CS] cites a version with different numbering. [Minimum-cut project plan](FORMALIZATION_PLAN.md#u3-a-constant-accuracy-quantum-sparsifier)
 
 ## Status
 
@@ -18,7 +18,7 @@ Status (2026-11-20). All six milestones are proved, in this repository rather th
 slots, every residual slot spanned by every forest, the packing of a prefix is the packing cut to
 the prefix, `packing_threshold_reachable`, `card_cutProjections_packing_le`),
 [`Upper/Sparsifier/Sampling.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Sampling.lean)
-(milestone 2: `halfSample_allCuts`, the note's one-round lemma for `k ≥ 4η⁻² ln(4nN²/ρ)`, from the
+(milestone 2: `halfSample_allCuts`, [CS, Lemma "One weighted round"] for `k ≥ 4η⁻² ln(4nN²/ρ)`, from the
 shell bound `halfSample_allCuts_shell`, the unit-weight bound `coinProb_round_unit_le` and the
 threshold identity `sum_mul_eq_sum_gap`; `halfSample_allCuts_packing` for the canonical packing),
 [`Upper/Sparsifier/Filter.lean`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsifier/Filter.lean)
@@ -95,7 +95,7 @@ $$
   \sum_{\substack{e\in D\\w_e\ge a_i}} b_e .
 $$
 
-Apply it with $b_e=1$ and with the round's multipliers $b_e\in\{0,1,2\}$. This is the finite identity displayed in the note, a sum over consecutive weight gaps; `sum_mul_eq_sum_gap` formalizes it. All thresholds use the same coin table.
+Apply it with $b_e=1$ and with the round's multipliers $b_e\in\{0,1,2\}$. This is the finite identity displayed in [CS, Lemma "Thresholds"], a sum over consecutive weight gaps; `sum_mul_eq_sum_gap` formalizes it. All thresholds use the same coin table.
 
 **3. Define Kruskal once.** Sort by decreasing decoded weight, breaking ties by original slot ID. Prove by prefix induction that the greedy forest preserves the reachability of the processed prefix. An accepted edge joins different components. The pinned Mathlib provides `SimpleGraph.IsAcyclic.sup_edge_of_not_reachable` and `SimpleGraph.IsTree.card_edgeFinset`. Iterate greedy removal $k$ times to get disjointness, the bound $r=k(n-1)$, and the threshold connectivity required by milestone 2.
 
@@ -103,7 +103,7 @@ Write $B(S)$ for the canonical packing union. Prove that rejection by one forest
 
 **4. Derive bounded enumeration from the pinned prediction-tree theorem.** For a public slot-to-query map and record predicate, scan the $N$ positions. At each node label the answer `none` or `some record`, predict `none`, and stop with `overflow` at the $(q+1)$st marked record. The deterministic function returns the entire marked set with its records when the cap holds. On every input there are at most $N$ visits and $q+1$ incorrect predictions. `PredTree.hasDual_eval_layered'` and `qQueryOn_le_of_hasDualOn_uniform` therefore give error $1/16$ within $8192(1+8\sqrt{N(q+1)})$ queries for $N>0$. Query the original position and apply the public recoding in the node label. Use `exists_computes_qQueryOn_of_det`, padding and `amplify_plurality` for a fixed budget at error $\beta$. Cover $N=0$, $q=0$ and $q\ge N$.
 
-This implements the note's bounded enumeration primitive with the library's prediction-tree quantum algorithm. The reduction from the two tree bounds to the displayed quantum bound was typechecked against the pinned dependency. U2 built the tree and proved both bounds: the tree is `Upper.enumTree` (a scan by `Upper.scanTree`), the bounds are `Upper.scanTree_visits_le` and `Upper.scanTree_unpreds_le`, and the amplified algorithm is `Upper.theorem_11` (`Upper/Enumeration.lean`). [Prediction-tree bound](https://github.com/troyjlee/quantum-query-complexity/blob/0214083a7c0f6909190971b63be2a733a49263a0/QuantumQueryComplexity/PredictionTree.lean#L593) · [Quantum extraction](https://github.com/troyjlee/quantum-query-complexity/blob/0214083a7c0f6909190971b63be2a733a49263a0/QuantumQueryComplexity/Quantum/UniformHasDual.lean#L32)
+This implements the bounded enumeration primitive of [CS, Lemma "Bounded enumeration"] with the library's prediction-tree quantum algorithm. The reduction from the two tree bounds to the displayed quantum bound was typechecked against the pinned dependency. U2 built the tree and proved both bounds: the tree is `Upper.enumTree` (a scan by `Upper.scanTree`), the bounds are `Upper.scanTree_visits_le` and `Upper.scanTree_unpreds_le`, and the amplified algorithm is `Upper.theorem_11` (`Upper/Enumeration.lean`). [Prediction-tree bound](https://github.com/troyjlee/quantum-query-complexity/blob/0214083a7c0f6909190971b63be2a733a49263a0/QuantumQueryComplexity/PredictionTree.lean#L593) · [Quantum extraction](https://github.com/troyjlee/quantum-query-complexity/blob/0214083a7c0f6909190971b63be2a733a49263a0/QuantumQueryComplexity/Quantum/UniformHasDual.lean#L32)
 
 **5. Prove the recursive half-sample filter.** Given an independent half-sample $T$, mark each outside edge $e$ satisfying $e\in B(B(T)\cup\{e\})$. Toggling its coin pairs the event “outside and marked” with “inside and in $B(T)$”. Summation gives $\mathbb E[|\mathrm{marks}(T)|]=\mathbb E[|B(T)|]\le r$.
 

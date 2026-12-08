@@ -8,7 +8,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/TriangleEndpoints.lean
 
-The six endpoints of the lower bound, the three of Corollary 1.2 with the reduction behind them,
+The nine endpoints of the lower bound, the three of Corollary 1.2 with the reduction behind them,
 and the six of the log-free upper bound (Carette–Laurière–Magniez, Theorem 5.1) are restated here
 in full, with every hypothesis and constant written out,
 and each restatement is proved by the theorem it restates. A change that weakens an endpoint, or
@@ -53,6 +53,19 @@ example {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel
           / (Real.sqrt (Fintype.card (Tri G) : ℝ) * q.p ^ ((1 : ℝ) / 6)) :=
   theorem_5_1_std G q hp hlog A t
 
+/-- **Theorem 5.1**, standard XOR model on the host edges: the bound of the XOR model, with the
+average success written out as a sum over the labelled planted distribution. -/
+example {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    [Nonempty (Tri G)] (q : Density)
+    (hp : q.p ≤ 1 / (10 * Real.sqrt (G.maxDegree : ℝ)))
+    (hlog : Real.log (2 * (G.edgeFinset.card : ℝ)) ≤ G.maxDegree * q.p)
+    {W : Type} [Fintype W] [DecidableEq W] (A : PAlg (Coord G) (V × V × V) W) (t : ℕ) :
+    Real.sqrt (∑ ty, (posMix G q).mass ty *
+        goodProb A.readout (fun o => TriOut G ty.2 o) (A.state ty.2 t))
+      ≤ 2200 * ((t : ℝ) + 3) * (G.maxDegree : ℝ) ^ ((1 : ℝ) / 3)
+          / (Real.sqrt (Fintype.card (Tri G) : ℝ) * q.p ^ ((1 : ℝ) / 6)) :=
+  theorem_5_1_plain G q hp hlog A t
+
 /-! ## Theorem 1.1: the `Ω(N^{13/12})` lower bound -/
 
 /-- **Theorem 1.1**, XOR oracle on `Sym2 (Fin N)`. For `N ≥ 3·10⁸`, an algorithm making `t`
@@ -94,6 +107,15 @@ example {N : ℕ} (hN : 300000000 ≤ N) :
   rintro ⟨W, _, _, A, t, ht, hA⟩
   exact (theorem_1_1_std hN A t hA).not_gt ht
 
+/-- **Theorem 1.1**, standard XOR model on the pairs of distinct vertices: the bound of the XOR
+model, `N^{13/12}/50000 ≤ t`. -/
+example {N : ℕ} (hN : 300000000 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : PAlg (OffDiag N) (Fin N × Fin N × Fin N) W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N), ¬ G.CliqueFree 3 →
+      2 / 3 ≤ goodProb A.readout (fun o => IsTriangleOut G o) (A.state (offRead G) t)) :
+    (N : ℝ) ^ ((13 : ℝ) / 12) / 50000 ≤ t :=
+  theorem_1_1_plain hN A t hA
+
 /-! ## Triangle detection -/
 
 /-- A correct detection output is `true` exactly when the graph contains a triangle. -/
@@ -128,6 +150,15 @@ example {N : ℕ} (hN : 300000000 ≤ N) :
         2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G b => IsDetectOut G b) G := by
   rintro ⟨W, _, _, A, t, ht, hA⟩
   exact (detection_lower hN A t hA).not_gt ht
+
+/-- **Triangle detection**, standard XOR model on the pairs of distinct vertices:
+`N^{13/12}/(2·10¹⁶) ≤ t`. -/
+example {N : ℕ} (hN : 300000000 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : PAlg (OffDiag N) Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ goodProb A.readout (fun b => IsDetectOut G b) (A.state (offRead G) t)) :
+    (N : ℝ) ^ ((13 : ℝ) / 12) / 20000000000000000 ≤ t :=
+  detection_lower_plain hN A t hA
 
 /-! ## Corollary 1.2: a connected non-bipartite subgraph -/
 

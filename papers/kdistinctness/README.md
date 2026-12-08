@@ -60,7 +60,7 @@ so `IsUniqueKEqual k x` is [Bel26]'s Definition 4.8: exactly one block of `k` eq
 no larger block (a larger block would contain several `k`-subsets).
 
 The decision function comes from the library
-([KD/Defs.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/KD/Defs.lean#L24)):
+([KD/Defs.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/KD/Defs.lean#L24)):
 
 ```text
 def kdFun (k : ℕ) (x : ι → σ) : Bool :=
@@ -91,8 +91,8 @@ checked in [VerifyHeadlineTheorems.lean](VerifyHeadlineTheorems.lean).
 ### Algorithms
 
 A quantum query algorithm is a `QAlg ι σ O W`
-([Quantum/Algorithm.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/Algorithm.lean#L55),
-[Quantum/Oracle.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/Oracle.lean#L50)):
+([Quantum/Algorithm.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/Algorithm.lean#L55),
+[Quantum/Oracle.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/Oracle.lean#L50)):
 
 ```text
 abbrev QBasis (ι σ W : Type*) : Type _ := Option ι × Option σ × W
@@ -112,8 +112,8 @@ fixes a unit initial vector `init`, unitaries `step t` (`step 0` before the firs
 after the `t`-th), and a `readout` that turns the measured basis state into an output of type `O`.
 The final measurement is in the basis of `QBasis`; a measurement in another basis can be folded
 into the last unitary. Nothing in a `QAlg` depends on the input. The input enters only through the queries
-([Quantum/Algorithm.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/Algorithm.lean#L72),
-[Quantum/Oracle.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/Oracle.lean#L56)):
+([Quantum/Algorithm.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/Algorithm.lean#L72),
+[Quantum/Oracle.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/Oracle.lean#L56)):
 
 ```text
 def state (A : QAlg ι σ O W) (a : ι → σ) : ℕ → (QBasis ι σ W → ℂ)
@@ -129,8 +129,8 @@ def oracleMap (a : ι → σ) : QBasis ι σ W → QBasis ι σ W
 permutation matrix of `oracleMap a`: on index `i` it swaps a blank answer with the answer `a i`,
 and it does nothing when no query is made. This is the **value oracle**. Measuring the final state
 gives output `o` with probability
-([Quantum/Algorithm.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/Algorithm.lean#L95),
-[Quantum/Measurement.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/Measurement.lean#L40))
+([Quantum/Algorithm.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/Algorithm.lean#L95),
+[Quantum/Measurement.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/Measurement.lean#L40))
 
 ```text
 def prob (A : QAlg ι σ O W) (a : ι → σ) (t : ℕ) (o : O) : ℝ :=
@@ -148,7 +148,7 @@ them are free.
 `O_x|i⟩|c⟩ = ω_q^{c·x_i}|i⟩|c⟩` (its equation (3.3)). The library's version multiplies the basis
 state `(some i, some c, w)` by `ω_q^{c·x_i}`, with `ω_q = e^{2πi/q}`, and leaves the other basis
 states alone
-([Quantum/ZqOracle.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/ZqOracle.lean#L122)):
+([Quantum/ZqOracle.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/ZqOracle.lean#L122)):
 
 ```text
 noncomputable def phaseZqSign (a : ι → ZMod q) : QBasis ι (ZMod q) W → ℂ
@@ -173,9 +173,9 @@ models, not a Lean theorem.)
 
 **Success.** A decision algorithm is judged by `ComputesWithErrorOn`, and a search algorithm by
 the probability of a valid output
-([Quantum/Algorithm.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/Algorithm.lean#L113),
-[Quantum/Relation.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/Relation.lean#L80),
-[Quantum/ZqOracle.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/ZqOracle.lean#L266)):
+([Quantum/Algorithm.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/Algorithm.lean#L113),
+[Quantum/Relation.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/Relation.lean#L80),
+[Quantum/ZqOracle.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/ZqOracle.lean#L266)):
 
 ```text
 def ComputesWithErrorOn (A : QAlg ι σ O W) (q : ℕ) (read : X → ι → σ) (f : X → O)
@@ -201,7 +201,7 @@ itself) and `Good` is `IsKEqual k`, so success means outputting a set of `k` equ
 **Query complexity.** For a total function `f`, `boundedErrorQQuery f` is the least `q` for which
 some algorithm, on some finite workspace, computes `f` with error at most `1/3` in `q` queries
 (`boundedErrorQQuery_unfold`; library
-[Quantum/Complexity.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/Complexity.lean#L34)).
+[Quantum/Complexity.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/Complexity.lean#L34)).
 It is an `sInf` of a set of natural numbers, and Lean sets `sInf ∅ = 0`; so an upper bound on
 `boundedErrorQQuery f` means something only together with the existence of an algorithm, which
 Theorem 2 provides.
@@ -213,7 +213,7 @@ with decidable equality; they are unnamed because only `A` refers to them.
 **Other oracles.** Many texts use the additive oracle `|i, c⟩ ↦ |i, c + x_i⟩`, for an alphabet
 that is a finite abelian group. The library's version, like the others, keeps the "no query" index
 and the blank answer, on which it acts as the identity
-([Quantum/AddOracle.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/AddOracle.lean#L57)):
+([Quantum/AddOracle.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/AddOracle.lean#L57)):
 
 ```text
 def addOracleMap (a : ι → G) : QBasis ι G W → QBasis ι G W
@@ -226,7 +226,7 @@ def addOracleMap (a : ι → G) : QBasis ι G W → QBasis ι G W
 (`addOracleMap_some`, `addSuccessProbOn_unfold`, `addComputesWithErrorOn_unfold`). The library
 shows that the additive and value oracles simulate each other at two queries per query, with the
 same output distribution
-([Quantum/AddSimulation.lean](https://github.com/troyjlee/quantum-query-complexity/blob/05b63bf0564f8746ae689130a4f5251e65c96773/QuantumQueryComplexity/Quantum/AddSimulation.lean#L351)),
+([Quantum/AddSimulation.lean](https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/QuantumQueryComplexity/Quantum/AddSimulation.lean#L351)),
 and that the additive oracle over `Z_q` is the phase oracle conjugated by a Fourier transform on
 the answer register (`additive_is_fourier_phase`). `lower_bound_additive_oracle` and
 `upper_bound_additive_oracle` in [VerifyHeadlineTheorems.lean](VerifyHeadlineTheorems.lean)

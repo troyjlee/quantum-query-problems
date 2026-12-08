@@ -1,7 +1,8 @@
 # Four-cycle detection: correspondence with the paper
 
-This document maps the `FourCycle` library target to *A superlinear quantum query lower bound for four-cycle detection*
-(draft, December 2026, abbreviated [4C]); numbers refer to that draft. Its Theorem 1, an
+This document maps the `FourCycle` library target to T. Lee, *A superlinear quantum query lower
+bound for four-cycle detection*, manuscript in progress, 2026 (abbreviated [4C]); numbers refer to
+its December 2026 version. Its Theorem 1, an
 `Ω(N^{19/18})` decision lower bound for adjacency queries, is formalized as
 `Lower.detection_lower` (every graph on `Fin N`) and `Lower.unique_bipartite_detection_lower`
 (public bipartition, at most one four-cycle), each with a value-oracle version, for `N ≥ 10⁴⁵`

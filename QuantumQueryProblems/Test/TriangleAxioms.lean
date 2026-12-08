@@ -10,7 +10,7 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/TriangleAxioms.lean
 
-Every declaration of the twenty-one modules under `QuantumQueryProblems/Triangle/Lower/` and the
+Every declaration of the twenty-two modules under `QuantumQueryProblems/Triangle/Lower/` and the
 nine under `QuantumQueryProblems/Triangle/Upper/`, and of the small-instance checks
 `QuantumQueryProblems/Test/TriangleUpperExamples.lean`, may depend only on `propext`,
 `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -21,9 +21,10 @@ The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pin
 graph facts, the distributions and their positivity, Lemmas 5.3–5.6 of Cornelissen–Gilani–Zhou
 with the displayed estimates used to prove them, Theorem 5.1 and Theorem 1.1, each in both oracle
 models, and the triangle detection bound with the facts it rests on: the detection cost, its
-monotonicity and regularity, the finder and its parts, and the detection endpoints; for
-Corollary 1.2, the deterministic reduction from triangles (the `K₃` split and
-`exists_triangle_reduction`), the masked oracle, and the three endpoints. For the
+monotonicity and regularity, the finder and its parts, and the detection endpoints, and the
+three lower bounds in the standard model; for Corollary 1.2, the deterministic reduction from
+triangles (the `K₃` split and `exists_triangle_reduction`), the masked oracle, and the three
+endpoints. For the
 log-free upper bound of Carette–Laurière–Magniez (whose block arc systems are the library's
 `LearningGraph/BlockSys.lean`, audited there and here transitively) the pins are the
 triangle dichotomy and the locality of the residual candidates, the sampling bound, the subset
@@ -55,6 +56,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Triangle.Lower.Detection,
     QuantumQueryProblems.Triangle.Lower.SubgraphReduction,
     QuantumQueryProblems.Triangle.Lower.Corollary12,
+    QuantumQueryProblems.Triangle.Lower.PlainEndpoints,
     QuantumQueryProblems.Triangle.Upper.Candidates,
     QuantumQueryProblems.Triangle.Upper.Sampling,
     QuantumQueryProblems.Triangle.Upper.SubsetStages,
@@ -202,4 +204,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.Triangle.Upper.detection_upper,
     QuantumQueryProblems.Triangle.Upper.finding_upper,
     QuantumQueryProblems.Triangle.Plain.detection_upper_plain,
-    QuantumQueryProblems.Triangle.Plain.finding_upper_plain]
+    QuantumQueryProblems.Triangle.Plain.finding_upper_plain,
+    QuantumQueryProblems.Triangle.Plain.theorem_5_1_plain,
+    QuantumQueryProblems.Triangle.Plain.theorem_1_1_plain,
+    QuantumQueryProblems.Triangle.Plain.detection_lower_plain]

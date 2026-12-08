@@ -21,6 +21,7 @@ import QuantumQueryProblems.Triangle.Lower.SubgraphReduction
 import QuantumQueryProblems.Triangle.Lower.Corollary12
 import QuantumQueryProblems.Triangle.Upper.Main
 import QuantumQueryProblems.Triangle.Upper.PlainEndpoints
+import QuantumQueryProblems.Triangle.Lower.PlainEndpoints
 
 /-!
 # Triangle finding
@@ -36,6 +37,9 @@ Quantum query bounds for finding a triangle in an `N`-vertex graph.
   * `QuantumQueryProblems.Triangle.Lower.detection_lower`: the same bound, with a smaller
     constant, for detecting a triangle (via the search-to-decision reduction of Cornelissen,
     Gilani and Patro); `detection_lower_std` for the value oracle.
+  * `QuantumQueryProblems.Triangle.Plain.theorem_5_1_plain`, `theorem_1_1_plain` and
+    `detection_lower_plain`: the three in the standard XOR model (on the host edges, and on the
+    pairs of distinct vertices), with the XOR-model constants.
   * `QuantumQueryProblems.Triangle.Lower.corollary_1_2`: Corollary 1.2,
     `(N/(2k))^{13/12}/(2·10¹⁶) ≤ t` for detecting a fixed connected non-bipartite graph on `k`
     vertices, `N ≥ 3·10⁸ k`, by a deterministic reduction from triangle detection

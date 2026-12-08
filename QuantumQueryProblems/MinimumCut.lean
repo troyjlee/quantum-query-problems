@@ -32,7 +32,9 @@ import QuantumQueryProblems.MinimumCut.Upper.Closed
 # Minimum cut
 
 Quantum query bounds for the minimum cut of a weighted graph, after Simon Apers and Troy Lee,
-*Quantum complexity of minimum cut* [AL]. The plan is `docs/minimum-cut/FORMALIZATION_PLAN.md`.
+*Quantum complexity of minimum cut* [AL]. The cut sparsifier follows T. Lee, *Cut Sparsifiers
+of Weighted Graphs from Õ(√(mn)/ε) Quantum Queries*, manuscript in progress, 2026 [CS]. The plan
+is `docs/minimum-cut/FORMALIZATION_PLAN.md`.
 
 * The shared layer (`QuantumQueryProblems.MinimumCut`): weighted graphs, shores, cut weights,
   the minimum cut value, and the three outputs (value, shore, edges of an approximate minimum

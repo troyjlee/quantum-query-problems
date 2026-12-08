@@ -1,6 +1,6 @@
 import QuantumQueryProblems.Triangle.Lower.SubgraphReduction
 import QuantumQueryProblems.Triangle.Lower.Detection
-import QuantumQueryProblems.Triangle.Upper.PlainEndpoints
+import QuantumQueryProblems.Triangle.Lower.PlainEndpoints
 
 set_option linter.style.header false
 set_option linter.unusedDecidableInType false
@@ -233,26 +233,6 @@ namespace QuantumQueryProblems.Triangle.Plain
 
 open QuantumQueryComplexity QuantumQueryComplexity.Plain Lower
 open scoped SimpleGraph
-
-/-- The embedding preserves relational success. -/
-private lemma goodProb_toXor_state {ι O W : Type} [Fintype ι] [DecidableEq ι] [Fintype O]
-    [DecidableEq O] [Fintype W] [DecidableEq W] (A : PAlg ι O W) (Good : O → Prop)
-    [DecidablePred Good] (a : ι → Bool) (t : ℕ) :
-    goodProb A.toXor.readout Good (xorState A.toXor a t)
-      = goodProb A.readout Good (A.state a t) := by
-  rw [goodProb_eq_sum, goodProb_eq_sum]
-  simp only [qProb_toXor_state]
-
-/-- From the standard model to the XOR model on `Sym2 (Fin N)`, along the inclusion of the
-distinct pairs. -/
-private lemma xorSuccessProbOn_toXor_restrictIdx {N : ℕ} {O W : Type} [Fintype O]
-    [DecidableEq O] [Fintype W] [DecidableEq W] (A : PAlg (OffDiag N) O W) (t : ℕ)
-    (Good : SimpleGraph (Fin N) → O → Prop) [∀ G, DecidablePred (Good G)]
-    (G : SimpleGraph (Fin N)) :
-    xorSuccessProbOn (A.toXor.restrictIdx fun e : OffDiag N => some e.1) t adjRead Good G
-      = goodProb A.readout (Good G) (A.state (offRead G) t) := by
-  rw [xorSuccessProbOn_restrictIdx, xorSuccessProbOn]
-  exact goodProb_toXor_state A (Good G) (offRead G) t
 
 /-- **[CGZ] Corollary 1.2 in the standard model.** For a connected non-bipartite graph `H` on a
 finite type `U` and `N ≥ 3·10⁸ |U|`, an algorithm on any finite workspace making `t` standard XOR

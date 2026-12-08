@@ -13,7 +13,7 @@ set_option linter.unusedFintypeInType false
 /-!
 # The cut sparsifier in the adjacency array model
 
-[the note, Theorem `thm:main` and Section "Putting the rounds together"; U3 of
+[CS, Theorem "The sparsifier in the adjacency array"; U3 of
 `docs/minimum-cut/FORMALIZATION_PLAN.md`]. The input is any finite family `X` of weighted graphs
 `G x` on `Fin n` with valid neighbour tables `nb x` (`IsNbrTable`, any order) and a public number
 `m` of edges, read through the adjacency array (`arrayRead code`), with a decoder `dec` of the
@@ -412,10 +412,10 @@ private lemma slot_stage (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (cod
 
 /-! ## The sparsifier -/
 
-/-- **The cut sparsifier, adjacency array** [the note, Theorem `thm:main`]: for `0 < ε ≤ 1` and
-`0 < δ ≤ 1`, one algorithm returns a `(1 + ε)`-cut sparsifier of every input graph with `m` edges,
-for every valid neighbour order, with at most `sparsSize (2m) n ε (δ/2)` records, with error at
-most `δ`, within `sparsArrayBudget n m ε δ` array queries. -/
+/-- **The cut sparsifier, adjacency array** [CS, Theorem "The sparsifier in the adjacency array"]:
+for `0 < ε ≤ 1` and `0 < δ ≤ 1`, one algorithm returns a `(1 + ε)`-cut sparsifier of every input
+graph with `m` edges, for every valid neighbour order, with at most `sparsSize (2m) n ε (δ/2)`
+records, with error at most `δ`, within `sparsArrayBudget n m ε δ` array queries. -/
 theorem sparsify_array (G : X → WGraph (Fin n)) (nb : X → NbrTable n) (code : ℚ → C)
     (dec : C → ℚ) (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) (m : ℕ)
     (hnb : ∀ x, IsNbrTable (G x) (nb x)) (hm : ∀ x, (G x).edges.card = m) {ε δ : ℝ}

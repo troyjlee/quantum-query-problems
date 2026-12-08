@@ -11,8 +11,8 @@ set_option linter.unusedFintypeInType false
 /-!
 # Theorem 1: an `Ω(N^{19/18})` lower bound for four-cycle detection
 
-**Theorem 1** of *A superlinear quantum query lower bound for four-cycle detection*
-(draft, December 2026), with explicit constants `C = 10⁴⁸` and
+**Theorem 1** of T. Lee, *A superlinear quantum query lower bound for four-cycle detection*,
+manuscript in progress, 2026, with explicit constants `C = 10⁴⁸` and
 `N₀ = 10⁴⁵`. Both endpoints are
 two-sided bounded-error **decision** bounds: the algorithm outputs a bit, which must be
 `fourCycleAnswer G` (`true` iff `G` contains a four-cycle, `fourCycleAnswer_eq_true_iff`) with

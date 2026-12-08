@@ -12,20 +12,22 @@ Claims 15 and 16); bounded enumeration (Theorem 11); Proposition 14 in both mode
 subroutines of Lemma 18 other than the sparsifier (LearnContraction, FindMaxWeight, the smallest
 positive weight and FindMinStar, in both models); and the query bounds of the sparsifier (Theorem
 13; its running-time bounds are outside this query formalization), by the forest-packing proof of
-the note `quantum-cut-sparsification.tex` ([`CUT_SPARSIFIER_PLAN.md`](CUT_SPARSIFIER_PLAN.md)) in
-place of the cited spectral algorithm of [AdW20]: one algorithm returns a `(1 + ε)`-cut sparsifier
+T. Lee, *Cut Sparsifiers of Weighted Graphs from Õ(√(mn)/ε) Quantum Queries*, manuscript in
+progress, 2026 [CS] ([`CUT_SPARSIFIER_PLAN.md`](CUT_SPARSIFIER_PLAN.md)), in place of the cited
+spectral algorithm of [AdW20]: one algorithm returns a `(1 + ε)`-cut sparsifier
 of a table of slots (`Upper.Sparsifier.sparsifySlots`), of a graph in the adjacency matrix
 (`Upper.sparsify_matrix`) and in the adjacency array with a public number of edges
 (`Upper.sparsify_array`), with the constant-accuracy instances of U3 (`ε = 1/100`,
 `Upper.sparsify_matrix_u3`, `Upper.sparsify_array_u3`). It is assembled from the cut-counting step,
 the canonical forest packing, one sampling round, insertion and filtering, and the quantum algorithm
 that learns the packing (`Upper.Sparsifier.Projection`, `Upper.Sparsifier.Packing`,
-`Upper.Sparsifier.Sampling`, `Upper.Sparsifier.Filter`, `Upper.Sparsifier.LearnPacking`); the
-packing lemma halves the slots by independent coins instead of the note's fixed-size subsets (see
-Changes of proof). Beyond [AL] and the note, learning the packing is optimal on tables, up to its
-logarithmic factors, when `k(n − 1) > 0`: for `2k(n − 1) ≤ N`, outputting the canonical packing of
-`k` forests, with or without the letters of its slots, with error `1/3` needs `√(N k (n − 1))/341`
-queries (`Upper.Sparsifier.learnPacking_lower`, `Upper.Sparsifier.learnPacking_lower_slots`).
+`Upper.Sparsifier.Sampling`, `Upper.Sparsifier.Filter`, `Upper.Sparsifier.LearnPacking`); as in
+[CS], learning the packing halves the slots by independent coins (see Changes of proof). Beyond
+[AL], and as in [CS, Theorem "A lower bound for learning the packing"], learning the packing is
+optimal on tables, up to its logarithmic factors, when `k(n − 1) > 0`: for `2k(n − 1) ≤ N`,
+outputting the canonical packing of `k` forests, with or without the letters of its slots, with
+error `1/3` needs `√(N k (n − 1))/341` queries (`Upper.Sparsifier.learnPacking_lower`,
+`Upper.Sparsifier.learnPacking_lower_slots`).
 Theorem 17, with the threshold of Algorithm 6, line 5, corrected to `1 + 3ε`, and Theorem 19 are
 proved in both models, for the value with a minimum-cut shore and with its cut edges, within the
 smaller of the budget of Algorithm 6 and the read-all cap (`Upper.theorem_19_matrix`,
@@ -179,8 +181,8 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
 | Algorithm 4 and Lemma 18, LearnContraction | `learnContraction`; `Upper.learnContraction_matrix` (`⌊8192(1 + 8√(binom(n,2)(M+1)))⌋`), `Upper.learnContraction_array` (`⌊8192(1 + 8(√(n(2m+1)) + √((2m+1)(2M+1))))⌋`) | Change of statement (the cap; see below) |
 | Algorithm 5 and Lemma 18, FindMaxWeight; the smallest weight in the proof of Theorem 19 | `maxWeight`, `minWeight`; `Upper.findMaxWeight_matrix`, `Upper.findMinWeight_matrix` (`⌊8192(1 + 24√binom(n,2))⌋`); `Upper.findMaxWeight_array`, `Upper.findMinWeight_array` (`⌊8192(1 + 24n)⌋`) | Explicit constant (matrix); change of statement (array; see below) |
 | Algorithm 1 and Lemma 18, FindMinStar | `starMin`, `starMin_spec`, `starMin_least`; `Upper.findMinStar_matrix` (`⌊8192(1 + 48(n − 1)√n)⌋` queries, error `1/16`); `Upper.nzDegMark`, `Upper.decDeg`, `Upper.decDeg_enum`, `Upper.findMinStar_array` (`⌊8192(1 + 40√(n(2m + 1)))⌋` queries, error `1/16`, `m` public). These are query bounds; Lemma 18 also bounds the running time, which is not formalized. For the paper's error `1/20`, `Upper.exists_alg_amplify` with `s = 5` gives error `1/32` with `20` times the queries | Explicit constant (matrix); change of proof (array; see below) |
-| Theorem 13 [AdW20], an `ε`-cut sparsifier with `Õ(n/ε²)` edges in `Õ(√(mn)/ε)` array or `Õ(n^{3/2}/ε)` matrix queries; the query part is proved (the running-time bounds are not formalized), by the note's forest packing, its Lemma `lem:packing` (learning the canonical packing in `Õ(√(Nr))` queries, `r = k(n − 1)`) and Theorem `thm:main` | `Upper.Sparsifier.canon`, `Upper.Sparsifier.recs`; `Upper.Sparsifier.learnPacking`, `Upper.Sparsifier.learnPacking_lift` (error `2^{−t}`, `packBudget N n k t` queries), `Upper.Sparsifier.packBudget_le` (`Õ(t√(Nr))` for `N, r ≥ 1`); `Upper.Sparsifier.tableCut`, `Upper.Sparsifier.recCut`, `Upper.Sparsifier.IsSlotSparsifier`, `Upper.Sparsifier.sparsifySlots` (error `δ`, `sparsBudget N n ε δ` queries, at most `sparsSize N n ε δ = L k (n − 1)` records), `Upper.Sparsifier.sparsBudget_le`; `recWeight`, `IsSparsifierRecs`, `Upper.sparsify_matrix` (`N = n(n − 1)/2`), `Upper.sparsify_array` (`sparsArrayBudget n m ε δ`), `Upper.sparsify_matrix_u3`, `Upper.sparsify_array_u3` (`ε = 1/100`, error `1/16`) | Change of statement (stronger lower bound, records, explicit budgets; the array with public `m`; see below); change of proof (see below) |
-| Not in [AL]: the optimality, on tables, which may hold parallel edges, of the note's Result 2 (`res:learn`, formal version Theorem `thm:learn`; Lemma `lem:packing` in the earlier draft cited above), which the note leaves open for `k ≥ 2`; optimal up to logarithmic factors when `k(n − 1) > 0` | `Upper.Sparsifier.learnPacking_lower`, `Upper.Sparsifier.learnPacking_lower_slots` (`√(N k (n − 1))/341` queries at error `1/3`, for `2k(n − 1) ≤ N`, on every table over an alphabet with a letter of nonpositive weight and, for any two distinct vertices, a letter of positive weight with those endpoints); the hard tables, stars with `k` parallel copies of each edge, one choice of slot per block (`Upper.Sparsifier.hardTab`, `Upper.Sparsifier.canon_hardTab`, from `Upper.Sparsifier.mem_packing_of_star`); the adversary matrix of `k(n − 1)` independent searches among `⌊N/(k(n − 1))⌋` slots (`Upper.Sparsifier.hamGamma`, `Upper.Sparsifier.hamGamma_norm_ge`, `Upper.Sparsifier.hamGamma_mask_le`, `Upper.Sparsifier.learnPacking_lower_core`) | Addition (proved from an explicit adversary matrix; not stated in [AL] or the note) |
+| Theorem 13 [AdW20], an `ε`-cut sparsifier with `Õ(n/ε²)` edges in `Õ(√(mn)/ε)` array or `Õ(n^{3/2}/ε)` matrix queries; the query part is proved (the running-time bounds are not formalized), by the forest packing of [CS], its Theorem "Learning the packing" (learning the canonical packing in `Õ(√(Nr))` queries, `r = k(n − 1)`) and its Theorems "The sparsifier on a table", "The sparsifier in the adjacency matrix" and "The sparsifier in the adjacency array" | `Upper.Sparsifier.canon`, `Upper.Sparsifier.recs`; `Upper.Sparsifier.learnPacking`, `Upper.Sparsifier.learnPacking_lift` (error `2^{−t}`, `packBudget N n k t` queries), `Upper.Sparsifier.packBudget_le` (`Õ(t√(Nr))` for `N, r ≥ 1`); `Upper.Sparsifier.tableCut`, `Upper.Sparsifier.recCut`, `Upper.Sparsifier.IsSlotSparsifier`, `Upper.Sparsifier.sparsifySlots` (error `δ`, `sparsBudget N n ε δ` queries, at most `sparsSize N n ε δ = L k (n − 1)` records), `Upper.Sparsifier.sparsBudget_le`; `recWeight`, `IsSparsifierRecs`, `Upper.sparsify_matrix` (`N = n(n − 1)/2`), `Upper.sparsify_array` (`sparsArrayBudget n m ε δ`), `Upper.sparsify_matrix_u3`, `Upper.sparsify_array_u3` (`ε = 1/100`, error `1/16`) | Change of statement (stronger lower bound, records, explicit budgets; the array with public `m`; see below); change of proof (see below) |
+| Not in [AL]: the optimality, on tables, which may hold parallel edges, of the main result "Learning k maximum spanning forests" of [CS] (formal version Theorem "Learning the packing"), proved in [CS, Theorem "A lower bound for learning the packing"], which leaves simple graphs open for `k ≥ 2`; optimal up to logarithmic factors when `k(n − 1) > 0` | `Upper.Sparsifier.learnPacking_lower`, `Upper.Sparsifier.learnPacking_lower_slots` (`√(N k (n − 1))/341` queries at error `1/3`, for `2k(n − 1) ≤ N`, on every table over an alphabet with a letter of nonpositive weight and, for any two distinct vertices, a letter of positive weight with those endpoints); the hard tables, stars with `k` parallel copies of each edge, one choice of slot per block (`Upper.Sparsifier.hardTab`, `Upper.Sparsifier.canon_hardTab`, from `Upper.Sparsifier.mem_packing_of_star`); the adversary matrix of `k(n − 1)` independent searches among `⌊N/(k(n − 1))⌋` slots (`Upper.Sparsifier.hamGamma`, `Upper.Sparsifier.hamGamma_norm_ge`, `Upper.Sparsifier.hamGamma_mask_le`, `Upper.Sparsifier.learnPacking_lower_core`) | Addition (proved from an explicit adversary matrix, as in [CS]; not stated in [AL]) |
 | Algorithm 6, line 5, and Theorem 17: `T = {X : \|X\|, \|X̄\| ≥ 2, w_H(Δ(X)) ≤ (1 + ε)λ(H)}`, `P = atoms(T)` | `shoreMin`, `tmplCuts` (threshold `1 + 3/100`), `tmplPart`; `Upper.mem_tmplCuts_of_isMinShore`, `Upper.tmplCuts_subset_nearCuts` (`T ⊆ nearCuts G (1/10)`), `Upper.crossingEdges_atoms_subset`, `Upper.card_crossingEdges_tmplPart_le` (at most `⌊100τn⌋` crossing edges) | Change of statement (threshold `1 + 3ε`; see below) |
 | Algorithm 6, lines 7–8: `λ(G')`, the comparison with the star, the lifted shore | `listCut`, `respShores`, `argMinOn`, `tmplOut`; `Upper.listCut_crossingEdges`, `Upper.tmplOut_correct` | Change of proof (the shores of `G'` as the shores respecting `P`; see below) |
 | Theorem 17 | `Upper.theorem_17_exact` (correct subroutine outputs give `λ(G)` and a minimum-cut shore); `Upper.solves_seq`; `Upper.theorem_17` (any oracle; error `1/16` per subroutine, `3/16` in all; the sum of the budgets) | Change of statement (no FindMaxWeight, error `1/16` per subroutine, `n ≥ 2`; see below); change of proof (see below) |
@@ -199,12 +201,14 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   `(e, c, ℓ)`: an edge `e` of `G`, the code `c` of its weight and an exponent `ℓ`, so `H` gives `e`
   the weight `2^ℓ w(e)`; no edge is recorded twice, and there are at most
   `sparsSize N n ε δ = L k (n − 1)` records, with `L = O(log(N/δ))` and
-  `k = O(L² ε⁻² log(nNL/δ))` (the note's `Õ(n/ε²)`). The error is any `0 < δ ≤ 1` and the query
+  `k = O(L² ε⁻² log(nNL/δ))` (the `Õ(n/ε²)` of [CS]). The error is any `0 < δ ≤ 1` and the query
   budgets are explicit functions (`sparsBudget`, `sparsArrayBudget`; `sparsBudget_le` displays the
   factors), with no closed polylogarithmic envelope derived for general `ε` and `δ` (the
   instances used by Theorem 19 are bounded in closed form in `Upper/Closed`). In the adjacency
-  array the number of edges `m` is public, as in Proposition 14 (the note instead learns it from the degrees, with
-  doubling capacities); with `m = 0` the budget still charges the degree stage.
+  array the number of edges `m` is public, as in Proposition 14 and in [CS, Theorem "The sparsifier
+  in the adjacency array"] ([CS, Remark "Unknown number of edges"] learns it from the degrees, with
+  doubling capacities, a step that is not formalized); with `m = 0` the budget still charges the
+  degree stage.
 
 - **Rational weights.** The paper's weights are real numbers given in binary fixed point. Here
   they are rationals, which contain every fixed-point weight exactly; the oracles read a weight
@@ -396,21 +400,19 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   - If some degree is `0`, the answer is `(0, least isolated vertex)`, computed without further
     queries.
   - There is no logarithmic factor.
-- **The packing lemma with independent coins.** The note's `lem:packing` halves the current slot
-  set by a uniformly random subset of `⌊M/2⌋` slots and bounds the expected number of marks by
-  conditioning on `T ∪ {e}`. Here a table of coins `c : Fin b × ι → Bool` fixes all halvings at
-  once: level `ℓ` keeps the slots whose first `ℓ` coins are heads (`Upper.Sparsifier.lvl`).
+- **Learning the packing with independent coins.** As in [CS, Section "Learning the forests"], a
+  table of coins `c : Fin b × ι → Bool` fixes all halvings at once: level `ℓ` keeps the slots
+  whose first `ℓ` coins are heads (`Upper.Sparsifier.lvl`).
   Toggling one slot's level-`ℓ` coin pairs "marked at level `ℓ`" with "in the packing of level
   `ℓ + 1`", by the filter identity (`Upper.Sparsifier.canonOn_insert`), so the expected number of
   marks per level is at most `r = k(n − 1)` and Markov bounds overflow
-  (`Upper.Sparsifier.coinProb_marks_gt_le`). Each level's packing is rebuilt from the packing of
-  the level below and the marks (`Upper.Sparsifier.canonOn_recover`). The constants change with
-  the argument: `b = ⌊log₂ 64N⌋ + 1` levels (the note: `⌈log₂ 2N⌉`), caps `min(N, 64br)` (the
-  note: `min(M, 8br)`), per-call error `2^{−s}` with `s = ⌊log₂ 64b⌋ + 1` (the note: `1/(8b)`),
-  so an attempt errs with probability at most `3/64` (the note: `1/4`), and `4t` attempts with a
-  plurality vote give error `2^{−t}`.
-- **The rounds** (the note's Section "Putting the rounds together", `Upper.Sparsifier.sparsifySlots`).
-  As in the note, the coins of all `L` rounds are drawn in advance (`ξ : Fin L × ι → Bool`, a
+  (`Upper.Sparsifier.coinProb_marks_gt_le`; [CS, Lemma "Few marks"]). Each level's packing is
+  rebuilt from the packing of the level below and the marks (`Upper.Sparsifier.canonOn_recover`).
+  The constants are those of [CS, Theorem "Learning the packing"]: `b = ⌊log₂ 64N⌋ + 1` levels,
+  caps `min(N, 64br)`, per-call error `2^{−s}` with `s = ⌊log₂ 64b⌋ + 1`, so an attempt errs with
+  probability at most `3/64`, and `4t` attempts with a plurality vote give error `2^{−t}`.
+- **The rounds** ([CS, Section "The sparsifier"], `Upper.Sparsifier.sparsifySlots`).
+  As in [CS], the coins of all `L` rounds are drawn in advance (`ξ : Fin L × ι → Bool`, a
   mixture over coin tables), and a slot active in round `ℓ` carries `2^ℓ` times its weight. Each
   round's packing call is `learnPacking_lift` on the table recoded by `(i, s) ↦ (i, s, i ∈ act)`,
   which blanks the inactive slots through their weight. A round fails with probability at most
@@ -420,15 +422,14 @@ and [`Upper/Sparsifier/Main`](../../QuantumQueryProblems/MinimumCut/Upper/Sparsi
   the one-round lemma applies. The potential (records so far plus active slots) moves by a factor in
   `[1 − η, 1 + η]` per round, `η = ε/(2L)`; then `(1 − η)^L ≥ 1 − ε/2 ≥ 1/(1 + ε)` and, by
   `(1 + η)(1 − η) ≤ 1`, `(1 + η)^L ≤ 1/(1 − ε/2) ≤ 1 + ε`. Parameters
-  `L = ⌊log₂ ⌈4N/δ⌉⌋ + 1` (the note: `⌈log₂(4N/δ)⌉`), `k = ⌈4η⁻² ln(4nN²/ρ)⌉`, packing error
-  `2^{−t} < δ/(4L)`; round failures, packing errors and surviving slots each cost less than
-  `δ/4`. The note's shortcut of reading the whole table when `N ≤ k(n − 1)` is not used (it only
-  affects the budget).
+  `L = ⌊log₂ ⌈4N/δ⌉⌋ + 1`, `k = ⌈4η⁻² ln(4nN²/ρ)⌉` and packing error
+  `2^{−t} < δ/(4L)`, as in [CS]; round failures, packing errors and surviving slots each cost at most
+  `δ/4`.
 - **The two models.** The matrix slots are the pairs. In the adjacency array the degrees are found
   first by bounded enumeration over the `n` degree queries (cap `2m`, error `δ/2`), the `2m` list
-  positions are numbered by a fixed bijection with `Fin (2m)` (the note uses prefix sums), and
+  positions are numbered by a fixed bijection with `Fin (2m)`, and
   each edge is kept at its smaller endpoint (the
-  reverse entry is a blank), as in the note; the slot algorithm then reads list positions through
+  reverse entry is a blank), as in [CS]; the slot algorithm then reads list positions through
   `Realizes.reindex`.
 
 - **Composition (Theorem 17).** The subroutines run in sequence: FindMinStar, the sparsifier, and

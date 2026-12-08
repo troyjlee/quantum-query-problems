@@ -45,7 +45,7 @@ subtype of `ι → σ` cut out by `Function.Injective x ∨ IsTwoToOne x`, obser
 | --- | --- | --- |
 | [Kut] Theorem 1.1, `r = 2`, degree form: an approximating polynomial for collision has degree `Ω(n^{1/3})` when `\|σ\| ≥ n` | `degree_lower`: `n` even, `n ≤ \|σ\|`, `p` with values in `[0, 1]` at every input, `≤ 1/3` on injective and `≥ 2/3` on two-to-one inputs ⟹ `n ≤ 10⁶ d³` | Explicit constant |
 | [Kut] Theorem 1.1, `r = 2`: `Q₂(Coll) = Ω(n^{1/3})` | `queries_lower` (every algorithm, `n^{1/3}/200 ≤ t`), `qQuery_lower` (`n^{1/3}/200 ≤ Q_{1/3}`) | Explicit constant |
-| [BHT]: `O(n^{1/3})` queries | `qQuery_upper`: `Q_{1/3} ≤ 57344 n^{1/3}` for `n ≥ 2`, any range | Explicit constant; change of proof |
+| [BHT] Theorem 1: a collision of a two-to-one function after an expected `O(n^{1/3})` queries | `qQuery_upper`: `Q_{1/3} ≤ 57344 n^{1/3}` for `n ≥ 2`, any range | Explicit constant; change of statement: Lean decides whether the input is one-to-one or two-to-one, with error at most `1/3` and a worst-case query count, while [BHT] find a collision, with an expected count. Finding a collision is not formalized. Change of proof: a dual adversary certificate, not BHT's algorithm |
 | Both | `qQuery_sandwich`; one-hot: `oneHotQQuery_lower` (`n^{1/3}/400`), `oneHotQQuery_upper` (`114688 n^{1/3}`), `oneHotQQuery_sandwich` | Explicit constant |
 
 The lower bounds need `n` even (otherwise no input is two-to-one and the problem is constant on

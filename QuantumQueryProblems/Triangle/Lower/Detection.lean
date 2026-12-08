@@ -6,7 +6,7 @@ import QuantumQueryProblems.Triangle.Lower.Finder
 **Detection** asks whether an `N`-vertex graph contains a triangle. An algorithm outputs a bit,
 and it is correct on `G` if the bit is `true` exactly when `G` contains a triangle
 (`IsDetectOut`). This is the decision version of Theorem 1.1. Cornelissen–Gilani–Zhou state it
-on page 3, deriving it from the search-to-decision reduction of Cornelissen–Gilani–Patro
+on page 4, deriving it from the search-to-decision reduction of Cornelissen–Gilani–Patro
 [CGP26, Lemma 3.4]; the paper does not prove it.
 
 If an algorithm makes `t` XOR queries in the unordered adjacency model and is correct with
