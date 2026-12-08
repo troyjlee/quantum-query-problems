@@ -9,7 +9,7 @@ set_option linter.unusedFintypeInType false
 /-!
 # The complete tripartite host graph
 
-The proof of Theorem 1.1 (CGZ, page 33) applies Theorem 5.1 to the complete tripartite graph
+The proof of Theorem 1.1 (CGZ, page 35) applies Theorem 5.1 to the complete tripartite graph
 `K_{n,n,n}`.  This is Mathlib's `completeEquipartiteGraph 3 n` on `Fin 3 × Fin n`
 (`tripartite`), and it has:
 

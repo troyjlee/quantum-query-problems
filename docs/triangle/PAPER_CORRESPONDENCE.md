@@ -2,9 +2,8 @@
 
 This document maps the `Triangle` library target to Cornelissen, Gilani and Zhou, *A Quantum
 Lower Bound for Triangle Finding* [CGZ]. It covers Theorem 1.1 and all of Section 5. Section,
-lemma, equation and page numbers refer to the version consulted on 4 November 2026; the paper was
-posted that day as arXiv:2611.06751v1. It
-also covers the decision version of Theorem 1.1, which [CGZ] state on page 3 without proof, proved
+lemma, equation and page numbers refer to arXiv:2611.06751v1. It
+also covers the decision version of Theorem 1.1, which [CGZ] state on page 4 without proof, proved
 here through the search-to-decision reduction of [CGP26, Lemma 3.4]
 ([triangle detection](#triangle-detection)), and Corollary 1.2, proved here by a deterministic
 reduction from triangle detection ([Corollary 1.2](#corollary-12)). The log-free `O(N^{5/4})` upper bound of
@@ -60,15 +59,21 @@ theorem theorem_1_1 (hN : 300000000 ≤ N) {W : Type} [Fintype W] [DecidableEq W
   (`IsTriangleOut`), so any triangle counts, in any order.
 - **Hypothesis:** success probability at least `2/3` on every graph containing a triangle.
   Nothing is assumed on triangle-free graphs. This is the paper's bounded-error search
-  ([CGZ] Section 3.2, page 14).
+  ([CGZ] Section 3.2, page 15).
 - **Conclusion:** `t ≥ N^{13/12}/50000` for every `N ≥ 3·10⁸`.
 - **Value oracle:** `theorem_1_1_std` gives `t ≥ N^{13/12}/100000` for an algorithm making `t`
   value queries (`successProbOn`). It is derived through the library's `QAlg.simToXor`, which
   simulates one value query with two XOR queries.
+- **Standard model:** `Plain.theorem_1_1_plain`
+  ([Lower/PlainEndpoints](../../QuantumQueryProblems/Triangle/Lower/PlainEndpoints.lean)) gives
+  the same `t ≥ N^{13/12}/50000` for an algorithm `A : PAlg (OffDiag N) _ W` making `t` standard
+  XOR queries to the pairs of distinct vertices (`offRead`). The algorithm is embedded in the
+  library's model (`Plain.PAlg.toXor`) and its queries extended to `Sym2 (Fin N)` along the
+  inclusion (`QAlg.restrictIdx`), at the same query count and with the same success.
 
 ### Theorem 5.1
 
-[CGZ] page 25, (5.1)–(5.2), with `C₀ = 1` and `C₁ = 2200`.
+[CGZ] page 26, (5.1)–(5.2), with `C₀ = 1` and `C₁ = 2200`.
 
 ```lean
 theorem theorem_5_1 [Nonempty (Tri G)] (q : Density)
@@ -94,28 +99,35 @@ theorem theorem_5_1 [Nonempty (Tri G)] (q : Density)
 - **Conclusion:** `√σ ≤ 2200 (t + 3) Δ^{1/3} / (√M p^{1/6})` for every finite workspace, every
   algorithm and every `t`.
 - **Value oracle:** `theorem_5_1_std` gives the same with `2t + 3` in place of `t + 3`.
+- **Standard model:** `Plain.theorem_5_1_plain`
+  ([Lower/PlainEndpoints](../../QuantumQueryProblems/Triangle/Lower/PlainEndpoints.lean)) gives
+  the same `C₁ = 2200` and `t + 3` for an algorithm `A : PAlg (Coord G) _ W` making `t` standard
+  XOR queries to the host edges, with the average success written out as
+  `∑ ty, (posMix G q).mass ty * goodProb A.readout (TriOut G ty.2) (A.state ty.2 t)`. The algorithm
+  is embedded in the library's model (`Plain.PAlg.toXor`) at the same query count and with the same
+  output distribution.
 
 Both endpoints are restated in full, and proved from the theorems, in
 [`QuantumQueryProblems/Test/TriangleEndpoints.lean`](../../QuantumQueryProblems/Test/TriangleEndpoints.lean).
 
 ## The correspondence
 
-### Setting and Section 5.1: distributions and local comparison (pages 25–28)
+### Setting and Section 5.1: distributions and local comparison (pages 26–29)
 
 | [CGZ] | Lean | Relation |
 | --- | --- | --- |
 | Host graph `G`, coordinates `I = E(G)`, candidates `𝒯` (its triangles), `y^U` | `Coord G`, `Tri G` (3-cliques), `triEdges`, `Present`, `setT` ([Graph](../../QuantumQueryProblems/Triangle/Lower/Graph.lean)) | As in the paper. |
-| A candidate has three edges; distinct candidates share at most one edge; at most `Δ` candidates contain an edge (page 27, before (5.5)) | `card_triEdges`, `card_triEdges_inter_le_one`, `card_tri_mem_le_maxDegree` | As in the paper. |
+| A candidate has three edges; distinct candidates share at most one edge; at most `Δ` candidates contain an edge (page 28, before (5.5)) | `card_triEdges`, `card_triEdges_inter_le_one`, `card_tri_mem_le_maxDegree` | As in the paper. |
 | Density `p` and (5.1) | `Density` (`0 < p ≤ 1/2`); hypotheses `hp`, `hlog` of `theorem_5_1` | Explicit constant `C₀ = 1`. See [changes of statement](#changes-of-statement), item 5. |
-| `ν = Bernoulli(p)^{⊗I}`, `Ω₋`, `μ₋ = ν( · | Ω₋)` (page 26) | `prior`, `negCB`, `negDist = (negCB G q).dist` ([Distributions](../../QuantumQueryProblems/Triangle/Lower/Distributions.lean)); `avoids_negCB_iff`, `mass_pos_negDist_iff` (`supp μ₋ = Ω₋`) | As in the paper. `μ₋` is the library's conditioned Bernoulli distribution `CondBern` (Section 4.3) whose forbidden sets are the candidates' edge sets. |
+| `ν = Bernoulli(p)^{⊗I}`, `Ω₋`, `μ₋ = ν( · | Ω₋)` (page 27) | `prior`, `negCB`, `negDist = (negCB G q).dist` ([Distributions](../../QuantumQueryProblems/Triangle/Lower/Distributions.lean)); `avoids_negCB_iff`, `mass_pos_negDist_iff` (`supp μ₋ = Ω₋`) | As in the paper. `μ₋` is the library's conditioned Bernoulli distribution `CondBern` (Section 4.3) whose forbidden sets are the candidates' edge sets. |
 | `Z = ν(Ω₋)` | `Z`, `Z_eq`, `Z_pos` | As in the paper. |
-| `G_T`, `Z_T = ν_T̄(G_T)`, `μ_T` (page 26) | `PlantOK`, `UniqueTri`, `ZT`, `posDist`; `uniqueTri_iff`, `probOf_uniqueTri_pos`, `probOf_uniqueTri_eq`, `ZT_pos`, `mass_pos_posDist_iff`, `posDist_mass` | Equivalent definition. `posDist` is `ν` conditioned on "`T` is the unique candidate present". `posDist_mass` proves the paper's formula `μ_T(z, 1_T) = ν_T̄(z)/Z_T` on `G_T`, and `0` elsewhere. `ZT` is computed as `ν(G_T)`, which equals `ν_T̄(G_T)` because `G_T` ignores the coordinates of `T`. |
-| `μ⁺ = M⁻¹ ∑_T μ_T`, label kept, `|μ⁺⟩` (pages 25–26) | `posMix` (`FinDist.mixture` of the uniform distribution on `Tri G` and `posDist`) | As in the paper. The label is part of the input register but hidden from the queries, which read only `y`. |
+| `G_T`, `Z_T = ν_T̄(G_T)`, `μ_T` (pages 27–28) | `PlantOK`, `UniqueTri`, `ZT`, `posDist`; `uniqueTri_iff`, `probOf_uniqueTri_pos`, `probOf_uniqueTri_eq`, `ZT_pos`, `mass_pos_posDist_iff`, `posDist_mass` | Equivalent definition. `posDist` is `ν` conditioned on "`T` is the unique candidate present". `posDist_mass` proves the paper's formula `μ_T(z, 1_T) = ν_T̄(z)/Z_T` on `G_T`, and `0` elsewhere. `ZT` is computed as `ν(G_T)`, which equals `ν_T̄(G_T)` because `G_T` ignores the coordinates of `T`. |
+| `μ⁺ = M⁻¹ ∑_T μ_T`, label kept, `|μ⁺⟩` (pages 26–27) | `posMix` (`FinDist.mixture` of the uniform distribution on `Tri G` and `posDist`) | As in the paper. The label is part of the input register but hidden from the queries, which read only `y`. |
 | (5.3), `‖g‖² = M⁻¹ ∑_T ‖g_T‖²` | `jNormSq_phaseComm_upsilon` ([QueryError](../../QuantumQueryProblems/Triangle/Lower/QueryError.lean)) | Proved for the vectors it is applied to, `g = (Q⁺ₑΥ − ΥQ⁻ₑ)f`. The general decomposition is not stated separately. |
 | Lemma 5.2 | Library `CondBern.probOf_le_prior` | Change of statement and of proof (in the library): only the consequence is formalized, by Harris's inequality instead of the coupling. See [results used from the library](#results-used-from-the-library). |
 | (5.5) | `one_sub_le_probOf_plantOK`: `1 − 3Δp² ≤ μ₋(G_T)` | As in the paper. The paper's `≥ 0.97` is this bound under `100Δp² ≤ 1`. |
 | (5.6) | `probOf_plantOK_eq`, `rT`, `rT_eq`, `rT_pos`, `rT_le` | Explicit constant: `r_T ≤ 9` when `100Δp² ≤ 1` (the paper's `c`; `8/0.97 < 9`). |
-| `y^U ∈ Ω₋` for proper `U ⊊ T` (page 27) | `mass_pos_negDist_setT` | As in the paper. |
+| `y^U ∈ Ω₋` for proper `U ⊊ T` (page 28) | `mass_pos_negDist_setT` | As in the paper. |
 | (5.7), `T_T`, `f₀^(T)`, `f_i^(T)` | `fourMap`, `wvec_fourMap_mul`, `fourMap_mul_eq`, `fZero`, `fOne` ([LocalComparison](../../QuantumQueryProblems/Triangle/Lower/LocalComparison.lean)) | As in the paper. `fourMap` is a matrix between the two input registers; its entries carry the weights `√μ_T(y)/√μ₋(x)`. |
 | (5.8) | `posDist_mass_eq` | As in the paper. |
 | (5.9) | `jNormSq_fZero_le`, `jNormSq_fOne_sub_fZero_le` | Explicit constants: `‖f₀‖² ≤ r_T‖f‖²` and `‖fᵢ − f₀‖² ≤ (r_T/p)‖Dᵢf‖²`. |
@@ -126,13 +138,13 @@ Both endpoints are restated in full, and proved from the theorems, in
 | Lemma 5.3, (5.12), for `e ∈ T` | `phaseComm_fourMap_mul_of_mem` | As in the paper. |
 | Lemma 5.3, (5.13), for `e ∈ T` | `jNormSq_phaseComm_fourMap_mul_le` | Explicit constant `8r_T/p`. |
 
-### Section 5.2: star averages and sums over triangles (pages 28–31)
+### Section 5.2: star averages and sums over triangles (pages 29–32)
 
 | [CGZ] | Lean | Relation |
 | --- | --- | --- |
 | `st(w)`, `d_w`, `d*`, `d₀ = ⌈8Δp⌉` | `star`, `degIn`, `maxDegIn`, `d0`, `card_star` ([Degrees](../../QuantumQueryProblems/Triangle/Lower/Degrees.lean)) | As in the paper. |
 | (5.16) | `d0_le`, `p_mul_d0_le` | As in the paper, with the standing assumption `Δp ≥ 1` as a hypothesis, and also `100Δp² ≤ 1` for `pd₀ ≤ 9/100`. |
-| Exponential moment bound (page 29) | `prior_probOf_degIn_ge` | As in the paper. |
+| Exponential moment bound (page 30) | `prior_probOf_degIn_ge` | As in the paper. |
 | (5.17), `b`, `c_tail = 8 log 8 − 7` | `bExc`, `cTail`, `negDist_probOf_maxDegIn_gt` | As in the paper, through the library's domination theorem (the consequence of Lemma 5.2). |
 | `h_T`, `L_w`, `H_T`, `F_w`, `F_T` | `hT`, `starOp` (the library's `CondBern.blockOp`), `triOp`, `starAvg`, `triAvg` (the library's `resolvent`) ([StarAverages](../../QuantumQueryProblems/Triangle/Lower/StarAverages.lean)); `hT_le_two`, `sum_hT_le` | As in the paper. |
 | (5.14) | `triOp_eq_sum_starOp` | As in the paper. |
@@ -145,7 +157,7 @@ Both endpoints are restated in full, and proved from the theorems, in
 | Lemma 5.5, (5.21) | `lemma_5_5_through` | Explicit constants: `(24R + 2Δp/R)‖f‖² + (8Δb + 8Δτ²/R²)‖f‖∞²`. |
 | Lemma 5.5, (5.22) | `lemma_5_5_at` | Explicit constants: `(24ΔR + 2Δ²p/R)‖f‖² + (8Δ²b + 8Δ²τ²/R²)‖f‖∞²`. |
 
-### Section 5.3: query error and lower bound (pages 31–34)
+### Section 5.3: query error and lower bound (pages 32–35)
 
 | [CGZ] | Lean | Relation |
 | --- | --- | --- |
@@ -160,10 +172,10 @@ Both endpoints are restated in full, and proved from the theorems, in
 | (5.37), `R = (Δp)^{2/3}` | `paramR`, `one_le_paramR` ([Parameters](../../QuantumQueryProblems/Triangle/Lower/Parameters.lean)) | As in the paper. |
 | (5.38) | `alphaQ_paramR_le` | Explicit constant: `α ≤ 4·10⁵ A₀`, `A₀ = Δ^{2/3}/(M p^{1/3})`. |
 | (5.39) | `card_mul_betaQ_paramR_le` | Explicit constant: `mβ ≤ 4·10⁶ A₀` with `b = bExc`, when `log(2m) ≤ Δp`. The paper takes `C₀` large; `C₀ = 1` suffices because `c_tail ≥ 4`. |
-| The three-query verifier (page 33) | `TriOut`, `pairCoord`, `triVerifier`, `triVerifier_accepts_iff`, `not_triOut_of_mass_pos_negDist` ([Verifier](../../QuantumQueryProblems/Triangle/Lower/Verifier.lean)) | As in the paper. Membership of `{a, b, c}` in `𝒯` is checked without queries; three queries check the edges. The verifier rejects every output on the support of `μ₋`. |
-| Theorem 5.1 and its proof (pages 25, 33) | `theorem_5_1`, `theorem_5_1_std` ([Theorem51](../../QuantumQueryProblems/Triangle/Lower/Theorem51.lean)) | Explicit constants `C₀ = 1`, `C₁ = 2200`. The value-oracle version is an addition. |
+| The three-query verifier (page 34) | `TriOut`, `pairCoord`, `triVerifier`, `triVerifier_accepts_iff`, `not_triOut_of_mass_pos_negDist` ([Verifier](../../QuantumQueryProblems/Triangle/Lower/Verifier.lean)) | As in the paper. Membership of `{a, b, c}` in `𝒯` is checked without queries; three queries check the edges. The verifier rejects every output on the support of `μ₋`. |
+| Theorem 5.1 and its proof (pages 26, 34) | `theorem_5_1`, `theorem_5_1_std`, `Plain.theorem_5_1_plain` ([Theorem51](../../QuantumQueryProblems/Triangle/Lower/Theorem51.lean), [Lower/PlainEndpoints](../../QuantumQueryProblems/Triangle/Lower/PlainEndpoints.lean)) | Explicit constants `C₀ = 1`, `C₁ = 2200`. The value-oracle and standard-model versions are additions. |
 
-### Theorem 1.1 and its proof (pages 3 and 34)
+### Theorem 1.1 and its proof (pages 3 and 35)
 
 | [CGZ] | Lean | Relation |
 | --- | --- | --- |
@@ -173,11 +185,11 @@ Both endpoints are restated in full, and proved from the theorems, in
 | The extra vertices are isolated and their pairs have known answer `0` | `embedV`, `presentGraph`, `liftGraph`, `coordOf`, `adjRead_liftGraph`; library `QAlg.restrictIdx`, `padRead`, `xorSuccessProbOn_restrictIdx` ([Main](../../QuantumQueryProblems/Triangle/Lower/Main.lean)) | As in the paper. The simulation that answers known pairs without queries is the library's index restriction, at the same query count. |
 | Outputs map back to the host graph | `outMap`, `triOut_of_isTriangleOut`; library `QAlg.postcomp`, `xorSuccessProbOn_postcomp` | Not explicit in the paper; needed to compare output conventions. |
 | Pointwise success `≥ 2/3` implies average success `≥ 2/3` | `not_cliqueFree_liftGraph` (each planted input lifts to a graph with a triangle) | As in the paper. |
-| Theorem 1.1 | `adjRead`, `IsTriangleOut`, `theorem_1_1`, `theorem_1_1_std` | Change of statement: an explicit-constant form in a fixed input model. See [changes of statement](#changes-of-statement), items 1–4. |
+| Theorem 1.1 | `adjRead`, `IsTriangleOut`, `theorem_1_1`, `theorem_1_1_std`, `Plain.theorem_1_1_plain` | Change of statement: an explicit-constant form in a fixed input model. See [changes of statement](#changes-of-statement), items 1–4. |
 
 ## Triangle detection
 
-[CGZ] state on page 3 that detecting a triangle also needs `Ω(N^{13/12})` queries. They derive it
+[CGZ] state on page 4 that detecting a triangle also needs `Ω(N^{13/12})` queries. They derive it
 from the constant-overhead search-to-decision reduction of [CGP26, Lemma 3.4] (which they cite as
 Lemma 23) and do not prove it. It is proved here, with the same input model and explicit
 constants. The comparison method of [CGZ] cannot give detection directly: its endpoint needs exact
@@ -188,7 +200,10 @@ rejection on the negative distribution.
 finite workspace `W`, every XOR algorithm `A : QAlg (Sym2 (Fin N)) Bool Bool W` and every `t`, if
 `A` after `t` queries is correct (`IsDetectOut G b`: `b = true ↔ ¬ G.CliqueFree 3`) with
 probability at least `2/3` on **every** `N`-vertex graph, then `N^{13/12}/(2·10¹⁶) ≤ t`. The
-value-oracle form `detection_lower_std` has `4·10¹⁶`.
+value-oracle form `detection_lower_std` has `4·10¹⁶`. The standard-model form
+`Plain.detection_lower_plain`
+([Lower/PlainEndpoints](../../QuantumQueryProblems/Triangle/Lower/PlainEndpoints.lean)) has the
+XOR constant `2·10¹⁶`.
 
 | [CGP26] / [CGZ] | Lean | Relation |
 | --- | --- | --- |
@@ -198,7 +213,7 @@ value-oracle form `detection_lower_std` has `4·10¹⁶`.
 | Random restriction to `n` of `ℓn` vertices with amplification ([CGP26] Lemma 2.5), then three recursive calls with certificate checks; `F_{ℓn} ≤ C T_n + 3F_n` and the master theorem | `HasTriIn`, `enumMap`, `testFun`, `testFun_iff`, `partUnion`, `card_partUnion_le`, `exists_partUnion`, `nextSet`, `hasTriIn_nextSet`, `baseDecode`, `baseDecode_good` ([Split](../../QuantumQueryProblems/Triangle/Lower/Split.lean)); `exists_test`, `exists_level`, `exists_base` ([Tests](../../QuantumQueryProblems/Triangle/Lower/Tests.lean)); `levelCost_le` ([FinderCost](../../QuantumQueryProblems/Triangle/Lower/FinderCost.lean)); `realizes_step`, `exists_finder` ([Finder](../../QuantumQueryProblems/Triangle/Lower/Finder.lean)); library `Realizes.bind`, `amplify_plurality`, `exists_tuple_computes`, `readAllAlg`, `QAlg.restrictIdx`, `QAlg.simToStd`, `QAlg.simToXor` | Change of proof. The finder is deterministic and runs one chain. At level `j` it keeps a set `S` with `|S| ≤ ⌊N/2^j⌋`, splits it into 8 parts, and tests the 56 unions of three parts, each with at most `⌊N/2^{j+1}⌋` vertices, with the optimal detector for that size. Each test is restricted to its union, converted to the value oracle and amplified to error `2^{-(j+9)}`. The finder keeps a union that tested positive. Below 25 vertices it reads the 300 pairs of `Fin 24` along `S` (1200 value queries). The levels are composed adaptively by `Realizes.bind`. The total error is at most `56/256 < 1/3`, and the cost is at most `10¹¹ · D(N) + 1200` value queries, summed explicitly instead of by the master theorem. |
 | Detection is at most finding plus a check | — | Not formalized; the lower bound needs only the other direction. |
 | A detector for graphs detects the total function | `detCost_le_of_decides` | Not explicit in [CGP26]. The diagonal bits are dropped by index restriction: on input `x` the detector sees `adjRead (graphOf x)`. |
-| `Ω(N^{13/12})` for detection | `detCost_lower`, `detection_lower`, `detection_lower_std` | Change of statement: explicit constants `c = 1/(2·10¹⁶)` (value oracle `1/(4·10¹⁶)`), `N₀ = 3·10⁸`. `theorem_1_1`, applied to the finder simulated in the XOR model (`2q` queries), gives `N^{13/12}/50000 ≤ 2q`, hence `D(N) ≥ N^{13/12}/(2·10¹⁶)`. |
+| `Ω(N^{13/12})` for detection | `detCost_lower`, `detection_lower`, `detection_lower_std`, `Plain.detection_lower_plain` | Change of statement: explicit constants `c = 1/(2·10¹⁶)` (value oracle `1/(4·10¹⁶)`), `N₀ = 3·10⁸`. `theorem_1_1`, applied to the finder simulated in the XOR model (`2q` queries), gives `N^{13/12}/50000 ≤ 2q`, hence `D(N) ≥ N^{13/12}/(2·10¹⁶)`. |
 
 The detection hypothesis is two-sided bounded error: success at least `2/3` on every graph, with
 or without a triangle. [CGP26]'s general statement for every connected `H` of constant size is not
@@ -262,10 +277,10 @@ carry `Lower.` or `Plain.`.
 | Section 5.1: a triangle meets the sample `X`, or an edge of it is a residual candidate `Δ_G(X, B, w)` | `crossEdges`, `IsTri`, `candPairs`, `mk_mem_candPairs_iff`, `mk_mem_candPairs_of_isTri`, `not_cliqueFree_iff_meets_or_cand`, `fillRec`, `candPairs_fillRec`, `agree_eq_zero_of_isTri` ([Candidates](../../QuantumQueryProblems/Triangle/Upper/Candidates.lean)) | As in [CLM], for each sample. Membership in `Δ` is read off the record of the pairs between `X ∪ {w}` and `B` (`candPairs_fillRec`). No block loads a diagonal pair (`Blk.load_not_isDiag`), so the certificate covers inputs with arbitrary diagonal bits. |
 | Lemma A.1: `E_{X,w} |Δ_G(X, B, w)| ≤ |B|²/s` | `card_mul_choose_le`, `sum_card_candPairs_le` ([Sampling](../../QuantumQueryProblems/Triangle/Upper/Sampling.lean)) | Change of proof: a finite count, with the sample drawn without replacement. For a pair with common-neighbour set `T`, the favourable `(X, w)` inject into the `(s+1)`-subsets by `(X, w) ↦ X ∪ {w}`. |
 | Theorem 5.1 and Appendix A: the two nested subset stages, the parameters `a = n^{3/4}`, `b = s = n^{1/2}`, and the cost `O(n^{5/4})` | `Blk`, `triSys`, `triWit`, `triPath`, `triMu`, `sum_triMu`, `triPath_telescope`, `condOf_pos_of_triMass` ([Construction](../../QuantumQueryProblems/Triangle/Upper/Construction.lean)); `negCost_le`; `sizes_pow`, `negBound_pow_eq`, `hasDualOn_triDetect` ([Parameters](../../QuantumQueryProblems/Triangle/Upper/Parameters.lean)); `detCost_pow_four_le`, `detCost_upper` | Change of proof: fourth-power padding. With `n = L⁴`, `s = b = L²` and `a = L³` the negative cost is `793L¹⁰ + 16L⁹ ≤ (32L⁵)²` and the positive cost is at most `1`, so a dual of cost `32L⁵` exists. A general `N` is padded to `L⁴` vertices with `L = max(2, ⌈N^{1/4}⌉)` by `Lower.detCost_mono`, using `N ≤ L⁴` and `L⁵ ≤ 32N^{5/4}`. The negative cost is bounded for each negative input. The means over the sample, the outer subset and the inner subset are finite sums, so they commute before Lemma A.1 is applied to each fixed `B`. |
-| Finding from detection | `finding_upper`; `Lower.exists_finder` | Change of proof. [CLM] find a triangle with their algorithm directly. Here the search-to-decision finder of the lower-bound section (`10¹¹ D(N) + 1200` value queries) is reused. |
+| Finding from detection | `finding_upper`; `Lower.exists_finder` | Not in [CLM], whose Theorem 5.1 is about the Boolean function `Triangle`. Here the search-to-decision finder of the lower-bound section (`10¹¹ D(N) + 1200` value queries) is reused. |
 | — | `Plain.detection_upper_plain`, `Plain.finding_upper_plain` | Not in [CLM]. The XOR-model algorithms are restricted to the off-diagonal pairs (`QAlg.restrictIdx`) and simulated in the standard model at the same count (`QAlg.toPlain`, `Plain.qProb_toPlain_state`). Success for a relation transfers output by output. |
 
-Checks: the six endpoints are restated in full in
+Checks: the six upper-bound endpoints are restated in full in
 [`TriangleEndpoints.lean`](../../QuantumQueryProblems/Test/TriangleEndpoints.lean), along with the
 dual certificate and a sandwich `N^{13/12}/(2·10¹⁶) ≤ detCost N ≤ 16793600 · N^{5/4}` for
 `N ≥ 3·10⁸`. The ten upper-bound modules are audited and their headline declarations pinned in
@@ -313,14 +328,16 @@ here.
    `Sym2 (Fin N)`. Diagonal pairs are queryable and read `0`. The paper's query (3.1) is the
    phase oracle. It equals the XOR (bit) oracle conjugated by a Hadamard on the answer register,
    and the library proves this bridge exactly. Both oracle models are stated: XOR
-   (`theorem_1_1`) and value (`theorem_1_1_std`, at twice the queries). An algorithm on ordered
-   pairs `Fin N × Fin N` is not covered directly; that corollary is not formalized.
+   (`theorem_1_1`) and value (`theorem_1_1_std`, at twice the queries). So is the standard XOR
+   model on the pairs of distinct vertices, with no idle query and no diagonal pairs
+   (`Plain.theorem_1_1_plain`, at the XOR constant). An algorithm on ordered pairs
+   `Fin N × Fin N` is not covered directly; that corollary is not formalized.
 3. **Outputs.** An algorithm outputs an ordered triple of vertices. Any pairwise-adjacent triple
    is valid, in any order (`IsTriangleOut`). In Theorem 5.1 a valid output is the vertex set of a
    present candidate (`TriOut`), which on the support of `μ_T` means `T` itself.
 4. **Success hypothesis.** Theorem 1.1 assumes success at least `2/3` on every `N`-vertex graph
    containing a triangle and nothing on triangle-free graphs. This is the paper's bounded-error
-   search ([CGZ] page 14), stated pointwise.
+   search ([CGZ] page 15), stated pointwise.
 5. **The density.** `q : Density` requires `0 < p ≤ 1/2`, and (5.1) appears as the two
    hypotheses `hp` and `hlog`. The bound `p ≤ 1/2` is implied by (5.1): `M ≥ 1` forces `Δ ≥ 2`,
    so `1/(10√Δ) < 1/2`.
@@ -331,9 +348,10 @@ here.
    `negDist_probOf_maxDegIn_gt` supply.
 7. **Instances only.** (5.3) is proved for the query-error vectors it is applied to. Lemma 5.2 is
    formalized only through its consequence for increasing events.
-8. **Additions.** The value-oracle forms of Theorems 5.1 and 1.1, and the output map back to the
-   host (`outMap`), are not in the paper. The decision version of Theorem 1.1, which [CGZ] state
-   on page 3 without proof, is proved through [CGP26] with explicit constants
+8. **Additions.** The value-oracle forms of Theorems 5.1 and 1.1, the standard-model forms of
+   Theorems 5.1 and 1.1 and of detection, and the output map back to the host (`outMap`), are not in the
+   paper. The decision version of Theorem 1.1, which [CGZ] state
+   on page 4 without proof, is proved through [CGP26] with explicit constants
    ([triangle detection](#triangle-detection)).
 9. **Corollary 1.2** has explicit constants: `(N/(2k))^{13/12}/(2·10¹⁶) ≤ t` for `H` on `k`
    vertices and `N ≥ 3·10⁸ k` ([Corollary 1.2](#corollary-12)).
@@ -381,12 +399,12 @@ triangle detection in place of [GZ26, Corollary 5.3] ([Corollary 1.2](#corollary
 | `c` in (5.28), (5.29) | `10⁵` | `alphaQ`, `betaQ`, `lemma_5_6` |
 | `c` in (5.38) | `4·10⁵` | `alphaQ_paramR_le` |
 | `c` in (5.39) | `4·10⁶` | `card_mul_betaQ_paramR_le` |
-| "sufficiently large `n`" (page 34) | `n ≥ 10⁸` | `tripDensity_hyp` |
+| "sufficiently large `n`" (page 35) | `n ≥ 10⁸` | `tripDensity_hyp` |
 | `c` in `√σ ≤ c(t + 3)n^{−13/12}` | `4400` | `tripartite_bound` |
 | Theorem 1.1 | `c = 1/50000`, `N₀ = 3·10⁸`; value oracle `c = 1/100000` | `theorem_1_1`, `theorem_1_1_std` |
 | [CGP26] regularity constant `K` | `√k · D(m) ≤ 2359296 · D(km)`, `2359296 = 72 · 2¹⁵` | `detCost_regular` |
 | [CGP26] finding cost `O(T_n)` | `q ≤ 10¹¹ · D(N) + 1200` value queries, error `≤ 56/256` | `exists_finder`, `levelCost_le` |
-| Detection, page 3 of [CGZ] | `c = 1/(2·10¹⁶)`, `N₀ = 3·10⁸`; value oracle `c = 1/(4·10¹⁶)` | `detection_lower`, `detection_lower_std` |
+| Detection, page 4 of [CGZ] | `c = 1/(2·10¹⁶)`, `N₀ = 3·10⁸`; value oracle `c = 1/(4·10¹⁶)` | `detection_lower`, `detection_lower_std` |
 | Corollary 1.2, `H` on `k` vertices | `(N/(2k))^{13/12}/(2·10¹⁶)` for `N ≥ 3·10⁸ k`; value oracle `4·10¹⁶` | `corollary_1_2`, `corollary_1_2_std`, `Plain.corollary_1_2_plain` |
 
 The constants are far from optimal; they are explicit and proved.
@@ -440,16 +458,17 @@ depends on a default value.
 ## Checks and reproducibility
 
 - **Axioms.** [`QuantumQueryProblems/Test/TriangleAxioms.lean`](../../QuantumQueryProblems/Test/TriangleAxioms.lean)
-  checks every declaration of the twenty-one modules, transitively, against `propext`,
+  checks every declaration of the thirty-two modules (twenty-two for the lower bound, nine for
+  the upper bound, and the small-instance checks), transitively, against `propext`,
   `Classical.choice` and `Quot.sound`. It fails on `sorryAx`, `Lean.ofReduceBool`,
-  `Lean.trustCompiler` and any other axiom, and pins 103 results, including the four endpoints
-  (Theorems 5.1 and 1.1, detection, and Corollary 1.2) in both oracle models, and Corollary 1.2
-  in the standard model. It uses the library's
+  `Lean.trustCompiler` and any other axiom, and pins 140 results, including the four lower-bound
+  endpoints (Theorems 5.1 and 1.1, detection, and Corollary 1.2) in both oracle models and in the
+  standard model, and the upper-bound endpoints. It uses the library's
   `#audit_axioms_of_modules`.
 - **Endpoint statements.** [`QuantumQueryProblems/Test/TriangleEndpoints.lean`](../../QuantumQueryProblems/Test/TriangleEndpoints.lean)
-  restates the six endpoints, the three forms of Corollary 1.2 and the reduction behind them in
-  full, and proves each restatement from its theorem, and pins the meanings of `IsDetectOut`,
-  `IsSubgraphDetectOut` and `triRed`.
+  restates the nine lower-bound endpoints, the three forms of Corollary 1.2 and the reduction
+  behind them, and the six upper-bound endpoints in full, and proves each restatement from its
+  theorem, and pins the meanings of `IsDetectOut`, `IsSubgraphDetectOut` and `triRed`.
 - **Running the checks.** The default `lake build` compiles both files (target
   `QuantumQueryProblemsChecks`), which runs them. CI also runs them directly:
 
@@ -474,7 +493,7 @@ and the Lean statements; that review was AI-assisted, not independent.
 
 - **[CGZ]** Arjan Cornelissen, Amin Shiraz Gilani and Xingyu Zhou, *A Quantum Lower Bound for
   Triangle Finding*, [arXiv:2611.06751v1](https://arxiv.org/abs/2611.06751v1) (2026). Numbers
-  refer to the version consulted on 4 November 2026, the day v1 was posted.
+  refer to v1.
 - **[CGP26]** Arjan Cornelissen, Amin Shiraz Gilani and Subhasree Patro, *Quantum algorithms for
   path and cycle containment problems*, APPROX/RANDOM 2026; arXiv:2605.09017v2. Lemma 3.4
   (search to decision with constant overhead) and Lemma 2.5 (amplification).
