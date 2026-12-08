@@ -25,8 +25,8 @@ Unqualified Lean names are in `QuantumQueryProblems.Triangle.Lower`, in the modu
 from the `QuantumQueryComplexity` library are written without the `QuantumQueryComplexity.`
 prefix. The library is
 [github.com/troyjlee/quantum-query-complexity](https://github.com/troyjlee/quantum-query-complexity).
-It is pinned in `lakefile.toml` to its public `main` at `4bdefd4` (pull request #3, which added
-`Realizes.bind` and `xorQQueryOn_le_of_padRead` for the detection proof). The library's
+It is pinned in `lakefile.toml` at `194b3f5`. Its pull request #3 added `Realizes.bind` and
+`xorQQueryOn_le_of_padRead` for the detection proof. The library's
 [paper correspondence][lib-corr] covers the results of [CGZ] Section 4 and Lemma 5.2.
 
 Contents: [endpoints](#endpoints), [the correspondence](#the-correspondence),
@@ -418,6 +418,12 @@ depends on a default value.
 | `⨆ₑ αₑ` in Theorem 4.1 (a real supremum, `0` for an empty family) | nonempty coordinates | `αₑ = alphaQ` does not depend on `e`, and `Coord G` is nonempty (`nonempty_coord`), so the supremum is `alphaQ` (`ciSup_const`). |
 | `Δ^{1/3}`, `p^{1/6}`, `√M` in (5.2) | `p > 0`, `M ≥ 1` | `Density.pos`, `[Nonempty (Tri G)]`. |
 | `pairCoord`: a default coordinate for a non-edge | a host edge exists | Chosen from `[Nonempty (Tri G)]`. An output whose pairs are not all host edges is rejected by the query-free candidate check, so the default is never relevant (`triVerifier_accepts_iff`). |
+| `exists_minimal_retract`: a minimal set `S` onto which `H` retracts (`wellFounded_lt.has_min`) | some set qualifies | `Finset.univ`, with the identity. |
+| `exists_k3_split`: the least `d` (`Nat.find`) such that some edge `uv` has both ends at distance `d` from some vertex `x`; Mathlib's `dist`, `0` between unreachable vertices | such an edge exists; the core `C` is connected | Otherwise `s ↦ d(x, s) mod 2` would be a 2-colouring of `C`. `C` is the image of the connected `H` under the onto map `r` (`Connected.map`), so the default `0` is never used. |
+| `τ = σ^[orderOf σ − 1]` in `exists_triangle_reduction` (`orderOf` is `0` for an element of infinite order) | `orderOf σ ≥ 1` | `σ` is a permutation of a finite set (`orderOf_pos`), so `σ ∘ τ = id`. |
+| `n = ⌊N/k⌋` in Corollary 1.2 (natural division, `0` if `k = 0`) | `k ≥ 1` | `H` is connected, so `U` is nonempty (`Connected.nonempty`). Then `n ≥ 3·10⁸` follows from `N ≥ 3·10⁸ k`, and `N/(2k) ≤ n`. |
+| The placement `f : U × Fin n ↪ Fin N` and the known bits `φ`, `m`, choices in Corollary 1.2 | `kn ≤ N`; a bit for every pair | `Nat.mul_div_le` and `Function.Embedding.nonempty_of_card_le`; `exists_bit` for every pair. Any choices work: the proof uses only `adjRead ((triRed H col G).map f) = m ⊕ padRead φ (adjRead G)` for every `G`. |
+| `isContained_map_iff`: a preimage under `f` of each vertex of a copy of `H` | every vertex of `H` has a neighbour | `exists_adj_of_connected`, from `H` connected and not 2-colourable. |
 | `tripDensity n hn` | `n > 0` | The argument `hn`. In Theorem 1.1, `n = ⌊N/3⌋ ≥ 10⁸`. |
 | `coordOf`: `Classical.choose` of the host edge with a given image | existence, and uniqueness | The choice is made only in the branch where the existence proof `he : ∃ c, Sym2.map (embedV h) c = e` is available; otherwise `coordOf` returns `none`. `embedV` is injective, so the chosen edge is the only one with that image. `adjRead_liftGraph` proves the coherent restriction. |
 | `outMap`: `Function.invFun (embedV h)` | `Nonempty (Fin 3 × Fin n)` | `[NeZero n]`. Off the image of `embedV` the value is arbitrary, but every vertex of a valid output on a lifted graph lies in the image (`triOut_of_isTriangleOut`). |
@@ -454,13 +460,12 @@ depends on a default value.
   ```
 
 - **Reproducible build.** All dependencies are pinned in `lakefile.toml` and
-  `lake-manifest.json` to revisions of their GitHub repositories: the library at `4bdefd4`, and
+  `lake-manifest.json` to revisions of their GitHub repositories: the library at `194b3f5`, and
   Lean and Mathlib at `v4.35.0-rc2`. There are no local path dependencies. A fresh clone of this
   repository, with `lake exe cache get` and `lake build`, fetches every dependency from GitHub,
-  builds the problem target and the checks, and passes both checks when they are run directly
-  (checked on 5 November 2026, first with the library at `23891d9` and again at `4bdefd4` after
-  the detection work). The CI workflow repeats the build and both checks on every push to `main`
-  and on every pull request.
+  builds the problem target and the checks, and passes both checks when they are run directly.
+  The CI workflow repeats the build and both checks on every push to `main` and on every pull
+  request.
 
 This correspondence was prepared with AI assistance and checked against [CGZ]
 and the Lean statements; that review was AI-assisted, not independent.
@@ -476,12 +481,12 @@ and the Lean statements; that review was AI-assisted, not independent.
 - **[Rei11]** Ben W. Reichardt, *Reflections for quantum query algorithms*, SODA 2011
   (composition of quantum query complexity, cited by [CGP26]).
 - **[GZ26]** Amin Shiraz Gilani and Xingyu Zhou, *Superlinear Quantum Query Lower Bounds for
-  Subgraph Detection*, arXiv:2609.40263v2 (2026). Theorem 5.2 and Corollary 5.3, cited by [CGZ]
-  for Corollary 1.2; replaced here by a deterministic reduction.
+  Subgraph Detection*, arXiv:2609.40263v2 (2026). [CGZ] cite Corollary 5.3, which [GZ26] prove
+  via their Theorem 5.2, for Corollary 1.2; replaced here by a deterministic reduction.
 - **[CLM]** Titouan Carette, Mathieu Laurière and Frédéric Magniez, *Extended learning graphs for
   triangle finding*, STACS 2017; Algorithmica 82 (2020); arXiv:1609.07786. Theorems 3.3, 4.2, 5.1,
   Lemmas 3.7, 4.1, A.1.
 - **[LG14]** François Le Gall, *Improved quantum algorithm for triangle finding via combinatorial
   arguments*, FOCS 2014; arXiv:1407.0085.
 
-[lib-corr]: https://github.com/troyjlee/quantum-query-complexity/blob/4bdefd430ac8a45c36a464c01cf8e6ef40568ca8/docs/quantum-query/PAPER_CORRESPONDENCE.md
+[lib-corr]: https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/docs/quantum-query/PAPER_CORRESPONDENCE.md

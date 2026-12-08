@@ -101,14 +101,6 @@ end Mask
 
 section Place
 
-/-- Equivalent predicates have the same good mass. -/
-private lemma goodProb_congr_pred' {B O : Type} [Fintype B] (rd : B → O)
-    (P Q : O → Prop) [DecidablePred P] [DecidablePred Q] (h : ∀ y, P y ↔ Q y)
-    (ψ : B → ℂ) : goodProb rd P ψ = goodProb rd Q ψ := by
-  classical
-  rw [goodProb_eq_sum_ite, goodProb_eq_sum_ite]
-  exact Finset.sum_congr rfl fun x _ => by simp only [h]
-
 private lemma adjRead_eq_true_iff {N : ℕ} (G : SimpleGraph (Fin N)) (u v : Fin N) :
     adjRead G s(u, v) = true ↔ G.Adj u v := by
   unfold adjRead
@@ -206,7 +198,7 @@ theorem corollary_1_2 {U : Type} [Fintype U] (H : SimpleGraph U)
     have hread : (fun i => xor (m i) (padRead φ (adjRead G) i))
         = adjRead ((triRed H col G).map f) := funext fun e => (hφ e G).symm
     rw [xorSuccessProbOn_restrictIdx, xorSuccessProbOn_maskAlg, xorSuccessProbOn, hread]
-    refine (hA ((triRed H col G).map f)).trans_eq (goodProb_congr_pred' _ _ _ (fun b => ?_) _)
+    refine (hA ((triRed H col G).map f)).trans_eq (goodProb_congr_pred _ _ _ (fun b => ?_) _)
     simp only [IsSubgraphDetectOut, IsDetectOut, isContained_map_iff f hH, hcol]
   have hdet := detection_lower hn0 _ t hB
   have hNn : (N : ℝ) / (2 * k) ≤ n := by
