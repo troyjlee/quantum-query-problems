@@ -17,6 +17,8 @@ import QuantumQueryProblems.Triangle.Lower.Tests
 import QuantumQueryProblems.Triangle.Lower.FinderCost
 import QuantumQueryProblems.Triangle.Lower.Finder
 import QuantumQueryProblems.Triangle.Lower.Detection
+import QuantumQueryProblems.Triangle.Lower.SubgraphReduction
+import QuantumQueryProblems.Triangle.Lower.Corollary12
 import QuantumQueryProblems.Triangle.Upper.Main
 import QuantumQueryProblems.Triangle.Upper.PlainEndpoints
 
@@ -34,6 +36,11 @@ Quantum query bounds for finding a triangle in an `N`-vertex graph.
   * `QuantumQueryProblems.Triangle.Lower.detection_lower`: the same bound, with a smaller
     constant, for detecting a triangle (via the search-to-decision reduction of Cornelissen,
     Gilani and Patro); `detection_lower_std` for the value oracle.
+  * `QuantumQueryProblems.Triangle.Lower.corollary_1_2`: Corollary 1.2,
+    `(N/(2k))^{13/12}/(2·10¹⁶) ≤ t` for detecting a fixed connected non-bipartite graph on `k`
+    vertices, `N ≥ 3·10⁸ k`, by a deterministic reduction from triangle detection
+    (`exists_triangle_reduction`); `corollary_1_2_std` for the value oracle and
+    `QuantumQueryProblems.Triangle.Plain.corollary_1_2_plain` for the standard XOR model.
 * **Upper bound** (`QuantumQueryProblems.Triangle.Upper`): the log-free `O(N^{5/4})` bound of
   Carette, Laurière and Magniez, *Extended learning graphs for triangle finding*, Theorem 5.1,
   from a dual adversary certificate built on the library's arc systems.
