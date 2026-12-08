@@ -18,7 +18,8 @@ Triangle finding asks for three pairwise adjacent vertices in an `N`-vertex grap
 can only query, one pair of vertices at a time. Triangle detection asks only whether such vertices
 exist. [CLM] give a quantum algorithm with `O(N^{5/4})` queries, without the logarithmic factors of
 earlier algorithms. [CGZ] prove that `Ω(N^{13/12})` queries are necessary, the first lower bound
-above the linear one, and state the same bound for detection. This page shows the Lean statements
+above the linear one, and state the same bound for detecting a triangle and, more generally, any
+fixed connected non-bipartite graph. This page shows the Lean statements
 of these results and explains how to read them. You do not need to read any Lean proofs. Lean's
 kernel checks those, so what matters is whether the *statements* say what the papers say. With the
 reading guide below, you can compare each statement with the papers in a few minutes. At the end we
@@ -30,11 +31,7 @@ explain how to confirm that the proofs are complete.
 | [CGZ] Theorem 5.1 (informally Theorem 1.3): planted triangles in a host graph | [`Lower.theorem_5_1`](#theorem-2-planted-triangles-in-a-host-graph-cgz-theorem-51) |
 | [CGZ] page 4, through [CGP26]: detecting a triangle needs `Ω(N^{13/12})` queries | [`Lower.detection_lower`](#theorem-3-detecting-a-triangle-cgz-through-cgp26) |
 | [CLM] Theorem 5.1: detecting a triangle with `O(N^{5/4})` queries | [`Upper.detection_upper`](#theorem-4-the-upper-bound-clm-theorem-51) |
-
-[CGZ] Corollary 1.2, the lower bound for detecting any fixed connected non-bipartite graph, is also
-formalized (`Lower.corollary_1_2`, by a deterministic reduction in place of the one of Gilani and
-Zhou that [CGZ] cite), but this page does not show it; see the
-[correspondence](../../docs/triangle/PAPER_CORRESPONDENCE.md#corollary-12).
+| [CGZ] Corollary 1.2: detecting a fixed connected non-bipartite graph needs `Ω(N^{13/12})` queries | [`Lower.corollary_1_2`](#theorem-5-detecting-a-fixed-connected-non-bipartite-subgraph-cgz-corollary-12) |
 
 Source links on this page point into this repository, at the version you are browsing. Each
 Lean block is copied exactly from the linked file; proofs are omitted. The model of quantum
@@ -767,7 +764,7 @@ def detUpperConst : ℝ := 16793600
 `K_D = 16793600 = 2 · 8192 · 1025` (`upper_constants`).
 
 The theorem,
-[Upper/Main.lean](../../QuantumQueryProblems/Triangle/Upper/Main.lean#L132):
+[Upper/Main.lean](../../QuantumQueryProblems/Triangle/Upper/Main.lean#L124):
 
 ```lean
 theorem detection_upper (N : ℕ) :
@@ -785,7 +782,7 @@ theorem detection_upper (N : ℕ) :
   triangle with probability at least `2/3`. There is no promise on the graph.
 
 **Companion statements.** The detection cost, for every `N`
-([Upper/Main.lean](../../QuantumQueryProblems/Triangle/Upper/Main.lean#L82)):
+([Upper/Main.lean](../../QuantumQueryProblems/Triangle/Upper/Main.lean#L74)):
 
 ```lean
 theorem detCost_upper (N : ℕ) :
@@ -830,7 +827,7 @@ counts is a nonempty set of natural numbers, its least element is attained.
 **Finding.** The formalization also gives an algorithm that finds a triangle within `O(N^{5/4})`
 value queries, by running the search-to-decision finder of Theorem 3 on the detector
 ([Upper/Main.lean](../../QuantumQueryProblems/Triangle/Upper/Main.lean#L42),
-[Upper/Main.lean](../../QuantumQueryProblems/Triangle/Upper/Main.lean#L149)):
+[Upper/Main.lean](../../QuantumQueryProblems/Triangle/Upper/Main.lean#L141)):
 
 ```lean
 def findUpperConst : ℝ := 100000000000 * detUpperConst + 1200
@@ -880,6 +877,163 @@ theorem finding_upper_plain {N : ℕ} (hN : 2 ≤ N) :
   the diagonal, and the XOR oracle with an idle index. `detection_upper_plain` and
   `clm_query_complexity_le` are in [CLM]'s model.
 
+## Theorem 5: detecting a fixed connected non-bipartite subgraph ([CGZ] Corollary 1.2)
+
+**Paper.** [CGZ] Corollary 1.2 (page 3, proved on page 35): "For every fixed connected
+non-bipartite graph `H`, detecting `H` as a subgraph of an `N`-vertex graph in the adjacency matrix
+model requires `Ω(N^{13/12})` quantum queries." The proof reads, in full: "By [GZ26, Corollary 5.3],
+detecting a fixed connected non-bipartite graph `H` is at least as hard as detecting a triangle, up
+to constant factors in the number of vertices and queries. The result follows from Theorem 1.1 and
+the constant-factor search-to-decision reduction for triangles [CGP26, Lemma 23]." Here [GZ26] is
+Amin Shiraz Gilani and Xingyu Zhou, *Superlinear Quantum Query Lower Bounds for Subgraph
+Detection*, [arXiv:2609.40263](https://arxiv.org/abs/2609.40263) (v2). Theorem 1.1 with [CGP26] is
+[Theorem 3](#theorem-3-detecting-a-triangle-cgz-through-cgp26).
+
+The graph `H` to be detected lives on its own finite vertex type `U`. A correct output is defined as
+for triangles
+([Lower/Corollary12.lean](../../QuantumQueryProblems/Triangle/Lower/Corollary12.lean#L37)):
+
+```lean
+def IsSubgraphDetectOut {U : Type} (H : SimpleGraph U) {N : ℕ} (G : SimpleGraph (Fin N))
+    (b : Bool) : Prop :=
+  b = true ↔ H ⊑ G
+```
+
+| Paper | Lean | Meaning |
+| --- | --- | --- |
+| a fixed graph `H` with `k` vertices | `H : SimpleGraph U`, `[Fintype U]`, `k = Fintype.card U` | a simple graph on a finite type `U` |
+| `H` is connected | `H.Connected` | [Mathlib](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Connectivity/Connected.html#SimpleGraph.Connected): `U` is nonempty and any two vertices are joined by a walk |
+| `H` is not bipartite | `¬ H.Colorable 2` | [Mathlib](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html#SimpleGraph.Colorable): every colouring of the vertices with two colours gives both ends of some edge the same colour |
+| `G` contains `H` as a subgraph | `H ⊑ G` | [Mathlib](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Copy.html#SimpleGraph.IsContained): some injective map from the vertices of `H` to those of `G` sends every edge to an edge |
+
+`H ⊑ G` asks for a copy of `H` in `G`, not an induced one: the image vertices may span more edges of
+`G` than the edges of `H` (`isContained_iff_exists_injective` in
+[VerifyHeadlineTheorems.lean](VerifyHeadlineTheorems.lean)). So `IsSubgraphDetectOut H G b` says
+that the bit `b` is `true` exactly when `G` contains `H`. As for `IsDetectOut`, the file declares a
+classical instance `DecidablePred (IsSubgraphDetectOut H G)`, needed only to sum probabilities.
+For the triangle `K₃ = ⊤` on `Fin 3`, `IsSubgraphDetectOut` is `IsDetectOut`
+(`isSubgraphDetectOut_triangle_iff`), and `K₃` meets both hypotheses on `H`
+(`triangle_connected_not_bipartite`).
+
+The theorem,
+[Lower/Corollary12.lean](../../QuantumQueryProblems/Triangle/Lower/Corollary12.lean#L176):
+
+```lean
+theorem corollary_1_2 {U : Type} [Fintype U] (H : SimpleGraph U)
+    (hconn : H.Connected) (hbip : ¬ H.Colorable 2) {N : ℕ}
+    (hN : 300000000 * Fintype.card U ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G b => IsSubgraphDetectOut H G b) G) :
+    ((N : ℝ) / (2 * Fintype.card U)) ^ ((13 : ℝ) / 12) / 20000000000000000 ≤ t
+```
+
+**Reading it.**
+- `H` is any connected graph on a finite type `U` that is not 2-colourable, and
+  `k = Fintype.card U` is its number of vertices.
+- `hN`: `N ≥ 3·10⁸ k`, a threshold that grows with `H`.
+- `A` is any XOR algorithm, on any finite workspace, that outputs a bit; `t` is its number of
+  queries. It reads the same input `adjRead G` as in Theorems 1 and 3.
+- `hA`: on **every** `N`-vertex graph, with or without a copy of `H`, `A` answers correctly
+  (`IsSubgraphDetectOut`) with probability at least `2/3`.
+- The conclusion: `t ≥ (N/(2k))^{13/12}/(2·10¹⁶)`. The division is in `ℝ`:
+  `(N : ℝ) / (2 * Fintype.card U)` converts `k` to a real number, and `k ≥ 1` because a connected
+  graph has a vertex (`card_pos_of_connected`). So the denominator is positive, and Lean's
+  convention `x / 0 = 0` cannot make the bound trivial.
+- The theorem is not vacuous: for every `H` and every `N`, some algorithm meets `hA`
+  (`subgraph_detector_exists`, from the library's fact that every function of the input bits has a
+  bounded-error algorithm).
+
+**Differences from the paper.**
+- *Explicit constants.* The bound is `c N^{13/12}` with `c = 1/(2·10¹⁶ (2k)^{13/12})`
+  (`corollary_bound_eq`), for every `N ≥ 3·10⁸ k`. For fixed `H` this is the paper's
+  `Ω(N^{13/12})`, with the dependence of the constant and the threshold on `H` explicit. It is the
+  bound of Theorem 3 with `N/(2k)` in place of `N`. For `H = K₃` (`k = 3`) the bound is at most that
+  of Theorem 3 (`triangle_case_bound_le`) and the threshold is `9·10⁸` instead of `3·10⁸`, so for
+  triangles Theorem 3 is the sharper statement.
+- *A different reduction, proved.* [GZ26, Corollary 5.3] compares `H` with the clique `K_r`, where
+  `r = min{c, 6}` and `c` is the chromatic number of `H`; [GZ26] prove it through a reduction that
+  colours the vertices of the input graph at random. The formalization instead reduces triangle
+  detection directly to detecting `H`, for every connected non-bipartite `H`, by a deterministic
+  reduction that keeps the number of queries. It is proved in Lean and shown below, so nothing is
+  cited without proof.
+- *Any finite `H`.* The Lean statement does not need `H` to be fixed: it holds for every finite
+  connected non-bipartite `H`, with `k` in the threshold and in the constant.
+- *The model.* As for Theorems 1 and 3: unordered pairs with the XOR oracle, and diagonal pairs read
+  `0`. The paper's adjacency matrix model and its phase oracle are discussed under Theorem 1.
+
+**Companion statements.** The value-oracle form
+([Lower/Corollary12.lean](../../QuantumQueryProblems/Triangle/Lower/Corollary12.lean#L217)):
+
+```lean
+theorem corollary_1_2_std {U : Type} [Fintype U] (H : SimpleGraph U)
+    (hconn : H.Connected) (hbip : ¬ H.Colorable 2) {N : ℕ}
+    (hN : 300000000 * Fintype.card U ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ successProbOn A t adjRead (fun G b => IsSubgraphDetectOut H G b) G) :
+    ((N : ℝ) / (2 * Fintype.card U)) ^ ((13 : ℝ) / 12) / 40000000000000000 ≤ t
+```
+
+The standard-model form, `Plain.corollary_1_2_plain` (in the namespace
+`QuantumQueryProblems.Triangle.Plain`, like the other standard-model theorems), with the constant of
+the XOR model
+([Lower/Corollary12.lean](../../QuantumQueryProblems/Triangle/Lower/Corollary12.lean#L242)):
+
+```lean
+theorem corollary_1_2_plain {U : Type} [Fintype U] (H : SimpleGraph U)
+    (hconn : H.Connected) (hbip : ¬ H.Colorable 2) {N : ℕ}
+    (hN : 300000000 * Fintype.card U ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : PAlg (OffDiag N) Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ goodProb A.readout (fun b => IsSubgraphDetectOut H G b) (A.state (offRead G) t)) :
+    ((N : ℝ) / (2 * Fintype.card U)) ^ ((13 : ℝ) / 12) / 20000000000000000 ≤ t
+```
+
+The reduction from triangles is one graph built from `H`, a map `col : U → Fin 3` that labels each
+vertex of `H` with one of three colours (adjacent vertices may get the same colour), and a graph `G`
+on any vertex type `V`
+([Lower/SubgraphReduction.lean](../../QuantumQueryProblems/Triangle/Lower/SubgraphReduction.lean#L38)):
+
+```lean
+def triRed {U V : Type} (H : SimpleGraph U) (col : U → Fin 3) (G : SimpleGraph V) :
+    SimpleGraph (U × V) where
+  Adj p q := H.Adj p.1 q.1 ∧ (if col p.1 = col q.1 then p.2 = q.2 else G.Adj p.2 q.2)
+  symm := ⟨by
+    rintro p q ⟨h, h'⟩
+    refine ⟨h.symm, ?_⟩
+    by_cases hc : col p.1 = col q.1
+    · simp only [hc, ↓reduceIte] at h' ⊢
+      exact h'.symm
+    · simp only [hc, Ne.symm hc, ↓reduceIte] at h' ⊢
+      exact h'.symm⟩
+  loopless := ⟨fun _ h => H.irrefl h.1⟩
+```
+
+A vertex `(h, u)` is the vertex `h` of `H` placed at the vertex `u` of `G`. Two of them are adjacent
+when their vertices of `H` are adjacent and, in addition, they sit at the same vertex of `G` (if the
+two vertices of `H` have the same colour) or at adjacent vertices of `G` (if not). The fields `symm`
+and `loopless` prove that this relation is a simple graph. One colouring works for every `G`
+([Lower/SubgraphReduction.lean](../../QuantumQueryProblems/Triangle/Lower/SubgraphReduction.lean#L236)):
+
+```lean
+theorem exists_triangle_reduction {U : Type} [Finite U] (H : SimpleGraph U)
+    (hconn : H.Connected) (hbip : ¬ H.Colorable 2) :
+    ∃ col : U → Fin 3, ∀ (V : Type) (G : SimpleGraph V),
+      (H ⊑ triRed H col G ↔ ¬ G.CliqueFree 3)
+```
+
+The colouring is chosen from `H` alone, before `G`, and no randomness is involved. The proof of
+`corollary_1_2` sets `n = ⌊N/k⌋` and places `triRed H col G`, for a graph `G` on `n` vertices,
+among the `N` vertices, with the other vertices isolated. Every vertex of `H` has a neighbour, so a
+copy of `H` never uses an isolated vertex. Each adjacency bit of the placed graph is a known `0`, a
+known `1`, or one adjacency bit of `G`. So a detector for `H` becomes a triangle detector on `n`
+vertices with the same `t` queries: the known ones are XORed into the oracle as a fixed mask, and
+the known zeros are never queried. Theorem 3 then applies with `n` vertices, and `n ≥ N/(2k)`
+(`half_le_floor_div`). The
+[paper correspondence](../../docs/triangle/PAPER_CORRESPONDENCE.md#corollary-12) describes the
+steps.
+
 ## The two papers together
 
 The detection cost `D(N)` is pinned between the two bounds: for `N ≥ 3·10⁸`,
@@ -918,6 +1072,10 @@ Lean, among them:
   observations, not Lean theorems; the oracle identity `xor_is_hadamard_phase` is a Lean theorem.
 - **A stronger form of Theorem 1.1.** The lower bound for algorithms that need to succeed only on
   graphs with a unique triangle, which the proof gives (see Theorem 1).
+- **[GZ26] Corollary 5.3**, the reduction [CGZ] cite for Corollary 1.2. Theorem 5 is proved through
+  a different, deterministic reduction (`exists_triangle_reduction`). The comparison it yields
+  (detecting `H` on `N` vertices is at least as hard as detecting a triangle on `⌊N/k⌋` vertices)
+  is proved inside `corollary_1_2`, not stated as a theorem of its own.
 - **[CGP26] in general.** Lemma 3.4 for subgraphs `H` other than the triangle, and the easy
   direction (detection from finding), which the lower bound does not need.
 - **[CLM] beyond the dense case.** The general complexity formula of Theorem 5.1, the general
@@ -945,6 +1103,9 @@ also proves the small facts this page cites:
   `le_half_of_hp`, `hyp_forces_large_degree`, `theorem_5_1_paper_form`, `tripDensity_p`;
 - the results cited by name: `check_tripDensity_hyp`, `check_nonempty_tri_tripartite`,
   `check_detCost_mem`, `check_triDetect_adjRead`, `check_detCost_le_of_decides`;
+- Theorem 5: `isContained_iff_exists_injective`, `triangle_connected_not_bipartite`,
+  `isSubgraphDetectOut_triangle_iff`, `card_pos_of_connected`, `corollary_bound_eq`,
+  `triangle_case_bound_le`, `half_le_floor_div`, `subgraph_detector_exists`;
 - the paper's form of [CLM] Theorem 5.1, `clm_query_complexity_le` (with the helper
   `goodProb_congr_pred`), and `no_plain_algorithm_below_two`;
 - non-vacuity and the two bounds together: `xor_finder_exists`, `finding_query_complexity_bounds`,
@@ -976,7 +1137,8 @@ lake build QuantumQueryProblems.Triangle.Lower.Theorem51 \
   QuantumQueryProblems.Triangle.Lower.Detection \
   QuantumQueryProblems.Triangle.Upper.Main \
   QuantumQueryProblems.Triangle.Upper.PlainEndpoints \
-  QuantumQueryProblems.Triangle.Lower.PlainEndpoints
+  QuantumQueryProblems.Triangle.Lower.PlainEndpoints \
+  QuantumQueryProblems.Triangle.Lower.Corollary12
 lake env lean papers/triangle/VerifyHeadlineTheorems.lean
 ```
 

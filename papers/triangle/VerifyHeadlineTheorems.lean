@@ -4,6 +4,7 @@ import QuantumQueryProblems.Triangle.Lower.Detection
 import QuantumQueryProblems.Triangle.Upper.Main
 import QuantumQueryProblems.Triangle.Upper.PlainEndpoints
 import QuantumQueryProblems.Triangle.Lower.PlainEndpoints
+import QuantumQueryProblems.Triangle.Lower.Corollary12
 
 /-! # Triangle finding: checking the headline theorem statements
 
@@ -18,8 +19,9 @@ The other theorems prove the small facts the page relies on: the unfolded forms 
 definitions that the page quotes, the phase/XOR bridge, what the triangle predicates and the
 planted distribution say, that the hypotheses of Theorem 5.1 can be met, the paper's form of the
 upper bound in the standard model, the two bounds on the least number of queries for finding
-(with the value oracle and with the XOR oracle),
-and the numbers the page gives about the constants. The `example`s are the page's examples.
+(with the value oracle and with the XOR oracle), what `⊑` means in Corollary 1.2, that its
+hypotheses can be met and the paper's form of its bound, and the numbers the page gives about the
+constants. The `example`s are the page's examples.
 
 Run from the root of the repository, after building the imports (see `README.md` in this
 folder):
@@ -989,5 +991,188 @@ theorem decimal_constants :
   #print axioms TriangleHeadlineVerification.decimal_constants
 
 end Together
+
+/-! ## Corollary 1.2: detecting a fixed connected non-bipartite subgraph -/
+
+section Corollary12
+
+open QuantumQueryComplexity
+open QuantumQueryProblems.Triangle.Lower
+open scoped SimpleGraph
+
+theorem check_corollary_1_2 {U : Type} [Fintype U] (H : SimpleGraph U)
+    (hconn : H.Connected) (hbip : ¬ H.Colorable 2) {N : ℕ}
+    (hN : 300000000 * Fintype.card U ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G b => IsSubgraphDetectOut H G b) G) :
+    ((N : ℝ) / (2 * Fintype.card U)) ^ ((13 : ℝ) / 12) / 20000000000000000 ≤ t :=
+  QuantumQueryProblems.Triangle.Lower.corollary_1_2 H hconn hbip hN A t hA
+
+/-- info: 'TriangleHeadlineVerification.check_corollary_1_2' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms TriangleHeadlineVerification.check_corollary_1_2
+
+theorem check_corollary_1_2_std {U : Type} [Fintype U] (H : SimpleGraph U)
+    (hconn : H.Connected) (hbip : ¬ H.Colorable 2) {N : ℕ}
+    (hN : 300000000 * Fintype.card U ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ successProbOn A t adjRead (fun G b => IsSubgraphDetectOut H G b) G) :
+    ((N : ℝ) / (2 * Fintype.card U)) ^ ((13 : ℝ) / 12) / 40000000000000000 ≤ t :=
+  QuantumQueryProblems.Triangle.Lower.corollary_1_2_std H hconn hbip hN A t hA
+
+/-- info: 'TriangleHeadlineVerification.check_corollary_1_2_std' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+  #print axioms TriangleHeadlineVerification.check_corollary_1_2_std
+
+theorem check_exists_triangle_reduction {U : Type} [Finite U] (H : SimpleGraph U)
+    (hconn : H.Connected) (hbip : ¬ H.Colorable 2) :
+    ∃ col : U → Fin 3, ∀ (V : Type) (G : SimpleGraph V),
+      (H ⊑ triRed H col G ↔ ¬ G.CliqueFree 3) :=
+  QuantumQueryProblems.Triangle.Lower.exists_triangle_reduction H hconn hbip
+
+/-- info: 'TriangleHeadlineVerification.check_exists_triangle_reduction' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+  #print axioms TriangleHeadlineVerification.check_exists_triangle_reduction
+
+/-- `H ⊑ G`: some injective map from the vertices of `H` to those of `G` sends every edge of `H`
+to an edge of `G`. -/
+theorem isContained_iff_exists_injective {U : Type} (H : SimpleGraph U) {N : ℕ}
+    (G : SimpleGraph (Fin N)) :
+    H ⊑ G ↔ ∃ f : U → Fin N, Function.Injective f ∧ ∀ u v, H.Adj u v → G.Adj (f u) (f v) := by
+  constructor
+  · rintro ⟨c⟩
+    exact ⟨c, c.injective, fun u v h => c.toHom.map_adj h⟩
+  · rintro ⟨f, hf, hadj⟩
+    exact ⟨⟨⟨f, fun {u v} h => hadj u v h⟩, hf⟩⟩
+
+/-- info: 'TriangleHeadlineVerification.isContained_iff_exists_injective' does not depend on any
+axioms -/
+#guard_msgs (whitespace := lax) in
+  #print axioms TriangleHeadlineVerification.isContained_iff_exists_injective
+
+/-- The hypotheses on `H` can be met: the triangle `K₃` is connected and not 2-colourable. -/
+theorem triangle_connected_not_bipartite :
+    (⊤ : SimpleGraph (Fin 3)).Connected ∧ ¬ (⊤ : SimpleGraph (Fin 3)).Colorable 2 := by
+  refine ⟨SimpleGraph.connected_top_iff.mpr ⟨0⟩, fun h => ?_⟩
+  have := h.card_le_of_pairwise_adj (id : Fin 3 → Fin 3)
+    (fun i j hij => (SimpleGraph.top_adj i j).mpr hij)
+  simp at this
+
+/-- info: 'TriangleHeadlineVerification.triangle_connected_not_bipartite' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+  #print axioms TriangleHeadlineVerification.triangle_connected_not_bipartite
+
+/-- With `H = K₃`, a correct output for detecting `H` is a correct output for detecting a
+triangle. -/
+theorem isSubgraphDetectOut_triangle_iff {N : ℕ} (G : SimpleGraph (Fin N)) (b : Bool) :
+    IsSubgraphDetectOut (⊤ : SimpleGraph (Fin 3)) G b ↔ IsDetectOut G b := by
+  unfold IsSubgraphDetectOut IsDetectOut
+  rw [SimpleGraph.not_cliqueFree_iff_top_isContained]
+
+/-- info: 'TriangleHeadlineVerification.isSubgraphDetectOut_triangle_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+  #print axioms TriangleHeadlineVerification.isSubgraphDetectOut_triangle_iff
+
+/-- A connected graph has a vertex, so the denominator `2|U|` is positive. -/
+theorem card_pos_of_connected {U : Type} [Fintype U] {H : SimpleGraph U} (hconn : H.Connected) :
+    0 < Fintype.card U :=
+  Fintype.card_pos_iff.mpr hconn.nonempty
+
+/-- info: 'TriangleHeadlineVerification.card_pos_of_connected' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms TriangleHeadlineVerification.card_pos_of_connected
+
+/-- The bound is `c N^{13/12}` with `c = 1/(2·10¹⁶ (2k)^{13/12})`. -/
+theorem corollary_bound_eq (N k : ℕ) :
+    ((N : ℝ) / (2 * k)) ^ ((13 : ℝ) / 12) / 20000000000000000
+      = (N : ℝ) ^ ((13 : ℝ) / 12) / (20000000000000000 * (2 * k) ^ ((13 : ℝ) / 12)) := by
+  rw [Real.div_rpow (by positivity) (by positivity)]
+  ring
+
+/-- info: 'TriangleHeadlineVerification.corollary_bound_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms TriangleHeadlineVerification.corollary_bound_eq
+
+/-- For `K₃` (`k = 3`) the bound is at most the bound of `detection_lower`. -/
+theorem triangle_case_bound_le (N : ℕ) :
+    ((N : ℝ) / (2 * Fintype.card (Fin 3))) ^ ((13 : ℝ) / 12) / 20000000000000000
+      ≤ (N : ℝ) ^ ((13 : ℝ) / 12) / 20000000000000000 := by
+  rw [Fintype.card_fin]
+  apply div_le_div_of_nonneg_right _ (by norm_num)
+  exact Real.rpow_le_rpow (by positivity) (div_le_self (Nat.cast_nonneg N) (by norm_num))
+    (by norm_num)
+
+/-- info: 'TriangleHeadlineVerification.triangle_case_bound_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms TriangleHeadlineVerification.triangle_case_bound_le
+
+/-- `n = ⌊N/k⌋` is at least `N/(2k)` once `N ≥ k ≥ 1`. -/
+theorem half_le_floor_div {N k : ℕ} (hk : 0 < k) (hNk : k ≤ N) :
+    (N : ℝ) / (2 * k) ≤ ((N / k : ℕ) : ℝ) := by
+  have h1 : N < N / k * k + k := Nat.lt_div_mul_add hk
+  have h2 : 1 ≤ N / k := (Nat.one_le_div_iff hk).mpr hNk
+  have h3 : N ≤ N / k * (2 * k) := by nlinarith
+  rw [div_le_iff₀ (by positivity)]
+  exact_mod_cast h3
+
+/-- info: 'TriangleHeadlineVerification.half_le_floor_div' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in #print axioms TriangleHeadlineVerification.half_le_floor_div
+
+/-- The hypothesis `hA` can be met: for every `H` and every `N`, some XOR algorithm on a finite
+workspace detects `H` with probability at least `2/3` on every `N`-vertex graph. -/
+theorem subgraph_detector_exists {U : Type} (H : SimpleGraph U) (N : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Sym2 (Fin N)) Bool Bool W)
+      (t : ℕ), ∀ G : SimpleGraph (Fin N),
+        2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G b => IsSubgraphDetectOut H G b) G := by
+  classical
+  have hdet : ∀ G G' : SimpleGraph (Fin N), adjRead G = adjRead G' →
+      decide (H ⊑ G) = decide (H ⊑ G') := by
+    intro G G' h
+    have hG : G = G' := by
+      ext u v
+      rw [← adjRead_mk G u v, ← adjRead_mk G' u v, h]
+    rw [hG]
+  obtain ⟨t, W, _, _, A, hA⟩ := xorQueryCounts_nonempty (ε := 1 / 3) hdet (by norm_num)
+  refine ⟨W, inferInstance, inferInstance, A, t, fun G => ?_⟩
+  have h1 := hA G
+  rw [xorSuccessProbOn, QuantumQueryProblems.Triangle.Lower.goodProb_congr_pred _ _
+    (fun b => b = decide (H ⊑ G)) (fun b => by cases b <;> simp [IsSubgraphDetectOut]) _, goodProb_eq]
+  linarith
+
+/-- info: 'TriangleHeadlineVerification.subgraph_detector_exists' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+  #print axioms TriangleHeadlineVerification.subgraph_detector_exists
+
+end Corollary12
+
+section Corollary12Plain
+
+open QuantumQueryComplexity QuantumQueryComplexity.Plain
+open QuantumQueryProblems.Triangle.Lower QuantumQueryProblems.Triangle.Plain
+open scoped SimpleGraph
+
+theorem check_corollary_1_2_plain {U : Type} [Fintype U] (H : SimpleGraph U)
+    (hconn : H.Connected) (hbip : ¬ H.Colorable 2) {N : ℕ}
+    (hN : 300000000 * Fintype.card U ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : PAlg (OffDiag N) Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ goodProb A.readout (fun b => IsSubgraphDetectOut H G b) (A.state (offRead G) t)) :
+    ((N : ℝ) / (2 * Fintype.card U)) ^ ((13 : ℝ) / 12) / 20000000000000000 ≤ t :=
+  QuantumQueryProblems.Triangle.Plain.corollary_1_2_plain H hconn hbip hN A t hA
+
+/-- info: 'TriangleHeadlineVerification.check_corollary_1_2_plain' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+  #print axioms TriangleHeadlineVerification.check_corollary_1_2_plain
+
+end Corollary12Plain
 
 end TriangleHeadlineVerification
