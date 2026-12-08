@@ -894,7 +894,8 @@ example (P : Finset ι) {m t : ℝ} (hm : 0 < m) (hP : (P.card : ℝ) ≤ m) (ht
       2 * Real.exp (-(t ^ 2) / (2 * m)) :=
   coinProb_sign_tail_le P hm hP ht
 
-/-- **One round with unit weights**: the note's tail `Σ_{1 ≤ j ≤ |E|/k} 2k nʲ e^{−η²jk/4}`. -/
+/-- **One round with unit weights** [CS, Lemma "One round with unit weights"]: the tail
+`Σ_{1 ≤ j ≤ |E|/k} 2k nʲ e^{−η²jk/4}`. -/
 example (ends : ι → Sym2 V) {k : ℕ} (hk : 0 < k) (Fs : Fin k → Finset ι)
     (hdisj : Pairwise fun i j => Disjoint (Fs i) (Fs j))
     (hcard : ∀ i, (Fs i).card ≤ Fintype.card V - 1) {E R : Finset ι} (hFE : ∀ i, Fs i ⊆ E)
@@ -931,8 +932,8 @@ example (ends : ι → Sym2 V) {k : ℕ} (hk : 0 < k) (Fs : Fin k → Finset ι)
         2 * k * (Fintype.card V : ℝ) ^ j * Real.exp (-(η ^ 2 * j * k / 4)) :=
   halfSample_allCuts_shell ends hk Fs hdisj hcard B w hw hspan hη
 
-/-- **One weighted round** (the note's lemma): for `k ≥ 4 η⁻² ln(4 n N² / ρ)`, every cut weight
-is preserved within `1 ± η` with probability at least `1 − ρ`. -/
+/-- **One weighted round** [CS, Lemma "One weighted round"]: for `k ≥ 4 η⁻² ln(4 n N² / ρ)`,
+every cut weight is preserved within `1 ± η` with probability at least `1 − ρ`. -/
 example (ends : ι → Sym2 V) {k : ℕ} (Fs : Fin k → Finset ι)
     (hdisj : Pairwise fun i j => Disjoint (Fs i) (Fs j))
     (hcard : ∀ i, (Fs i).card ≤ Fintype.card V - 1) (B : Finset ι) (w : ι → ℝ)
@@ -1030,7 +1031,8 @@ example (ends : ι → Sym2 V) {L : List ι} (k : ℕ) {A A' : Finset ι}
     (h₁ : canonOn ends L k A ⊆ A') (h₂ : A' ⊆ A) : canonOn ends L k A' = canonOn ends L k A :=
   canonOn_eq_of_subset ends k h₁ h₂
 
-/-- **The filter identity**: `B(B(T) ∪ {e}) = B(T ∪ {e})`, for every `e` (the note: `e ∉ T`). -/
+/-- **The filter identity** [CS, Lemma "Insertion and filtering"]: `B(B(T) ∪ {e}) = B(T ∪ {e})`,
+for every `e`. -/
 example (ends : ι → Sym2 V) {L : List ι} (hL : L.Nodup) (k : ℕ) {T : Finset ι} {e : ι} :
     canonOn ends L k (insert e (canonOn ends L k T)) = canonOn ends L k (insert e T) :=
   canonOn_insert ends hL k
@@ -1074,9 +1076,9 @@ example (N n k t : ℕ) :
       (8192 * (1 + 8 * Real.sqrt (N * (64 * packLevels N * (k * (n - 1) : ℕ) + 1)))) :=
   packBudget_le N n k t
 
-/-- **Learning the canonical packing** (the note's Lemma `lem:packing`): one algorithm, for any
-promise `X` read through `read`, returns the records of the canonical packing of all slots with
-error at most `2^{−t}` within `packBudget N n k t` queries. -/
+/-- **Learning the canonical packing** [CS, Theorem "Learning the packing"]: one algorithm, for
+any promise `X` read through `read`, returns the records of the canonical packing of all slots
+with error at most `2^{−t}` within `packBudget N n k t` queries. -/
 example (en : σ → Sym2 V) (wt : σ → ℝ) (k : ℕ) {X : Type} [Fintype X] (read : X → ι → σ) {t : ℕ}
     (ht : 1 ≤ t) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (Finset (ι × σ)) W),
@@ -1185,9 +1187,10 @@ example (N n : ℕ) (ε δ : ℝ) :
         (N * (64 * packLevels N * (sparsForests N n ε δ * (n - 1) : ℕ) + 1))))) :=
   sparsBudget_le N n ε δ
 
-/-- **The cut sparsifier on a table of slots** (the note's Theorem `thm:main`): one algorithm, for
-any promise read through `read`, returns a `(1 + ε)`-cut sparsifier of the table with at most
-`sparsSize N n ε δ` records, error at most `δ`, within `sparsBudget N n ε δ` queries. -/
+/-- **The cut sparsifier on a table of slots** [CS, Theorem "The sparsifier on a table"]: one
+algorithm, for any promise read through `read`, returns a `(1 + ε)`-cut sparsifier of the table
+with at most `sparsSize N n ε δ` records, error at most `δ`, within `sparsBudget N n ε δ`
+queries. -/
 example (en : ι → σ → Sym2 V) (wt : ι → σ → ℝ) {ε δ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) {X : Type} [Fintype X] (read : X → ι → σ) :
     ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg ι σ (Finset (ι × σ × ℕ)) W),

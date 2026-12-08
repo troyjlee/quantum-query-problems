@@ -14,9 +14,9 @@ set_option linter.unusedFintypeInType false
 # Cut projections: milestone 1 of the sparsifier plan
 
 The cut-counting step of the half-sampling proof in `docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`
-(milestone 1), after the note `quantum-cut-sparsification.tex`, Section "Why half-sampling
-preserves every cut". The input is a set of **slots** `ι`; a slot `i` carries the unordered pair
-`ends i` of its endpoints. Sets of slots are `Finset ι`, and parallel slots are allowed.
+(milestone 1), after [CS, Lemma "Random parts of cuts"]. The input is a set of **slots** `ι`; a
+slot `i` carries the unordered pair `ends i` of its endpoints. Sets of slots are `Finset ι`, and
+parallel slots are allowed.
 
 Let `F₁, …, F_k` be pairwise disjoint sets of slots inside an active set `E`, each of at most
 `n − 1` slots, and let `R ⊆ E` be residual slots whose endpoints are joined by a path in every

@@ -12,11 +12,11 @@ set_option linter.unusedFintypeInType false
 /-!
 # Learning the canonical packing: milestone 5 of the sparsifier plan
 
-The note's Lemma `lem:packing` (`quantum-cut-sparsification.tex`, Section "Finding all the forests
-together"; `docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`, milestone 5): the canonical packing `B` of `k`
-forests of a table of `N` slots, with its records, is learned with error `2^{−t}` in `Õ(t √(N r))`
-queries for `N, r ≥ 1`, `r = k (n − 1)` (`learnPacking`, `packBudget_le`). For `N = 0` or `r = 0`
-the numerical bound of `packBudget_le` is the statement; the budget stays positive there, e.g.
+[CS, Theorem "Learning the packing"] (Section "Learning the forests";
+`docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`, milestone 5): the canonical packing `B` of `k` forests
+of a table of `N` slots, with its records, is learned with error `2^{−t}` in `Õ(t √(N r))` queries
+for `N, r ≥ 1`, `r = k (n − 1)` (`learnPacking`, `packBudget_le`). For `N = 0` or `r = 0` the
+numerical bound of `packBudget_le` is the statement; the budget stays positive there, e.g.
 `packBudget 0 n k t = 917504 t`.
 
 ## The input
@@ -39,7 +39,7 @@ records (exact recovery, `canonOn_recover`). The attempt is an adaptive program 
 
 * a slot survives all `b` halvings: probability at most `N / 2^b` (`coinProb_lvl_nonempty_le`);
 * a level has more than `q` marks: by toggling one coin, the expected number of marks is at most
-  `r` (the note's (`eq:marks`)), so probability at most `r / (q + 1)` per level
+  `r` ([CS, Lemma "Few marks"]), so probability at most `r / (q + 1)` per level
   (`coinProb_marks_gt_le`);
 * an enumeration errs: probability at most `2^{−s}` per call.
 
@@ -47,12 +47,12 @@ With `b = ⌊log₂ 64N⌋ + 1`, `q = min(N, 64 b r)` and `s = ⌊log₂ 64b⌋ 
 contributes at most `1/64`, so an attempt errs with probability at most `3/64 < 1/16`; `4t`
 attempts and a plurality vote (the library's `exists_alg_amplify`) reach `2^{−t}`.
 
-## Change of proof
+## Coins and constants
 
-The note halves by a uniformly random subset of `⌊M/2⌋` slots; following the plan, the
-formalization halves by independent coins, for which the expectation bound is a toggling identity
-on coin tables. The note's levels, caps and per-call errors (`⌈log₂ 2N⌉`, `min(M, 8br)`, `1/(8b)`,
-success `3/4`) are replaced by the constants above (success at least `61/64`).
+As in [CS, Section "Learning the forests"], and following the plan, the formalization halves by
+independent coins, for which the expectation bound is a toggling identity on coin tables. The
+levels, caps and per-call errors above (success at least `61/64`) are those of
+[CS, Theorem "Learning the packing"].
 -/
 
 namespace QuantumQueryProblems.MinimumCut.Upper.Sparsifier
@@ -308,7 +308,7 @@ private lemma sum_card_marks_le (a : ι → σ) {b : ℕ} {ℓ : ℕ} (hℓ : �
     _ = Fintype.card (Fin b × ι → Bool) * (k * (Fintype.card V - 1)) := by
         rw [sum_const, card_univ, smul_eq_mul]
 
-/-- **Few marks** [the note, (`eq:marks`)]: at every level the expected number of marks is at
+/-- **Few marks** [CS, Lemma "Few marks"]: at every level the expected number of marks is at
 most `r = k (n − 1)`, so by Markov's inequality more than `q` marks occur with probability at most
 `r / (q + 1)`. -/
 theorem coinProb_marks_gt_le (a : ι → σ) {b : ℕ} (ℓ : ℕ) (hℓ : ℓ < b) (q : ℕ) :
@@ -824,8 +824,8 @@ theorem learnPacking_lift {τ : Type} [Fintype τ] [DecidableEq τ] (en : τ →
   rw [hbud]
   exact exists_alg_amplify ⟨W', hW', hW'', B, hread⟩ ht
 
-/-- **Learning the canonical packing** [the note, Lemma `lem:packing`]: one algorithm, for any
-promise `X` read through `read`, returns the records of the canonical packing `B` of all slots
+/-- **Learning the canonical packing** [CS, Theorem "Learning the packing"]: one algorithm, for
+any promise `X` read through `read`, returns the records of the canonical packing `B` of all slots
 (`k` forests, endpoints `en`, weights `wt`) with error at most `2^{−t}` within
 `packBudget N n k t` queries, `N = |ι|`, `n = |V|`: `Õ(t √(N k n))` for `N, k ≥ 1` and `n ≥ 2`
 (`packBudget_le`). -/

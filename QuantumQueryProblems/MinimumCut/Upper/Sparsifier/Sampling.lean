@@ -13,12 +13,11 @@ set_option linter.unusedFintypeInType false
 # One sampling round of the cut sparsifier: milestone 2 of the sparsifier plan
 
 The probabilistic step of the half-sampling sparsifier (`docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`,
-milestone 2; the note `quantum-cut-sparsification.tex`, Lemma "One forest describes the random part
-of a cut"). In one round the algorithm sets aside the canonical packing `B` of `k` forests of the
-active graph and tosses a fair coin for every other slot: tails deletes the slot, heads doubles its
-weight (`roundMult`). With `k ≥ 4 η⁻² ln(4 n N² / ρ)` (`n` vertices, `N` slots), every cut weight
-(`slotCut`) is preserved within a factor `1 ± η` with probability at least `1 − ρ`
-(`halfSample_allCuts_packing`).
+milestone 2; [CS, Section "One sampling round"]). In one round the algorithm sets aside the
+canonical packing `B` of `k` forests of the active graph and tosses a fair coin for every other
+slot: tails deletes the slot, heads doubles its weight (`roundMult`). With
+`k ≥ 4 η⁻² ln(4 n N² / ρ)` (`n` vertices, `N` slots), every cut weight (`slotCut`) is preserved
+within a factor `1 ± η` with probability at least `1 − ρ` (`halfSample_allCuts_packing`).
 
 ## Probability
 
@@ -35,8 +34,8 @@ measure theory and gives the same bound.)
   crossing residual slots, so it depends only on the projection `P` of the cut on the residual
   slots. Cuts crossing fewer than `k` slots have `P = ∅`. In the shell `jk ≤ d < (j + 1) k` there
   are at most `k nʲ` projections (milestone 1), each with `|P| < 2jk`, and Hoeffding with
-  `t = ηjk ≤ ηd` bounds each failure by `2 exp(−η² j k / 4)`. The union bound gives the note's
-  tail `2k Σ_{j ≥ 1} (n e^{−η²k/4})ʲ`.
+  `t = ηjk ≤ ηd` bounds each failure by `2 exp(−η² j k / 4)`. The union bound gives the tail
+  `2k Σ_{j ≥ 1} (n e^{−η²k/4})ʲ` of [CS].
 * Weights (`halfSample_allCuts_shell`). At a positive threshold `a`, keep the slots of weight at
   least `a` and count each once. The threshold property (every positive residual slot is joined in
   each forest through slots at least as heavy) gives the unit-weight bound at each of at most `N`
@@ -526,9 +525,9 @@ theorem halfSample_allCuts_shell {k : ℕ} (hk : 0 < k) (Fs : Fin k → Finset �
         gcongr
         exact (card_filter_le _ _).trans (card_image_le.trans_eq card_univ)
 
-/-- **One weighted round** (the note's lemma "One forest describes the random part of a cut"):
-with `k ≥ 4 η⁻² ln(4 n N² / ρ)`, `n = |V|`, `N = |ι|`, `0 < η`, `0 < ρ ≤ 1`, every cut weight is
-preserved within a factor `1 ± η` with probability at least `1 − ρ`. -/
+/-- **One weighted round** [CS, Lemma "One weighted round"]: with `k ≥ 4 η⁻² ln(4 n N² / ρ)`,
+`n = |V|`, `N = |ι|`, `0 < η`, `0 < ρ ≤ 1`, every cut weight is preserved within a factor `1 ± η`
+with probability at least `1 − ρ`. -/
 theorem halfSample_allCuts {k : ℕ} (Fs : Fin k → Finset ι)
     (hdisj : Pairwise fun i j => Disjoint (Fs i) (Fs j))
     (hcard : ∀ i, (Fs i).card ≤ Fintype.card V - 1) (B : Finset ι) (w : ι → ℝ)

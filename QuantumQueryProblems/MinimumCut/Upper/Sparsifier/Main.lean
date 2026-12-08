@@ -10,12 +10,12 @@ set_option linter.unusedFintypeInType false
 /-!
 # The cut sparsifier on a table of slots: milestone 6 of the sparsifier plan
 
-The note's Theorem `thm:main` (`quantum-cut-sparsification.tex`, Sections "The sampling algorithm"
-and "Putting the rounds together"; `docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`, milestone 6) on a
-table of `N` slots. The slot `i` holds a letter `a i : σ`; it is an edge with endpoints `en i (a i)`
-and weight `wt i (a i)` if that weight is positive, and a blank otherwise. Endpoints and weights may
-depend on the slot, so the adjacency matrix (the slot is the pair) and the adjacency array (the slot
-is a position of a list) are both instances.
+[CS, Theorem "The sparsifier on a table"] (Section "The sparsifier";
+`docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`, milestone 6) on a table of `N` slots. The slot `i` holds
+a letter `a i : σ`; it is an edge with endpoints `en i (a i)` and weight `wt i (a i)` if that
+weight is positive, and a blank otherwise. Endpoints and weights may depend on the slot, so the
+adjacency matrix (the slot is the pair) and the adjacency array (the slot is a position of a list)
+are both instances.
 
 ## The output
 
@@ -46,7 +46,7 @@ rounds no positive slot is active except with probability `N 2^{−L}`
 (`coinProb_lvl_nonempty_le`), and then the potential is the cut of the records. Each packing call
 errs with probability at most `2^{−t}` (`Prog.bad_call_le`). With
 `L = ⌊log₂ ⌈4N/δ⌉⌋ + 1`, `η = ε/(2L)`, `ρ = δ/(4L)`, `k = ⌈4η⁻² ln(4nN²/ρ)⌉` and
-`t = ⌊log₂ ⌈4L/δ⌉⌋ + 1`, the three failure probabilities are each below `δ/4`, and
+`t = ⌊log₂ ⌈4L/δ⌉⌋ + 1`, the three failure probabilities are each at most `δ/4`, and
 `(1 − η)^L ≥ 1 − ε/2 ≥ 1/(1 + ε)` and `(1 + η)^L ≤ 1/(1 − ε/2) ≤ 1 + ε` (Bernoulli).
 
 * `sparsifySlots`: one algorithm, for any promise read through `read`, returns a
@@ -746,11 +746,11 @@ private lemma coinProb_eq_sum {κ : Type} [Fintype κ] [DecidableEq κ] (p : (κ
 
 /-! ## The sparsifier -/
 
-/-- **The cut sparsifier on a table of slots** [the note, Theorem `thm:main`]: for `0 < ε ≤ 1` and
-`0 < δ ≤ 1`, one algorithm, for any promise `X` read through `read`, returns a `(1 + ε)`-cut
-sparsifier of the table with at most `sparsSize N n ε δ` records, with error at most `δ`, within
-`sparsBudget N n ε δ` queries, `N = |ι|`, `n = |V|`. The order on the slots breaks ties between
-equal weights. -/
+/-- **The cut sparsifier on a table of slots** [CS, Theorem "The sparsifier on a table"]: for
+`0 < ε ≤ 1` and `0 < δ ≤ 1`, one algorithm, for any promise `X` read through `read`, returns a
+`(1 + ε)`-cut sparsifier of the table with at most `sparsSize N n ε δ` records, with error at most
+`δ`, within `sparsBudget N n ε δ` queries, `N = |ι|`, `n = |V|`. The order on the slots breaks ties
+between equal weights. -/
 theorem sparsifySlots [LinearOrder ι] (en : ι → σ → Sym2 V) (wt : ι → σ → ℝ) {ε δ : ℝ}
     (hε : 0 < ε) (hε1 : ε ≤ 1) (hδ : 0 < δ) (hδ1 : δ ≤ 1) {X : Type} [Fintype X]
     (read : X → ι → σ) :

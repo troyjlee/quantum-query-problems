@@ -19,8 +19,8 @@ standard model (`QuantumQueryComplexity.Quantum.PlainOracle`): the query registe
 the **pairs of distinct vertices** (`OffDiag N`), the answer register is a bit, and a query maps
 `|e, b, w⟩` to `|e, b ⊕ [e ∈ E(G)], w⟩`.
 The constants are those of the XOR-model endpoints. Theorems 1 and 2 are those of [4C],
-*A superlinear quantum query lower bound for four-cycle detection*
-(draft, December 2026).
+T. Lee, *A superlinear quantum query lower bound for four-cycle detection*,
+manuscript in progress, 2026.
 
 * **Lower bounds** (`detection_lower_plain`, `unique_bipartite_detection_lower_plain`). A
   standard-model decider is a library decider with the same query count (`xorComputes_toXor`).

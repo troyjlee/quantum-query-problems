@@ -8,8 +8,8 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Endpoints.lean
 
-The endpoints of Theorems 1 and 2 of [4C], *A superlinear quantum query lower bound for four-cycle
-detection* (draft, December 2026), are restated here in
+The endpoints of Theorems 1 and 2 of [4C], T. Lee, *A superlinear quantum query lower bound for
+four-cycle detection*, manuscript in progress, 2026, are restated here in
 full, with every hypothesis and constant written out, and each restatement is proved by the
 theorem it restates. A change that weakens an endpoint, or changes what it says,
 breaks this file. The axioms of the endpoints are checked by `Axioms.lean`.

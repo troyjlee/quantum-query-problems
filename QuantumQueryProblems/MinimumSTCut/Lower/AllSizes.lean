@@ -132,8 +132,8 @@ theorem allSize_scale_eq_min (n : ℕ) (τ : ℝ) :
 
 /-- Even on the finite hard family of weighted graphs on `n` vertices, with sorted adjacency
 arrays, fixed terminals and weights in `[1, τ]`, exact value requires
-`n * sqrt(n * min(n, τ)) / 48960` queries. The finite weight alphabet need only encode
-the two positive hard-family weights. -/
+`n * sqrt(n * min(n, τ)) / 48960` queries. The bound holds for every weight code
+`code : ℚ → C` into a finite type: nothing is assumed about the code. -/
 theorem all_n_ordered_value_lower (hn : 33 ≤ n) (hτ : 1 ≤ τ)
     {C O Space : Type} [Fintype C] [DecidableEq C] [Fintype Space] [DecidableEq Space]
     (code : ℚ → C) (valueDecode : O → ℚ)

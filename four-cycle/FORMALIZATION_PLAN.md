@@ -3,13 +3,13 @@
 > **Historical working plan.** Written before and during the formalization and kept as a
 > record; it is not maintained, so statuses, dates and file names in it may be out of date. For
 > what is formalized, see [`PAPER_CORRESPONDENCE.md`](PAPER_CORRESPONDENCE.md).
-> The two drafts it cites, of 19 November 2026, were later merged into one paper,
-> *A superlinear quantum query lower bound for four-cycle detection*
-> (draft, December 2026); the correspondence uses the merged paper's numbering.
+> The two manuscripts it cites, of 19 November 2026, were later merged into one: T. Lee,
+> *A superlinear quantum query lower bound for four-cycle detection*, manuscript in progress,
+> 2026. The correspondence uses the merged manuscript's numbering.
 
-The first priority is Theorem 1 of *A superlinear quantum query lower bound for four-cycle detection* (`four-cycle-lower-bound.tex`). It gives a two-sided bounded-error **decision** lower bound of `Ω(N^{19/18})` for adjacency queries, even when the bipartition is public and the input contains at most one four-cycle.
+The first priority is Theorem 1 of *A superlinear quantum query lower bound for four-cycle detection*. It gives a two-sided bounded-error **decision** lower bound of `Ω(N^{19/18})` for adjacency queries, even when the bipartition is public and the input contains at most one four-cycle.
 
-A second track formalizes Theorem 1 of *A log-free quantum query upper bound for four-cycle detection* (`four-cycle-upper-bound.tex`). Its worst-case bound is $O(N^{5/4})$, removing the logarithmic factors in the Childs–Kothari bound. Both drafts are dated 19 November 2026 and both tracks use the same graph predicate and adjacency read.
+A second track formalizes Theorem 1 of *A log-free quantum query upper bound for four-cycle detection*. Its worst-case bound is $O(N^{5/4})$, removing the logarithmic factors in the Childs–Kothari bound. Both manuscripts are dated 19 November 2026 and both tracks use the same graph predicate and adjacency read.
 
 The plan uses the repository at `cbe6400258f4`, Lean `v4.35.0-rc2` and the `QuantumQueryComplexity` dependency pinned at `0214083a7c0f`. New declaration and module names below are proposed.
 
@@ -59,7 +59,7 @@ Start with the rectangle representation in milestone 1. Then prove the outside-s
 
 In `FourCycle/Basic.lean` and `Lower/Rectangles.lean`, take the square instance to have coordinates `I = Fin n × Fin n`. Represent a rectangle by an unordered pair of rows and an unordered pair of columns, for example two finsets of cardinality two. Its edge set is their Cartesian product. Prove that it has four edges, determines its row and column pairs, and that the label count is $M=\binom n2^2$. Establish the equivalence between a present rectangle and a four-cycle of the embedded bipartite graph. This counts every cycle once, including on the smallest host $K_{2,2}$.
 
-Prove the overlap and multiplicity counts as finite combinatorics. For fixed $C$ and $n\ge2$, exactly $4(n-2)^2$ other rectangles share one edge with $C$, and $4(n-2)$ share two. Two shared opposite edges determine $C$. For a fixed query $e$, there are $(n-1)^2$ rectangles through $e$. The four assignment multiplicities in the draft's table are $n-1,1,(n-1)(n-2),n-2$. These lemmas feed both planting and the sums in milestone 4.
+Prove the overlap and multiplicity counts as finite combinatorics. For fixed $C$ and $n\ge2$, exactly $4(n-2)^2$ other rectangles share one edge with $C$, and $4(n-2)$ share two. Two shared opposite edges determine $C$. For a fixed query $e$, there are $(n-1)^2$ rectangles through $e$. The four assignment multiplicities in the manuscript's table are $n-1,1,(n-1)(n-2),n-2$. These lemmas feed both planting and the sums in milestone 4.
 
 ### 2. Build the input laws and the five-point comparison map
 
@@ -69,7 +69,7 @@ $$
 \mu(G_C)\ge 1-4(n-1)^2p^3-4(n-1)p^2 .
 $$
 
-In `Lower/LocalComparison.lean`, on a good outside configuration evaluate $f$ on the empty filling and the four singleton fillings. Prove the support and mass identities, including $r_C=(1-p^4)/((1-p)^4\mu(G_C))$. For $T_C f=\sum_{i\in C}f_i-3f_0$, prove constant preservation, both bounds in the draft's equation (local), and the phase-commutator estimate. For $e\in C$ the commutator reduces to $-2\sum_{i\in C\setminus\{e\}}(f_i-f_0)$, and for $e\notin C$ it vanishes. In the library's weighted coordinates, constant preservation sends the negative distribution ket to the positive one. The triangle files illustrate the support-weighted matrices and the finite-workspace norm statements. [Distributions](../QuantumQueryProblems/Triangle/Lower/Distributions.lean) · [Local comparison](../QuantumQueryProblems/Triangle/Lower/LocalComparison.lean)
+In `Lower/LocalComparison.lean`, on a good outside configuration evaluate $f$ on the empty filling and the four singleton fillings. Prove the support and mass identities, including $r_C=(1-p^4)/((1-p)^4\mu(G_C))$. For $T_C f=\sum_{i\in C}f_i-3f_0$, prove constant preservation, both bounds in the manuscript's equation (local), and the phase-commutator estimate. For $e\in C$ the commutator reduces to $-2\sum_{i\in C\setminus\{e\}}(f_i-f_0)$, and for $e\notin C$ it vanishes. In the library's weighted coordinates, constant preservation sends the negative distribution ket to the positive one. The triangle files illustrate the support-weighted matrices and the finite-workspace norm statements. [Distributions](../QuantumQueryProblems/Triangle/Lower/Distributions.lean) · [Local comparison](../QuantumQueryProblems/Triangle/Lower/LocalComparison.lean)
 
 ### 3. Discharge the resampling hypotheses
 
@@ -154,7 +154,7 @@ For the unrestricted theorem, count unordered pairs of neighbors by their centra
 
 ## Build and audit both tracks
 
-Add the library configuration above to the parent `lakefile.toml`, apply the other targets' Lean options, and add `FourCycle` to the default targets. Add the problem to the parent README when the endpoints are proved. Restate the two lower-bound and two upper-bound decisions, with their native variants, in `FourCycle/Test/Endpoints.lean`. In the adjacent `Axioms.lean`, audit every new proof module containing declarations and pin each endpoint. Include both drafts in `four-cycle/PAPER_CORRESPONDENCE.md`. Import both tests in `QuantumQueryProblemsChecks.lean` and extend the existing CI loop to run `four-cycle/QuantumQueryProblems/FourCycle/Test/*.lean` directly. The repository permits only `propext`, `Classical.choice`, and `Quot.sound`. [Repository conventions](../README.md)
+Add the library configuration above to the parent `lakefile.toml`, apply the other targets' Lean options, and add `FourCycle` to the default targets. Add the problem to the parent README when the endpoints are proved. Restate the two lower-bound and two upper-bound decisions, with their native variants, in `FourCycle/Test/Endpoints.lean`. In the adjacent `Axioms.lean`, audit every new proof module containing declarations and pin each endpoint. Include both manuscripts in `four-cycle/PAPER_CORRESPONDENCE.md`. Import both tests in `QuantumQueryProblemsChecks.lean` and extend the existing CI loop to run `four-cycle/QuantumQueryProblems/FourCycle/Test/*.lean` directly. The repository permits only `propext`, `Classical.choice`, and `Quot.sound`. [Repository conventions](../README.md)
 
 ```sh
 lake build FourCycle

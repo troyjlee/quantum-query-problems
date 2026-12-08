@@ -9,10 +9,9 @@ set_option linter.unusedFintypeInType false
 # Insertion and filtering: milestone 3 of the sparsifier plan, second part
 
 The two properties of Kruskal's rule behind the random-sample filter
-(`docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`, milestone 3; the note `quantum-cut-sparsification.tex`,
-proof of Lemma `lem:packing`), for the canonical packing `B(A) = canonOn ends L k A` of a set `A` of
-slots scanned in a fixed global priority order `L`. Slots of `A` not listed in `L` (blanks) are
-ignored.
+(`docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`, milestone 3; [CS, Lemma "Insertion and filtering"]),
+for the canonical packing `B(A) = canonOn ends L k A` of a set `A` of slots scanned in a fixed
+global priority order `L`. Slots of `A` not listed in `L` (blanks) are ignored.
 
 * **Rejection is permanent** (`notMem_canonOn_of_subset`): for `T ⊆ A`, a slot of `T` outside
   `B(T)` is outside `B(A)`. Kruskal's rule accepts a slot exactly when the slots before it do not
@@ -23,11 +22,11 @@ ignored.
   implies `B(A') = B(A)`, since deleting rejected slots does not change Kruskal's forest
   (`kruskal_filter_eq`).
 
-Together they give the note's filter identity `B(B(T) ∪ {e}) = B(T ∪ {e})` (`canonOn_insert`) and
-**exact recovery** (`canonOn_recover`): for `T ⊆ A`, `B(A)` is the packing of `B(T)` together with
-the slots `e ∈ A \ T` with `e ∈ B(B(T) ∪ {e})`. The packing of a set depends only on the endpoints
-of its slots and their order (`canonOn_congr`), so each slot can be tested from the records of
-`B(T)` and its own record.
+Together they give the filter identity `B(B(T) ∪ {e}) = B(T ∪ {e})` of [CS] (`canonOn_insert`)
+and **exact recovery** (`canonOn_recover`): for `T ⊆ A`, `B(A)` is the packing of `B(T)` together
+with the slots `e ∈ A \ T` with `e ∈ B(B(T) ∪ {e})`. The packing of a set depends only on the
+endpoints of its slots and their order (`canonOn_congr`), so each slot can be tested from the
+records of `B(T)` and its own record.
 -/
 
 namespace QuantumQueryProblems.MinimumCut.Upper.Sparsifier
@@ -280,8 +279,8 @@ theorem canonOn_congr {ends' : ι → Sym2 V} {L L' : List ι} (k : ℕ) {A : Fi
   refine packing_congr ends (fun i hi => h i ?_) k
   exact of_decide_eq_true (List.mem_filter.1 hi).2
 
-/-- **Rejection is permanent** [the note, Lemma `lem:packing`]: for `T ⊆ A`, a slot of `T` outside
-`B(T)` is outside `B(A)`. -/
+/-- **Rejection is permanent** [CS, Lemma "Insertion and filtering"]: for `T ⊆ A`, a slot of `T`
+outside `B(T)` is outside `B(A)`. -/
 theorem notMem_canonOn_of_subset {L : List ι} (hL : L.Nodup) (k : ℕ) {T A : Finset ι}
     (hTA : T ⊆ A) {x : ι} (hxT : x ∈ T) (hx : x ∉ canonOn ends L k T) :
     x ∉ canonOn ends L k A := by
@@ -327,8 +326,8 @@ theorem canonOn_eq_of_subset {L : List ι} (k : ℕ) {A A' : Finset ι}
   rw [key j hj'.le]
   exact kruskal_filter_eq ends _ _ (hrej j hj')
 
-/-- **The filter identity** [the note, (`eq:filter`)]: `B(B(T) ∪ {e}) = B(T ∪ {e})`. The note
-states it for `e ∉ T`; it holds for every `e`. -/
+/-- **The filter identity** [CS, Lemma "Insertion and filtering"]: `B(B(T) ∪ {e}) = B(T ∪ {e})`,
+for every `e`. -/
 theorem canonOn_insert {L : List ι} (hL : L.Nodup) (k : ℕ) {T : Finset ι} {e : ι} :
     canonOn ends L k (insert e (canonOn ends L k T)) = canonOn ends L k (insert e T) := by
   refine canonOn_eq_of_subset ends k (fun x hx => ?_)
@@ -340,8 +339,9 @@ theorem canonOn_insert {L : List ι} (hL : L.Nodup) (k : ℕ) {T : Finset ι} {e
     by_contra hxD
     exact notMem_canonOn_of_subset ends hL k (subset_insert e T) hxT hxD hx
 
-/-- **Exact recovery** [the note, Lemma `lem:packing`]: for `T ⊆ A`, mark the slots `e ∈ A \ T`
-with `e ∈ B(B(T) ∪ {e})`; then `B(A)` is the packing of `B(T)` together with the marked slots. -/
+/-- **Exact recovery** [CS, Lemma "Insertion and filtering"]: for `T ⊆ A`, mark the slots
+`e ∈ A \ T` with `e ∈ B(B(T) ∪ {e})`; then `B(A)` is the packing of `B(T)` together with the
+marked slots. -/
 theorem canonOn_recover {L : List ι} (hL : L.Nodup) (k : ℕ) {T A : Finset ι} (hTA : T ⊆ A) :
     canonOn ends L k (canonOn ends L k T ∪
         (A \ T).filter fun e => e ∈ canonOn ends L k (insert e (canonOn ends L k T))) =

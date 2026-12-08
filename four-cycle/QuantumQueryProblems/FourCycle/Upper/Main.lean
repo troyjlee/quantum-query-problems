@@ -11,8 +11,8 @@ set_option linter.unusedFintypeInType false
 /-!
 # Theorem 2: a log-free `O(N^{5/4})` upper bound for four-cycle detection
 
-**Theorem 2** of *A superlinear quantum query lower bound for four-cycle detection*
-(draft, December 2026), with the explicit constant
+**Theorem 2** of T. Lee, *A superlinear quantum query lower bound for four-cycle detection*,
+manuscript in progress, 2026, with the explicit constant
 `K = upperConst = 8192(1 + √55)`. The input is a
 graph `G` on `Fin N` read in the unordered adjacency model (`Lower.adjRead`, the read of the lower
 bound), and the answer is `Lower.fourCycleAnswer G` (`true` iff `G` contains a four-cycle). The

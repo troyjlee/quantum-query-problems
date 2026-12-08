@@ -10,7 +10,7 @@ set_option linter.unusedFintypeInType false
 /-!
 # The cut sparsifier in the adjacency matrix model
 
-[the note, Theorem `thm:main` and Section "Putting the rounds together"; U3 of
+[CS, Theorem "The sparsifier in the adjacency matrix"; U3 of
 `docs/minimum-cut/FORMALIZATION_PLAN.md`]. The input is any finite family `X` of weighted graphs
 `G x` on `Fin n`, read through the adjacency matrix (`matrixRead code`), with a decoder `dec` of the
 weights (`dec (code w) = w` for every weight of every input graph, `0` included). The slots of the
@@ -131,10 +131,10 @@ private lemma isSparsifierRecs_of_slot (G : WGraph (Fin n)) (code : ℚ → C) (
   · rw [← tableCut_matrix G code dec hdec S, ← recCut_matrix dec H S]
     exact h4 S
 
-/-- **The cut sparsifier, adjacency matrix** [the note, Theorem `thm:main`]: for `0 < ε ≤ 1` and
-`0 < δ ≤ 1`, one algorithm returns a `(1 + ε)`-cut sparsifier of every input graph with at most
-`sparsSize N n ε δ` records, with error at most `δ`, within `sparsBudget N n ε δ` matrix queries,
-`N = n(n − 1)/2`. -/
+/-- **The cut sparsifier, adjacency matrix** [CS, Theorem "The sparsifier in the adjacency
+matrix"]: for `0 < ε ≤ 1` and `0 < δ ≤ 1`, one algorithm returns a `(1 + ε)`-cut sparsifier of
+every input graph with at most `sparsSize N n ε δ` records, with error at most `δ`, within
+`sparsBudget N n ε δ` matrix queries, `N = n(n − 1)/2`. -/
 theorem sparsify_matrix (G : X → WGraph (Fin n)) (code : ℚ → C) (dec : C → ℚ)
     (hdec : ∀ x u v, dec (code ((G x).w u v)) = (G x).w u v) {ε δ : ℝ} (hε : 0 < ε)
     (hε1 : ε ≤ 1) (hδ : 0 < δ) (hδ1 : δ ≤ 1) :

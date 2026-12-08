@@ -10,13 +10,13 @@ set_option linter.unusedFintypeInType false
 # The canonical forest packing: milestone 3 of the sparsifier plan, first part
 
 The forests of the half-sampling proof (`docs/minimum-cut/CUT_SPARSIFIER_PLAN.md`, milestone 3;
-the note `quantum-cut-sparsification.tex`, Section "The algorithm"). The slots of the active graph
-are listed in **priority order** `l` (in the algorithm: decreasing weight, ties broken by slot
-index). Kruskal's greedy rule scans `l` and accepts a slot unless its endpoints are already joined
-by accepted slots (`kruskal`); a slot is accepted at most once, so the accepted set is a forest of
-at most `n − 1` slots (`card_kruskal_le`), and it joins the endpoints of every scanned slot
-(`spans_kruskal`). The packing takes `k` such forests in turn, each on the slots left by the
-previous ones (`resid`, `forest`, `packing`):
+[CS, Section "Forest packings"]). The slots of the active graph are listed in **priority order**
+`l` (in the algorithm: decreasing weight, ties broken by slot index). Kruskal's greedy rule scans
+`l` and accepts a slot unless its endpoints are already joined by accepted slots (`kruskal`); a
+slot is accepted at most once, so the accepted set is a forest of at most `n − 1` slots
+(`card_kruskal_le`), and it joins the endpoints of every scanned slot (`spans_kruskal`). The
+packing takes `k` such forests in turn, each on the slots left by the previous ones (`resid`,
+`forest`, `packing`):
 
 * the forests are pairwise disjoint (`disjoint_forest`) and the packing has at most `k (n − 1)`
   slots (`card_packing_le`);
@@ -62,7 +62,7 @@ first `j` forests. -/
 noncomputable def forest (l : List ι) (j : ℕ) : Finset ι :=
   kruskal ends (resid ends l j)
 
-/-- **The canonical packing** of `k` forests, `𝓕_k` in the note. -/
+/-- **The canonical packing** of `k` forests, `B_k` in [CS]. -/
 noncomputable def packing (l : List ι) (k : ℕ) : Finset ι :=
   (range k).biUnion (forest ends l)
 

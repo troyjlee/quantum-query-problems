@@ -14,7 +14,8 @@ local to one switch bit. Among feasible shores only the sink singleton and
 the partition into clique pairs can minimize the cut. Their weights are
 `(q / 4) * W` and twice the switch count. The promise uses the two layers
 one below and one above `(q / 8) * W`, rather than the adjacent-layer
-version in the draft's proof, in order to reuse the global counting lemmas.
+version in the proof of T. Lee, *Tight Quantum Query Complexity of Weighted s–t Minimum Cut*
+(manuscript in progress, 2026), in order to reuse the global counting lemmas.
 
 For `n = 4*q+1` with `q ≥ 8` a multiple of eight and `1 ≤ W ≤ q`,
 `Lower.ordered_value_lower` and `Lower.ordered_shore_lower` give the explicit

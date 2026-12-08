@@ -50,8 +50,10 @@ The plan is `docs/graph-collision/FORMALIZATION_PLAN.md`.
   `‖E_v D‖ ≤ 10`; explicit estimates for the parameters, the adversary ratio, and the operational
   endpoints: Theorem 6.1 (`q √(ln q)/5000` queries on `G_q` for `q ≥ 2^20`) and Theorem 1.2
   (`√(n ln n)/30000` queries on a padded incidence graph on `Fin n` for every `n ≥ 2^41`).
-* The upper bound (`QuantumQueryProblems.GraphCollision.Upper`, Theorem 1.1, `Õ(n^{11/17})`), in
-  progress: the three collision tests (U2), namely the cover test (Lemma 2.7), the bipartite test
-  through a list walk on all configurations (Lemma 2.8), and few marked vertices in a cover
-  (Lemma 2.9).
+* The upper bound (`QuantumQueryProblems.GraphCollision.Upper`, Theorem 1.1, `Õ(n^{11/17})`): the
+  three collision tests, namely the cover test (Lemma 2.7), the bipartite test through a list walk
+  on all configurations (Lemma 2.8), and few marked vertices in a cover (Lemma 2.9); degree
+  reduction (Lemma 4.2) and the low-degree algorithm (Lemma 4.8); and the endpoint
+  `Upper.theorem_1_1`: one algorithm with `⌈10³⁹ n^{11/17} (1 + ln(n + 1))²⁰ (1 + ln(1/ε))⌉`
+  value queries decides graph collision with error at most `ε` on every input.
 -/
