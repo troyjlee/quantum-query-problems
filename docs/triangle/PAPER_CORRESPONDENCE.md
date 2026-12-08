@@ -6,7 +6,8 @@ lemma, equation and page numbers refer to the version consulted on 4 November 20
 posted that day as arXiv:2611.06751v1. It
 also covers the decision version of Theorem 1.1, which [CGZ] state on page 3 without proof, proved
 here through the search-to-decision reduction of [CGP26, Lemma 3.4]
-([triangle detection](#triangle-detection)). The log-free `O(N^{5/4})` upper bound of
+([triangle detection](#triangle-detection)), and Corollary 1.2, proved here by a deterministic
+reduction from triangle detection ([Corollary 1.2](#corollary-12)). The log-free `O(N^{5/4})` upper bound of
 Carette, Laurière and Magniez [CLM] is mapped in [its own section](#the-log-free-upper-bound-clm);
 unless said otherwise, the rest of this document concerns the lower bound.
 
@@ -24,12 +25,12 @@ Unqualified Lean names are in `QuantumQueryProblems.Triangle.Lower`, in the modu
 from the `QuantumQueryComplexity` library are written without the `QuantumQueryComplexity.`
 prefix. The library is
 [github.com/troyjlee/quantum-query-complexity](https://github.com/troyjlee/quantum-query-complexity).
-It is pinned in `lakefile.toml` to its public `main` at `4bdefd4` (pull request #3, which added
-`Realizes.bind` and `xorQQueryOn_le_of_padRead` for the detection proof). The library's
+It is pinned in `lakefile.toml` at `194b3f5`. Its pull request #3 added `Realizes.bind` and
+`xorQQueryOn_le_of_padRead` for the detection proof. The library's
 [paper correspondence][lib-corr] covers the results of [CGZ] Section 4 and Lemma 5.2.
 
 Contents: [endpoints](#endpoints), [the correspondence](#the-correspondence),
-[triangle detection](#triangle-detection),
+[triangle detection](#triangle-detection), [Corollary 1.2](#corollary-12),
 [the log-free upper bound](#the-log-free-upper-bound-clm),
 [results used from the library](#results-used-from-the-library),
 [changes of statement](#changes-of-statement), [changes of proof](#changes-of-proof),
@@ -200,8 +201,34 @@ value-oracle form `detection_lower_std` has `4·10¹⁶`.
 | `Ω(N^{13/12})` for detection | `detCost_lower`, `detection_lower`, `detection_lower_std` | Change of statement: explicit constants `c = 1/(2·10¹⁶)` (value oracle `1/(4·10¹⁶)`), `N₀ = 3·10⁸`. `theorem_1_1`, applied to the finder simulated in the XOR model (`2q` queries), gives `N^{13/12}/50000 ≤ 2q`, hence `D(N) ≥ N^{13/12}/(2·10¹⁶)`. |
 
 The detection hypothesis is two-sided bounded error: success at least `2/3` on every graph, with
-or without a triangle. [CGP26]'s general statement for every connected `H` of constant size, and
-[CGZ] Corollary 1.2 (which also needs [GZ26, Corollary 5.3]), are not formalized.
+or without a triangle. [CGP26]'s general statement for every connected `H` of constant size is not
+formalized.
+
+## Corollary 1.2
+
+[CGZ] Corollary 1.2 (page 3, proved on page 35): for every fixed connected non-bipartite graph `H`,
+detecting `H` as a subgraph of an `N`-vertex graph needs `Ω(N^{13/12})` queries. [CGZ] combine
+detection with [GZ26, Corollary 5.3]: detecting such an `H` is at least as hard as detecting a
+triangle, up to constant factors in the number of vertices and queries. Here that reduction is
+replaced by a deterministic one.
+
+**Endpoint.** `corollary_1_2`
+([Corollary12](../../QuantumQueryProblems/Triangle/Lower/Corollary12.lean)): for a graph
+`H : SimpleGraph U` on a finite type with `k = Fintype.card U` vertices, connected and not
+2-colourable, `N ≥ 3·10⁸ k`, every finite workspace `W`, every XOR algorithm
+`A : QAlg (Sym2 (Fin N)) Bool Bool W` and every `t`, if `A` after `t` queries is correct
+(`IsSubgraphDetectOut H G b`: `b = true ↔ H ⊑ G`, where `H ⊑ G` is an injective homomorphism
+`H → G`) with probability at least `2/3` on **every** `N`-vertex graph, then
+`(N/(2k))^{13/12}/(2·10¹⁶) ≤ t`. The value-oracle form `corollary_1_2_std` has `4·10¹⁶`; the
+standard-model form `Plain.corollary_1_2_plain` (XOR queries to the pairs of distinct vertices,
+`offRead`) has `2·10¹⁶`.
+
+| [CGZ] / [GZ26] | Lean | Relation |
+| --- | --- | --- |
+| "Fixed connected non-bipartite `H`" | `H.Connected`, `¬ H.Colorable 2` | As in the paper. |
+| Detecting `H` is at least as hard as detecting a triangle ([GZ26, Corollary 5.3], via their Theorem 5.2) | `triRed`, `triRed_adj`, `exists_k3_split`, `exists_triangle_reduction` ([SubgraphReduction](../../QuantumQueryProblems/Triangle/Lower/SubgraphReduction.lean)) | Change of proof. [GZ26] compose two reductions of Dalirrooyfard and Vassilevska Williams through a `K_r` minor of the core of `H`; the second uses a random colouring, and is repeated with amplification. Here one deterministic graph does both: `triRed H col G` on `U × V` joins `(h, u)` and `(h', v)` when `hh'` is an edge of `H` and `u = v` (if `col h = col h'`) or `uv` is an edge of `G` (otherwise). With `col = β ∘ r`, where `r` maps `H` onto a minimal retract `C` (every endomorphism of `C` is a bijection) and `β` colours `C` so that three connected, pairwise adjacent sets of vertices get one colour each, a `K₃` minor (a vertex and the geodesics from it to the two ends of an edge, both of the least possible length), `H ⊑ triRed H col G` iff `G` has a triangle, for every `G`. |
+| Constant factors in vertices and queries | `maskAlg`, `xorState_maskAlg`, `xorSuccessProbOn_maskAlg`; library `QAlg.restrictIdx` | Change of proof. `triRed H col G` for `G` on `n = ⌊N/k⌋` vertices is placed in `Fin N`, the other vertices isolated; a copy of `H` avoids them, since every vertex of `H` has a neighbour. Each adjacency bit of the placed graph is a known `0`, a known `1`, or one adjacency bit of `G`. The known ones are XORed into the oracle by a fixed mask (`maskAlg`), the known zeros handled by index restriction, so the query count is unchanged, and `n ≥ N/(2k)`. |
+| `Ω(N^{13/12})` | `corollary_1_2`, `corollary_1_2_std`, `Plain.corollary_1_2_plain` | Change of statement: explicit constants, `(N/(2k))^{13/12}/(2·10¹⁶)` (value oracle `4·10¹⁶`) for `N ≥ 3·10⁸ k`. `detection_lower` on `n` vertices gives `n^{13/12}/(2·10¹⁶) ≤ t`. |
 
 ## The log-free upper bound [CLM]
 
@@ -308,8 +335,9 @@ here.
    host (`outMap`), are not in the paper. The decision version of Theorem 1.1, which [CGZ] state
    on page 3 without proof, is proved through [CGP26] with explicit constants
    ([triangle detection](#triangle-detection)).
-9. **Not formalized.** Corollary 1.2 (detecting a fixed connected non-bipartite subgraph), the
-   informal Theorem 1.3, and a statement about the
+9. **Corollary 1.2** has explicit constants: `(N/(2k))^{13/12}/(2·10¹⁶) ≤ t` for `H` on `k`
+   vertices and `N ≥ 3·10⁸ k` ([Corollary 1.2](#corollary-12)).
+10. **Not formalized.** The informal Theorem 1.3, and a statement about the
    minimum query count over all algorithms. The last would also need some algorithm that succeeds
    (for instance one reading every pair), so that the minimum is taken over a nonempty set.
 
@@ -330,7 +358,8 @@ On the triangle side, the arguments follow the paper. The differences are:
   coordinates at the same query count, with exactly the same success on the padded input.
 
 The changes of proof for detection, relative to [CGP26], are in the
-[triangle detection](#triangle-detection) table. The library-side changes of proof are listed in
+[triangle detection](#triangle-detection) table. Corollary 1.2 uses a deterministic reduction from
+triangle detection in place of [GZ26, Corollary 5.3] ([Corollary 1.2](#corollary-12)). The library-side changes of proof are listed in
 [results used from the library](#results-used-from-the-library).
 
 ## Constants
@@ -358,6 +387,7 @@ The changes of proof for detection, relative to [CGP26], are in the
 | [CGP26] regularity constant `K` | `√k · D(m) ≤ 2359296 · D(km)`, `2359296 = 72 · 2¹⁵` | `detCost_regular` |
 | [CGP26] finding cost `O(T_n)` | `q ≤ 10¹¹ · D(N) + 1200` value queries, error `≤ 56/256` | `exists_finder`, `levelCost_le` |
 | Detection, page 3 of [CGZ] | `c = 1/(2·10¹⁶)`, `N₀ = 3·10⁸`; value oracle `c = 1/(4·10¹⁶)` | `detection_lower`, `detection_lower_std` |
+| Corollary 1.2, `H` on `k` vertices | `(N/(2k))^{13/12}/(2·10¹⁶)` for `N ≥ 3·10⁸ k`; value oracle `4·10¹⁶` | `corollary_1_2`, `corollary_1_2_std`, `Plain.corollary_1_2_plain` |
 
 The constants are far from optimal; they are explicit and proved.
 
@@ -388,6 +418,12 @@ depends on a default value.
 | `⨆ₑ αₑ` in Theorem 4.1 (a real supremum, `0` for an empty family) | nonempty coordinates | `αₑ = alphaQ` does not depend on `e`, and `Coord G` is nonempty (`nonempty_coord`), so the supremum is `alphaQ` (`ciSup_const`). |
 | `Δ^{1/3}`, `p^{1/6}`, `√M` in (5.2) | `p > 0`, `M ≥ 1` | `Density.pos`, `[Nonempty (Tri G)]`. |
 | `pairCoord`: a default coordinate for a non-edge | a host edge exists | Chosen from `[Nonempty (Tri G)]`. An output whose pairs are not all host edges is rejected by the query-free candidate check, so the default is never relevant (`triVerifier_accepts_iff`). |
+| `exists_minimal_retract`: a minimal set `S` onto which `H` retracts (`wellFounded_lt.has_min`) | some set qualifies | `Finset.univ`, with the identity. |
+| `exists_k3_split`: the least `d` (`Nat.find`) such that some edge `uv` has both ends at distance `d` from some vertex `x`; Mathlib's `dist`, `0` between unreachable vertices | such an edge exists; the core `C` is connected | Otherwise `s ↦ d(x, s) mod 2` would be a 2-colouring of `C`. `C` is the image of the connected `H` under the onto map `r` (`Connected.map`), so the default `0` is never used. |
+| `τ = σ^[orderOf σ − 1]` in `exists_triangle_reduction` (`orderOf` is `0` for an element of infinite order) | `orderOf σ ≥ 1` | `σ` is a permutation of a finite set (`orderOf_pos`), so `σ ∘ τ = id`. |
+| `n = ⌊N/k⌋` in Corollary 1.2 (natural division, `0` if `k = 0`) | `k ≥ 1` | `H` is connected, so `U` is nonempty (`Connected.nonempty`). Then `n ≥ 3·10⁸` follows from `N ≥ 3·10⁸ k`, and `N/(2k) ≤ n`. |
+| The placement `f : U × Fin n ↪ Fin N` and the known bits `φ`, `m`, choices in Corollary 1.2 | `kn ≤ N`; a bit for every pair | `Nat.mul_div_le` and `Function.Embedding.nonempty_of_card_le`; `exists_bit` for every pair. Any choices work: the proof uses only `adjRead ((triRed H col G).map f) = m ⊕ padRead φ (adjRead G)` for every `G`. |
+| `isContained_map_iff`: a preimage under `f` of each vertex of a copy of `H` | every vertex of `H` has a neighbour | `exists_adj_of_connected`, from `H` connected and not 2-colourable. |
 | `tripDensity n hn` | `n > 0` | The argument `hn`. In Theorem 1.1, `n = ⌊N/3⌋ ≥ 10⁸`. |
 | `coordOf`: `Classical.choose` of the host edge with a given image | existence, and uniqueness | The choice is made only in the branch where the existence proof `he : ∃ c, Sym2.map (embedV h) c = e` is available; otherwise `coordOf` returns `none`. `embedV` is injective, so the chosen edge is the only one with that image. `adjRead_liftGraph` proves the coherent restriction. |
 | `outMap`: `Function.invFun (embedV h)` | `Nonempty (Fin 3 × Fin n)` | `[NeZero n]`. Off the image of `embedV` the value is arbitrary, but every vertex of a valid output on a lifted graph lies in the image (`triOut_of_isTriangleOut`). |
@@ -404,14 +440,16 @@ depends on a default value.
 ## Checks and reproducibility
 
 - **Axioms.** [`QuantumQueryProblems/Test/TriangleAxioms.lean`](../../QuantumQueryProblems/Test/TriangleAxioms.lean)
-  checks every declaration of the nineteen modules, transitively, against `propext`,
+  checks every declaration of the twenty-one modules, transitively, against `propext`,
   `Classical.choice` and `Quot.sound`. It fails on `sorryAx`, `Lean.ofReduceBool`,
-  `Lean.trustCompiler` and any other axiom, and pins 95 results, including the three endpoints
-  (Theorems 5.1 and 1.1, and detection) in both oracle models. It uses the library's
+  `Lean.trustCompiler` and any other axiom, and pins 103 results, including the four endpoints
+  (Theorems 5.1 and 1.1, detection, and Corollary 1.2) in both oracle models, and Corollary 1.2
+  in the standard model. It uses the library's
   `#audit_axioms_of_modules`.
 - **Endpoint statements.** [`QuantumQueryProblems/Test/TriangleEndpoints.lean`](../../QuantumQueryProblems/Test/TriangleEndpoints.lean)
-  restates the six endpoints in full and proves each restatement from its theorem, and pins the
-  meaning of `IsDetectOut`.
+  restates the six endpoints, the three forms of Corollary 1.2 and the reduction behind them in
+  full, and proves each restatement from its theorem, and pins the meanings of `IsDetectOut`,
+  `IsSubgraphDetectOut` and `triRed`.
 - **Running the checks.** The default `lake build` compiles both files (target
   `QuantumQueryProblemsChecks`), which runs them. CI also runs them directly:
 
@@ -422,13 +460,12 @@ depends on a default value.
   ```
 
 - **Reproducible build.** All dependencies are pinned in `lakefile.toml` and
-  `lake-manifest.json` to revisions of their GitHub repositories: the library at `4bdefd4`, and
+  `lake-manifest.json` to revisions of their GitHub repositories: the library at `194b3f5`, and
   Lean and Mathlib at `v4.35.0-rc2`. There are no local path dependencies. A fresh clone of this
   repository, with `lake exe cache get` and `lake build`, fetches every dependency from GitHub,
-  builds the problem target and the checks, and passes both checks when they are run directly
-  (checked on 5 November 2026, first with the library at `23891d9` and again at `4bdefd4` after
-  the detection work). The CI workflow repeats the build and both checks on every push to `main`
-  and on every pull request.
+  builds the problem target and the checks, and passes both checks when they are run directly.
+  The CI workflow repeats the build and both checks on every push to `main` and on every pull
+  request.
 
 This correspondence was prepared with AI assistance and checked against [CGZ]
 and the Lean statements; that review was AI-assisted, not independent.
@@ -443,11 +480,13 @@ and the Lean statements; that review was AI-assisted, not independent.
   (search to decision with constant overhead) and Lemma 2.5 (amplification).
 - **[Rei11]** Ben W. Reichardt, *Reflections for quantum query algorithms*, SODA 2011
   (composition of quantum query complexity, cited by [CGP26]).
-- **[GZ26]** cited by [CGZ] for Corollary 1.2; not used here.
+- **[GZ26]** Amin Shiraz Gilani and Xingyu Zhou, *Superlinear Quantum Query Lower Bounds for
+  Subgraph Detection*, arXiv:2609.40263v2 (2026). [CGZ] cite Corollary 5.3, which [GZ26] prove
+  via their Theorem 5.2, for Corollary 1.2; replaced here by a deterministic reduction.
 - **[CLM]** Titouan Carette, Mathieu Laurière and Frédéric Magniez, *Extended learning graphs for
   triangle finding*, STACS 2017; Algorithmica 82 (2020); arXiv:1609.07786. Theorems 3.3, 4.2, 5.1,
   Lemmas 3.7, 4.1, A.1.
 - **[LG14]** François Le Gall, *Improved quantum algorithm for triangle finding via combinatorial
   arguments*, FOCS 2014; arXiv:1407.0085.
 
-[lib-corr]: https://github.com/troyjlee/quantum-query-complexity/blob/4bdefd430ac8a45c36a464c01cf8e6ef40568ca8/docs/quantum-query/PAPER_CORRESPONDENCE.md
+[lib-corr]: https://github.com/troyjlee/quantum-query-complexity/blob/194b3f5a8c45eb43015ef85f451d37b61cac4e84/docs/quantum-query/PAPER_CORRESPONDENCE.md

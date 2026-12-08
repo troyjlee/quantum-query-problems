@@ -37,7 +37,7 @@ noncomputable instance {N : ℕ} (G : SimpleGraph (Fin N)) : DecidablePred (IsDe
   Classical.decPred _
 
 /-- Equivalent predicates have the same good mass. -/
-private lemma goodProb_congr_pred {H O : Type} [Fintype H] (rd : H → O)
+lemma goodProb_congr_pred {H O : Type} [Fintype H] (rd : H → O)
     (G G' : O → Prop) [DecidablePred G] [DecidablePred G'] (h : ∀ y, G y ↔ G' y)
     (ψ : H → ℂ) : goodProb rd G ψ = goodProb rd G' ψ := by
   classical

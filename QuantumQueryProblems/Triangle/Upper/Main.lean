@@ -47,14 +47,6 @@ private lemma triDetect_zero (x : Sym2 (Fin 0) → Bool) : triDetect 0 x = false
     SimpleGraph.cliqueFree_of_card_lt (by simp)
   simp [triDetect, h]
 
-/-- Equivalent predicates have the same good mass. -/
-private lemma goodProb_congr_pred {H O : Type} [Fintype H] (rd : H → O)
-    (G G' : O → Prop) [DecidablePred G] [DecidablePred G'] (h : ∀ y, G y ↔ G' y)
-    (ψ : H → ℂ) : goodProb rd G ψ = goodProb rd G' ψ := by
-  classical
-  rw [goodProb_eq_sum_ite, goodProb_eq_sum_ite]
-  exact Finset.sum_congr rfl fun x _ => by simp only [h]
-
 /-- On adjacency bits, a detection output is correct exactly when it equals `triDetect`. -/
 private lemma isDetectOut_iff {N : ℕ} (G : SimpleGraph (Fin N)) (b : Bool) :
     IsDetectOut G b ↔ b = triDetect N (adjRead G) := by

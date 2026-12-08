@@ -8,8 +8,9 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/TriangleEndpoints.lean
 
-The six endpoints of the lower bound and the six of the log-free upper bound (Carette–Laurière–
-Magniez, Theorem 5.1) are restated here in full, with every hypothesis and constant written out,
+The six endpoints of the lower bound, the three of Corollary 1.2 with the reduction behind them,
+and the six of the log-free upper bound (Carette–Laurière–Magniez, Theorem 5.1) are restated here
+in full, with every hypothesis and constant written out,
 and each restatement is proved by the theorem it restates. A change that weakens an endpoint, or
 changes what it says, breaks this file. The axioms of the endpoints are checked by
 `TriangleAxioms.lean`.
@@ -127,6 +128,74 @@ example {N : ℕ} (hN : 300000000 ≤ N) :
         2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G b => IsDetectOut G b) G := by
   rintro ⟨W, _, _, A, t, ht, hA⟩
   exact (detection_lower hN A t hA).not_gt ht
+
+/-! ## Corollary 1.2: a connected non-bipartite subgraph -/
+
+open scoped SimpleGraph in
+/-- A correct output for detecting `H` is `true` exactly when the graph contains `H` as a
+subgraph (`SimpleGraph.IsContained`: an injective homomorphism `H → G`). -/
+example {U : Type} (H : SimpleGraph U) {N : ℕ} (G : SimpleGraph (Fin N)) (b : Bool) :
+    IsSubgraphDetectOut H G b ↔ (b = true ↔ H ⊑ G) :=
+  Iff.rfl
+
+/-- The reduction graph on `U × V`: `(h, u) ~ (h', v)` iff `hh'` is an edge of `H` and `u = v`
+(if `col h = col h'`) or `uv` is an edge of `G` (otherwise). -/
+example {U V : Type} (H : SimpleGraph U) (col : U → Fin 3) (G : SimpleGraph V) (p q : U × V) :
+    (triRed H col G).Adj p q ↔
+      H.Adj p.1 q.1 ∧ (if col p.1 = col q.1 then p.2 = q.2 else G.Adj p.2 q.2) :=
+  Iff.rfl
+
+open scoped SimpleGraph in
+/-- **The deterministic reduction.** For a connected non-bipartite `H` on a finite type, one
+colouring `col` works for every graph `G` on every type: `triRed H col G` contains `H` iff `G`
+contains a triangle. -/
+example {U : Type} [Finite U] (H : SimpleGraph U) (hconn : H.Connected)
+    (hbip : ¬ H.Colorable 2) :
+    ∃ col : U → Fin 3, ∀ (V : Type) (G : SimpleGraph V),
+      (H ⊑ triRed H col G ↔ ¬ G.CliqueFree 3) :=
+  exists_triangle_reduction H hconn hbip
+
+/-- **Corollary 1.2**, XOR oracle on `Sym2 (Fin N)`. For a connected non-bipartite graph `H` on a
+finite type `U` and `N ≥ 3·10⁸ |U|`, an algorithm making `t` queries that says whether the graph
+contains `H`, correctly with probability at least `2/3` on every `N`-vertex graph, has
+`(N/(2|U|))^{13/12}/(2·10¹⁶) ≤ t`. -/
+example {U : Type} [Fintype U] (H : SimpleGraph U) (hconn : H.Connected)
+    (hbip : ¬ H.Colorable 2) {N : ℕ} (hN : 300000000 * Fintype.card U ≤ N) {W : Type}
+    [Fintype W] [DecidableEq W] (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G b => IsSubgraphDetectOut H G b) G) :
+    ((N : ℝ) / (2 * Fintype.card U)) ^ ((13 : ℝ) / 12) / 20000000000000000 ≤ t :=
+  corollary_1_2 H hconn hbip hN A t hA
+
+/-- **Corollary 1.2**, value oracle: `(N/(2|U|))^{13/12}/(4·10¹⁶) ≤ t`. -/
+example {U : Type} [Fintype U] (H : SimpleGraph U) (hconn : H.Connected)
+    (hbip : ¬ H.Colorable 2) {N : ℕ} (hN : 300000000 * Fintype.card U ≤ N) {W : Type}
+    [Fintype W] [DecidableEq W] (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ successProbOn A t adjRead (fun G b => IsSubgraphDetectOut H G b) G) :
+    ((N : ℝ) / (2 * Fintype.card U)) ^ ((13 : ℝ) / 12) / 40000000000000000 ≤ t :=
+  corollary_1_2_std H hconn hbip hN A t hA
+
+/-- **Corollary 1.2** in the standard model: `t` standard XOR queries to the pairs of distinct
+vertices, `(N/(2|U|))^{13/12}/(2·10¹⁶) ≤ t`. -/
+example {U : Type} [Fintype U] (H : SimpleGraph U) (hconn : H.Connected)
+    (hbip : ¬ H.Colorable 2) {N : ℕ} (hN : 300000000 * Fintype.card U ≤ N) {W : Type}
+    [Fintype W] [DecidableEq W] (A : PAlg (OffDiag N) Bool W) (t : ℕ)
+    (hA : ∀ G : SimpleGraph (Fin N),
+      2 / 3 ≤ goodProb A.readout (fun b => IsSubgraphDetectOut H G b) (A.state (offRead G) t)) :
+    ((N : ℝ) / (2 * Fintype.card U)) ^ ((13 : ℝ) / 12) / 20000000000000000 ≤ t :=
+  corollary_1_2_plain H hconn hbip hN A t hA
+
+/-- **Corollary 1.2**, XOR oracle, as a nonexistence statement. -/
+example {U : Type} [Fintype U] (H : SimpleGraph U) (hconn : H.Connected)
+    (hbip : ¬ H.Colorable 2) {N : ℕ} (hN : 300000000 * Fintype.card U ≤ N) :
+    ¬ ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W)
+        (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ),
+      (t : ℝ) < ((N : ℝ) / (2 * Fintype.card U)) ^ ((13 : ℝ) / 12) / 20000000000000000 ∧
+      ∀ G : SimpleGraph (Fin N),
+        2 / 3 ≤ xorSuccessProbOn A t adjRead (fun G b => IsSubgraphDetectOut H G b) G := by
+  rintro ⟨W, _, _, A, t, ht, hA⟩
+  exact (corollary_1_2 H hconn hbip hN A t hA).not_gt ht
 
 /-! ## The log-free upper bound (Carette–Laurière–Magniez, Theorem 5.1) -/
 
