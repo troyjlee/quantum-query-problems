@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it using this metadata and the release or commit used."
+title: "Quantum query problems in Lean"
+type: software
+version: 0.1.0
+authors:
+  - family-names: Lee
+    given-names: Troy
+    orcid: "https://orcid.org/0000-0001-6912-2338"
+    affiliation: "University of Technology Sydney"
+license: Apache-2.0
+repository-code: "https://github.com/troyjlee/quantum-query-problems"
+keywords:
+  - Lean 4
+  - Mathlib
+  - formalized mathematics
+  - quantum query complexity
+  - quantum lower bounds
+  - quantum algorithms
+abstract: >-
+  Formalized quantum query bounds for specific problems, built on the
+  QuantumQueryComplexity Lean library: triangle finding, k-distinctness,
+  graph collision, minimum cut, minimum s-t cut, four-cycle detection,
+  welded trees pathfinding and the collision problem. Each problem has a
+  correspondence with its paper, an axiom audit and its endpoint statements
+  restated in full. Constants are explicit, and the proofs use only the
+  axioms propext, Classical.choice and Quot.sound.
