@@ -10,3 +10,11 @@ import QuantumQueryProblems.StockTrading.FrontierFold
 import QuantumQueryProblems.StockTrading.RefinementPlan
 import QuantumQueryProblems.StockTrading.FrontierSemantics
 import QuantumQueryProblems.StockTrading.CacheCover
+import QuantumQueryProblems.StockTrading.MarketSelector
+import QuantumQueryProblems.StockTrading.RawTileQuery
+import QuantumQueryProblems.StockTrading.RawTileCorrectness
+import QuantumQueryProblems.StockTrading.RawRelabel
+import QuantumQueryProblems.StockTrading.AddressOracle
+import QuantumQueryProblems.StockTrading.CacheDates
+import QuantumQueryProblems.StockTrading.CacheMarketFold
+import QuantumQueryProblems.StockTrading.CacheOptimizer

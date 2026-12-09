@@ -51,9 +51,19 @@ the branch while the result remains private.
 - `AgendaPlan.lean`, `RefinementPlan.lean`: finite address replay and
   bounded descriptor programs for a concrete refinement and repeated rounds.
 
-Remaining for the end-to-end quantum theorem: instantiate the raw-loader
-oracle on the ordered dyadic cover (including index shifts and padding),
-show each successful refinement preserves `FrontierOK` on the next stock
-holding, and turn the witnessed reference fold into the stock selector on
-all days. These are needed before instantiating the full charged query
-program and extracting the stated stock bound. No gate bound is claimed.
+- `MarketSelector.lean`: the full witness fold gives exactly the best
+  eligible stock pair, with absence iff there is no eligible pair.
+- `RawTileQuery.lean`, `RawTileCorrectness.lean`, `RawRelabel.lean`,
+  `AddressOracle.lean`: canonical raw loaders, exact global witnesses,
+  known padding, native dual cost and a common multiplier by block height.
+- `CacheDates.lean`, `CacheMarketFold.lean`, `CacheOptimizer.lean`: the
+  market cache invariant is preserved by each legal flip, the actual cache
+  sweep returns the full market selector, and the cached reference run is
+  correct for exact and capped trade budgets.
+
+Remaining for the end-to-end quantum theorem: explicitly construct the
+pre-opened initial cache and the bounded adaptive stock program (including
+the two point reads), charge its actual branches by the ledger, and extract
+the final result in the physical oracle model, with padded-date readout.
+The deterministic transcript and local oracle costs are checked; this
+does not yet instantiate the global query bound. No gate bound is claimed.
