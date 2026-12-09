@@ -42,10 +42,18 @@ the branch while the result remains private.
   Clear tiles use one affine map; spent barriers are immutable, and a
   legal augmentation inserts exactly two spent dates.
 
-Remaining for the end-to-end quantum theorem: define the concrete cached
-dyadic traversal, prove its state represents the current holdings and
-preserves maximizing witnesses in the immutable-cache sweep, and show its actual
-materializations are exactly those covered by the ledger (including
-padding and partial updates). Then use the compiled trace to extract the
-stock result with the stated resource bound. These modules do not yet
-claim that end-to-end bound or a gate bound.
+- `CacheTraversal.lean`: concrete immutable-cache refinement, exact
+  raw-call trace, static raw-cache correctness, and spent-address override.
+- `CacheCover.lean`: exact ordered cover of each dyadic block by cache leaves.
+- `WitnessFold.lean`, `FrontierFold.lean`, `FrontierSemantics.lean`:
+  witnessed merge/offset laws, exact pair semantics across barriers,
+  and agreement of a valid cache frontier with the full market fold.
+- `AgendaPlan.lean`, `RefinementPlan.lean`: finite address replay and
+  bounded descriptor programs for a concrete refinement and repeated rounds.
+
+Remaining for the end-to-end quantum theorem: instantiate the raw-loader
+oracle on the ordered dyadic cover (including index shifts and padding),
+show each successful refinement preserves `FrontierOK` on the next stock
+holding, and turn the witnessed reference fold into the stock selector on
+all days. These are needed before instantiating the full charged query
+program and extracting the stated stock bound. No gate bound is claimed.

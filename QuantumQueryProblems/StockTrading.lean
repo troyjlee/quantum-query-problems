@@ -3,3 +3,10 @@ import QuantumQueryProblems.StockTrading.Greedy
 import QuantumQueryProblems.StockTrading.Ledger
 import QuantumQueryProblems.StockTrading.PreopenedLedger
 import QuantumQueryProblems.StockTrading.SpentSweep
+import QuantumQueryProblems.StockTrading.WitnessFold
+import QuantumQueryProblems.StockTrading.CacheTraversal
+import QuantumQueryProblems.StockTrading.AgendaPlan
+import QuantumQueryProblems.StockTrading.FrontierFold
+import QuantumQueryProblems.StockTrading.RefinementPlan
+import QuantumQueryProblems.StockTrading.FrontierSemantics
+import QuantumQueryProblems.StockTrading.CacheCover

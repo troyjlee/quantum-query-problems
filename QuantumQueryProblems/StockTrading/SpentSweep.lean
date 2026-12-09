@@ -130,7 +130,7 @@ theorem spentOffset_congr {market market' : Fin n → Quote} (h : Holdings n) (i
     · simp [spentIncrement, hd, hm d hd he]
   · simp [hd]
 
-private theorem held_constant_on_clear (h : Holdings n) {a b : Fin n}
+theorem held_constant_on_clear (h : Holdings n) {a b : Fin n}
     (hclear : ∀ d : Fin n, a ≤ d → d < b → h d.castSucc = h d.succ) :
     ∀ i : Fin n, a ≤ i → i ≤ b → h i.castSucc = h a.castSucc := by
   have aux (j : ℕ) (hj : a.val ≤ j) :
