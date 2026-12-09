@@ -92,4 +92,6 @@ each push to `main` and on every pull request.
 Apache License 2.0 (see [`LICENSE`](LICENSE)). The vendored code in `vendor/kim-cpo/` keeps its
 own licenses (see [Vendored code](#vendored-code)). Formalization by Troy Lee, with AI-assisted
 development using Claude and Codex. The paper correspondences credit the underlying mathematical
-sources.
+sources. [`CITATION.cff`](CITATION.cff) provides citation metadata. Releases are archived on Zenodo:
+[doi:10.5281/zenodo.25011850](https://doi.org/10.5281/zenodo.25011850) covers all versions, and each
+release has its own DOI.
