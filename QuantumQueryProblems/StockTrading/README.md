@@ -19,7 +19,23 @@ the branch while the result remains private.
 - `Concavity.lean`: feasibility implies an optimizer, the best legal
   augmentation is optimal, and exact-budget values are midpoint concave.
 
-Next: derive flip gains and search eligibility from the signed prefix
-prices, formalize lazy-tree correctness and its node ledger, and compose
-witnessed extrema via the upstream dual API. Keep gate-cost and input-query
-claims separate.
+- `FlipScore.lean`, `Eligibility.lean`, `Affine.lean`, `OrderedPair.lean`:
+  exact signed-prefix scoring, legal endpoint and barrier criteria, and
+  the two affine updates. An optimal augmentation is a best eligible pair.
+- `Greedy.lean`: exact and capped correctness, explicit infeasibility,
+  and a finite reference selector (not a query-efficient implementation).
+- `Scan.lean`, `ScanSpec.lean`, `WitnessScan.lean`: constant-size merges,
+  score semantics by enumeration, affine tags, and witness projections.
+- `Dyadic.lean`, `RawCorrectness.lean`, `RawSummary.lean`: raw interval
+  covers, witness correctness, and dual cost for fresh-node queries.
+- `QueryComponents.lean`, `Extraction.lean`: adaptive trace composition
+  and bounded-error query extraction in the native oracle model.
+- `Ledger.lean`: finite endpoint exposure bound and levelwise cost sum.
+
+Remaining for the end-to-end quantum theorem: define the concrete cached
+dyadic traversal, prove its state represents the current holdings and
+preserves maximizing witnesses through each flip, and show its actual
+materializations are exactly those covered by the ledger (including
+padding and partial updates). Then use the compiled trace to extract the
+stock result with the stated resource bound. These modules do not yet
+claim that end-to-end bound or a gate bound.
