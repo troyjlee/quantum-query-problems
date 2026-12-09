@@ -31,6 +31,11 @@ the branch while the result remains private.
 - `QueryComponents.lean`, `Extraction.lean`: adaptive trace composition
   and bounded-error query extraction in the native oracle model.
 - `Ledger.lean`: finite endpoint exposure bound and levelwise cost sum.
+- `PreopenedLedger.lean`: a smaller shape-only refinement model. After
+  pre-initializing a public level with between t and 2t blocks, an update
+  has a geometric per-block cost cap. No global distinct-node count is
+  needed for the intended traversal. This is the syntactic ledger; its
+  connection to the summary-carrying state remains to be proved.
 
 Remaining for the end-to-end quantum theorem: define the concrete cached
 dyadic traversal, prove its state represents the current holdings and
