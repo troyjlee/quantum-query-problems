@@ -137,3 +137,15 @@ pp.unicode.fun = true
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
+
+# Private stock-trading development. Build explicitly with `lake build StockTrading`.
+[[lean_lib]]
+name = "StockTrading"
+roots = ["QuantumQueryProblems.StockTrading"]
+globs = ["QuantumQueryProblems.StockTrading.*"]
+
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
