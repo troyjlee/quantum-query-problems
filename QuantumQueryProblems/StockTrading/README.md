@@ -37,9 +37,14 @@ the branch while the result remains private.
   needed for the intended traversal. This is the syntactic ledger; its
   connection to the summary-carrying state remains to be proved.
 
+- `SpentSweep.lean`: reconstruct signed coordinates from the original
+  midpoint, the holding sign and the offset from earlier spent dates.
+  Clear tiles use one affine map; spent barriers are immutable, and a
+  legal augmentation inserts exactly two spent dates.
+
 Remaining for the end-to-end quantum theorem: define the concrete cached
 dyadic traversal, prove its state represents the current holdings and
-preserves maximizing witnesses through each flip, and show its actual
+preserves maximizing witnesses in the immutable-cache sweep, and show its actual
 materializations are exactly those covered by the ledger (including
 padding and partial updates). Then use the compiled trace to extract the
 stock result with the stated resource bound. These modules do not yet
