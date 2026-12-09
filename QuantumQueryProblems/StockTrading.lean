@@ -1,1 +1,1 @@
-import QuantumQueryProblems.StockTrading.Augmentation
+import QuantumQueryProblems.StockTrading.Concavity

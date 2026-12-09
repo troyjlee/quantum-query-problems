@@ -10,10 +10,16 @@ the branch while the result remains private.
 - `Augmentation.lean`: numerical exchange on independently switchable
   components, without a nonnegative-profit assumption.
 
-Next: partition the schedule edges at successive agreement vertices and
-prove legality and additivity for any subset of those blocks. Show that
-only the two boundary edges change the count in a disagreement block,
-and that the trade-count delta is -1, 0 or 1. Use the numerical theorem
-to prove optimal augmentation (and the net-two split for concavity).
-Then formalize the lazy tree and compose witnessed extrema via the
-upstream dual API. Keep gate-cost and input-query claims separate.
+- `Blocks.lean`: label edges by their last agreement vertex and prove
+  legality and exact gain/count additivity when swapping any subset.
+- `Cardinality.lean`: parity of transition counts, at most two
+  boundary changes per block, and trade-count changes in {-1, 0, 1}.
+- `Optimality.lean`, `Interval.lean`: one disagreement block gives a
+  higher-budget optimum, and is exactly an interval complement.
+- `Concavity.lean`: feasibility implies an optimizer, the best legal
+  augmentation is optimal, and exact-budget values are midpoint concave.
+
+Next: derive flip gains and search eligibility from the signed prefix
+prices, formalize lazy-tree correctness and its node ledger, and compose
+witnessed extrema via the upstream dual API. Keep gate-cost and input-query
+claims separate.
