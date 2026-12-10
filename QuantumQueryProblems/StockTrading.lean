@@ -18,3 +18,10 @@ import QuantumQueryProblems.StockTrading.AddressOracle
 import QuantumQueryProblems.StockTrading.CacheDates
 import QuantumQueryProblems.StockTrading.CacheMarketFold
 import QuantumQueryProblems.StockTrading.CacheOptimizer
+import QuantumQueryProblems.StockTrading.PreopenedCache
+import QuantumQueryProblems.StockTrading.FiniteRead
+import QuantumQueryProblems.StockTrading.NativePlan
+import QuantumQueryProblems.StockTrading.NativeOptimizer
+import QuantumQueryProblems.StockTrading.NativeTheorem
+import QuantumQueryProblems.StockTrading.AllSizes
+import QuantumQueryProblems.StockTrading.Unpadding

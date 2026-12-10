@@ -103,7 +103,7 @@ theorem rawCalls_cost (w : ℕ → ℝ) (hw : ∀ i, 0 ≤ w i)
           ((rawCalls h (child true sh) r).map w).sum ≤ _
       nlinarith only [hlen', hl, hr, hw', congrArg (fun x : ℝ => x * shallowSum w h) hlen']
 
-private theorem geometric_shallowSum (h : ℕ) :
+theorem geometric_shallowSum (h : ℕ) :
     shallowSum (fun i => Real.sqrt 2 ^ i) h ≤ 3 * Real.sqrt 2 ^ h := by
   have hh : (4 / 3 : ℝ) ≤ Real.sqrt 2 := by
     have hs := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)

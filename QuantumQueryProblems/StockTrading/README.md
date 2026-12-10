@@ -34,8 +34,7 @@ the branch while the result remains private.
 - `PreopenedLedger.lean`: a smaller shape-only refinement model. After
   pre-initializing a public level with between t and 2t blocks, an update
   has a geometric per-block cost cap. No global distinct-node count is
-  needed for the intended traversal. This is the syntactic ledger; its
-  connection to the summary-carrying state remains to be proved.
+  needed for the traversal. The concrete connection is in PreopenedCache.
 
 - `SpentSweep.lean`: reconstruct signed coordinates from the original
   midpoint, the holding sign and the offset from earlier spent dates.
@@ -61,9 +60,27 @@ the branch while the result remains private.
   sweep returns the full market selector, and the cached reference run is
   correct for exact and capped trade budgets.
 
-Remaining for the end-to-end quantum theorem: explicitly construct the
-pre-opened initial cache and the bounded adaptive stock program (including
-the two point reads), charge its actual branches by the ledger, and extract
-the final result in the physical oracle model, with padded-date readout.
-The deterministic transcript and local oracle costs are checked; this
-does not yet instantiate the global query bound. No gate bound is claimed.
+
+## End-to-end upper bound
+
+`Unpadding.lean` exports `stockTrading_correct` and
+`qQuery_stockTrading`. On a native whole-letter oracle for an arbitrary
+finite alphabet, each letter decodes to an integer buy quote, an integer
+sell quote, and independent date eligibility flags. One bounded-error
+algorithm outputs the exact-count optimum or infeasibility, and the
+at-most-budget optimum. Both present answers include actual schedules
+on the original dates and their gains. The explicit bound scales as
+`O(1 + sqrt(n * min(t,n) * (1 + ceil(log2(n)))))`; no price-range or
+alphabet-cardinality factor appears. The padded tail costs no physical
+queries. No gate/time bound or matching lower bound is formalized here.
+
+- `PreopenedCache.lean`: concrete preopened initialization and topology,
+  plus a per-update charge at the public block height.
+- `FiniteRead.lean`: each descriptor has finite reachable values for its
+  own read on the finite input space, so unbounded integer payload types
+  do not require a fictitious finite bound.
+- `NativePlan.lean`, `NativeOptimizer.lean`: physical point/tile reads,
+  exact replay, and the uniform cost of the entire adaptive transcript.
+- `NativeTheorem.lean`, `AllSizes.lean`, `Unpadding.lean`: exact and capped
+  readout, one query extraction, dyadic scale selection, and leaving out
+  known padding without changing either objective.
