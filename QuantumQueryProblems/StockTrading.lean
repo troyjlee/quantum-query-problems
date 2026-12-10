@@ -26,3 +26,4 @@ import QuantumQueryProblems.StockTrading.NativeTheorem
 import QuantumQueryProblems.StockTrading.AllSizes
 import QuantumQueryProblems.StockTrading.Unpadding
 import QuantumQueryProblems.StockTrading.LowerBound
+import QuantumQueryProblems.StockTrading.ProfitBound

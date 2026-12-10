@@ -129,3 +129,13 @@ and `sqrt(n*min(t,floor(n/2)))/408` for capped budgets. Theorems cover
 all sizes including odd lengths, tiny markets, and saturated budgets.
 `qQuery_binaryStockTrading_tight` states matching constant-factor bounds
 for the combined exact and capped output when n ≥ 2 and t ≥ 1.
+
+`ProfitBound.lean` defines the best profit `maxProfit market t` directly,
+as the largest gain of a legal schedule with at most `2t` changes, and
+proves that it is the capped value of every correct answer. The upper
+bound for the full answer then bounds it, and the binary lower bound
+transfers to any finite alphabet with letters for the prices 0 and 1, at
+two queries per query (the library's alphabet simulation).
+`qQuery_maxProfit_prices_tight` states the result for prices
+`{0, …, W}`, `W ≥ 1`: `sqrt(n*min(t,floor(n/2)))/816 ≤ q ≤ C*sqrt(...)`
+with `C = 8192*(1 + 208*overhead)`, independent of `W`, `n` and `t`.
