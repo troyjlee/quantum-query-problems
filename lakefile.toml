@@ -3,13 +3,15 @@ version = "0.1.0"
 description = "Quantum query bounds for specific problems, built on the QuantumQueryComplexity library"
 license = "Apache-2.0"
 defaultTargets = ["Triangle", "KDistinctness", "GraphCollision", "MinimumCut", "MinimumSTCut",
-  "FourCycle", "WeldedTrees", "Collision", "QuantumOracle", "RepresentationTheory", "QuantumQueryProblemsChecks"]
+  "FourCycle", "WeldedTrees", "Collision", "StockTrading", "QuantumOracle", "RepresentationTheory",
+  "QuantumQueryProblemsChecks"]
 
 [[require]]
 name = "QuantumQueryComplexity"
 git = "https://github.com/troyjlee/quantum-query-complexity"
 rev = "194b3f5a8c45eb43015ef85f451d37b61cac4e84"
 
+# Used by stock trading.
 [[require]]
 name = "MonoidProduct"
 git = "https://github.com/troyjlee/monoid-product"
@@ -143,7 +145,6 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
-# Private stock-trading development. Build explicitly with `lake build StockTrading`.
 [[lean_lib]]
 name = "StockTrading"
 roots = ["QuantumQueryProblems.StockTrading"]

@@ -1,10 +1,10 @@
-# Stock trading (local draft)
+# Stock trading
 
-Build with `lake build StockTrading`; it is not a default build target. The
-development uses the public
+Build with `lake build StockTrading`. The development uses the
 [MonoidProduct](https://github.com/troyjlee/monoid-product) library at the
-revision pinned in `lakefile.toml`. Do not publish this branch until the
-result is released.
+revision pinned in `lakefile.toml`. The reader
+[`papers/stock-trading/README.md`](../../papers/stock-trading/README.md) shows
+the headline statements and how to read them.
 
 - `Basic.lean`: Boolean holdings with false sentinels, independent
   buy/sell quotes and directional date flags, exact-count optimality,
