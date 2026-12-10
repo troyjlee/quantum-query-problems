@@ -70,8 +70,11 @@ sell quote, and independent date eligibility flags. One bounded-error
 algorithm outputs the exact-count optimum or infeasibility, and the
 at-most-budget optimum. Both present answers include actual schedules
 on the original dates and their gains. The explicit bound scales as
-`O(1 + sqrt(n * min(t,n) * (1 + ceil(log2(n)))))`; no price-range or
-alphabet-cardinality factor appears. The padded tail costs no physical
+`O(1 + sqrt(n * u * (1 + ceil(log2(n)) - ceil(log2(u)))))` for
+`u = min(t,n) > 0`; no price-range or
+alphabet-cardinality factor appears. The logarithm is a function of
+the public block height, at most `ceil(log2(n/u))`.
+The padded tail costs no physical
 queries. No gate/time bound or matching lower bound is formalized here.
 
 - `PreopenedCache.lean`: concrete preopened initialization and topology,
@@ -84,3 +87,19 @@ queries. No gate/time bound or matching lower bound is formalized here.
 - `NativeTheorem.lean`, `AllSizes.lean`, `Unpadding.lean`: exact and capped
   readout, one query extraction, dyadic scale selection, and leaving out
   known padding without changing either objective.
+
+## Where the remaining logarithm comes from
+
+The raw summary for a block of length m finds two masked endpoint extrema
+and two best ordered pairs (one for each holding orientation). The
+ordered-pair primitive currently uses a fixed cover of all i < j by
+rectangles A × B with max(A) < min(B). Its squared-cost accounting pays a
+constant times |A| + |B| per rectangle. Rebalancing this cover alone cannot
+reduce that accounting below m log₂ m: independently choose one side
+of each rectangle uniformly. Index i survives if every rectangle that
+contains it chose its side. Two distinct indices cannot both survive,
+because some rectangle covers their pair. If d_i counts the rectangles
+containing i, then Σ_i 2^(−d_i) ≤ 1, and convexity gives
+Σ_i d_i ≥ m log₂ m. This is a limitation of the static cover accounting,
+not a quantum query lower bound. A log-free raw ordered-pair primitive
+would give a log-free stock-trading bound with the same cache ledger.

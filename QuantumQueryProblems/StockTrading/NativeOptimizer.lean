@@ -58,7 +58,7 @@ theorem runStep_output {n k d : ℕ} {σ O : Type} (decode : σ → Quote) (r : 
       simpa only [hw] using (updatePlan_output decode c i j
         (fun c' => next (r.push (some (c', dayFlip h i j)))) x)
 
-theorem updateCost_nonneg (k H : ℕ) : 0 ≤ updateCost k H := by
+theorem updateCost_nonneg (k : ℕ) : 0 ≤ updateCost k := by
   unfold updateCost overhead
   positivity
 
@@ -66,9 +66,9 @@ theorem runStep_budget {n k d : ℕ} {σ O : Type} [Fintype σ] [DecidableEq σ]
     (hn : n ≤ 2 ^ (k + d)) (decode : σ → Quote) (r : Run k d)
     (next : Run k d → DescriptorPlan (Fin n) σ (Reply (k + d)) O) (c : ℝ)
     (hc : ∀ s, (next s).Budget c) :
-    (runStep decode r next).Budget (updateCost k (k + d) + c) := by
+    (runStep decode r next).Budget (updateCost k + c) := by
   have hstop := DescriptorPlan.Budget.mono (hc (r.push none))
-    (by linarith only [updateCost_nonneg k (k + d)] : c ≤ updateCost k (k + d) + c)
+    (by linarith only [updateCost_nonneg k] : c ≤ updateCost k + c)
   unfold runStep
   cases r.current with
   | none => exact hstop
@@ -103,11 +103,11 @@ theorem optimizerPlan_output {n k d : ℕ} {σ O : Type} (decode : σ → Quote)
   | succ t ih =>
     rw [DescriptorPlan.rounds, runStep_output, Function.iterate_succ_apply, ih]
 
-def optimizerCost (k d t : ℕ) : ℝ := 2 ^ d * placedRawCost k + t * updateCost k (k + d)
+def optimizerCost (k d t : ℕ) : ℝ := 2 ^ d * placedRawCost k + t * updateCost k
 
 theorem optimizerCost_nonneg (k d t : ℕ) : 0 ≤ optimizerCost k d t :=
   add_nonneg (mul_nonneg (by positivity) (placedRawCost_nonneg k))
-    (mul_nonneg (by positivity) (updateCost_nonneg k (k + d)))
+    (mul_nonneg (by positivity) (updateCost_nonneg k))
 
 theorem optimizerPlan_budget {n k d : ℕ} {σ O : Type} [Fintype σ] [DecidableEq σ]
     (hn : n ≤ 2 ^ (k + d)) (decode : σ → Quote) (t : ℕ) (out : Run k d → O) :
