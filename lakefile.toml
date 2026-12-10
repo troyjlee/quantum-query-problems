@@ -3,12 +3,19 @@ version = "0.1.0"
 description = "Quantum query bounds for specific problems, built on the QuantumQueryComplexity library"
 license = "Apache-2.0"
 defaultTargets = ["Triangle", "KDistinctness", "GraphCollision", "MinimumCut", "MinimumSTCut",
-  "FourCycle", "WeldedTrees", "Collision", "QuantumOracle", "RepresentationTheory", "QuantumQueryProblemsChecks"]
+  "FourCycle", "WeldedTrees", "Collision", "StockTrading", "QuantumOracle", "RepresentationTheory",
+  "QuantumQueryProblemsChecks"]
 
 [[require]]
 name = "QuantumQueryComplexity"
 git = "https://github.com/troyjlee/quantum-query-complexity"
 rev = "194b3f5a8c45eb43015ef85f451d37b61cac4e84"
+
+# Used by stock trading.
+[[require]]
+name = "MonoidProduct"
+git = "https://github.com/troyjlee/monoid-product"
+rev = "2129078e9420ac85bdafc403cb2a75be0aa92976"
 
 # One library target per problem. Build a single problem with `lake build <Name>`.
 
@@ -131,6 +138,17 @@ weak.backward.isDefEq.respectTransparency = false
 [[lean_lib]]
 name = "QuantumQueryProblemsChecks"
 globs = ["QuantumQueryProblemsChecks", "QuantumQueryProblems.Test.+"]
+
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "StockTrading"
+roots = ["QuantumQueryProblems.StockTrading"]
+globs = ["QuantumQueryProblems.StockTrading.*"]
 
 [lean_lib.leanOptions]
 pp.unicode.fun = true
