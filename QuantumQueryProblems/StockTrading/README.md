@@ -1,11 +1,10 @@
 # Stock trading (local draft)
 
-On this private branch, run `scripts/setup-stock-deps.sh` once, then
-`lake build StockTrading`. The setup script installs the pinned local
-MonoidProduct checkout (default source: `~/TEX/ADVERSARY/MonoidProduct`;
-pass a path to use another checkout). It does not fetch or push anything.
-The StockTrading target is not a default build target. Do not publish this
-branch while the result and its dependency snapshot remain private.
+Build with `lake build StockTrading`; it is not a default build target. The
+development uses the public
+[MonoidProduct](https://github.com/troyjlee/monoid-product) library at the
+revision pinned in `lakefile.toml`. Do not publish this branch until the
+result is released.
 
 - `Basic.lean`: Boolean holdings with false sentinels, independent
   buy/sell quotes and directional date flags, exact-count optimality,

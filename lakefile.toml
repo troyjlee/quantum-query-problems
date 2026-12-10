@@ -10,10 +10,10 @@ name = "QuantumQueryComplexity"
 git = "https://github.com/troyjlee/quantum-query-complexity"
 rev = "194b3f5a8c45eb43015ef85f451d37b61cac4e84"
 
-# Private dependency. Use scripts/setup-stock-deps.sh to install the pinned local snapshot.
 [[require]]
 name = "MonoidProduct"
-path = ".lake/private-deps/MonoidProduct"
+git = "https://github.com/troyjlee/monoid-product"
+rev = "2129078e9420ac85bdafc403cb2a75be0aa92976"
 
 # One library target per problem. Build a single problem with `lake build <Name>`.
 
