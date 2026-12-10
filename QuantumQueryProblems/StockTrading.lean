@@ -25,3 +25,4 @@ import QuantumQueryProblems.StockTrading.NativeOptimizer
 import QuantumQueryProblems.StockTrading.NativeTheorem
 import QuantumQueryProblems.StockTrading.AllSizes
 import QuantumQueryProblems.StockTrading.Unpadding
+import QuantumQueryProblems.StockTrading.LowerBound

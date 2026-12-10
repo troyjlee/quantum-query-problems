@@ -74,7 +74,7 @@ algorithm outputs the exact-count optimum or infeasibility, and the
 at-most-budget optimum. Both present answers include actual schedules
 on the original dates and their gains. The explicit bound scales as
 `O(1 + sqrt(n * min(t,n)))`. No logarithm of the number of days, price
-range, or alphabet size appears. The padded tail costs no physical queries. No gate/time bound or matching lower bound is formalized here.
+range, or alphabet size appears. The padded tail costs no physical queries. No gate or time bound is claimed.
 
 - `PreopenedCache.lean`: concrete preopened initialization and topology,
   plus a per-update charge at the public block height.
@@ -109,3 +109,24 @@ greatest-lex witness as one integer via fixed positional digits. The new
 certificate thus computes exactly the same raw descriptor, including
 negative scores, ties and absent pairs. Both holding orientations use
 the new certificate; the cache semantics and query ledger are unchanged.
+
+
+## Matching lower bounds
+
+`BinaryFamily.lean` proves that on the bit-local price tape
+`(0, x₀), (0, x₁), …` (with any leftover dates zero), the optimal
+profit is `min(t, |x|)`: an optimal exact schedule fills unused trade
+slots with zero-profit pairs, while every profit unit needs a sale at
+a distinct marked date. Buy and sell quotes agree, and all dates are
+eligible. This is the same binary gadget used for capped budgets in
+[Senge's write-up](https://github.com/ssenge/LAIF/tree/main/laif/stock-transactions-queries#theorem-2-the-lower-bound).
+
+`LowerBound.lean` reuses the checked rectangular counting adversary
+from MinimumSTCut, with two Hamming layers separated by two bits.
+The native transfer is exact: every date is public or a function of a
+single hidden bit. The exported lower bounds apply to computing profit
+alone (without a schedule): `sqrt(n*t)/408` for feasible exact budgets
+and `sqrt(n*min(t,floor(n/2)))/408` for capped budgets. Theorems cover
+all sizes including odd lengths, tiny markets, and saturated budgets.
+`qQuery_binaryStockTrading_tight` states matching constant-factor bounds
+for the combined exact and capped output when n ≥ 2 and t ≥ 1.
