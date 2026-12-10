@@ -123,8 +123,8 @@ theorem updatePlan_output {n k d : ℕ} {σ O : Type} (decode : σ → Quote) (o
     fun a => (a, rawReply decode a x))))).trace x).2 = _
   rw [he', show ps = _ from rootChanges_eq (inputMarket decode x) i j]
 
-def overhead (H : ℕ) : ℝ := 10000000 * Real.sqrt ((H : ℝ) + 1)
-def updateCost (k : ℕ) : ℝ := 4 + 6 * overhead k * Real.sqrt 2 ^ k
+abbrev overhead : ℝ := rawTileConstant
+def updateCost (k : ℕ) : ℝ := 4 + 6 * overhead * Real.sqrt 2 ^ k
 
 theorem updatePlan_budget {n k d : ℕ} {σ O : Type} [Fintype σ] [DecidableEq σ]
     (hn : n ≤ 2 ^ (k + d)) (decode : σ → Quote) (old : OpenCache k d)
@@ -135,7 +135,7 @@ theorem updatePlan_budget {n k d : ℕ} {σ O : Type} [Fintype σ] [DecidableEq 
       let ps := rootChanges i j (replyQuote u) (replyQuote v)
       (DescriptorPlan.readAgenda (rawReply decode) (agenda (k + d) [] (some old.val) ps)
         (fun ds => next (openUpdate old ps (replayRaw ds)))).Budget
-          (6 * overhead k * Real.sqrt 2 ^ k + c) := by
+          (6 * overhead * Real.sqrt 2 ^ k + c) := by
     dsimp only
     let ps := rootChanges i j (replyQuote u) (replyQuote v)
     let cost := fun a : Address => if a.2 ≤ k then placedRawCost a.2 else 0
@@ -150,13 +150,13 @@ theorem updatePlan_budget {n k d : ℕ} {σ O : Type} [Fintype σ] [DecidableEq 
     apply DescriptorPlan.Budget.mono hb
     apply add_le_add_left
     let q := fun h => if h ≤ k then placedRawCost h else 0
-    have hG : 0 ≤ overhead k := by unfold overhead; positivity
-    have hq h : q h ≤ overhead k * Real.sqrt 2 ^ h := by
+    have hG : 0 ≤ overhead := rawTileConstant_nonneg
+    have hq h : q h ≤ overhead * Real.sqrt 2 ^ h := by
       by_cases hh : h ≤ k
-      · simpa [q, hh, overhead] using placedRawCost_le (H := k) hh
-      · simpa [q, hh] using (by positivity : 0 ≤ overhead k * Real.sqrt 2 ^ h)
+      · simpa [q, hh, overhead] using placedRawCost_le h
+      · simpa [q, hh] using (mul_nonneg hG (by positivity) : 0 ≤ overhead * Real.sqrt 2 ^ h)
     let _ : Nonempty (RawTile (Fin (2 ^ (k + d)))) := ⟨emptyTile⟩
-    have hs := agenda_cost_openThrough k d [] old.val ps old.2 q (overhead k) hG hq
+    have hs := agenda_cost_openThrough k d [] old.val ps old.2 q (overhead) hG hq
     change ((agenda (k + d) [] (some old.val) ps).map (q ∘ Prod.snd)).sum ≤ _
     apply hs.trans
     have hh := mul_le_mul_of_nonneg_left (geometric_shallowSum k) hG
@@ -165,7 +165,7 @@ theorem updatePlan_budget {n k d : ℕ} {σ O : Type} [Fintype σ] [DecidableEq 
     linarith only [hh]
   have hb := DescriptorPlan.Budget.ask (hasDual_dayReply decode i) fun u =>
     DescriptorPlan.Budget.ask (hasDual_dayReply decode j) (hsub u)
-  have he : (2:ℝ) + (2 + (6 * overhead k * Real.sqrt 2 ^ k + c)) =
+  have he : (2:ℝ) + (2 + (6 * overhead * Real.sqrt 2 ^ k + c)) =
       updateCost k + c := by unfold updateCost; ring
   rw [← he]
   exact hb

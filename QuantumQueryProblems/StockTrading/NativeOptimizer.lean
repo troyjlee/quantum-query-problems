@@ -59,7 +59,8 @@ theorem runStep_output {n k d : ℕ} {σ O : Type} (decode : σ → Quote) (r : 
         (fun c' => next (r.push (some (c', dayFlip h i j)))) x)
 
 theorem updateCost_nonneg (k : ℕ) : 0 ≤ updateCost k := by
-  unfold updateCost overhead
+  unfold updateCost
+  have := rawTileConstant_nonneg
   positivity
 
 theorem runStep_budget {n k d : ℕ} {σ O : Type} [Fintype σ] [DecidableEq σ]

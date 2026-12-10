@@ -46,27 +46,16 @@ def stockResultAll {n : ℕ} {σ : Type} (decode : σ → Quote) (t : ℕ) (x : 
     stockResult (k := blockHeight n t) (d := topDepth t) decode t x
 
 theorem optimizerCost_balanced {k d t : ℕ} (ht : t ≤ 2 ^ d) (hm : 2 ^ d ≤ 2 * t) :
-    optimizerCost k d t ≤ 26 * overhead k * Real.sqrt (((2:ℝ) ^ (k + d)) * t) := by
+    optimizerCost k d t ≤ 26 * overhead * Real.sqrt (((2:ℝ) ^ (k + d)) * t) := by
   have hm₁ : (t : ℝ) ≤ (2 : ℝ) ^ d := by exact_mod_cast ht
   have hm₂ : (2 : ℝ) ^ d ≤ 2 * (t : ℝ) := by exact_mod_cast hm
-  let G := overhead k
-  have hs0 : (1:ℝ) ≤ Real.sqrt ((k : ℕ) + 1 : ℝ) := by
-    calc
-      1 = Real.sqrt 1 := Real.sqrt_one.symm
-      _ ≤ _ := Real.sqrt_le_sqrt (by simpa using (show (0:ℝ) ≤ (↑k:ℝ) by positivity))
-  have hG1 : 1 ≤ G := by
-    change 1 ≤ 10000000 * Real.sqrt ((↑k : ℝ) + 1)
-    linarith
+  let G := overhead
+  have hG1 : 1 ≤ G := rawTileConstant_ge_one
   have hs1 : (1:ℝ) ≤ Real.sqrt 2 ^ k :=
     one_le_pow₀ (by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt (by norm_num))
-  have he' (j : ℕ) : Real.sqrt ((2:ℝ) ^ j) = Real.sqrt 2 ^ j := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [pow_succ, Real.sqrt_mul (by positivity), ih, pow_succ]
-  have he := he' k
+  have he := sqrt_dyadic k
   have hraw : placedRawCost k ≤ G * Real.sqrt 2 ^ k :=
-    placedRawCost_le (le_refl k)
+    placedRawCost_le k
   have hup : updateCost k ≤ 12 * G * Real.sqrt 2 ^ k := by
     change 4 + 6 * G * Real.sqrt 2 ^ k ≤ _
     have hmul : 1 ≤ G * Real.sqrt 2 ^ k := by
@@ -85,7 +74,7 @@ theorem optimizerCost_balanced {k d t : ℕ} (ht : t ≤ 2 ^ d) (hm : 2 ^ d ≤ 
 theorem qQuery_stockResultAll {n t : ℕ} {σ : Type} [Fintype σ] [DecidableEq σ]
     (ht : t ≤ n) (decode : σ → Quote) :
     (qQueryOn id (stockResultAll (n := n) decode t) (1/3) : ℝ) ≤
-      uniformExtractionConstant * (1 + 104 * overhead (blockHeight n t) *
+      uniformExtractionConstant * (1 + 104 * overhead *
         Real.sqrt ((n:ℝ) * t)) := by
   let k := blockHeight n t
   let d := topDepth t
@@ -112,12 +101,12 @@ theorem qQuery_stockResultAll {n t : ℕ} {σ : Type} [Fintype σ] [DecidableEq 
         nlinarith only [hm, hn₀]
       simpa [Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 4), show Real.sqrt 4 = 2 by norm_num] using
         Real.sqrt_le_sqrt h
-    have hh : optimizerCost k d t ≤ 52 * overhead (blockHeight n t) * Real.sqrt ((n:ℝ) * t) := by
+    have hh : optimizerCost k d t ≤ 52 * overhead * Real.sqrt ((n:ℝ) * t) := by
       apply hb.trans
       rw [hH] at hs ⊢
-      have hm := mul_le_mul_of_nonneg_left hs (by unfold overhead; positivity :
-        0 ≤ 26 * overhead k)
-      change 26 * overhead k * _ ≤ 52 * overhead k * _
+      have hm := mul_le_mul_of_nonneg_left hs (mul_nonneg (by norm_num)
+        rawTileConstant_nonneg : 0 ≤ 26 * overhead)
+      change 26 * overhead * _ ≤ 52 * overhead * _
       convert hm using 1 <;> ring
     have hq' : (qQueryOn id (stockResultAll (n := n) decode t) (1/3) : ℝ) ≤
         uniformExtractionConstant * (1 + 2 * optimizerCost k d t) := by

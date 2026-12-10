@@ -1,4 +1,5 @@
 import QuantumQueryProblems.StockTrading.Extraction
+import QuantumQueryProblems.StockTrading.LogFreePairs
 
 /-!
 # Fresh-node query interface
@@ -14,6 +15,7 @@ set_option linter.unusedSectionVars false
 namespace QuantumQueryProblems.StockTrading
 
 open QuantumQueryComplexity
+open MonoidProduct.Tropical.WidthThree
 
 section Raw
 
@@ -42,11 +44,12 @@ def rawSlot (H : ℕ) (decode : σ → Quote) (p : Bool × Bool)
     .inr (dyadicBest H (closeFlag decode) (openFlag decode) (closeRaw decode) (openRaw decode) x)
 
 noncomputable def rawSlotCost (H : ℕ) (p : Bool × Bool) : ℝ :=
-  if p.1 then 2 * (9216 * Real.sqrt (2 ^ H) * (24 * Real.sqrt ((H : ℝ) + 1)))
+  if p.1 then 2 * (2 * pairDualConstant * Real.sqrt (2 ^ H))
   else 2 * (2 * (24 * Real.sqrt (2 ^ H + 1)))
 
 theorem rawSlotCost_nonneg (H : ℕ) (p : Bool × Bool) : 0 ≤ rawSlotCost H p := by
   unfold rawSlotCost
+  have := pairDualConstant_nonneg
   split <;> positivity
 
 theorem hasDual_rawSlot (H : ℕ) (decode : σ → Quote) (p : Bool × Bool) :
@@ -60,11 +63,13 @@ theorem hasDual_rawSlot (H : ℕ) (decode : σ → Quote) (p : Bool × Bool) :
         (by positivity) (Sum.inl : Endpoint (Fin (2 ^ H)) → RawSlots H)
     have h' := h.ofEq (g := rawSlot H decode (false, true)) fun _ => rfl
     simpa [rawSlotCost] using h'
-  · have h := (hasDual_dyadicBest H (openFlag decode) (closeFlag decode)
+  · have := pairDualConstant_nonneg
+    have h := (hasDual_dyadicBest_logFree H (openFlag decode) (closeFlag decode)
       (openRaw decode) (closeRaw decode)).postcomp
         (by positivity) (Sum.inr : PairKey (Fin (2 ^ H)) → RawSlots H)
     exact h.ofEq fun _ => rfl
-  · have h := (hasDual_dyadicBest H (closeFlag decode) (openFlag decode)
+  · have := pairDualConstant_nonneg
+    have h := (hasDual_dyadicBest_logFree H (closeFlag decode) (openFlag decode)
       (closeRaw decode) (openRaw decode)).postcomp
         (by positivity) (Sum.inr : PairKey (Fin (2 ^ H)) → RawSlots H)
     exact h.ofEq fun _ => rfl

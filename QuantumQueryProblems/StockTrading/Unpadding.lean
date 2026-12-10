@@ -232,7 +232,7 @@ theorem stockPhysical_correct {t : ℕ} (ht : t ≤ n) (decode : σ → Quote) (
 theorem qQuery_stockPhysical {t : ℕ} [Fintype σ] [DecidableEq σ]
     (ht : t ≤ n) (decode : σ → Quote) :
     (qQueryOn id (stockPhysical ht decode) (1/3) : ℝ) ≤
-      uniformExtractionConstant * (1 + 104 * overhead (blockHeight n t) *
+      uniformExtractionConstant * (1 + 104 * overhead *
         Real.sqrt ((n:ℝ) * t)) := by
   let _ : Nonempty (Answer (blockHeight n t + topDepth t)) := ⟨none, idleCandidate _⟩
   have hpost := qQueryOn_postcomp_le (f := stockResultAll (n := n) decode t)
@@ -280,7 +280,7 @@ magnitude or alphabet cardinality. Clipping only affects the cost; the
 correctness theorem still uses the originally requested exact/capped budget. -/
 theorem qQuery_stockTrading [Fintype σ] [DecidableEq σ] (decode : σ → Quote) (t : ℕ) :
     (qQueryOn id (stockTrading (n := n) decode t) (1 / 3) : ℝ) ≤
-      uniformExtractionConstant * (1 + 104 * overhead (blockHeight n (min t n)) *
+      uniformExtractionConstant * (1 + 104 * overhead *
         Real.sqrt ((n : ℝ) * (min t n : ℕ))) := by
   let _ : Nonempty (PhysicalAnswer n) := ⟨none, (0, fun _ => false)⟩
   let f := stockPhysical (Nat.min_le_right t n) decode
@@ -298,7 +298,7 @@ theorem exists_stockTrading_algorithm [Fintype σ] [DecidableEq σ]
     ∃ (q : ℕ) (W : Type) (_ : Fintype W) (_ : DecidableEq W)
       (A : QAlg (Fin n) σ (PhysicalAnswer n) W),
       ComputesWithErrorOn A q id (stockTrading decode t) (1 / 3) ∧
-      (q : ℝ) ≤ uniformExtractionConstant * (1 + 104 * overhead (blockHeight n (min t n)) *
+      (q : ℝ) ≤ uniformExtractionConstant * (1 + 104 * overhead *
         Real.sqrt ((n : ℝ) * (min t n : ℕ))) := by
   let _ : Nonempty (PhysicalAnswer n) := ⟨none, (0, fun _ => false)⟩
   have he : (QueryCounts id (stockTrading (n := n) decode t) (1 / 3)).Nonempty :=

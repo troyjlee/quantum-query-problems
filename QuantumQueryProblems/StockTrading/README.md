@@ -1,8 +1,11 @@
 # Stock trading (local draft)
 
-Build with `lake build StockTrading`. This target is not a default build
-target. The worktree is on `private/stock-trading`; do not publish or push
-the branch while the result remains private.
+On this private branch, run `scripts/setup-stock-deps.sh` once, then
+`lake build StockTrading`. The setup script installs the pinned local
+MonoidProduct checkout (default source: `~/TEX/ADVERSARY/MonoidProduct`;
+pass a path to use another checkout). It does not fetch or push anything.
+The StockTrading target is not a default build target. Do not publish this
+branch while the result and its dependency snapshot remain private.
 
 - `Basic.lean`: Boolean holdings with false sentinels, independent
   buy/sell quotes and directional date flags, exact-count optimality,
@@ -70,12 +73,8 @@ sell quote, and independent date eligibility flags. One bounded-error
 algorithm outputs the exact-count optimum or infeasibility, and the
 at-most-budget optimum. Both present answers include actual schedules
 on the original dates and their gains. The explicit bound scales as
-`O(1 + sqrt(n * u * (1 + ceil(log2(n)) - ceil(log2(u)))))` for
-`u = min(t,n) > 0`; no price-range or
-alphabet-cardinality factor appears. The logarithm is a function of
-the public block height, at most `ceil(log2(n/u))`.
-The padded tail costs no physical
-queries. No gate/time bound or matching lower bound is formalized here.
+`O(1 + sqrt(n * min(t,n)))`. No logarithm of the number of days, price
+range, or alphabet size appears. The padded tail costs no physical queries. No gate/time bound or matching lower bound is formalized here.
 
 - `PreopenedCache.lean`: concrete preopened initialization and topology,
   plus a per-update charge at the public block height.
@@ -88,11 +87,11 @@ queries. No gate/time bound or matching lower bound is formalized here.
   readout, one query extraction, dyadic scale selection, and leaving out
   known padding without changing either objective.
 
-## Where the remaining logarithm comes from
+## Replacing the dyadic query certificate
 
 The raw summary for a block of length m finds two masked endpoint extrema
 and two best ordered pairs (one for each holding orientation). The
-ordered-pair primitive currently uses a fixed cover of all i < j by
+old ordered-pair certificate used a fixed cover of all i < j by
 rectangles A × B with max(A) < min(B). Its squared-cost accounting pays a
 constant times |A| + |B| per rectangle. Rebalancing this cover alone cannot
 reduce that accounting below m log₂ m: independently choose one side
@@ -101,5 +100,12 @@ contains it chose its side. Two distinct indices cannot both survive,
 because some rectangle covers their pair. If d_i counts the rectangles
 containing i, then Σ_i 2^(−d_i) ≤ 1, and convexity gives
 Σ_i d_i ≥ m log₂ m. This is a limitation of the static cover accounting,
-not a quantum query lower bound. A log-free raw ordered-pair primitive
-would give a log-free stock-trading bound with the same cache ledger.
+not a quantum query lower bound.
+
+`LogFreePairs.lean` reuses
+`MonoidProduct.Tropical.WidthThree.hasDual_canonicalPairRecord` from
+`WidthThreeQuery.lean`. It encodes the integer pair score and the original
+greatest-lex witness as one integer via fixed positional digits. The new
+certificate thus computes exactly the same raw descriptor, including
+negative scores, ties and absent pairs. Both holding orientations use
+the new certificate; the cache semantics and query ledger are unchanged.

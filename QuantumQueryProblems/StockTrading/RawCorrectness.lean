@@ -1,5 +1,5 @@
 import QuantumQueryProblems.StockTrading.Dyadic
-import QuantumQueryProblems.StockTrading.WitnessScan
+import QuantumQueryProblems.StockTrading.WitnessFold
 
 /-!
 # The dyadic raw initializer returns an actual maximizing pair
@@ -108,5 +108,34 @@ theorem dyadicBest_attained (H : ℕ) (ol cl : σ → Bool) (ov cv : σ → ℤ)
     · rw [hd] at hr
       obtain ⟨i, hi, j, hj, hai, hbj, hkey⟩ := crossingBest_attained _ _ ol cl ov cv x hr
       exact ⟨i, j, dyadic_rectangle_order hi hj, hai, hbj, hkey⟩
+
+/-- A dyadic winner dominates every eligible pair even with the fixed
+lexicographic tie rule, not merely after projection to its numerical score. -/
+theorem dyadicBest_ge_key {σ : Type} (H : ℕ) (ol cl : σ → Bool) (ov cv : σ → ℤ)
+    (x : Fin (2 ^ H) → σ) {i j : Fin (2 ^ H)} (hij : i < j)
+    (ha : ol (x i) = true) (hb : cl (x j) = true) :
+    (↑(toLex (ov (x i) + cv (x j), toLex (i,j))) : PairKey (Fin (2 ^ H))) ≤
+      dyadicBest H ol cl ov cv x := by
+  obtain ⟨d, r, hr, hi, hj⟩ := dyadic_rectangle_cover hij
+  let l := dyadicHalf H d.val (2 * r)
+  let s := dyadicHalf H d.val (2 * r + 1)
+  have h₁ : (↑(toLex (ov (x i), i)) : Endpoint (Fin (2 ^ H))) ≤
+      maskedExtremum l ol ov x := by
+    have ht := Finset.le_sup (f := fun a => if ol (x a) then (↑(toLex (ov (x a), a)) : Endpoint (Fin (2 ^ H))) else ⊥) hi
+    simpa only [maskedExtremum, ha, ite_true] using ht
+  have h₂ : (↑(toLex (cv (x j), j)) : Endpoint (Fin (2 ^ H))) ≤
+      maskedExtremum s cl cv x := by
+    have ht := Finset.le_sup (f := fun a => if cl (x a) then (↑(toLex (cv (x a), a)) : Endpoint (Fin (2 ^ H))) else ⊥) hj
+    simpa only [maskedExtremum, hb, ite_true] using ht
+  have hcross : (↑(toLex (ov (x i) + cv (x j), toLex (i,j))) : PairKey (Fin (2 ^ H))) ≤
+      crossingBest l s ol cl ov cv x :=
+    (addEndpoints_mono_left _ h₁).trans (addEndpoints_mono_right _ h₂)
+  refine hcross.trans ?_
+  let f := fun d : Fin H => (rectanglesAt H d).sup fun r =>
+    crossingBest (dyadicHalf H d.val (2 * r)) (dyadicHalf H d.val (2 * r + 1)) ol cl ov cv x
+  have ht : crossingBest l s ol cl ov cv x ≤ f d :=
+    Finset.le_sup (f := fun r => crossingBest (dyadicHalf H d.val (2 * r))
+      (dyadicHalf H d.val (2 * r + 1)) ol cl ov cv x) hr
+  exact ht.trans (Finset.le_sup (f := f) (Finset.mem_univ d))
 
 end QuantumQueryProblems.StockTrading
