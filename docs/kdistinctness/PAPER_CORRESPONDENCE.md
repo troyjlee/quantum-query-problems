@@ -17,6 +17,9 @@ This document maps the `KDistinctness` library target to two papers by Aleksandr
 
 Together they give a checked two-sided bound for finding the unique `k`-subset of equal elements
 ([Part III](#part-iii-the-two-sided-bound)).
+The separate [approximate degree proof](APPROXIMATE_DEGREE.md) gives a polynomial lower
+bound for total decision and combines it with the algorithm of Part II to obtain matching
+bounds on approximate degree and value-query complexity.
 
 Each row is classed as one of:
 
