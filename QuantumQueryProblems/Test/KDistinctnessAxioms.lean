@@ -2,7 +2,7 @@ import QuantumQueryComplexity.Test.AxiomSupport
 import QuantumQueryProblems.KDistinctness
 
 /-!
-# Axiom audit: the Element Distinctness and k-distinctness search lower bounds
+# Axiom audit: search, total decision and approximate degree of k-distinctness
 
 Compiled by the default build (target `QuantumQueryProblemsChecks`), and run directly on
 every CI run:
@@ -42,6 +42,10 @@ binomial expectations, the product formula for independent sampling, the mean si
 event and its restriction, the good scale and its probability, the errors and the cost of the
 random-restriction program, and the three endpoints `Upper.theorem_8`,
 `Upper.theorem_8_boundedErrorQQuery`, `Upper.theorem_8_real`.
+
+The `ApproxDegree` modules cover the independent polynomial lower bound, its dual,
+the matching polynomial upper bound, four specializations, and the consequences
+for the Boolean function and its value-query complexity on all inputs.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -78,7 +82,25 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Upper.Sampling,
     QuantumQueryProblems.KDistinctness.Upper.TotalProg,
     QuantumQueryProblems.KDistinctness.Upper.Restriction,
-    QuantumQueryProblems.KDistinctness.Tight]
+    QuantumQueryProblems.KDistinctness.Tight,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Interpolation,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Degree,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Moments,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Symmetry,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Binomial,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Transport,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Kernels,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Layers,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Weights,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Chain,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Multiplicity,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Lists,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Scale,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Separation,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Lower,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Tight,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Instances,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Decision]
   pins [
     QuantumQueryProblems.KDistinctness.Lower.isKnowledgeSystem_hlKnow,
     QuantumQueryProblems.KDistinctness.Lower.qNormSq_knowOp_mulVec,
@@ -207,4 +229,40 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.Upper.kdFun_comp_equiv,
     QuantumQueryProblems.KDistinctness.Upper.theorem_8,
     QuantumQueryProblems.KDistinctness.Upper.theorem_8_boundedErrorQQuery,
-    QuantumQueryProblems.KDistinctness.Upper.theorem_8_real]
+    QuantumQueryProblems.KDistinctness.Upper.theorem_8_real,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.transport,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.interpolate,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.chain,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.law,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.threshold_lower,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.reduce_k,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.lists_bound,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.finite_dual,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.approxDegreeK,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.approxDegreeK_attained,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.lowerConst_pos,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.k_distinctness_lower,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.k_distinctness_approxDegree,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.k_distinctness_dual,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.k_distinctness_upper_polynomial,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.k_distinctness_upper,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.k_distinctness_tight,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.degree_lower,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.queries_lower,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.qQuery_tight,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.three_distinctness_lower,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.three_distinctness_approxDegree,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.three_distinctness_dual,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.three_distinctness_tight,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.four_distinctness_lower,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.four_distinctness_approxDegree,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.four_distinctness_dual,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.four_distinctness_tight,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.five_distinctness_lower,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.five_distinctness_approxDegree,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.five_distinctness_dual,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.five_distinctness_tight,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.six_distinctness_lower,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.six_distinctness_approxDegree,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.six_distinctness_dual,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.six_distinctness_tight]

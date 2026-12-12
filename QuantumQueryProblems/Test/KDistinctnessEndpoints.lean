@@ -10,19 +10,20 @@ every CI run:
 
 The endpoints of [Bel26, Theorems 6.10 and 6.16] are restated here in full, with every
 hypothesis and constant written out, and each restatement is proved by the theorem it restates.
-The last section restates the upper bound after [Bel12]: the feasibility of the Section 6 dual
-(proved, milestone KU2 of `docs/kdistinctness/FORMALIZATION_PLAN.md`), the promise dual and
-Theorem 8 on the promise (proved, milestone KU3), the search versions and the tight two-sided
-Theorem 6.16 (proved, milestone KU4), and Theorem 8 for the total function (proved, milestone
-KU5; statement frozen in milestone KU0).
-A change that weakens an endpoint, or changes what it says, breaks this file. The axioms of the
-lower-bound endpoints and of every upper-bound module (KU2–KU5) are checked by
-`KDistinctnessAxioms.lean`.
+For [Bel12] we restate the feasibility of the Section 6 dual (milestone KU2 of
+`docs/kdistinctness/FORMALIZATION_PLAN.md`), the promise dual and Theorem 8 on the promise
+(KU3), the search versions and the tight two-sided Theorem 6.16 (KU4), and Theorem 8 for
+the total function (KU5, statement frozen in KU0).
 
-The input is a string `x : Fin n → ZMod q`; `IsUniqueCollision x` says that exactly one 2-subset
-of `[n]` carries equal values. An output is a subset of `[n]`, valid when it is a pair of equal
-elements (`IsKEqual 2 x r`); on the inputs with exactly one such pair, that pair is the only
-valid output. Every bound holds for every finite workspace `W`, every algorithm `A` on it and
+The final section checks the polynomial lower bound, dual witnesses, tight exponents and
+the Boolean and query bounds for total decision. A change that weakens an endpoint or
+changes what it says breaks this file. `KDistinctnessAxioms.lean` checks the axioms.
+
+In the search problem the input is a string `x : Fin n → ZMod q`. The predicate
+`IsUniqueCollision x` says that exactly one 2-subset of `[n]` carries equal values.
+An output is a subset of `[n]`, valid when it is a pair of equal elements (`IsKEqual 2 x r`).
+On inputs with exactly one such pair, that pair is the only valid output.
+Every search lower bound holds for every finite workspace `W`, every algorithm `A` on it and
 every query count `t`. The success probability `σ` is the average over the inputs with exactly
 one pair of equal elements, written as a sum divided by their number.
 -/
@@ -371,3 +372,98 @@ example {ι σ : Type} [Fintype ι] [DecidableEq ι] [DecidableEq σ] (k : ℕ) 
   Iff.rfl
 
 end KDUpperEndpoints
+
+/-! ## Polynomial bounds and the total decision problem -/
+
+namespace KDPolynomialEndpoints
+
+open QuantumQueryProblems.KDistinctness.ApproxDegree
+open QuantumQueryProblems.KDistinctness.Upper
+
+variable {k : ℕ} {ε : ℝ}
+
+/-- The minimum is over every real polynomial on the one-hot inputs, with a
+positive sign precisely when there is no collision of size k. -/
+example (k n R : ℕ) (ε : ℝ) :
+    approxDegreeK k n R ε =
+      sInf {d : ℕ | ∃ p : MvPolynomial (Fin n × Fin R) ℝ, p.totalDegree ≤ d ∧
+        ∀ x : Fin n → Fin R, |evalBool p (oneHot x) -
+          (if ∀ a, #{i | x i = a} < k then 1 else -1)| ≤ ε} := by
+  simp only [approxDegreeK, eval_ind_oneHot,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.signK_eq]
+
+/-- A degree lower bound on every signed approximant without any additional promise. -/
+example (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
+    ∃ c : ℝ, 0 < c ∧ ∀ n ≥ k, ∀ R ≥ n,
+      ∀ p : MvPolynomial (Fin n × Fin R) ℝ,
+      (∀ x : Fin n → Fin R,
+        |MvPolynomial.eval (fun j => if x j.1 = j.2 then (1 : ℝ) else 0) p -
+          (if ∀ a, #{i | x i = a} < k then 1 else -1)| ≤ ε) →
+      c * (n : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) ≤ p.totalDegree :=
+  k_distinctness_lower hk he he'
+
+/-- A witness on all lists with unit norm, sufficient correlation and pure high degree. -/
+example (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
+    ∃ c : ℝ, 0 < c ∧ ∀ n ≥ k, ∀ R ≥ n, ∀ d : ℕ,
+      (d : ℝ) < c * (n : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) →
+      ∃ w : (Fin n → Fin R) → ℝ, (∑ x, |w x|) = 1 ∧
+        ε < ∑ x, w x * (if ∀ a, #{i | x i = a} < k then 1 else -1) ∧
+        ∀ p : MvPolynomial (Fin n × Fin R) ℝ, p.totalDegree ≤ d →
+          ∑ x, w x * MvPolynomial.eval (fun j => if x j.1 = j.2 then (1 : ℝ) else 0) p = 0 :=
+  k_distinctness_dual hk he he'
+
+/-- One pair of constants covers the full range n ≥ k and R ≥ n. -/
+example (hk : 3 ≤ k) (he : 0 < ε) (he' : ε < 1) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ n ≥ k, ∀ R ≥ n,
+      c * (n : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) ≤ approxDegreeK k n R ε ∧
+      (approxDegreeK k n R ε : ℝ) ≤ C * (n : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) :=
+  k_distinctness_tight hk he he'
+
+example (he : 0 < ε) (he' : ε < 1) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ n : ℕ, 3 ≤ n → ∀ R : ℕ, n ≤ R →
+      c * (n : ℝ) ^ (5 / 7 : ℝ) ≤ approxDegreeK 3 n R ε ∧
+      (approxDegreeK 3 n R ε : ℝ) ≤ C * (n : ℝ) ^ (5 / 7 : ℝ) :=
+  three_distinctness_tight he he'
+
+example (he : 0 < ε) (he' : ε < 1) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ n : ℕ, 4 ≤ n → ∀ R : ℕ, n ≤ R →
+      c * (n : ℝ) ^ (11 / 15 : ℝ) ≤ approxDegreeK 4 n R ε ∧
+      (approxDegreeK 4 n R ε : ℝ) ≤ C * (n : ℝ) ^ (11 / 15 : ℝ) :=
+  four_distinctness_tight he he'
+
+example (he : 0 < ε) (he' : ε < 1) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ n : ℕ, 5 ≤ n → ∀ R : ℕ, n ≤ R →
+      c * (n : ℝ) ^ (23 / 31 : ℝ) ≤ approxDegreeK 5 n R ε ∧
+      (approxDegreeK 5 n R ε : ℝ) ≤ C * (n : ℝ) ^ (23 / 31 : ℝ) :=
+  five_distinctness_tight he he'
+
+example (he : 0 < ε) (he' : ε < 1) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ n : ℕ, 6 ≤ n → ∀ R : ℕ, n ≤ R →
+      c * (n : ℝ) ^ (47 / 63 : ℝ) ≤ approxDegreeK 6 n R ε ∧
+      (approxDegreeK 6 n R ε : ℝ) ≤ C * (n : ℝ) ^ (47 / 63 : ℝ) :=
+  six_distinctness_tight he he'
+
+variable {ι σ : Type} [Fintype ι] [DecidableEq ι] [Fintype σ] [DecidableEq σ]
+
+example (k : ℕ) (ε : ℝ) : 0 < lowerConst k ε :=
+  lowerConst_pos k ε
+
+/-- The native Boolean convention, including alphabets of size exactly n. -/
+example (hk : 3 ≤ k) (hn : k ≤ Fintype.card ι) (hσ : Fintype.card ι ≤ Fintype.card σ)
+    (he : 0 ≤ ε) (he' : ε < 1 / 2) (p : MvPolynomial (ι × σ) ℝ)
+    (ha : ∀ x : ι → σ, |evalBool p (oneHot x) - bit (kdFun k x)| ≤ ε) :
+    lowerConst k (2 * ε) *
+      (Fintype.card ι : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1)) ≤ p.totalDegree :=
+  degree_lower hk hn hσ he he' p ha
+
+/-- The two-sided total decision bound at error 1/3 in the value-oracle model. -/
+example (hk : 3 ≤ k) (hn : k ≤ Fintype.card ι) (hσ : Fintype.card ι ≤ Fintype.card σ) :
+    lowerConst k (2 / 3) *
+      (Fintype.card ι : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1)) / 2 ≤
+        (boundedErrorQQuery (kdFun (ι := ι) (σ := σ) k) : ℝ) ∧
+    (boundedErrorQQuery (kdFun (ι := ι) (σ := σ) k) : ℝ) ≤
+      2 * (2 ^ 60 * 128 ^ k * (4 * k : ℝ) ^ (4 * k ^ 2)) *
+        (Fintype.card ι : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1)) :=
+  qQuery_tight hk hn hσ
+
+end KDPolynomialEndpoints
