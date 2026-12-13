@@ -393,7 +393,7 @@ example (k n R : ℕ) (ε : ℝ) :
     QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.signK_eq]
 
 /-- A degree lower bound on every signed approximant without any additional promise. -/
-example (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
+example (hk : 2 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ n ≥ k, ∀ R ≥ n,
       ∀ p : MvPolynomial (Fin n × Fin R) ℝ,
       (∀ x : Fin n → Fin R,
@@ -403,7 +403,7 @@ example (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
   k_distinctness_lower hk he he'
 
 /-- A witness on all lists with unit norm, sufficient correlation and pure high degree. -/
-example (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
+example (hk : 2 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ n ≥ k, ∀ R ≥ n, ∀ d : ℕ,
       (d : ℝ) < c * (n : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) →
       ∃ w : (Fin n → Fin R) → ℝ, (∑ x, |w x|) = 1 ∧
@@ -413,11 +413,40 @@ example (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
   k_distinctness_dual hk he he'
 
 /-- One pair of constants covers the full range n ≥ k and R ≥ n. -/
-example (hk : 3 ≤ k) (he : 0 < ε) (he' : ε < 1) :
+example (hk : 2 ≤ k) (he : 0 < ε) (he' : ε < 1) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ n ≥ k, ∀ R ≥ n,
       c * (n : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) ≤ approxDegreeK k n R ε ∧
       (approxDegreeK k n R ε : ℝ) ≤ C * (n : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) :=
   k_distinctness_tight hk he he'
+
+/-- Restate the gap bound using the uniform sums over the two list classes,
+without assuming pointwise accuracy or symmetry. -/
+example {n R B : ℕ} {M : ℝ} (hn : 2 ≤ n) (hR : n ≤ R) (hB : 2 ≤ B)
+    (hM : 0 < M) (p : MvPolynomial (Fin n × Fin R) ℝ)
+    (hb : ∀ x : Fin n → Fin R, (∀ a, #{i | x i = a} ≤ B) →
+      |MvPolynomial.eval (fun j => if x j.1 = j.2 then (1 : ℝ) else 0) p| ≤ M) :
+    let S := fun t : ℕ => {x : Fin n → Fin R // ∑ a, Nat.choose #{i | x i = a} 2 = t}
+    let μ := fun t => (Fintype.card (S t) : ℝ)⁻¹ * ∑ x : S t,
+      MvPolynomial.eval (fun j => if x.val j.1 = j.2 then (1 : ℝ) else 0) p
+    Real.sqrt (|μ 1 - μ 0| / M) / 16 *
+      min ((n : ℝ) ^ (2 / 3 : ℝ)) (Real.sqrt ((n : ℝ) * B)) ≤ p.totalDegree :=
+  two_distinctness_gap hn hR hB hM p hb
+
+/-- Bounded multiplicities, including the endpoint B = 2. -/
+example {n R B : ℕ} (hn : 2 ≤ n) (hR : n ≤ R) (hB : 2 ≤ B)
+    (he : 0 ≤ ε) (he' : ε < 1) (p : MvPolynomial (Fin n × Fin R) ℝ)
+    (ha : ∀ x : Fin n → Fin R, (∀ a, #{i | x i = a} ≤ B) →
+      |MvPolynomial.eval (fun j => if x j.1 = j.2 then (1 : ℝ) else 0) p -
+        (if ∀ a, #{i | x i = a} < 2 then 1 else -1)| ≤ ε) :
+    Real.sqrt (1 - ε) / 16 * min ((n : ℝ) ^ (2 / 3 : ℝ)) (Real.sqrt ((n : ℝ) * B)) ≤
+      p.totalDegree :=
+  two_distinctness_capped hn hR hB he he' p ha
+
+example (he : 0 < ε) (he' : ε < 1) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ n : ℕ, 2 ≤ n → ∀ R : ℕ, n ≤ R →
+      c * (n : ℝ) ^ (2 / 3 : ℝ) ≤ approxDegreeK 2 n R ε ∧
+      (approxDegreeK 2 n R ε : ℝ) ≤ C * (n : ℝ) ^ (2 / 3 : ℝ) :=
+  two_distinctness_tight he he'
 
 example (he : 0 < ε) (he' : ε < 1) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ n : ℕ, 3 ≤ n → ∀ R : ℕ, n ≤ R →
@@ -449,7 +478,7 @@ example (k : ℕ) (ε : ℝ) : 0 < lowerConst k ε :=
   lowerConst_pos k ε
 
 /-- The native Boolean convention, including alphabets of size exactly n. -/
-example (hk : 3 ≤ k) (hn : k ≤ Fintype.card ι) (hσ : Fintype.card ι ≤ Fintype.card σ)
+example (hk : 2 ≤ k) (hn : k ≤ Fintype.card ι) (hσ : Fintype.card ι ≤ Fintype.card σ)
     (he : 0 ≤ ε) (he' : ε < 1 / 2) (p : MvPolynomial (ι × σ) ℝ)
     (ha : ∀ x : ι → σ, |evalBool p (oneHot x) - bit (kdFun k x)| ≤ ε) :
     lowerConst k (2 * ε) *
@@ -457,7 +486,7 @@ example (hk : 3 ≤ k) (hn : k ≤ Fintype.card ι) (hσ : Fintype.card ι ≤ F
   degree_lower hk hn hσ he he' p ha
 
 /-- The two-sided total decision bound at error 1/3 in the value-oracle model. -/
-example (hk : 3 ≤ k) (hn : k ≤ Fintype.card ι) (hσ : Fintype.card ι ≤ Fintype.card σ) :
+example (hk : 2 ≤ k) (hn : k ≤ Fintype.card ι) (hσ : Fintype.card ι ≤ Fintype.card σ) :
     lowerConst k (2 / 3) *
       (Fintype.card ι : ℝ) ^ ((3 * 2 ^ (k - 2) - 1 : ℝ) / (2 ^ k - 1)) / 2 ≤
         (boundedErrorQQuery (kdFun (ι := ι) (σ := σ) k) : ℝ) ∧

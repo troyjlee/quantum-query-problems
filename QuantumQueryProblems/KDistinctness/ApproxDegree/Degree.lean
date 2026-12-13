@@ -170,34 +170,37 @@ theorem split_size (x : ι → ℕ) (k : ℕ) (hk : k ≤ size x) :
     · rw [hh, hu, hb, add_comm]
     · omega
 
-/-- A polynomial bounded on the integer simplex of radius dB grows by
-at most a factor three per additional block of B entries. -/
-theorem extrapolate {B : ℕ} (hB : 0 < B) {t : ℝ} (ht : 0 ≤ t)
+/-- For a bound at x it suffices to control the part of the simplex below x.
+This keeps all finite differences inside a promised multiplicity bound. -/
+theorem extrapolate_box {B : ℕ} (hB : 0 < B) {t : ℝ} (ht : 0 ≤ t)
     (hr : 3 ≤ exp (t * B)) (x : ι → ℕ) {d : ℕ} {f : (ι → ℕ) → ℝ}
     (hf : Low coord d f) {M : ℝ} (hM : 0 ≤ M)
-    (hb : ∀ y, size y ≤ d * B → |f y| ≤ M) :
+    (hb : ∀ y, y ≤ x → size y ≤ d * B → |f y| ≤ M) :
     |f x| ≤ M * exp (t * size x) := by
   induction x using WellFounded.induction (measure (size (ι := ι))).wf generalizing f d M with
   | h x ih =>
     by_cases hn : size x ≤ d * B
-    · exact (hb x hn).trans (le_mul_of_one_le_right hM (Real.one_le_exp (by positivity)))
+    · exact (hb x le_rfl hn).trans (le_mul_of_one_le_right hM (Real.one_le_exp (by positivity)))
     cases d with
     | zero =>
       rw [← zero_add x, (diff_low hf x).2 rfl]
-      exact (hb 0 (by simp [size])).trans
+      exact (hb 0 (fun i => Nat.zero_le _) (by simp [size])).trans
         (le_mul_of_one_le_right hM (one_le_exp (by positivity)))
     | succ d =>
       rw [Nat.succ_mul] at hn
       obtain ⟨a, b, hab, hb', ha⟩ := split_size x B (by omega)
       have hlt : size a < size x := by omega
-      have h₁ := ih a hlt hf hM hb
+      have hax : a ≤ x := by rw [← hab]; exact fun i => Nat.le_add_right ..
+      have h₁ := ih a hlt hf hM (fun y hy => hb y (hy.trans hax))
       have h₂ := ih a hlt (diff_low hf b).1 (M := M + M) (by positivity)
         (by
-          intro y hy
+          intro y hya hy
           have hsize : size (y + b) = size y + size b := by simp [size, sum_add_distrib]
           rw [Nat.add_sub_cancel] at hy
           rw [Nat.succ_mul] at hb
-          exact (abs_sub _ _).trans (add_le_add (hb _ (by omega)) (hb _ (by omega))))
+          have hle : y + b ≤ x := by rw [← hab]; exact add_le_add_left hya _
+          exact (abs_sub _ _).trans
+            (add_le_add (hb _ hle (by omega)) (hb _ (hya.trans hax) (by omega))))
       rw [hab] at h₂
       rw [← ha, Nat.cast_add, mul_add, exp_add]
       calc
@@ -205,6 +208,15 @@ theorem extrapolate {B : ℕ} (hB : 0 < B) {t : ℝ} (ht : 0 ≤ t)
         _ ≤ _ := add_le_add h₂ h₁
         _ = M * (exp (t * size a) * 3) := by ring
         _ ≤ _ := by gcongr
+
+/-- A polynomial bounded on the integer simplex of radius dB grows by
+at most a factor three per additional block of B entries. -/
+theorem extrapolate {B : ℕ} (hB : 0 < B) {t : ℝ} (ht : 0 ≤ t)
+    (hr : 3 ≤ exp (t * B)) (x : ι → ℕ) {d : ℕ} {f : (ι → ℕ) → ℝ}
+    (hf : Low coord d f) {M : ℝ} (hM : 0 ≤ M)
+    (hb : ∀ y, size y ≤ d * B → |f y| ≤ M) :
+    |f x| ≤ M * exp (t * size x) :=
+  extrapolate_box hB ht hr x hf hM (fun y _ => hb y)
 
 /-- A one-sided derivative bound by applying the Chebyshev extremal
 property to the affine image of [y, 1]. -/

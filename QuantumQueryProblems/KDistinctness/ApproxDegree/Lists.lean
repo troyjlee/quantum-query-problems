@@ -121,10 +121,11 @@ theorem signK_comp (x : I → A) (σ : Equiv.Perm I) : signK k (x ∘ σ) = sign
 
 variable [Fintype A]
 
-theorem average_labels {N d : ℕ} [Nonempty A] {p : (Fin N → A) → ℝ}
-    (hp : Low ind d p) (ha : ∀ y, |p y - signK k y| ≤ 1 / 3) :
-    ∃ f, Low coord d f ∧ ∀ m : A → ℕ, size m = N →
-      |f m - (if ∀ a, (m a : ℝ) < k then 1 else -1)| ≤ 1 / 3 := by
+theorem average_labels_on {N d : ℕ} [Nonempty A] {p : (Fin N → A) → ℝ}
+    (hp : Low ind d p) (S : (A → ℝ) → Prop) {ε : ℝ}
+    (ha : ∀ y, S (freq y) → |p y - signK k y| ≤ ε) :
+    ∃ f, Low coord d f ∧ ∀ m : A → ℕ, size m = N → S (fun i => m i) →
+      |f m - (if ∀ a, (m a : ℝ) < k then 1 else -1)| ≤ ε := by
   classical
   have hr (m : A → ℕ) : ∃ y : Fin N → A, size m = N → ∀ a, freq y a = m a := by
     by_cases h : size m = N
@@ -137,11 +138,20 @@ theorem average_labels {N d : ℕ} [Nonempty A] {p : (Fin N → A) → ℝ}
     (fun a => ⟨_, Low.coord _ a, fun m h => (hy m h a).symm⟩)
     (fun ia => Or.inr ⟨ia.1, ia.2, 0, fun m σ => by simp [ind]⟩) hp
   refine ⟨f, hf, ?_⟩
-  intro m h
+  intro m h hs
   rw [ef m h]
   apply average_error
   intro σ
-  simpa only [signK_comp, signK, freq_comp, hy m h] using ha (y m ∘ σ)
+  have he : freq (y m ∘ σ) = fun i => (m i : ℝ) :=
+    funext fun i => (freq_comp _ _ i).trans (hy m h i)
+  simpa only [signK, he] using ha (y m ∘ σ) (by rwa [he])
+
+theorem average_labels {N d : ℕ} [Nonempty A] {p : (Fin N → A) → ℝ}
+    (hp : Low ind d p) (ha : ∀ y, |p y - signK k y| ≤ 1 / 3) :
+    ∃ f, Low coord d f ∧ ∀ m : A → ℕ, size m = N →
+      |f m - (if ∀ a, (m a : ℝ) < k then 1 else -1)| ≤ 1 / 3 :=
+  let ⟨f, hf, h⟩ := average_labels_on hp (fun _ => True) (fun y _ => ha y)
+  ⟨f, hf, fun m hm => h m hm trivial⟩
 
 theorem pad_sign (hk : 3 ≤ k) (x : Fin n → ℕ) (σ : Equiv.Perm (Fin m)) :
     (if ∀ a, (pad x σ a : ℝ) < k then (1 : ℝ) else -1) = threshold k x := by

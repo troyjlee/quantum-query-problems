@@ -135,12 +135,12 @@ theorem k_distinctness_upper (hk : 2 ≤ k) (he : 0 < ε) :
 
 /-- Two-sided bounds for positive constant signed error. The constants are
 independent of the list length N and the alphabet size R. -/
-theorem k_distinctness_tight (hk : 3 ≤ k) (he : 0 < ε) (he' : ε < 1) :
+theorem k_distinctness_tight (hk : 2 ≤ k) (he : 0 < ε) (he' : ε < 1) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ N : ℕ, k ≤ N → ∀ R : ℕ, N ≤ R →
       c * (N : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) ≤ approxDegreeK k N R ε ∧
       (approxDegreeK k N R ε : ℝ) ≤ C * (N : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) := by
   obtain ⟨c, hc, hl⟩ := k_distinctness_approxDegree hk he.le he'
-  obtain ⟨C, hC, hu⟩ := k_distinctness_upper (by omega : 2 ≤ k) he
+  obtain ⟨C, hC, hu⟩ := k_distinctness_upper hk he
   exact ⟨c, C, hc, hC, fun N hN R hR => ⟨hl N hN R hR, hu N (by omega) R⟩⟩
 
 end

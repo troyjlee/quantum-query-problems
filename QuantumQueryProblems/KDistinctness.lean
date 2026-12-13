@@ -40,13 +40,17 @@ The search results concern a unique k-collision over `Z_q`. The total decision
 problem asks whether any multiplicity reaches k, on every list over a finite alphabet.
 
 * **Approximate degree and total decision** (`QuantumQueryProblems.KDistinctness.ApproxDegree`).
-  For fixed `k ≥ 3`, `R ≥ n ≥ k` and fixed signed error `0 < ε < 1`, the minimum degree in
+  For fixed `k ≥ 2`, `R ≥ n ≥ k` and fixed signed error `0 < ε < 1`, the minimum degree in
   the indicators `[x i = a]` is `Θ(n^β)` with `β = 1 − 2^(k−2)/(2^k − 1)`.
   `k_distinctness_lower` covers all real approximants, `k_distinctness_dual` gives normalized
   witnesses on lists, and `k_distinctness_tight` combines the lower bound with the polynomial
-  method applied to `Upper.theorem_8_fin`. The exponents for k = 3, 4, 5, 6 are 5/7, 11/15,
-  23/31, 47/63. The Boolean version `degree_lower` and the value-query bound `qQuery_tight`
-  use the library's `kdFun`. See `docs/kdistinctness/APPROXIMATE_DEGREE.md`.
+  method applied to `Upper.theorem_8_fin`. The exponents for k = 2, 3, 4, 5, 6 are 2/3, 5/7,
+  11/15, 23/31, 47/63. For element distinctness, `two_distinctness_capped` also gives
+  `Ω(min{n^(2/3), √(nB)})` under a multiplicity cap B ≥ 2. `two_distinctness_gap` only needs
+  a bounded polynomial whose means on injective and single-pair lists differ by a constant
+  fraction of its bound. The Boolean version
+  `degree_lower` and the value-query bound `qQuery_tight` use the library's `kdFun`.
+  See `docs/kdistinctness/APPROXIMATE_DEGREE.md`.
 
 * **Lower bound** (`QuantumQueryProblems.KDistinctness.Lower`), after Belovs, *Tight Quantum
   Lower Bound for k-Distinctness* [Bel26]. The shared machinery for the Equal Element Problem

@@ -1,3 +1,4 @@
+import QuantumQueryProblems.KDistinctness.ApproxDegree.PairReduction
 import QuantumQueryProblems.KDistinctness.ApproxDegree.Scale
 import QuantumQueryProblems.KDistinctness.ApproxDegree.Separation
 
@@ -135,20 +136,54 @@ theorem amplify {ε : ℝ} (he : 0 ≤ ε) (he' : ε < 1) :
 
 end Internal
 
-/-- Explicit lower-bound constant for signed error ε. The exponent v is the
-numerator of the degree exponent. The factor 3^j accounts for j cubic
-amplification steps. -/
+/-- A gap between the uniform means on injective lists and lists with one
+equal pair forces large degree. Only a magnitude bound is required, and only
+for lists satisfying the multiplicity cap. Taking B = N covers all lists. -/
+theorem two_distinctness_gap {B : ℕ} {M : ℝ} (hN : 2 ≤ N) (hR : N ≤ R) (hB : 2 ≤ B)
+    (hM : 0 < M) (p : MvPolynomial (Fin N × Fin R) ℝ)
+    (hb : ∀ x : Fin N → Fin R, (∀ a, #{i | x i = a} ≤ B) →
+      |MvPolynomial.eval (fun j => if x j.1 = j.2 then (1 : ℝ) else 0) p| ≤ M) :
+    let f := fun x : Fin N → Fin R =>
+      MvPolynomial.eval (fun j => if x j.1 = j.2 then (1 : ℝ) else 0) p
+    Real.sqrt (|meanOnPairs 1 f - meanOnPairs 0 f| / M) / 16 *
+      min ((N : ℝ) ^ (2 / 3 : ℝ)) (Real.sqrt ((N : ℝ) * B)) ≤ p.totalDegree :=
+  gap_pair_capped hN hR hB (mv_low ind p) hM hb
+
+/-- The element-distinctness lower bound also holds with a multiplicity cap.
+Only the inputs satisfying the promise are constrained. -/
+theorem two_distinctness_capped {B : ℕ} (hN : 2 ≤ N) (hR : N ≤ R) (hB : 2 ≤ B)
+    (he : 0 ≤ ε) (he' : ε < 1) (p : MvPolynomial (Fin N × Fin R) ℝ)
+    (ha : ∀ x : Fin N → Fin R, (∀ a, #{i | x i = a} ≤ B) →
+      |MvPolynomial.eval (fun j => if x j.1 = j.2 then (1 : ℝ) else 0) p -
+        (if ∀ a, #{i | x i = a} < 2 then 1 else -1)| ≤ ε) :
+    Real.sqrt (1 - ε) / 16 * min ((N : ℝ) ^ (2 / 3 : ℝ)) (Real.sqrt ((N : ℝ) * B)) ≤
+      p.totalDegree := by
+  apply signed_pair_capped hN hR hB he he' (mv_low ind p)
+  intro y hy
+  have hc : ∀ a, #{i | y i = a} ≤ B := by
+    simpa only [freq, bit, sum_boole, Nat.cast_le] using hy
+  simpa only [ind, bit, signK_eq] using ha y hc
+
+/-- Explicit lower-bound constant for signed error ε. For element distinctness
+we can use the signed gap directly. At larger thresholds the factor 3^j
+accounts for j cubic amplification steps. -/
 def lowerConst (k : ℕ) (ε : ℝ) : ℝ :=
-  let s := k - 2
-  let v := 3 * 2 ^ s - 1
-  1 / (4 ^ v * penalty s v * 3 ^ ⌈8 / (1 - ε)⌉₊)
+  if k = 2 ∧ ε < 1 then Real.sqrt (1 - ε) / 16
+  else
+    let s := k - 2
+    let v := 3 * 2 ^ s - 1
+    1 / (4 ^ v * penalty s v * 3 ^ ⌈8 / (1 - ε)⌉₊)
 
 /-- The lower-bound constant is strictly positive, independently of N and R. -/
 theorem lowerConst_pos (k : ℕ) (ε : ℝ) : 0 < lowerConst k ε := by
   have := penalty_pos (k - 2) (3 * 2 ^ (k - 2) - 1)
   unfold lowerConst
-  dsimp only
-  positivity
+  split
+  · rename_i h
+    have := sub_pos.mpr h.2
+    positivity
+  · dsimp only
+    positivity
 
 private theorem signed_at_scale {s u v : ℕ} (hs : 1 ≤ s)
     (hv : v + 1 = 3 * 2 ^ s) (hu : u = v + 2 ^ s) (he : 0 ≤ ε) (he' : ε < 1) :
@@ -167,10 +202,16 @@ private theorem signed_at_scale {s u v : ℕ} (hs : 1 ≤ s)
 
 /-- Any degree-d function of the indicators with uniform signed error below one
 has d at least the stated power of the list size. -/
-theorem signed_k (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
+theorem signed_k (hk : 2 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
     ∀ N ≥ k, ∀ R ≥ N, ∀ d : ℕ, ∀ f : (Fin N → Fin R) → ℝ,
       Low ind d f → (∀ x, |f x - signK k x| ≤ ε) →
       lowerConst k ε * (N : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) ≤ d := by
+  by_cases hk₂ : k = 2
+  · subst k
+    rw [lowerConst, ite_eq_left ⟨rfl, he'⟩,
+      show (1 - 2 ^ (2 - 2 : ℕ) / (2 ^ (2 : ℕ) - 1) : ℝ) = 2 / 3 by norm_num]
+    exact fun _ hN _ hR _ _ hf ha => signed_pair hN hR he he' hf ha
+  rw [lowerConst, ite_eq_right (fun h => hk₂ h.1)]
   let s := k - 2
   let v := 3 * 2 ^ s - 1
   let u := v + 2 ^ s
@@ -196,7 +237,7 @@ theorem signed_k (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
   exact hh
 
 /-- Every real approximant on lists has the stated total degree. -/
-theorem k_distinctness_lower (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
+theorem k_distinctness_lower (hk : 2 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ N ≥ k, ∀ R ≥ N,
       ∀ p : MvPolynomial (Fin N × Fin R) ℝ,
       (∀ x : Fin N → Fin R,
@@ -209,7 +250,7 @@ theorem k_distinctness_lower (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
   exact h N hN R hR _ _ (mv_low ind p) (by simpa only [ind, bit, signK_eq] using ha)
 
 /-- The minimum signed approximation degree, uniformly over all R ≥ N ≥ k. -/
-theorem k_distinctness_approxDegree (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
+theorem k_distinctness_approxDegree (hk : 2 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ N ≥ k, ∀ R ≥ N,
       c * (N : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) ≤ approxDegreeK k N R ε := by
   have hl := signed_k hk he he'
@@ -219,7 +260,7 @@ theorem k_distinctness_approxDegree (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1
   exact (hl N hN R hR _ _ (mv_low ind p) ha).trans (Nat.cast_le.mpr hp)
 
 /-- Normalized dual witnesses on the original lists. -/
-theorem k_distinctness_dual (hk : 3 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
+theorem k_distinctness_dual (hk : 2 ≤ k) (he : 0 ≤ ε) (he' : ε < 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ N ≥ k, ∀ R ≥ N, ∀ d : ℕ,
       (d : ℝ) < c * (N : ℝ) ^ (1 - 2 ^ (k - 2) / (2 ^ k - 1) : ℝ) →
       ∃ w : (Fin N → Fin R) → ℝ, (∑ x, |w x|) = 1 ∧
