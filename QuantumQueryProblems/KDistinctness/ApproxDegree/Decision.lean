@@ -43,19 +43,19 @@ private theorem rename_approx {p : MvPolynomial (ι × σ) ℝ}
 /-- Every real polynomial approximating the collision bit with error ε < 1/2 on
 all lists has degree at least lowerConst k (2ε) times n^β. This applies to every
 finite index set and alphabet of sizes n and R with k ≤ n ≤ R. -/
-theorem degree_lower (hk : 3 ≤ k) (hn : k ≤ Fintype.card ι)
+theorem degree_lower (hk : 2 ≤ k) (hn : k ≤ Fintype.card ι)
     (hσ : Fintype.card ι ≤ Fintype.card σ) (he : 0 ≤ ε) (he' : ε < 1 / 2)
     (p : MvPolynomial (ι × σ) ℝ) (ha : OneHotApproximatesOn p id (kdFun k) ε) :
     lowerConst k (2 * ε) * (Fintype.card ι : ℝ) ^ beta k ≤ p.totalDegree := by
   obtain ⟨q, hq, hqa⟩ := rename_approx ha
   obtain ⟨hd, happrox⟩ := signed_of_oneHot (by omega : 1 ≤ k) hqa
-  rw [beta_eq (by omega : 2 ≤ k)]
+  rw [beta_eq hk]
   exact (signed_k hk (by positivity : 0 ≤ 2 * ε) (by linarith) _ hn _ hσ _ _
     (Internal.mv_low Internal.ind _) happrox).trans (Nat.cast_le.mpr (hd.trans hq))
 
 /-- Any value-query algorithm deciding k-distinctness with error ε < 1/2 on
 every input needs at least lowerConst k (2ε) times n^β / 2 queries. -/
-theorem queries_lower (hk : 3 ≤ k) (hn : k ≤ Fintype.card ι)
+theorem queries_lower (hk : 2 ≤ k) (hn : k ≤ Fintype.card ι)
     (hσ : Fintype.card ι ≤ Fintype.card σ) (he : 0 ≤ ε) (he' : ε < 1 / 2)
     {W : Type} [Fintype W] [DecidableEq W] (A : QAlg ι σ Bool W) (t : ℕ)
     (hA : ComputesWithErrorOn A t id (kdFun k) ε) :
@@ -65,15 +65,15 @@ theorem queries_lower (hk : 3 ≤ k) (hn : k ≤ Fintype.card ι)
   push_cast at hd
   linarith
 
-/-- Two-sided value-query complexity for total decision at error 1/3, for k ≥ 3
+/-- Two-sided value-query complexity for total decision at error 1/3, for k ≥ 2
 and every alphabet of size at least n. The upper bound is Belovs's Theorem 8. -/
-theorem qQuery_tight (hk : 3 ≤ k) (hn : k ≤ Fintype.card ι)
+theorem qQuery_tight (hk : 2 ≤ k) (hn : k ≤ Fintype.card ι)
     (hσ : Fintype.card ι ≤ Fintype.card σ) :
     lowerConst k (2 / 3) * (Fintype.card ι : ℝ) ^ beta k / 2 ≤
         (boundedErrorQQuery (kdFun (ι := ι) (σ := σ) k) : ℝ) ∧
     (boundedErrorQQuery (kdFun (ι := ι) (σ := σ) k) : ℝ) ≤
         2 * totalConst k * (Fintype.card ι : ℝ) ^ beta k := by
-  refine ⟨?_, theorem_8_real (by omega) (by omega)⟩
+  refine ⟨?_, theorem_8_real hk (by omega)⟩
   obtain ⟨W, _, _, A, hA⟩ := exists_computes_qQueryOn_of_det
     (read := id) (f := kdFun (ι := ι) (σ := σ) k)
     (fun x y h => congrArg _ h) (by norm_num : (0 : ℝ) ≤ 1 / 3)

@@ -112,8 +112,8 @@ theorem hits_low (v : K → U → ℝ) (s : U → Prop) (y : U → I → A)
 
 def average {J : Type} [Fintype J] (f : J → ℝ) := (Fintype.card J : ℝ)⁻¹ * ∑ j, f j
 
-theorem average_error {J : Type} [Fintype J] [Nonempty J] {f : J → ℝ} {a : ℝ}
-    (h : ∀ j, |f j - a| ≤ 1 / 3) : |average f - a| ≤ 1 / 3 := by
+theorem average_error {J : Type} [Fintype J] [Nonempty J] {f : J → ℝ} {a ε : ℝ}
+    (h : ∀ j, |f j - a| ≤ ε) : |average f - a| ≤ ε := by
   have hc : 0 < (Fintype.card J : ℝ) := by exact_mod_cast Fintype.card_pos
   have he : average f - a = (Fintype.card J : ℝ)⁻¹ * ∑ j, (f j - a) := by
     rw [average, sum_sub_distrib, sum_const, card_univ, nsmul_eq_mul, mul_sub,

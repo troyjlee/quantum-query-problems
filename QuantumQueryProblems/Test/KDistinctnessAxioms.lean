@@ -44,7 +44,8 @@ random-restriction program, and the three endpoints `Upper.theorem_8`,
 `Upper.theorem_8_boundedErrorQQuery`, `Upper.theorem_8_real`.
 
 The `ApproxDegree` modules cover the independent polynomial lower bound, its dual,
-the matching polynomial upper bound, four specializations, and the consequences
+the matching polynomial upper bound, five specializations, the element-distinctness
+bounds for bounded multiplicities and a gap in uniform means, and the consequences
 for the Boolean function and its value-query complexity on all inputs.
 -/
 
@@ -95,6 +96,11 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.ApproxDegree.Chain,
     QuantumQueryProblems.KDistinctness.ApproxDegree.Multiplicity,
     QuantumQueryProblems.KDistinctness.ApproxDegree.Lists,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Singleton,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.PairLaw,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.PairEstimate,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.PairAverages,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.PairReduction,
     QuantumQueryProblems.KDistinctness.ApproxDegree.Scale,
     QuantumQueryProblems.KDistinctness.ApproxDegree.Separation,
     QuantumQueryProblems.KDistinctness.ApproxDegree.Lower,
@@ -236,6 +242,21 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.law,
     QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.threshold_lower,
     QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.reduce_k,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.extrapolate_box,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.complete_singletons,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.average_singletons,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.pair_moment_succ,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.pair_factorial,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.pair_moments,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.iid_pair_deriv,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.pair_estimate,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.pairCount,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.meanOnPairs,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.reduce_pair_means,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.pair_gap_bound,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.gap_pair_capped,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.signed_pair_capped,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.signed_pair,
     QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.lists_bound,
     QuantumQueryProblems.KDistinctness.ApproxDegree.Internal.finite_dual,
     QuantumQueryProblems.KDistinctness.ApproxDegree.approxDegreeK,
@@ -250,6 +271,12 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.KDistinctness.ApproxDegree.degree_lower,
     QuantumQueryProblems.KDistinctness.ApproxDegree.queries_lower,
     QuantumQueryProblems.KDistinctness.ApproxDegree.qQuery_tight,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.two_distinctness_gap,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.two_distinctness_capped,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.two_distinctness_lower,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.two_distinctness_approxDegree,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.two_distinctness_dual,
+    QuantumQueryProblems.KDistinctness.ApproxDegree.two_distinctness_tight,
     QuantumQueryProblems.KDistinctness.ApproxDegree.three_distinctness_lower,
     QuantumQueryProblems.KDistinctness.ApproxDegree.three_distinctness_approxDegree,
     QuantumQueryProblems.KDistinctness.ApproxDegree.three_distinctness_dual,
