@@ -37,6 +37,7 @@ def plus (a M c : ℝ) (x : Fin m → ℕ) : ℝ :=
 def minus (a M c : ℝ) (x : Fin m → ℕ) : ℝ :=
   1 - c * (sqrt (size x + a) - sqrt (M + a)) ^ 2
 
+/-- The minus retention parameter never exceeds one, even above the cutoff. -/
 theorem minus_le_one (hc : 0 ≤ c) (x : Fin m → ℕ) : minus a M c x ≤ 1 :=
   sub_le_self _ (mul_nonneg hc (sq_nonneg _))
 

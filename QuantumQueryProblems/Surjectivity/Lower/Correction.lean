@@ -31,15 +31,19 @@ def left (P D : NL) : NL := (2 : ℝ) • atom 1 + bindLaw P spread + bindLaw D 
 /-- Measure with a unit atom at zero, before the common normalization. -/
 def right (P D : NL) : NL := atom 0 + atom 2 + bindLaw P fixed + bindLaw D spread
 
+/-- Evaluate the two-point kernel at a test function. -/
 theorem spread_apply (x : ℕ) (f : ℕ → ℝ) :
     spread x f = 2 / (((x : ℝ) - 1) * (x - 2)) * f x + 2 / ((x : ℝ) - 1) * f 1 := rfl
 
+/-- Evaluate the kernel supported at count two. -/
 theorem fixed_apply (x : ℕ) (f : ℕ → ℝ) :
     fixed x f = 2 / ((x : ℝ) - 2) * f 2 := rfl
 
+/-- Separate the fixed atom from the two contributions to the left law. -/
 theorem left_apply (P D : NL) (f : ℕ → ℝ) :
     left P D f = 2 * f 1 + P (fun x => spread x f) + D (fun x => fixed x f) := rfl
 
+/-- Separate the atoms at zero and two from the two transported terms. -/
 theorem right_apply (P D : NL) (f : ℕ → ℝ) :
     right P D f = f 0 + f 2 + P (fun x => fixed x f) + D (fun x => spread x f) := rfl
 
@@ -60,12 +64,14 @@ private theorem fixed_above {x : ℕ} (hx : 3 ≤ x) : Above 1 (fixed x) := by
   rw [fixed_apply]
   exact mul_nonneg (div_nonneg (by norm_num) (by linarith)) (hf _ (by decide))
 
+/-- The left law is positive and supported on positive counts. -/
 theorem left_above (hP : Above 3 P) (hD : Above 3 D) : Above 1 (left P D) := by
   intro f hf
   rw [left_apply]
   exact add_nonneg (add_nonneg (mul_nonneg (by norm_num) (hf 1 le_rfl))
     (hP _ fun _ hx => spread_above hx f hf)) (hD _ fun _ hx => fixed_above hx f hf)
 
+/-- Both transported terms in the right law preserve positivity. -/
 theorem right_pos (hP : Above 3 P) (hD : Above 3 D) : Positive (right P D) := by
   intro f hf
   rw [right_apply]
@@ -73,6 +79,7 @@ theorem right_pos (hP : Above 3 P) (hD : Above 3 D) : Positive (right P D) := by
     (hP _ fun _ hx => (fixed_above hx).pos f hf))
     (hD _ fun _ hx => (spread_above hx).pos f hf)
 
+/-- The unnormalized right law puts exactly one unit of mass at zero. -/
 theorem right_present (hP : Above 3 P) (hD : Above 3 D) :
     right P D present = right P D 1 - 1 := by
   have he {E : NL} (h : Above 1 E) : E present = E 1 := by

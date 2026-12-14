@@ -58,9 +58,11 @@ theorem retentionLow {ι α : Type} {v : ι → α → ℝ} {t : α → ℝ}
 def coin (r : ℝ) : NL :=
   (1 - r) • LinearMap.proj 0 + r • LinearMap.proj 1
 
+/-- Average a test over the two possible retention outcomes. -/
 theorem coin_apply (r : ℝ) (f : ℕ → ℝ) :
     coin r f = (1 - r) * f 0 + r * f 1 := rfl
 
+/-- The two retention weights sum to one. -/
 theorem coin_mass (r : ℝ) : coin r 1 = 1 := by
   rw [coin_apply]; simp
 

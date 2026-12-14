@@ -27,6 +27,7 @@ def reference (n L : ℕ) (r s : (Fin m → ℕ) → ℝ) (x : Fin m → ℕ) : 
 def FitsPair (N n L : ℕ) (t : ℝ) (r s : (Fin m → ℕ) → ℝ) : Prop :=
   ∀ x, size x ≤ L → Fits N n (size x) t (r x) ∧ Fits N n (size x) t (s x)
 
+/-- The truncated reference is between zero and the active-label indicator. -/
 theorem reference_bounds (h : FitsPair N n L t r s) (x : Fin m → ℕ) :
     0 ≤ reference n L r s x ∧ reference n L r s x ≤ full x := by
   unfold reference

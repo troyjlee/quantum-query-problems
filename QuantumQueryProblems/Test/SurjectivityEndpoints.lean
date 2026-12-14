@@ -78,4 +78,53 @@ example (hR : 2 ≤ R) (hN : 2 * R ≤ N) :
   gcongr
   exact le_add_of_nonneg_left (by positivity)
 
+/-- The upper witness in exactly the same list coordinates as the lower bound. -/
+example (hR : 2 ≤ R) (hN : R ≤ N) :
+    ∃ p : MvPolynomial (Fin N × Fin R) ℝ,
+      (p.totalDegree : ℝ) ≤ 2 ^ 11 * ((R : ℝ) ^ (2 / 3 : ℝ) +
+        Real.sqrt N * ((min (N - R) R : ℕ) : ℝ) ^ (1 / 4 : ℝ)) ∧
+      ∀ x : Fin N → Fin R,
+        |MvPolynomial.eval (fun j => if x j.1 = j.2 then (1 : ℝ) else 0) p -
+          (if ∀ a, ∃ i, x i = a then 1 else 0)| ≤ 1 / 3 := by
+  obtain ⟨p, hp, ha⟩ := polynomial_upper hR hN
+  refine ⟨p, hp, fun x => ?_⟩
+  simpa [evalBool, oneHot, QuantumQueryComplexity.bit, surjFun] using ha x
+
+/-- The explicit two-sided estimate. -/
+example (hR : 2 ≤ R) (hN : R ≤ N) :
+    ((R : ℝ) ^ (2 / 3 : ℝ) + Real.sqrt N *
+      ((min (N - R) R : ℕ) : ℝ) ^ (1 / 4 : ℝ)) / 2 ^ 46 ≤
+        (approxDegree N R (1 / 3) : ℝ) ∧
+    (approxDegree N R (1 / 3) : ℝ) ≤ 2 ^ 11 * ((R : ℝ) ^ (2 / 3 : ℝ) +
+      Real.sqrt N * ((min (N - R) R : ℕ) : ℝ) ^ (1 / 4 : ℝ)) :=
+  approxDegree_tight hR hN
+
+/-- The constants work simultaneously for all lengths and alphabet sizes. -/
+example : ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ N R : ℕ, 2 ≤ R → R ≤ N →
+    c * scale N R ≤ (approxDegree N R (1 / 3) : ℝ) ∧
+    (approxDegree N R (1 / 3) : ℝ) ≤ C * scale N R := by
+  refine ⟨1 / 2 ^ 46, 2 ^ 11, by positivity, by positivity, fun N R hR hN => ?_⟩
+  rw [one_div, inv_mul_eq_div]
+  exact approxDegree_tight hR hN
+
+/-- Both bounds in the small alphabet regime. -/
+example (hR : 2 ≤ R) (hN : 2 * R ≤ N) :
+    Real.sqrt N * (R : ℝ) ^ (1 / 4 : ℝ) / 2 ^ 47 ≤ (approxDegree N R (1 / 3) : ℝ) ∧
+    (approxDegree N R (1 / 3) : ℝ) ≤ 2 ^ 12 * (Real.sqrt N * (R : ℝ) ^ (1 / 4 : ℝ)) :=
+  small_alphabet hR hN
+
+/-- The near-square interval, including R = N. -/
+example (hR : 2 ≤ R) (hN : R ≤ N) (hr : N ≤ 2 * R)
+    (hs : ((N - R : ℕ) : ℝ) ≤ (N : ℝ) ^ (2 / 3 : ℝ)) :
+    (N : ℝ) ^ (2 / 3 : ℝ) / 2 ^ 47 ≤ (approxDegree N R (1 / 3) : ℝ) ∧
+    (approxDegree N R (1 / 3) : ℝ) ≤ 2 ^ 12 * (N : ℝ) ^ (2 / 3 : ℝ) :=
+  near_square hR hN hr hs
+
+/-- Rounding the slack to an integer preserves the intermediate exponent. -/
+example (hN : 64 ≤ N) :
+    let R := N - ⌊(N : ℝ) ^ (5 / 6 : ℝ)⌋₊
+    (N : ℝ) ^ (17 / 24 : ℝ) / 2 ^ 47 ≤ (approxDegree N R (1 / 3) : ℝ) ∧
+    (approxDegree N R (1 / 3) : ℝ) ≤ 2 ^ 12 * (N : ℝ) ^ (17 / 24 : ℝ) :=
+  intermediate_range hN
+
 end

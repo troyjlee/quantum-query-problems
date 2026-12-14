@@ -6,13 +6,22 @@ This guide follows the working draft *The approximate degree of surjectivity for
 
 An input is a list $x:\operatorname{Fin} N\to\operatorname{Fin} R$. A real polynomial in the $NR$ variables $[x_i=a]$ must approximate the bit that every label occurs. The domain consists of all lists. Its values on other arrays are unrestricted. Write $D$ for the minimum total degree at absolute error $1/3$ and $u=\min(N-R,R)$.
 
-For every $2\le R\le N$, `approxDegree_lower` proves
+For every $2\le R\le N$, [`approxDegree_tight`](../../QuantumQueryProblems/Surjectivity/Tight.lean) proves
 
 $$
-\frac{R^{2/3}+\sqrt{N}\,u^{1/4}}{2^{46}}\le D.
+\frac{R^{2/3}+\sqrt{N}\,u^{1/4}}{2^{46}}\le D
+\le 2^{11}\left(R^{2/3}+\sqrt{N}\,u^{1/4}\right).
 $$
 
-`polynomial_lower` gives the inequality for each admissible polynomial. `approxDegree_attained` gives a minimizing polynomial for every nonnegative error. `exact_polynomial` gives the elementary upper bound $N$. The matching upper bound and the smaller-error extension are pending.
+`polynomial_lower` gives the inequality for each admissible polynomial. `polynomial_upper` gives a polynomial meeting the upper bound. `approxDegree_attained` gives a minimizing polynomial for every nonnegative error. The main theorem concerns Boolean error $1/3$. The dependence on smaller errors in Sections 7–8 remains open in this formalization.
+
+[Regimes](../../QuantumQueryProblems/Surjectivity/Regimes.lean) gives the following consequences. In each row Lean proves that $D$ is between $2^{-47}$ and $2^{12}$ times the stated scale.
+
+| Theorem | Conditions | Scale |
+| --- | --- | --- |
+| `small_alphabet` | $2\le R$, $2R\le N$ | $\sqrt N R^{1/4}$ |
+| `near_square` | $2\le R\le N\le 2R$, $N-R\le N^{2/3}$ | $N^{2/3}$ |
+| `intermediate_range` | $N\ge64$, $R=N-\lfloor N^{5/6}\rfloor$ | $N^{17/24}$ |
 
 ## Lower bound, Sections 1–4
 
@@ -34,6 +43,20 @@ The count laws use the existing KDistinctness interpolation theorem `transport` 
 There are two uses of extrapolation. The first controls the polynomial when the retained labels overflow the available space. After averaging both branches, the second starts from the smaller simplex of active counts. Neither step assumes the original polynomial is bounded outside valid inputs.
 
 For $u\ge 2^{40}$ and $N^2\le (N-R)^3$, Lean uses $\lfloor u/2^{30}\rfloor$ active labels, cutoff $\lfloor N/1024\rfloor$, and $t=1/(132b)$. Two integer square roots give $b^4u\le N^2\le(b+1)^4u$. The resulting bound $N^2u\le(2^{45}D)^4$ combines with the elementary restrictions. The constants allow slack for rounding.
+
+## Upper bound, Sections 5–6
+
+[Chebyshev](../../QuantumQueryProblems/Surjectivity/Upper/Chebyshev.lean) uses Mathlib's Chebyshev polynomial $T_d$. [Zeros](../../QuantumQueryProblems/Surjectivity/Upper/Zeros.lean) and [Filter](../../QuantumQueryProblems/Surjectivity/Upper/Filter.lean) prove `integer_filter`. The result is a polynomial equal to one at zero, bounded by $e^{-M}$ at each integer from $1$ to $N$, of degree at most $9\sqrt{NM}$.
+
+[SubsetSum](../../QuantumQueryProblems/Surjectivity/Upper/SubsetSum.lean) and [SubsetDegree](../../QuantumQueryProblems/Surjectivity/Upper/SubsetDegree.lean) use a sum over label subsets. For a label of multiplicity $a$ the weights in [Weights](../../QuantumQueryProblems/Surjectivity/Upper/Weights.lean) are $-t$ for small alphabets and $t(a-1)$ for large ones. A missing label contributes a factor $1-t$ in either case. For large alphabets this cancellation bounds the full error by $e^{-M+t(N-R)}$. For small alphabets the bound is $e^{-M+tR}$.
+
+[Outer](../../QuantumQueryProblems/Surjectivity/Upper/Outer.lean) combines the resulting approximations to powers. [Finite](../../QuantumQueryProblems/Surjectivity/Upper/Finite.lean) uses $M=48k$ and, only in the large-alphabet case, a cutoff $J=\lceil128(N/k+k)\rceil$. [Main](../../QuantumQueryProblems/Surjectivity/Upper/Main.lean) takes $k=\lceil\sqrt R\rceil$ for $2R\le N$ and $k=\lceil\max(N^{1/3},\sqrt{N-R})\rceil$ otherwise.
+
+### Differences in the proof
+
+- The inner filter uses one bounded Chebyshev factor per initial zero. For $1\le i\le\min(M,N)$ set $d_i=\lceil 2\sqrt{N/i}\rceil$ and choose $c_i$ so $1-c_i i=\cos(\pi/(2d_i))$. The factor $T_{d_i}(1-c_i x)$ vanishes at $i$. Its absolute value is at most one throughout the grid. If $M\le N$, a single normalized Chebyshev polynomial raised to the power $M$ controls the tail. The sum of the degrees telescopes using the increments of the square root.
+- The subset sum uses an integer offset. When a label is absent, both subsets in the recurrence have the same offset. Combining them before taking absolute values accounts for the cancellation. Doubling the absolute weights in a second product expansion bounds the discarded tail by $2^{-J}e^{4tN}$.
+- The outer polynomial uses $A=1+8/k^2$ and $y=A^{-h}$ for $h$ missing labels. Its value is $T_k(Ay)/T_k(A)$. The denominator is at least nine. The sample at index $j$ uses $t=1-A^{-j}$. The recurrence approximates $y^j T_m(Ay)$ for $j+m\le k$ directly, with error amplification at most $20^m$. Every step only adds and rescales the sample polynomials, preserving their degree bound.
 
 ## Verification
 

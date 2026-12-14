@@ -24,13 +24,16 @@ def Matches (b : ℕ) (μ ν : NL) : Prop :=
 /-- Affine interpolation of two count laws. -/
 def mix (μ ν : NL) (z : ℝ) : NL := (1 - z) • μ + z • ν
 
+/-- Evaluate the mixture on a single test function. -/
 theorem mix_apply (μ ν : NL) (z : ℝ) (f : ℕ → ℝ) :
     mix μ ν z f = (1 - z) * μ f + z * ν f := rfl
 
+/-- Mixing two unit masses preserves total mass. -/
 theorem mix_mass (hμ : μ 1 = 1) (hν : ν 1 = 1) (z : ℝ) : mix μ ν z 1 = 1 := by
   rw [mix_apply, hμ, hν]
   ring
 
+/-- Convex mixtures preserve positivity. -/
 theorem mix_positive (hμ : Positive μ) (hν : Positive ν)
     {z : ℝ} (hz : z ∈ Set.Icc (0 : ℝ) 1) : Positive (mix μ ν z) := by
   intro f hf

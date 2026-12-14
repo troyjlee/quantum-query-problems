@@ -23,14 +23,17 @@ def present (t : ℕ) : ℝ := if 0 < t then 1 else 0
 /-- All unpadded labels must occur. -/
 def full (x : ι → ℕ) : ℝ := ∏ i, present (x i)
 
+/-- The product of the presence indicators tests all labels at once. -/
 theorem full_eq (x : ι → ℕ) :
     full x = if ∀ i, 0 < x i then 1 else 0 := by
   simp [full, present, prod_boole]
 
+/-- The all-present indicator takes values in the unit interval. -/
 theorem full_mem (x : ι → ℕ) : full x ∈ Set.Icc (0 : ℝ) 1 := by
   rw [full_eq]
   split <;> simp
 
+/-- The all-present test factors over disjoint sets of labels. -/
 theorem full_sum {κ : Type} [Fintype κ] (x : ι → ℕ) (y : κ → ℕ) :
     full (Sum.elim x y) = full x * full y := by
   simp [full, Fintype.prod_sum_type]
