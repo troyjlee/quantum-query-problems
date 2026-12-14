@@ -38,7 +38,8 @@ theorem order_bounds (hi : 0 < i) (hin : i ≤ N) :
     rw [mul_pow, mul_pow, sq_sqrt (by positivity), sq_sqrt (by positivity)] at he
     linarith
 
-private theorem root_parameter (hi : 0 < i) (hin : i ≤ N) :
+/-- A bounded affine substitution with a prescribed Chebyshev zero at i. -/
+theorem root_parameter (hi : 0 < i) (hin : i ≤ N) :
     ∃ c : ℝ, 0 ≤ c ∧ c * N ≤ 2 ∧ cheb (order N i) (1 - c * i) = 0 := by
   let d := order N i
   obtain ⟨hd, _, hd'⟩ := order_bounds hi hin
@@ -75,7 +76,8 @@ private theorem root_factor (hi : 0 < i) (hin : i ≤ N) :
     have h := mul_le_mul_of_nonneg_left (show (j : ℝ) ≤ N by exact_mod_cast hj) hc
     constructor <;> linarith [show 0 ≤ c * j by positivity]
 
-private theorem order_cost (hi : 0 < i) (hin : i ≤ N) :
+/-- The order is bounded by a telescoping increment of the square root. -/
+theorem order_cost (hi : 0 < i) (hin : i ≤ N) :
     (order N i : ℝ) ≤ 6 * √(N : ℝ) * (√(i : ℝ) - √((i : ℝ) - 1)) := by
   have hi' : 1 ≤ (i : ℝ) := by exact_mod_cast hi
   have he : 1 ≤ 2 * (√(i : ℝ) - √((i : ℝ) - 1)) * √(i : ℝ) := by

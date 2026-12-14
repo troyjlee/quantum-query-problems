@@ -13,7 +13,7 @@ $$
 \le 2^{11}\left(R^{2/3}+\sqrt{N}\,u^{1/4}\right).
 $$
 
-`polynomial_lower` gives the inequality for each admissible polynomial. `polynomial_upper` gives a polynomial meeting the upper bound. `approxDegree_attained` gives a minimizing polynomial for every nonnegative error. The main theorem concerns Boolean error $1/3$. The dependence on smaller errors in Sections 7–8 remains open in this formalization.
+`polynomial_lower` gives the inequality for each admissible polynomial. `polynomial_upper` gives a polynomial meeting the upper bound. `approxDegree_attained` gives a minimizing polynomial for every nonnegative error.
 
 [Regimes](../../QuantumQueryProblems/Surjectivity/Regimes.lean) gives the following consequences. In each row Lean proves that $D$ is between $2^{-47}$ and $2^{12}$ times the stated scale.
 
@@ -22,6 +22,31 @@ $$
 | `small_alphabet` | $2\le R$, $2R\le N$ | $\sqrt N R^{1/4}$ |
 | `near_square` | $2\le R\le N\le 2R$, $N-R\le N^{2/3}$ | $N^{2/3}$ |
 | `intermediate_range` | $N\ge64$, $R=N-\lfloor N^{5/6}\rfloor$ | $N^{17/24}$ |
+
+### Smaller errors
+
+Write $D_\epsilon$ for the minimum degree at absolute error $\epsilon$. For $0<\epsilon\le1/3$ let $k=\min(N,\lfloor\log_3(1/\epsilon)\rfloor)$ and
+
+$$
+S=R^{2/3}k^{1/3}+\sqrt N\,(uk)^{1/4}+\sqrt{Nk}.
+$$
+
+For every $2\le R\le N$, [`approxDegree_small_error`](../../QuantumQueryProblems/Surjectivity/SmallError/Tight.lean) proves equation (7) with explicit constants
+
+$$
+2^{-49} S\le D_\epsilon(N,R)\le 2^{16} S.
+$$
+
+The same file gives four related statements.
+
+| Theorem | Guarantee |
+| --- | --- |
+| `approxDegree_powers_tight` | At $\epsilon=3^{-k}$ for $1\le k\le N$, the upper constant improves to $2^{15}$. |
+| `polynomial_small_error_lower` | Every real polynomial accurate on the valid indicator arrays satisfies the lower bound. |
+| `polynomial_small_error_upper` | There exists a polynomial in those indicators meeting the upper bound. |
+| `approxDegree_saturated` | For $0\le\epsilon\le3^{-N}$, $N/2^{49}\le D_\epsilon\le N$. This includes exact computation. |
+
+[SmallError/Regimes](../../QuantumQueryProblems/Surjectivity/SmallError/Regimes.lean) checks the transition in Section 7. For $2R\le N$ the final two terms determine the scale within a factor of two. For $N\le2R$ the first two suffice. In particular, if $N-R\le N^{2/3}k^{1/3}$ and $N\le2R$, `SmallError.near_square` bounds the degree between $2^{-50}$ and $2^{18}$ times $N^{2/3}k^{1/3}$.
 
 ## Lower bound, Sections 1–4
 
@@ -57,6 +82,29 @@ For $u\ge 2^{40}$ and $N^2\le (N-R)^3$, Lean uses $\lfloor u/2^{30}\rfloor$ acti
 - The inner filter uses one bounded Chebyshev factor per initial zero. For $1\le i\le\min(M,N)$ set $d_i=\lceil 2\sqrt{N/i}\rceil$ and choose $c_i$ so $1-c_i i=\cos(\pi/(2d_i))$. The factor $T_{d_i}(1-c_i x)$ vanishes at $i$. Its absolute value is at most one throughout the grid. If $M\le N$, a single normalized Chebyshev polynomial raised to the power $M$ controls the tail. The sum of the degrees telescopes using the increments of the square root.
 - The subset sum uses an integer offset. When a label is absent, both subsets in the recurrence have the same offset. Combining them before taking absolute values accounts for the cancellation. Doubling the absolute weights in a second product expansion bounds the discarded tail by $2^{-J}e^{4tN}$.
 - The outer polynomial uses $A=1+8/k^2$ and $y=A^{-h}$ for $h$ missing labels. Its value is $T_k(Ay)/T_k(A)$. The denominator is at least nine. The sample at index $j$ uses $t=1-A^{-j}$. The recurrence approximates $y^j T_m(Ay)$ for $j+m\le k$ directly, with error amplification at most $20^m$. Every step only adds and rescales the sample polynomials, preserving their degree bound.
+
+## Smaller-error proof, Sections 7–8
+
+### Lower bound
+
+[Tensor](../../QuantumQueryProblems/Surjectivity/SmallError/Tensor.lean) proves the product argument of Section 7 using `finite_dual`. If the degree required for one factor at error $1/3$ is at least $D$, then $j$ independent factors at error $3^{-j}$ require degree at least $jD$. The induction tracks how many coordinates have been read from each block. When the total is below $jD$, one block still has degree less than $D$ and its dual expectation vanishes.
+
+[Blocks](../../QuantumQueryProblems/Surjectivity/SmallError/Blocks.lean) and [Zero](../../QuantumQueryProblems/Surjectivity/SmallError/Zero.lean) both work on the count simplex. The proofs use the following split.
+
+- When $R>2k$, [ManyLabels](../../QuantumQueryProblems/Surjectivity/SmallError/ManyLabels.lean) uses $k$ surjectivity blocks, each with $r=\lfloor(R-1)/k\rfloor$ labels and $v=\lfloor(N-R)/k\rfloor$ extra positions. One label is reserved for padding. The proof includes $v=0$.
+- When $R\le2k$, the first two terms are each at most twice $\sqrt{Nk}$. [Lower](../../QuantumQueryProblems/Surjectivity/SmallError/Lower.lean) obtains this last term from a product of zero tests if $2R\le N$. The complement of the OR restriction tests whether the sum of the independent counts is zero. For $N\le2R$, pairs of labels give a linear bound, with the case $R=2$ handled separately.
+
+### Upper bound
+
+[Expansion](../../QuantumQueryProblems/Surjectivity/SmallError/Expansion.lean) records a finite sum of powers with a bound on the absolute coefficient sum before collecting equal powers. [Geometric](../../QuantumQueryProblems/Surjectivity/SmallError/Geometric.lean) and [Filter](../../QuantumQueryProblems/Surjectivity/SmallError/Filter.lean) work on $y_h=e^{-h/B}$, for integers $1\le k\le B$. They place one bounded Chebyshev factor at each of $y_1,\ldots,y_k$, then raise a normalized damping factor to the power $2k$. The result equals one at $1$ and has absolute value at most $3^{-2k}$ at every $y_h$ with $h>0$.
+
+[Polynomial](../../QuantumQueryProblems/Surjectivity/SmallError/Polynomial.lean) collects equal powers and proves equation (8) for an ordinary real polynomial. Its degree is at most $25\sqrt{Bk}$ and its absolute coefficient sum is at most $\exp(175\sqrt{Bk})$. This proof uses the Chebyshev recurrence for the coefficient estimate.
+
+[Outer](../../QuantumQueryProblems/Surjectivity/SmallError/Outer.lean) and [Finite](../../QuantumQueryProblems/Surjectivity/SmallError/Finite.lean) take $n=\lceil24\sqrt{Bk}\rceil$ and sample the powers through $n$ at $t_j=1-e^{-j/B}$. The inner integer filter uses $M=48n$. For large alphabets the subset cutoff is $\lceil128(Nn/B+n)\rceil$. [Balance](../../QuantumQueryProblems/Surjectivity/SmallError/Balance.lean) uses $B^3\ge N^2k$ to control this cutoff. [Upper](../../QuantumQueryProblems/Surjectivity/SmallError/Upper.lean) chooses $B=\max(R,k)$ for $2R\le N$, and $B=\max(N-R,\lceil N^{2/3}k^{1/3}\rceil)$ otherwise.
+
+### Moving from the error grid to real errors
+
+[Scale](../../QuantumQueryProblems/Surjectivity/SmallError/Scale.lean) defines the three terms of $S$. [Interval](../../QuantumQueryProblems/Surjectivity/SmallError/Interval.lean) proves that $j\le k$ holds exactly when $j\le N$ and $\epsilon\le3^{-j}$. Below the cap, error monotonicity gives the lower bound at $k$ and the upper bound at $k+1$. Each term grows by a factor of at most two in this step. At the cap the exact polynomial of degree at most $N$ applies.
 
 ## Verification
 

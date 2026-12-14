@@ -13,7 +13,8 @@ noncomputable section
 
 variable {N R k u : ℕ} {t : ℝ}
 
-private theorem filter_cost (n k : ℕ) :
+/-- The degree bound for the inner filter at error parameter 48k. -/
+theorem filter_cost (n k : ℕ) :
     9 * √(n : ℝ) * √((48 * k : ℕ) : ℝ) ≤ 64 * √(n : ℝ) * √(k : ℝ) := by
   have h : √(48 : ℝ) ≤ 7 := by rw [sqrt_le_iff]; norm_num
   push_cast

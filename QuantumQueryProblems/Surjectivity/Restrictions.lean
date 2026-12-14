@@ -110,6 +110,33 @@ private theorem onLine {r : ℕ} {f : (Fin r ⊕ Unit → ℕ) → ℝ} (hf : Lo
       · intro i
         simp [ep, coord, line, mul_comm]
 
+/-- An approximant to the presence bit on the count grid 0,...,m
+has degree squared at least m/32. The grid starts at one after shifting. -/
+theorem presence_degree {m : ℕ} (hm₀ : 0 < m) {p : ℝ[X]} (hp : p.natDegree ≤ d)
+    (h : ∀ i ≤ m, |p.eval ((i : ℝ) + 1) - present i| ≤ 1 / 3) :
+    (m : ℝ) / 32 ≤ (d : ℝ) ^ 2 := by
+  have hb (i : ℕ) (hi : 1 ≤ i) (hj : i ≤ m + 1) : |p.eval (i : ℝ)| ≤ 4 / 3 := by
+    obtain _ | i := i
+    · omega
+    rw [Nat.cast_succ]
+    have hh := abs_le.mp (h i (by omega))
+    have hm : present i ∈ Set.Icc (0 : ℝ) 1 := by unfold present; split <;> simp
+    rw [abs_le]
+    constructor <;> linarith [hm.1, hm.2]
+  have hj : 1 / 3 ≤ |p.eval 2 - p.eval 1| := by
+    have h0 := abs_le.mp (h 0 (by omega))
+    have h1 := abs_le.mp (h 1 (by omega))
+    norm_num [present] at h0 h1
+    exact le_trans (by linarith) (le_abs_self _)
+  have hdeg := QuantumQueryComplexity.sq_natDegree_ge_of_endpoint_jump
+    (by omega : 2 ≤ m + 1) (by norm_num : (0 : ℝ) < 1 / 3) hb hj
+  push_cast at hdeg
+  refine le_trans ?_ (pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.mpr hp) 2)
+  refine le_trans ?_ hdeg
+  apply le_min
+  · linarith [Nat.cast_nonneg (α := ℝ) m]
+  · exact le_of_eq (by ring)
+
 /-- The OR restriction. One count varies from 0 to N-R+1. A single jump
 at the left end of that grid forces a square-root degree bound. -/
 theorem or_lower (hR : 2 ≤ R) (hN : R ≤ N) :
@@ -128,27 +155,7 @@ theorem or_lower (hR : 2 ≤ R) (hN : R ≤ N) :
       by_cases hi0 : 0 < i <;> simp [line, full, Fintype.prod_sum_type, present, hi0]
     rw [← heq]
     exact ha _ ht
-  have hb (i : ℕ) (hi : 1 ≤ i) (hj : i ≤ N - R + 2) : |p.eval (i : ℝ)| ≤ 4 / 3 := by
-    obtain _ | i := i
-    · omega
-    rw [Nat.cast_succ]
-    have hh := abs_le.mp (h i (by omega))
-    have hm : present i ∈ Set.Icc (0 : ℝ) 1 := by unfold present; split <;> simp
-    rw [abs_le]
-    constructor <;> linarith [hm.1, hm.2]
-  have hj : 1 / 3 ≤ |p.eval 2 - p.eval 1| := by
-    have h0 := abs_le.mp (h 0 (by omega))
-    have h1 := abs_le.mp (h 1 (by omega))
-    norm_num [present] at h0 h1
-    exact le_trans (by linarith) (le_abs_self _)
-  have hdeg := QuantumQueryComplexity.sq_natDegree_ge_of_endpoint_jump
-    (by omega : 2 ≤ N - R + 2) (by norm_num : (0 : ℝ) < 1 / 3) hb hj
-  push_cast at hdeg
-  refine le_trans ?_ (pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.cast_le.mpr hp) 2)
-  refine le_trans ?_ hdeg
-  apply le_min
-  · linarith [Nat.cast_nonneg (α := ℝ) (N - R)]
-  · exact le_of_eq (by ring)
+  simpa using presence_degree (by omega : 0 < N - R + 1) hp h
 
 end
 end QuantumQueryProblems.Surjectivity

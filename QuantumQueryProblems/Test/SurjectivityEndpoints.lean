@@ -127,4 +127,77 @@ example (hN : 64 ≤ N) :
     (approxDegree N R (1 / 3) : ℝ) ≤ 2 ^ 12 * (N : ℝ) ^ (17 / 24 : ℝ) :=
   intermediate_range hN
 
+/-- Equation (7) with the floor, cap and all three terms expanded. -/
+example (hR : 2 ≤ R) (hN : R ≤ N) (he : 0 < ε) (he' : ε ≤ 1 / 3) :
+    let k := min N ⌊Real.logb 3 (1 / ε)⌋₊
+    let u := min (N - R) R
+    let S := (R : ℝ) ^ (2 / 3 : ℝ) * (k : ℝ) ^ (1 / 3 : ℝ) +
+      Real.sqrt N * ((u : ℝ) * k) ^ (1 / 4 : ℝ) + Real.sqrt ((N : ℝ) * k)
+    S / 2 ^ 49 ≤ (approxDegree N R ε : ℝ) ∧
+      (approxDegree N R ε : ℝ) ≤ 2 ^ 16 * S :=
+  approxDegree_small_error hR hN he he'
+
+/-- Both constants are independent of the exponent as well as the two sizes. -/
+example : ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ N R k : ℕ, 2 ≤ R → R ≤ N → 1 ≤ k → k ≤ N →
+    c * errorScale N R k ≤ (approxDegree N R ((1 / 3 : ℝ) ^ k) : ℝ) ∧
+    (approxDegree N R ((1 / 3 : ℝ) ^ k) : ℝ) ≤ C * errorScale N R k := by
+  refine ⟨1 / 2 ^ 49, 2 ^ 15, by positivity, by positivity, fun N R k hR hN hk hkN => ?_⟩
+  rw [one_div, inv_mul_eq_div]
+  exact approxDegree_powers_tight hR hN hk hkN
+
+/-- At a power of one third there is no loss from the logarithm or floor. -/
+example {k : ℕ} (hk : 1 ≤ k) :
+    min N ⌊Real.logb 3 (1 / ((1 / 3 : ℝ) ^ k))⌋₊ = min N k :=
+  SmallError.index_power N hk
+
+/-- The smaller-error lower bound holds without restrictions off the list domain. -/
+example (hR : 2 ≤ R) (hN : R ≤ N) (he : 0 < ε) (he' : ε ≤ 1 / 3)
+    (p : MvPolynomial (Fin N × Fin R) ℝ)
+    (ha : ∀ x : Fin N → Fin R,
+      |MvPolynomial.eval (fun j => if x j.1 = j.2 then (1 : ℝ) else 0) p -
+        (if ∀ a, ∃ i, x i = a then 1 else 0)| ≤ ε) :
+    errorScale N R (min N ⌊Real.logb 3 (1 / ε)⌋₊) / 2 ^ 49 ≤ (p.totalDegree : ℝ) := by
+  apply polynomial_small_error_lower hR hN he he'
+  intro x
+  simpa [evalBool, oneHot, QuantumQueryComplexity.bit, surjFun] using ha x
+
+/-- The upper witness uses the same indicator variables and Boolean target. -/
+example (hR : 2 ≤ R) (hN : R ≤ N) (he : 0 < ε) (he' : ε ≤ 1 / 3) :
+    ∃ p : MvPolynomial (Fin N × Fin R) ℝ,
+      (p.totalDegree : ℝ) ≤ 2 ^ 16 * errorScale N R (min N ⌊Real.logb 3 (1 / ε)⌋₊) ∧
+      ∀ x : Fin N → Fin R,
+        |MvPolynomial.eval (fun j => if x j.1 = j.2 then (1 : ℝ) else 0) p -
+          (if ∀ a, ∃ i, x i = a then 1 else 0)| ≤ ε := by
+  obtain ⟨p, hp, ha⟩ := polynomial_small_error_upper hR hN he he'
+  refine ⟨p, hp, fun x => ?_⟩
+  simpa [evalBool, oneHot, QuantumQueryComplexity.bit, surjFun] using ha x
+
+/-- At and below the capped error, including zero. -/
+example (hR : 2 ≤ R) (hN : R ≤ N) (he : 0 ≤ ε) (he' : ε ≤ (1 / 3 : ℝ) ^ N) :
+    (N : ℝ) / 2 ^ 49 ≤ (approxDegree N R ε : ℝ) ∧ approxDegree N R ε ≤ N :=
+  approxDegree_saturated hR hN he he'
+
+/-- The geometric-grid estimate of equation (8), with ordinary coefficients. -/
+example {B k : ℕ} (hk : 1 ≤ k) (hb : k ≤ B) :
+    ∃ Q : Polynomial ℝ, Q.eval 1 = 1 ∧
+      (∀ h : ℕ, 0 < h → |Q.eval (Real.exp (-((h : ℝ) / B)))| ≤ Real.exp (-2 * k)) ∧
+      (Q.natDegree : ℝ) ≤ 25 * Real.sqrt ((B : ℝ) * k) ∧
+      (∑ j ∈ Finset.range (Q.natDegree + 1), |Q.coeff j|) ≤
+        Real.exp (175 * Real.sqrt ((B : ℝ) * k)) :=
+  SmallError.outer_polynomial hk hb
+
+/-- In the near-square regime the transition depends on the error index. -/
+example (hR : 2 ≤ R) (hN : R ≤ N) (hr : N ≤ 2 * R) (he : 0 < ε) (he' : ε ≤ 1 / 3)
+    (hs : ((N - R : ℕ) : ℝ) ≤
+      (N : ℝ) ^ (2 / 3 : ℝ) * (errorIndex N ε : ℝ) ^ (1 / 3 : ℝ)) :
+    let A := (N : ℝ) ^ (2 / 3 : ℝ) * (errorIndex N ε : ℝ) ^ (1 / 3 : ℝ)
+    A / 2 ^ 50 ≤ (approxDegree N R ε : ℝ) ∧ (approxDegree N R ε : ℝ) ≤ 2 ^ 18 * A :=
+  SmallError.near_square hR hN hr he he' hs
+
+/-- Below half the list length it suffices to keep the last two terms. -/
+example (h : 2 * R ≤ N) (k : ℕ) :
+    let S := Real.sqrt N * ((R : ℝ) * k) ^ (1 / 4 : ℝ) + Real.sqrt ((N : ℝ) * k)
+    S ≤ errorScale N R k ∧ errorScale N R k ≤ 2 * S :=
+  SmallError.small_scale h k
+
 end
