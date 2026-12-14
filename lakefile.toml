@@ -2,7 +2,7 @@ name = "QuantumQueryProblems"
 version = "0.1.0"
 description = "Quantum query bounds for specific problems, built on the QuantumQueryComplexity library"
 license = "Apache-2.0"
-defaultTargets = ["Triangle", "KDistinctness", "GraphCollision", "MinimumCut", "MinimumSTCut",
+defaultTargets = ["Triangle", "KDistinctness", "Surjectivity", "GraphCollision", "MinimumCut", "MinimumSTCut",
   "FourCycle", "WeldedTrees", "Collision", "QuantumOracle", "RepresentationTheory", "QuantumQueryProblemsChecks"]
 
 [[require]]
@@ -27,6 +27,17 @@ maxSynthPendingDepth = 3
 name = "KDistinctness"
 roots = ["QuantumQueryProblems.KDistinctness"]
 globs = ["QuantumQueryProblems.KDistinctness.*"]
+
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "Surjectivity"
+roots = ["QuantumQueryProblems.Surjectivity"]
+globs = ["QuantumQueryProblems.Surjectivity.*"]
 
 [lean_lib.leanOptions]
 pp.unicode.fun = true
