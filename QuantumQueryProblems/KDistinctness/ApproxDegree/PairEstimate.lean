@@ -80,7 +80,10 @@ theorem iid_pair_bound (hn : 8 * n ≤ N) (hd : d * (4 * (b + 1)) ≤ N)
   rw [neg_le, ← map_neg]
   exact (iid_pair_mono hz (f := -f) fun x hx => (neg_le_abs _).trans (hfg x hx)).trans hu
 
-private theorem markov_zero (p : ℝ[X]) (hd : p.natDegree ≤ d) (hM : 0 < M)
+/-- Markov's inequality at the endpoint 0 of the unit interval. A polynomial of degree
+at most d that is bounded by 2M on [0, 1] has a derivative of absolute value at most
+4Md² at 0. -/
+theorem markov_zero (p : ℝ[X]) (hd : p.natDegree ≤ d) (hM : 0 < M)
     (hb : ∀ z ∈ Set.Icc (0 : ℝ) 1, |p.eval z| ≤ 2 * M) :
     |p.derivative.eval 0| ≤ 4 * M * (d : ℝ)^2 := by
   let g : ℝ[X] := C (1 / 2 : ℝ) * (1 - X)
