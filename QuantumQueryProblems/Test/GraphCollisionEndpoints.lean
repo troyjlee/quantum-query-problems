@@ -8,8 +8,8 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/GraphCollisionEndpoints.lean
 
-The endpoints of [CGKLPZ26, Theorems 6.1, 1.2 and 1.1] are restated here in full, with every
-hypothesis and constant written out, and each restatement is proved by the theorem it restates.
+The endpoints of [CGKLPZ26, Theorems 6.1, 1.2 and 1.1] and the five-eighths bound are
+restated here with their hypotheses and explicit budgets.
 A change that weakens an endpoint, or changes what it says, breaks this file. The axioms of the
 endpoints are checked by `GraphCollisionAxioms.lean`.
 
@@ -265,3 +265,60 @@ example : ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [Decida
   have h := Upper.theorem_1_1_real G
   rw [Fintype.card_fin] at h
   exact ⟨W', hW2, hW2', B, _, h, hB⟩
+
+/-! ## The five-eighths improvement -/
+
+section FiveEighths
+
+variable {V : Type} [Fintype V] [DecidableEq V]
+variable (G : SimpleGraph V) [DecidableRel G.Adj]
+
+/-- One fixed algorithm works simultaneously for every marking of the known graph.
+The numerical constant is independent of the graph and the vertex type. -/
+example :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (alg : QAlg V Bool Bool W) (t : ℕ),
+      (t : ℝ) ≤ (10 ^ 6 * 3 * 5 * 65536 ^ 700 : ℝ) *
+        (Fintype.card V : ℝ) ^ ((5 : ℝ) / 8) * (1 + Real.log (Fintype.card V + 1)) ^ 2101 ∧
+      ComputesWithErrorOn alg t id (graphCollision G) (1 / 16) := by
+  obtain ⟨W,fw,dw,alg,h⟩ := Upper.exists_fiveEighths G
+  exact ⟨W,fw,dw,alg,_,Upper.fiveEighthsBudget_le _,h⟩
+
+example : (boundedErrorQQuery (graphCollision G) : ℝ) ≤
+    (10 ^ 6 * 3 * 5 * 65536 ^ 700 : ℝ) *
+      (Fintype.card V : ℝ) ^ ((5 : ℝ) / 8) * (1 + Real.log (Fintype.card V + 1)) ^ 2101 :=
+  Upper.fiveEighths_real G
+
+example : (xorQQueryOn id (graphCollision G) (1 / 3) : ℝ) ≤
+    2 * (10 ^ 6 * 3 * 5 * 65536 ^ 700 : ℝ) *
+      (Fintype.card V : ℝ) ^ ((5 : ℝ) / 8) * (1 + Real.log (Fintype.card V + 1)) ^ 2101 :=
+  Upper.fiveEighths_xor_real G
+
+example {ε : ℝ} (he : 0 < ε) (he1 : ε ≤ 1) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (alg : QAlg V Bool Bool W) (t : ℕ),
+      (t : ℝ) ≤ 8 * (1 + Real.log (1 / ε)) *
+        (Upper.fiveEighthsConstant * (Fintype.card V : ℝ) ^ ((5 : ℝ) / 8) *
+          (1 + Real.log (Fintype.card V + 1)) ^ 2101) ∧
+      ComputesWithErrorOn alg t id (graphCollision G) ε := by
+  obtain ⟨W,fw,dw,alg,h⟩ := Upper.fiveEighths_error G he
+  exact ⟨W,fw,dw,alg,_,Upper.fiveEighthsErrorBudget_le _ he he1,h⟩
+
+example (a : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (alg : QAlg V Bool Bool W) (t : ℕ),
+      (t : ℝ) ≤ 8 * Upper.fiveEighthsConstant * (a + 1 : ℝ) *
+        (Fintype.card V : ℝ) ^ ((5 : ℝ) / 8) * (1 + Real.log (Fintype.card V + 1)) ^ 2102 ∧
+      ComputesWithErrorOn alg t id (graphCollision G) ((Fintype.card V + 1 : ℝ) ^ (-(a : ℝ))) := by
+  obtain ⟨W,fw,dw,alg,h⟩ := Upper.fiveEighths_high_probability G a
+  exact ⟨W,fw,dw,alg,_,Upper.fiveEighthsHighBudget_le _ _,h⟩
+
+/-- The rectangular theorem with the graph hypotheses stated directly.
+No assumption is made on how many edges have marked endpoints. -/
+example (A B : Finset V) (hd : Disjoint A B)
+    (hbip : ∀ u v, G.Adj u v → u ∈ A ∧ v ∈ B ∨ u ∈ B ∧ v ∈ A)
+    {X Y : ℝ} (hy : 1 ≤ Y) (hxy : Y ≤ X) (ha : (A.card : ℝ) ≤ X) (hb : (B.card : ℝ) ≤ Y) :
+    (boundedErrorQQuery (graphCollision G) : ℝ) ≤
+      Upper.fiveEighthsConstant *
+        max (Real.sqrt X) (X ^ ((3 : ℝ) / 8) * Y ^ ((1 : ℝ) / 4)) *
+        (1 + Real.log (Fintype.card V + 1)) ^ 2101 :=
+  Upper.fiveEighths_rectangular ⟨hd,hbip⟩ (Or.inl ⟨ha,hb⟩) hy hxy
+
+end FiveEighths

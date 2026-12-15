@@ -312,7 +312,7 @@ private theorem ls_vol_le (G : SimpleGraph V) [DecidableRel G.Adj] (P : Finset V
 
 /-- **Low vertices**: for `τ ≥ 0`,
 `∑_{u ∈ Q, ℓ_u(S) ≤ τ} ℓ_u(M) ≤ |Q| τ + √(|Q| ∑_{u ∈ Q} (ℓ_u(S) − ℓ_u(M))²)`. -/
-private theorem ls_low_sum_le (G : SimpleGraph V) [DecidableRel G.Adj] (S Q : Finset V)
+theorem ls_low_sum_le (G : SimpleGraph V) [DecidableRel G.Adj] (S Q : Finset V)
     (x : V → Bool)
     {τ : ℝ} (hτ : 0 ≤ τ) :
     ∑ u ∈ lowSet G S Q τ, (nbrCount G (marked x) u : ℝ) ≤
@@ -322,7 +322,7 @@ private theorem ls_low_sum_le (G : SimpleGraph V) [DecidableRel G.Adj] (S Q : Fi
 
 /-- **High marked vertices** on a negative input: a marked `u` has `ℓ_u(M) = 0`, so
 `|(Q \ {ℓ_u(S) ≤ τ}) ∩ M| τ² ≤ ∑_{u ∈ Q} (ℓ_u(S) − ℓ_u(M))²` for `τ ≥ 0`. -/
-private theorem ls_high_marked_le (G : SimpleGraph V) [DecidableRel G.Adj] (S Q : Finset V)
+theorem ls_high_marked_le (G : SimpleGraph V) [DecidableRel G.Adj] (S Q : Finset V)
     (x : V → Bool) {τ : ℝ} (hτ : 0 ≤ τ) (hx : ¬ HasCollision G x) :
     (((Q \ lowSet G S Q τ) ∩ marked x).card : ℝ) * τ ^ 2 ≤
       ∑ u ∈ Q, ((nbrCount G S u : ℝ) - nbrCount G (marked x) u) ^ 2 := by
@@ -369,7 +369,7 @@ private lemma sd_nbr_sub_of_mem (G : SimpleGraph V) [DecidableRel G.Adj] (A B : 
   · exact absurd h.1 (Finset.disjoint_left.mp hAB hu)
 
 /-- The error on the side `A`: `∑_{u ∈ A} (ℓ_u(S) − ℓ_u(M))² ≤ 4 |B| p η` for a minimizer `S`. -/
-private lemma sd_side (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V)
+lemma oneSide_sqErr_le (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V)
     (hAB : Disjoint A B) (hbip : ∀ u v, G.Adj u v → u ∈ A ∧ v ∈ B ∨ u ∈ B ∧ v ∈ A)
     {p η : ℝ} (x : V → Bool) (z : V → ℝ)
     (hMB : ((B ∩ marked x).card : ℝ) ≤ B.card * p)
@@ -473,8 +473,8 @@ private theorem sd_ls_side_err (G : SimpleGraph V) [DecidableRel G.Adj] (A B : F
     (hS : IsPsiMin G A B (A.card * p) (B.card * p) z S) :
     ∑ u ∈ A, ((nbrCount G S u : ℝ) - nbrCount G (marked x) u) ^ 2 ≤ 4 * B.card * p * η ∧
       ∑ u ∈ B, ((nbrCount G S u : ℝ) - nbrCount G (marked x) u) ^ 2 ≤ 4 * A.card * p * η := by
-  refine ⟨sd_side G A B hAB hbip x z hMB (fun v hv => hz v (mem_union_right _ hv)) hS, ?_⟩
-  exact sd_side G B A hAB.symm (fun u v h => (hbip u v h).symm) x z hMA
+  refine ⟨oneSide_sqErr_le G A B hAB hbip x z hMB (fun v hv => hz v (mem_union_right _ hv)) hS, ?_⟩
+  exact oneSide_sqErr_le G B A hAB.symm (fun u v h => (hbip u v h).symm) x z hMA
     (fun v hv => hz v (mem_union_left _ hv))
     ⟨sd_feasible_swap hS.1, fun T hT => hS.2 T (sd_feasible_swap hT)⟩
 

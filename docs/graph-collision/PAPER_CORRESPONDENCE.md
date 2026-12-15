@@ -1,5 +1,7 @@
 # Graph collision: correspondence with the paper
 
+For the separate five-eighths upper bound, see the [proof guide](FIVE_EIGHTHS.md).
+
 This document maps the `GraphCollision` library target to Cornelissen, Gilani, Kintali, Le Gall,
 Patro and Zhou, *Breaking the quantum barriers for Graph Collision* [CGKLPZ26]
 (arXiv:2611.05356v1). Both bounds are complete: the lower bound (Theorems 6.1 and 1.2) and the

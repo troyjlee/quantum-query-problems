@@ -14,6 +14,9 @@ checks those, so what matters is whether the *statements* say what the paper say
 reading guide below, you can compare each statement with the paper in a few minutes. At the end we
 explain how to confirm that the proofs are complete.
 
+The repository also contains a separate [five-eighths upper bound](../../docs/graph-collision/FIVE_EIGHTHS.md)
+for arbitrary graphs and a bound for rectangular bipartite graphs.
+
 | Paper | Lean theorem (namespace `QuantumQueryProblems.GraphCollision`) |
 | --- | --- |
 | Theorem 1.1: `Õ(n^{11/17})` queries for every graph | [`Upper.theorem_1_1`](#theorem-11-the-upper-bound) |

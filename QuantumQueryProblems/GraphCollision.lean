@@ -29,13 +29,21 @@ import QuantumQueryProblems.GraphCollision.Upper.Estimation
 import QuantumQueryProblems.GraphCollision.Upper.PieceReduction
 import QuantumQueryProblems.GraphCollision.Upper.VolumeReduction
 import QuantumQueryProblems.GraphCollision.Upper.Main
+import QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Main
+import QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Rectangular
 
 /-!
 # Graph collision
 
-Quantum query bounds for graph collision on a known graph, after Cornelissen, Gilani, Kintali,
+Quantum query bounds for graph collision on a known graph.
+
+* `Upper.fiveEighths_real` bounds the query complexity by `Õ(n^{5/8})` on every graph.
+  `Upper.fiveEighths_rectangular` gives the bipartite bound with leading term
+  `max (√X) (X^{3/8} Y^{1/4})` for side bounds `X ≥ Y ≥ 1`.
+  See `docs/graph-collision/FIVE_EIGHTHS.md` for the proof and the algorithm.
+
+The following developments formalize the results of Cornelissen, Gilani, Kintali,
 Le Gall, Patro and Zhou, *Breaking the quantum barriers for Graph Collision*, arXiv:2611.05356v1.
-The plan is `docs/graph-collision/FORMALIZATION_PLAN.md`.
 
 * The shared layer (`QuantumQueryProblems.GraphCollision`): the problem, marked volume
   (Definition 2.1, Lemma 2.2), the bipartite double cover (Lemma 2.3), and isolated-vertex
