@@ -115,7 +115,7 @@ lemma vec_pin (h0 : 0 < p) (h1 : p ≤ 1) (A : Finset V) (x y : V → Bool) {v :
     exact prod_eq_zero (mem_univ v) (by simp [coord, hv, localVec_dot_pinVec h0, hx])
 
 /-- Order the rows by insertion. The product before a particular row telescopes. -/
-private lemma exists_before (A : Finset V) :
+lemma exists_before (A : Finset V) :
     ∃ before : V → Finset V, ∀ f : V → ℝ,
       ∑ i ∈ A, (1 - f i) * ∏ j ∈ before i, f j = 1 - ∏ i ∈ A, f i := by
   induction A using Finset.induction_on with

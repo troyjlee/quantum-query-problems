@@ -63,7 +63,7 @@ def residual (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V) (d : V �
     (x : V → Bool) : ℝ :=
   ∑ u ∈ B, ((markedNbrs G A x u).card : ℝ) * (coeff G A d x u) ^ 2
 
-private lemma row_factor (hp : 0 < p) (hp' : p ≤ 1) (l : X → V → Bool)
+lemma row_factor (hp : 0 < p) (hp' : p ≤ 1) (l : X → V → Bool)
     (w : ∀ y, Hit G A B (r y)) :
     Factor l r (fun x y => if l x (w y).row = true then 0 else mask p A (l x) (r y))
       (Real.sqrt A.card) := by
@@ -117,7 +117,7 @@ private lemma nbr_sum (hp : 0 < p) (hp' : p ≤ 1) (x y : V → Bool)
     ring
   · simp [hx]
 
-private lemma neighbor_factor (hp : 0 < p) (hp' : p ≤ 1)
+lemma neighbor_factor (hp : 0 < p) (hp' : p ≤ 1)
     (w : ∀ y, Hit G A B (r y)) (d : V → ℝ) {R D T : ℝ}
     (hR : 0 ≤ R) (hD : 0 ≤ D) (hT : 0 < T)
     (hdegree : ∀ u ∈ B, (G.degree u : ℝ) ≤ D)
@@ -159,11 +159,14 @@ private lemma setVec_hit (S : Finset V) (a : ℝ) (v : V) :
     dot (setVec S a) (setVec {v} 1) = if v ∈ S then a else 0 := by
   simp [dot, setVec]
 
-private lemma column_factor (hp : 0 < p) (hp' : p ≤ 1)
+/-- The column component can charge the physical column bits directly. -/
+lemma column_factor (l₀ : X → V → Bool) (r₀ : Y → V → Bool)
+    (left : ∀ x, ∀ i ∈ B, l₀ x i = l x i) (right : ∀ y, ∀ i ∈ B, r₀ y i = r y i)
+    (hp : 0 < p) (hp' : p ≤ 1)
     (w : ∀ y, Hit G A B (r y)) (d : V → ℝ) {L : ℝ} (hL : 0 ≤ L)
     (hneg : ∀ x, ¬ HasCollision G (l x))
     (hres : ∀ x, residual G A B d (l x) ≤ L) :
-    Factor l r (fun x y => if l x (w y).row = true then
+    Factor l₀ r₀ (fun x y => if l x (w y).row = true then
       coeff G A d (l x) (w y).col * mask p A (l x) (r y) else 0)
       (Real.sqrt L) := by
   rw [← mul_one L]
@@ -175,7 +178,7 @@ private lemma column_factor (hp : 0 < p) (hp' : p ≤ 1)
   · intro x y
     rw [inter_eq_right.mpr (singleton_subset_iff.mpr (w y).memCol), sum_singleton,
       dot_prod, vec_dot hp hp', setVec_hit]
-    simp only [hit_mem (l x) (w y)]
+    simp only [hit_mem (l x) (w y), left x _ (w y).memCol, right y _ (w y).memCol]
     by_cases hx : l x (w y).row = true
     · have hne : l x (w y).col ≠ r y (w y).col := by
         intro heq
@@ -202,7 +205,7 @@ theorem factor (hp : 0 < p) (hp' : p ≤ 1) (w : ∀ y, Hit G A B (r y))
   have h₀ := complement_factor hp hp' A l r hR hl hr
   have h₁ := row_factor hp hp' l w
   have h₂ := neighbor_factor hp hp' w d hR hD hT hdegree hd hl
-  have h₃ := column_factor hp hp' w d hL hneg hres
+  have h₃ := column_factor l r (fun _ _ _ => rfl) (fun _ _ _ => rfl) hp hp' w d hL hneg hres
   refine (((h₀.add h₁).add h₂).add h₃).congr fun x y => ?_
   by_cases h : l x (w y).row = true
   · simp only [ite_eq_left h]

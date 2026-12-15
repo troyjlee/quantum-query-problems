@@ -8,15 +8,15 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/GraphCollisionEndpoints.lean
 
-The endpoints of [CGKLPZ26, Theorems 6.1, 1.2 and 1.1] and the five-eighths bound are
-restated here with their hypotheses and explicit budgets.
+This file checks [CGKLPZ26, Theorems 6.1, 1.2 and 1.1], the five-eighths and thirteen
+twenty-firsts algorithms, and the total and promised tree lower bounds.
 A change that weakens an endpoint, or changes what it says, breaks this file. The axioms of the
 endpoints are checked by `GraphCollisionAxioms.lean`.
 
 The graph is known; the input `x : V → Bool` marks vertices, and only the marks are queried. The
 function is total: `graphCollision G x = true` iff some edge of `G` has both endpoints marked.
-Every bound holds for every finite workspace `W`, every algorithm `A` on it and every query count
-`t`, and the graph is fixed before the algorithm. `ComputesWithErrorOn A t id f (1/3)` says that
+The lower bounds quantify over every finite workspace and algorithm. The upper bounds give
+a single algorithm for each graph. `ComputesWithErrorOn A t id f (1/3)` says that
 after `t` queries to the library's value oracle, `A` announces `f x` with probability at least
 `2/3` on every input `x`; `XorComputesWithErrorOn` is the same with the Boolean XOR oracle. The
 logarithm is natural (`Real.log`).
@@ -322,3 +322,103 @@ example (A B : Finset V) (hd : Disjoint A B)
   Upper.fiveEighths_rectangular ⟨hd,hbip⟩ (Or.inl ⟨ha,hb⟩) hy hxy
 
 end FiveEighths
+
+/-! ## Thirteen twenty-firsts on all known graphs -/
+
+section
+open QuantumQueryProblems.GraphCollision.Upper
+
+variable {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+
+example : ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (alg : QAlg V Bool Bool W),
+    ComputesWithErrorOn alg (thirteenTwentyFirstsBudget (Fintype.card V))
+      id (graphCollision G) (1 / 16) :=
+  exists_thirteenTwentyFirsts G
+
+example : (boundedErrorQQuery (graphCollision G) : ℝ) ≤
+    (10 ^ 7 * 10 ^ 7 * 3 * 65536 ^ 4700 : ℝ) * (Fintype.card V : ℝ) ^ ((13 : ℝ) / 21) *
+      (1 + Real.log (Fintype.card V + 1)) ^ 14102 :=
+  thirteenTwentyFirsts_real G
+
+example : (xorQQueryOn id (graphCollision G) (1 / 3) : ℝ) ≤
+    2 * thirteenTwentyFirstsConstant * (Fintype.card V : ℝ) ^ ((13 : ℝ) / 21) *
+      (1 + Real.log (Fintype.card V + 1)) ^ 14102 :=
+  thirteenTwentyFirsts_xor_real G
+
+example {ε : ℝ} (he : 0 < ε) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (alg : QAlg V Bool Bool W),
+      ComputesWithErrorOn alg
+        (4 * (⌈2 * Real.log (1 / ε)⌉₊ + 1) * thirteenTwentyFirstsBudget (Fintype.card V))
+        id (graphCollision G) ε :=
+  thirteenTwentyFirsts_error G he
+
+example (a : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (alg : QAlg V Bool Bool W) (t : ℕ),
+      (t : ℝ) ≤ 8 * thirteenTwentyFirstsConstant * (a + 1 : ℝ) *
+        (Fintype.card V : ℝ) ^ ((13 : ℝ) / 21) * (1 + Real.log (Fintype.card V + 1)) ^ 14103 ∧
+      ComputesWithErrorOn alg t id (graphCollision G) ((Fintype.card V + 1 : ℝ) ^ (-(a : ℝ))) := by
+  obtain ⟨W,fw,dw,alg,h⟩ := thirteenTwentyFirsts_high_probability G a
+  exact ⟨W,fw,dw,alg,_,thirteenTwentyFirstsHighBudget_le _ _,h⟩
+
+example (A B : Finset V) (hd : Disjoint A B)
+    (hbip : ∀ u v, G.Adj u v → u ∈ A ∧ v ∈ B ∨ u ∈ B ∧ v ∈ A)
+    {X Y : ℝ} (hy : 1 ≤ Y) (hxy : Y ≤ X) (ha : (A.card : ℝ) ≤ X) (hb : (B.card : ℝ) ≤ Y) :
+    (boundedErrorQQuery (graphCollision G) : ℝ) ≤
+      thirteenTwentyFirstsConstant *
+        max (Real.sqrt X) (X ^ ((8 : ℝ) / 21) * Y ^ ((5 : ℝ) / 21)) *
+        (1 + Real.log (Fintype.card V + 1)) ^ 14102 :=
+  thirteenTwentyFirsts_rectangular ⟨hd,hbip⟩ (Or.inl ⟨ha,hb⟩) hy hxy
+
+end
+
+/-! ## Tree lower bounds on a bipartite graph for every sufficiently large size -/
+
+section
+open Filter TreeGrowth
+
+open Classical in
+example {c : ℝ} (hc : c < 1 / (8 * Real.log 2)) :
+    ∀ᶠ n : ℕ in atTop, ∃ G : SimpleGraph (Fin n),
+      Real.sqrt n * Real.exp (c * (Real.log (Real.log n)) ^ 2) ≤
+        boundedErrorQQuery (graphCollision G) :=
+  tree_lower hc
+
+open Classical in
+example {c : ℝ} (hc : c < 1 / (8 * Real.log 2)) :
+    ∀ᶠ n : ℕ in atTop, ∃ G : SimpleGraph (Fin n),
+      (∃ f : Fin n → Bool, ∀ u v, G.Adj u v → f u ≠ f v) ∧
+      Real.sqrt n * Real.exp (c * (Real.log (Real.log n)) ^ 2) ≤
+        QuantumQueryProblems.GraphCollision.Lower.Tree.promisedQueries G :=
+  tree_promise hc
+
+example : Tendsto loss atTop (nhds 0) := loss_tendsto
+
+open Classical in
+example : ∀ᶠ n : ℕ in atTop, (∃ f : Fin n → Bool, ∀ u v, (family n).Adj u v → f u ≠ f v) ∧
+    Real.sqrt n * Real.exp ((1 / (8 * Real.log 2) - loss n) * (Real.log (Real.log n)) ^ 2) ≤
+      QuantumQueryProblems.GraphCollision.Lower.Tree.promisedQueries (family n) ∧
+    QuantumQueryProblems.GraphCollision.Lower.Tree.promisedQueries (family n) ≤
+      boundedErrorQQuery (graphCollision (family n)) := by
+  filter_upwards [family_asymptotic] with n hn
+  exact ⟨family_bipartite n,hn,family_total n⟩
+
+open Classical in
+example : ∀ᶠ n : ℕ in atTop, Real.sqrt n *
+    Real.exp ((1 / (8 * Real.log 2) - loss n) * (Real.log (Real.log n)) ^ 2) ≤
+      advPMOn (fun x : {x : Fin n → Bool //
+        QuantumQueryProblems.GraphCollision.Lower.Tree.AtMostOne (family n) x} => x.1)
+        (fun x => graphCollision (family n) x.1) :=
+  family_adversary
+
+open Classical in
+example : ∀ᶠ n : ℕ in atTop, Real.sqrt n *
+    Real.exp ((1 / (8 * Real.log 2) - loss n) * (Real.log (Real.log n)) ^ 2) ≤
+      boundedErrorQQuery (graphCollision (family n)) :=
+  family_unrestricted
+
+open Classical in
+example (a C : ℝ) : ∀ᶠ n : ℕ in atTop, ∃ G : SimpleGraph (Fin n),
+    C * Real.sqrt n * (Real.log n) ^ a < boundedErrorQQuery (graphCollision G) :=
+  tree_superpolylog a C
+
+end

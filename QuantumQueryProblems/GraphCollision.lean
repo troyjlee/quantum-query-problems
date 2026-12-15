@@ -31,12 +31,21 @@ import QuantumQueryProblems.GraphCollision.Upper.VolumeReduction
 import QuantumQueryProblems.GraphCollision.Upper.Main
 import QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Main
 import QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Rectangular
+import QuantumQueryProblems.GraphCollision.Lower.TreeGrowth.Family
+import QuantumQueryProblems.GraphCollision.Upper.ThirteenTwentyFirsts.Public
 
 /-!
 # Graph collision
 
 Quantum query bounds for graph collision on a known graph.
 
+* `Upper.thirteenTwentyFirsts_real` gives `Õ(n^{13/21})` on every graph.
+  `Upper.thirteenTwentyFirsts_rectangular` gives leading term
+  `max (√X) (X^{8/21} Y^{5/21})` when the side sizes fit `X ≥ Y ≥ 1`.
+* `Lower.TreeGrowth.family_adversary`, `Lower.TreeGrowth.family_asymptotic`
+  and `Lower.TreeGrowth.loss_tendsto` give
+  `√n exp((1/(8 ln 2) - o(1)) (ln ln n)²)` on a bipartite family, even with at most
+  one marked edge. See `docs/graph-collision/NEW_BOUNDS.md` for both proofs.
 * `Upper.fiveEighths_real` bounds the query complexity by `Õ(n^{5/8})` on every graph.
   `Upper.fiveEighths_rectangular` gives the bipartite bound with leading term
   `max (√X) (X^{3/8} Y^{1/4})` for side bounds `X ≥ Y ≥ 1`.
