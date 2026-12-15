@@ -368,14 +368,16 @@ private lemma sd_nbr_sub_of_mem (G : SimpleGraph V) [DecidableRel G.Adj] (A B : 
   · exact h.2
   · exact absurd h.1 (Finset.disjoint_left.mp hAB hu)
 
-/-- The error on the side `A`: `∑_{u ∈ A} (ℓ_u(S) − ℓ_u(M))² ≤ 4 |B| p η` for a minimizer `S`. -/
-lemma oneSide_sqErr_le (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V)
+/-- The two sides of the error estimate need different domains. A lower bound
+on the estimate is needed only at marks, even when optimizing over all rows. -/
+lemma oneSide_sqErr_le_asymmetric (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V)
     (hAB : Disjoint A B) (hbip : ∀ u v, G.Adj u v → u ∈ A ∧ v ∈ B ∨ u ∈ B ∧ v ∈ A)
-    {p η : ℝ} (x : V → Bool) (z : V → ℝ)
-    (hMB : ((B ∩ marked x).card : ℝ) ≤ B.card * p)
-    (hz : ∀ v ∈ B, |sumErr G z x v| ≤ η) {kA : ℝ} {S : Finset V}
-    (hS : IsPsiMin G A B kA (B.card * p) z S) :
-    ∑ u ∈ A, ((nbrCount G S u : ℝ) - nbrCount G (marked x) u) ^ 2 ≤ 4 * B.card * p * η := by
+    {r η : ℝ} (x : V → Bool) (z : V → ℝ)
+    (hMB : ((B ∩ marked x).card : ℝ) ≤ r)
+    (hη : 0 ≤ η) (hz : ∀ v ∈ B, sumErr G z x v ≤ η)
+    (hm : ∀ v ∈ B ∩ marked x, -sumErr G z x v ≤ η) {kA : ℝ} {S : Finset V}
+    (hS : IsPsiMin G A B kA (r) z S) :
+    ∑ u ∈ A, ((nbrCount G S u : ℝ) - nbrCount G (marked x) u) ^ 2 ≤ 4 * r * η := by
   obtain ⟨⟨hSsub, hSA, hSB⟩, hmin⟩ := hS
   set T := (S ∩ A) ∪ (B ∩ marked x) with hT
   have hdis : ∀ v, v ∈ A → v ∉ B := fun v hv => Finset.disjoint_left.mp hAB hv
@@ -395,7 +397,7 @@ lemma oneSide_sqErr_le (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V)
     have := @hSsub v
     simp only [mem_sdiff, mem_inter, mem_union] at this ⊢
     tauto
-  have hfeas : Feasible A B kA (B.card * p) T := by
+  have hfeas : Feasible A B kA (r) T := by
     refine ⟨?_, ?_, ?_⟩
     · intro v hv
       simp only [hT, mem_inter, mem_union] at hv ⊢
@@ -443,19 +445,32 @@ lemma oneSide_sqErr_le (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V)
   have h3 : ∑ v ∈ S ∩ B, sumErr G z x v ≤ (S ∩ B).card * η := by
     rw [← nsmul_eq_mul]
     exact Finset.sum_le_card_nsmul _ _ _ fun v hv =>
-      (le_abs_self _).trans (hz v (mem_inter.mp hv).2)
+      hz v (mem_inter.mp hv).2
   have h4 : -∑ v ∈ B ∩ marked x, sumErr G z x v ≤ (B ∩ marked x).card * η := by
     rw [← nsmul_eq_mul, ← Finset.sum_neg_distrib]
     exact Finset.sum_le_card_nsmul _ _ _ fun v hv =>
-      (neg_le_abs _).trans (hz v (mem_inter.mp hv).1)
-  have h5 : (((S ∩ B).card : ℝ) + (B ∩ marked x).card) * η ≤ 2 * B.card * p * η := by
-    rcases B.eq_empty_or_nonempty with hB | ⟨w, hw⟩
-    · subst hB
-      simp
-    · have hη : 0 ≤ η := (abs_nonneg _).trans (hz w hw)
-      have : ((S ∩ B).card : ℝ) + (B ∩ marked x).card ≤ 2 * B.card * p := by linarith
-      nlinarith
+      hm v hv
+  have h5 : (((S ∩ B).card : ℝ) + (B ∩ marked x).card) * η ≤ 2 * r * η := by
+    exact mul_le_mul_of_nonneg_right (by linarith) hη
   linarith
+
+/-- The error on the side `A`: `∑_{u ∈ A} (ℓ_u(S) − ℓ_u(M))² ≤ 4 |B| p η` for a minimizer `S`. -/
+lemma oneSide_sqErr_le (G : SimpleGraph V) [DecidableRel G.Adj] (A B : Finset V)
+    (hAB : Disjoint A B) (hbip : ∀ u v, G.Adj u v → u ∈ A ∧ v ∈ B ∨ u ∈ B ∧ v ∈ A)
+    {p η : ℝ} (x : V → Bool) (z : V → ℝ)
+    (hMB : ((B ∩ marked x).card : ℝ) ≤ B.card * p)
+    (hz : ∀ v ∈ B, |sumErr G z x v| ≤ η) {kA : ℝ} {S : Finset V}
+    (hS : IsPsiMin G A B kA (B.card * p) z S) :
+    ∑ u ∈ A, ((nbrCount G S u : ℝ) - nbrCount G (marked x) u) ^ 2 ≤ 4 * B.card * p * η := by
+  rcases B.eq_empty_or_nonempty with hB | ⟨w, hw⟩
+  · subst hB
+    have he := oneSide_sqErr_le_asymmetric G A ∅ hAB hbip x z hMB (le_refl 0)
+      (by simp) (by simp) hS
+    simpa using he
+  · rw [mul_assoc (4 : ℝ) (B.card : ℝ) p]
+    exact oneSide_sqErr_le_asymmetric G A B hAB hbip x z hMB
+      ((abs_nonneg _).trans (hz w hw)) (fun v hv => (le_abs_self _).trans (hz v hv))
+      (fun v hv => (neg_le_abs _).trans (hz v (mem_inter.mp hv).1)) hS
 
 /-- Feasibility is symmetric in the two sides. -/
 private lemma sd_feasible_swap {A B : Finset V} {kA kB : ℝ} {T : Finset V}

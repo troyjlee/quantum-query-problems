@@ -33,7 +33,7 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 
 namespace Signed
 
-private lemma residual_term {k d T θ : ℝ} (hk : k = 0 ∨ 1 ≤ k) (hθ : 0 ≤ θ)
+lemma residual_term {k d T θ : ℝ} (hk : k = 0 ∨ 1 ≤ k) (hθ : 0 ≤ θ)
     (hT : 0 < T) (hd : T ≤ d) (hcap : k ≤ θ) :
     k * (1 - (k - 1) / d) ^ 2 ≤ 9 * (1 + θ / T ^ 2 * (d - k) ^ 2) := by
   rcases hk with rfl | hk
