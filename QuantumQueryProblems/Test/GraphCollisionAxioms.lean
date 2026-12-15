@@ -9,14 +9,14 @@ every CI run:
 
     lake env lean --trust=0 QuantumQueryProblems/Test/GraphCollisionAxioms.lean
 
-Every declaration of the thirty-one modules under `QuantumQueryProblems/GraphCollision/` may depend
+Every declaration of the modules under `QuantumQueryProblems/GraphCollision/` may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that contributes
 no declaration also fails, as does a missing pin. (The root `QuantumQueryProblems.GraphCollision`
 only imports these modules and declares nothing.)
 
-The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The pins are the results
-of [CGKLPZ26] formalized so far: the problem and negative inputs, edge deletion and unions,
+The checker is the library's `QuantumQueryComplexity.Test.AxiomSupport`. The original pins
+cover the results of [CGKLPZ26] including the problem, negative inputs, edge deletion and unions,
 marked volume (Definition 2.1, Lemma 2.2), the bipartite double cover (Lemma 2.3, combinatorial
 part), the point–line incidence graph of Section 6, the parameter conditions (6.1), and the
 adversary matrix of Section 6.1: the distributions and their supports, Lemma 6.2 (orthonormality,
@@ -49,6 +49,9 @@ bounds (4.2), Lemma 4.5 (extraction of dense regions, Algorithm 7, with its test
 and Lemma 4.8 (the low-degree algorithm, Algorithm 10); and Theorem 1.1 (the upper bound
 `Õ(n^{11/17})`: the outcome law, the algorithm with error `ε`, the bounded-error query complexity
 with its explicit constant, both oracle models, and error `n^{-a}`).
+
+The audit also covers the full five-eighths development. The added pins include both
+rectangular and unrestricted algorithms, the power bounds and both oracle conventions.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -84,7 +87,63 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Upper.Estimation,
     QuantumQueryProblems.GraphCollision.Upper.PieceReduction,
     QuantumQueryProblems.GraphCollision.Upper.VolumeReduction,
-    QuantumQueryProblems.GraphCollision.Upper.Main]
+    QuantumQueryProblems.GraphCollision.Upper.Main,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Average,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.AverageBudget,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.AverageFactor,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Checks,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Children,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Elementary,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Exceptional,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Geometry,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.GlobalCost,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.IncidentSides,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Invocation,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Main,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.OneRound,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Overhead,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Parameters,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Piece,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.PieceCost,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Preprocess,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.PreprocessCost,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.PreprocessDegree,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.PreprocessSampling,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Procedure,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Public,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Rectangles,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RectanglesBounds,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RectanglesBudget,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RectanglesCost,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RectanglesIncidence,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RectanglesPrograms,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RectanglesSelection,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RectanglesStep,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RectanglesTest,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Rectangular,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Recurrence,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Recursion,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Reduction,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Regular,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RoundPartition,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RoundPartitionMerge,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RoundPartitionVolume,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Signed,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.SignedFactor,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.SignedGraph,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.SignedIsolation,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.SignedLift,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.SignedMask,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.SignedMasks,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.SignedProcedure,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.SignedWeights,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Slack,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Split,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Step,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Steps,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.StepsCaps,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.StepsRound,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Thin]
   pins [
     QuantumQueryProblems.GraphCollision.graphCollision_eq_true_iff,
     QuantumQueryProblems.GraphCollision.not_hasCollision_iff,
@@ -292,4 +351,36 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.GraphCollision.Upper.theorem_1_1_real,
     QuantumQueryProblems.GraphCollision.Upper.theorem_1_1_xor,
     QuantumQueryProblems.GraphCollision.Upper.theorem_1_1_xorQQuery,
-    QuantumQueryProblems.GraphCollision.Upper.theorem_1_1_high_probability]
+    QuantumQueryProblems.GraphCollision.Upper.theorem_1_1_high_probability,
+    QuantumQueryProblems.GraphCollision.Upper.exists_weightedEstimates,
+    QuantumQueryProblems.GraphCollision.Upper.oneSide_sqErr_le,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Signed.signedFactor,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.exists_signedTest_amplified,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.RectangleFamily.Fits.exists_averageTest,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.exists_rectangleReduction,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.preprocess,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.exists_exceptionalRows,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.exists_prediction,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Scale.exceptional,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.exists_piece,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.pieceBudget_le,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.regular_piece,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.roundPartition,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Sides.exists_steps,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Sides.decides_rect,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Sides.thinTest,
+    QuantumQueryProblems.GraphCollision.Upper.FiveEighths.Sides.exists_isolatedTest,
+    QuantumQueryProblems.GraphCollision.Upper.exists_rectangular,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighths_rectangular,
+    QuantumQueryProblems.GraphCollision.Upper.exists_fiveEighths,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighths_boundedErrorQQuery,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighths_real,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighths_xor,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighths_xorQQuery,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighths_xor_real,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighths_amplified,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighths_error,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighths_high_probability,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighthsBudget_le,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighthsErrorBudget_le,
+    QuantumQueryProblems.GraphCollision.Upper.fiveEighthsHighBudget_le]

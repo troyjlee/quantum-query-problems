@@ -8,6 +8,11 @@ set_option linter.unusedFintypeInType false
 /-!
 # Simultaneous estimates of the common-neighbour sums
 
+`exists_weightedEstimates` also handles nonnegative real coefficients. Its program
+does not depend on the row scales used to prove accuracy. The five-eighths algorithm
+uses this flexibility to estimate truncated second moments. Taking unit scales and
+common-neighbor counts recovers `exists_estimateSums_sharp`.
+
 [CGKLPZ26, Section 4.2 Part 4: Lemma 4.6 and Algorithm 8]. For a source set `A` of size `a`, rows
 `u ∈ A` and `f_u = ∑_{w ∈ A ∩ M} c_uw = coefSum G u (A ∩ M)`, one algorithm, chosen before the
 input together with a map `z` from its outcomes to estimate vectors, uses
@@ -198,18 +203,28 @@ private lemma sb_ind {X f D XE e fE δ : ℝ} (hX : X - f = D + e + (XE - fE)) (
     constructor <;> linarith
   simp [h1, h2, h3]
 
+/-- Rescaling a row is only part of the analysis of the estimator. The scale may depend
+on the marks. A row of scale one recovers the usual split into small mass and small
+second moment. -/
+def WeightedRowSplit (G : V → V → ℝ) (A : Finset V) (x : V → Bool)
+    (δ v : ℝ) (u : V) (r : ℝ) : Prop :=
+  0 < r ∧ (∀ y, 0 ≤ G u y) ∧ ∃ E ⊆ A,
+    (∑ w ∈ E ∩ marked x, G u w / r) ≤ δ ∧
+    (∑ w ∈ (A \ E) ∩ marked x, (G u w / r) ^ 2) ≤ v
+
 /-- **One batch, one row** [CGKLPZ26, proof of Lemma 4.6]: on a good count estimate
 `r̂` of `r = |A ∩ M| > 0`, for a row that splits, the average `(r̂/h) ∑_{i < h} c_{u w_i}` of `h`
 independent uniform marked samples of `A` is within `25.5 δ` of `f_u` with probability at least
-`5/6`. -/
-private theorem sb_est_batch (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) (x : V → Bool)
-    {v δ : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2) {u : V} (hu : RowSplit G A x δ v u)
+`5/6`. Here the coefficients and their sum are normalized by the row scale. -/
+private theorem sb_est_batch (G : V → V → ℝ) (A : Finset V) (x : V → Bool)
+    {v δ : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2) {u : V} {r' : ℝ}
+    (hu : WeightedRowSplit G A x δ v u r')
     {rh : ℕ} (hgood : CountGood (markedIn A x).card rh) (hr : (markedIn A x).card ≠ 0) :
     5 / 6 ≤ ∑ w : Fin (estBatch rh v δ) → V,
       (∏ i, if w i ∈ markedIn A x then 1 / ((markedIn A x).card : ℝ) else 0) *
-        (if |(rh : ℝ) / estBatch rh v δ * ∑ i, ((commonNeighbors G u (w i)).card : ℝ) -
-            coefSum G u (A ∩ marked x)| < 51 / 2 * δ then 1 else 0) := by
-  obtain ⟨E, hEA, hE1, hE2⟩ := hu
+        (if |(rh : ℝ) / estBatch rh v δ * ∑ i, (G u (w i) / r') -
+            (∑ w ∈ A ∩ marked x, G u w / r')| < 51 / 2 * δ then 1 else 0) := by
+  obtain ⟨hr', hGn, E, hEA, hE1, hE2⟩ := hu
   obtain ⟨-, -, h2r, hdiff⟩ := hgood
   set M := markedIn A x with hMdef
   set h := estBatch rh v δ with hhdef
@@ -218,7 +233,7 @@ private theorem sb_est_batch (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finse
     rw [hrdef]
     exact_mod_cast Nat.pos_of_ne_zero hr
   set p : V → ℝ := fun y => if y ∈ M then 1 / r else 0 with hpdef
-  set c : V → ℝ := fun y => ((commonNeighbors G u y).card : ℝ) with hcdef
+  set c : V → ℝ := fun y => (G u y / r') with hcdef
   set a : V → ℝ := fun y => if y ∉ E then c y else 0 with hadef
   set b : V → ℝ := fun y => if y ∈ E then c y else 0 with hbdef
   set fN := ∑ y ∈ M, a y with hfNdef
@@ -228,16 +243,16 @@ private theorem sb_est_batch (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finse
     split_ifs <;> positivity
   have hp1 : ∑ y, p y = 1 := sb_unif_sum M hr
   have hpexp : ∀ g : V → ℝ, ∑ y, p y * g y = (∑ y ∈ M, g y) / r := sb_unif_exp M
-  have hc0 : ∀ y, 0 ≤ c y := fun y => by positivity
+  have hc0 : ∀ y, 0 ≤ c y := fun y => div_nonneg (hGn _) hr'.le
   have hMA : A ∩ marked x = M := by
     ext y
     simp [hMdef, markedIn, marked]
-  have hf : (coefSum G u (A ∩ marked x) : ℝ) = fN + fE := by
-    rw [coefSum, Nat.cast_sum, hMA, hfNdef, hfEdef, ← Finset.sum_add_distrib]
+  have hf : ((∑ w ∈ A ∩ marked x, G u w / r') : ℝ) = fN + fE := by
+    rw [hMA, hfNdef, hfEdef, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun y _ => ?_
     by_cases hy : y ∈ E <;> simp [hadef, hbdef, hcdef, hy]
   have hfE : fE ≤ δ := by
-    have e : fE = ∑ w ∈ E ∩ marked x, ((commonNeighbors G u w).card : ℝ) := by
+    have e : fE = ∑ w ∈ E ∩ marked x, (G u w / r') := by
       rw [hfEdef, hbdef]
       simp only
       rw [Finset.sum_ite_mem]
@@ -261,7 +276,7 @@ private theorem sb_est_batch (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finse
     simp_rw [e]
     rw [← Finset.sum_filter]
     calc ∑ y ∈ M.filter (· ∉ E), c y ^ 2
-        = ∑ y ∈ (A \ E) ∩ marked x, ((commonNeighbors G u y).card : ℝ) ^ 2 := by
+        = ∑ y ∈ (A \ E) ∩ marked x, (G u y / r') ^ 2 := by
           congr 1
           ext y
           simp only [hMdef, markedIn, marked, Finset.mem_inter, Finset.mem_filter,
@@ -368,7 +383,7 @@ private theorem sb_est_batch (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finse
   have key : ∀ w : Fin h → V,
       1 - (if δ ≤ |(rh : ℝ) / h * ∑ i, Z (w i)| then 1 else 0) -
         (if 24 * δ ≤ (rh : ℝ) / h * ∑ i, b (w i) then 1 else 0) ≤
-      (if |(rh : ℝ) / h * ∑ i, c (w i) - coefSum G u (A ∩ marked x)| < 51 / 2 * δ then
+      (if |(rh : ℝ) / h * ∑ i, c (w i) - (∑ w ∈ A ∩ marked x, G u w / r')| < 51 / 2 * δ then
         (1 : ℝ) else 0) := by
     intro w
     refine sb_ind ?_ hbias hfE0 hfE (hXE0 w)
@@ -378,7 +393,7 @@ private theorem sb_est_batch (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finse
     field_simp
     ring
   change 5 / 6 ≤ ∑ w : Fin h → V, (∏ i, p (w i)) *
-    (if |(rh : ℝ) / h * ∑ i, c (w i) - coefSum G u (A ∩ marked x)| < 51 / 2 * δ then 1 else 0)
+    (if |(rh : ℝ) / h * ∑ i, c (w i) - (∑ w ∈ A ∩ marked x, G u w / r')| < 51 / 2 * δ then 1 else 0)
   calc (5 : ℝ) / 6 ≤ ∑ w : Fin h → V, (∏ i, p (w i)) -
         ∑ w : Fin h → V, (∏ i, p (w i)) *
           (if δ ≤ |(rh : ℝ) / h * ∑ i, Z (w i)| then 1 else 0) -
@@ -393,19 +408,6 @@ private theorem sb_est_batch (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finse
     _ ≤ _ := Finset.sum_le_sum fun w _ => by
         have := mul_le_mul_of_nonneg_left (key w) (hW0 w)
         linarith
-
-/-- **One batch, one row** [CGKLPZ26, proof of Lemma 4.6]: on a good count estimate
-`r̂` of `r = |A ∩ M| > 0`, for a row that splits, the average `(r̂/h) ∑_{i < h} c_{u w_i}` of `h`
-independent uniform marked samples of `A` is within `25.5 δ` of `f_u` with probability at least
-`5/6`. -/
-private theorem est_batch (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) (x : V → Bool)
-    {v δ : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2) {u : V} (hu : RowSplit G A x δ v u)
-    {rh : ℕ} (hgood : CountGood (markedIn A x).card rh) (hr : (markedIn A x).card ≠ 0) :
-    5 / 6 ≤ ∑ w : Fin (estBatch rh v δ) → V,
-      (∏ i, if w i ∈ markedIn A x then 1 / ((markedIn A x).card : ℝ) else 0) *
-        (if |(rh : ℝ) / estBatch rh v δ * ∑ i, ((commonNeighbors G u (w i)).card : ℝ) -
-            coefSum G u (A ∩ marked x)| < 51 / 2 * δ then 1 else 0) := by
-  exact sb_est_batch G A x hδ hv hvδ hu hgood hr
 
 /-- The numeric endpoint of the median tail:
 `(5/3)^(2j+1) / 5^(j+1) = (5/9)^j / 3 ≤ (2/3)^j / 3` (copied from the library's `med_pow_le`). -/
@@ -912,16 +914,16 @@ private abbrev sa_Out (A : Finset V) (v δ ε : ℝ) : Type :=
     Fin ((2 * estBatches (Fintype.card V) ε + 1) * estBatch rh v δ) → V)
 
 /-- The batch average `(r̂/h) ∑_{i < h} c_{u w_i}`. -/
-private noncomputable def sa_avg (G : SimpleGraph V) [DecidableRel G.Adj] (u : V) (rh h : ℕ)
+private noncomputable def sa_avg (G : V → V → ℝ) (u : V) (rh h : ℕ)
     (w : Fin h → V) : ℝ :=
-  (rh : ℝ) / h * ∑ i, ((commonNeighbors G u (w i)).card : ℝ)
+  (rh : ℝ) / h * ∑ i, (G u (w i))
 
 /-- The batch `k` of a list of `m h` samples. -/
 private def sa_batch {m h : ℕ} (y : Fin (m * h) → V) (k : Fin m) : Fin h → V :=
   fun i => y (finProdFinEquiv (k, i))
 
 /-- The estimate map: `0`, or for every row the median of the batch averages. -/
-private noncomputable def sa_z (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V)
+private noncomputable def sa_z (G : V → V → ℝ) (A : Finset V)
     (v δ ε : ℝ) : sa_Out A v δ ε → V → ℝ
   | none => fun _ => 0
   | some ⟨rh, y⟩ => fun u => median (j := estBatches (Fintype.card V) ε) fun k =>
@@ -1017,25 +1019,29 @@ private lemma sa_prod_sum (A : Finset V) (x : V → Bool) (hr : (markedIn A x).c
 
 /-- **One row**: the median of the batch averages misses `f_u` by more than `26 δ` with
 probability at most `(2/3)^j/3` (E1, E2 and `median_mem`). -/
-private lemma sa_row_bad (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) (x : V → Bool)
-    {v δ : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2) {u : V} (hu : RowSplit G A x δ v u)
+private lemma sa_row_bad (G : V → V → ℝ) (r : V → ℝ) (A : Finset V) (x : V → Bool)
+    {v δ : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2) {u : V}
+    (hu : WeightedRowSplit G A x δ v u (r u))
     {rh : ℕ} (hgood : CountGood (markedIn A x).card rh) (hr : (markedIn A x).card ≠ 0)
     (j : ℕ) :
     ∑ y : Fin ((2 * j + 1) * estBatch rh v δ) → V,
       (if |median (j := j) (fun k => sa_avg G u rh (estBatch rh v δ) (sa_batch y k)) -
-          coefSum G u (A ∩ marked x)| ≤ 26 * δ then 0 else ∏ t, sa_mu A x (y t)) ≤
+          (∑ w ∈ A ∩ marked x, G u w)| ≤ 26 * δ * r u then 0 else ∏ t, sa_mu A x (y t)) ≤
       (2 / 3) ^ j / 3 := by
+  have hru := hu.1
+  have hdru := mul_pos hδ hru
   set h := estBatch rh v δ with hh
-  set f : ℝ := (coefSum G u (A ∩ marked x) : ℝ) with hf
+  set f : ℝ := ((∑ w ∈ A ∩ marked x, G u w) : ℝ) with hf
   have hS : 5 / 6 ≤ ∑ w : Fin h → V,
-      if |sa_avg G u rh h w - f| < 51 / 2 * δ then ∏ i, sa_mu A x (w i) else 0 := by
-    refine (est_batch G A x hδ hv hvδ hu hgood hr).trans (le_of_eq ?_)
+      if |sa_avg G u rh h w - f| < 51 / 2 * δ * r u then ∏ i, sa_mu A x (w i) else 0 := by
+    refine (sb_est_batch G A x hδ hv hvδ hu hgood hr).trans (le_of_eq ?_)
     refine Finset.sum_congr rfl fun w _ => ?_
-    simp only [sa_avg, sa_mu, mul_ite, mul_one, mul_zero]
+    simp only [sa_avg, sa_mu, mul_ite, mul_one, mul_zero, ← Finset.sum_div, ← mul_div_assoc,
+      ← sub_div, abs_div, abs_of_pos hu.1, div_lt_iff₀ hu.1]
     rfl
   have hE2 := est_median_tail (fun w : Fin h → V => ∏ i, sa_mu A x (w i))
     (fun w => prod_nonneg fun i _ => sa_mu_nonneg A x (w i)) (sa_prod_sum A x hr h)
-    (fun w => |sa_avg G u rh h w - f| < 51 / 2 * δ) hS j
+    (fun w => |sa_avg G u rh h w - f| < 51 / 2 * δ * r u) hS j
   let E : (Fin (2 * j + 1) → Fin h → V) ≃ (Fin ((2 * j + 1) * h) → V) :=
     (Equiv.curry _ _ _).symm.trans (finProdFinEquiv.arrowCongr (Equiv.refl V))
   have hbatch : ∀ ω k, sa_batch (E ω) k = ω k := by
@@ -1047,24 +1053,24 @@ private lemma sa_row_bad (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V)
     rw [← Fintype.prod_prod_type', ← finProdFinEquiv.symm.prod_comp]
     simp [E]
   have htr : ∑ ω : Fin (2 * j + 1) → Fin h → V, (∏ k, ∏ i, sa_mu A x (ω k i)) *
-        (if j < (univ.filter fun k => |sa_avg G u rh h (ω k) - f| < 51 / 2 * δ).card then 1
+        (if j < (univ.filter fun k => |sa_avg G u rh h (ω k) - f| < 51 / 2 * δ * r u).card then 1
           else 0) =
       ∑ y : Fin ((2 * j + 1) * h) → V, (∏ t, sa_mu A x (y t)) *
-        (if j < (univ.filter fun k => |sa_avg G u rh h (sa_batch y k) - f| < 51 / 2 * δ).card
+        (if j < (univ.filter fun k => |sa_avg G u rh h (sa_batch y k) - f| < 51 / 2 * δ * r u).card
           then 1 else 0) :=
     Fintype.sum_equiv E _ _ fun ω => by rw [hprod ω]; simp only [hbatch]
   have hpt : ∑ y : Fin ((2 * j + 1) * h) → V, (∏ t, sa_mu A x (y t)) *
-        (if j < (univ.filter fun k => |sa_avg G u rh h (sa_batch y k) - f| < 51 / 2 * δ).card
+        (if j < (univ.filter fun k => |sa_avg G u rh h (sa_batch y k) - f| < 51 / 2 * δ * r u).card
           then 1 else 0) ≤
       ∑ y : Fin ((2 * j + 1) * h) → V,
-        (if |median (j := j) (fun k => sa_avg G u rh h (sa_batch y k)) - f| ≤ 26 * δ then
+        (if |median (j := j) (fun k => sa_avg G u rh h (sa_batch y k)) - f| ≤ 26 * δ * r u then
           ∏ t, sa_mu A x (y t) else 0) := by
     refine Finset.sum_le_sum fun y _ => ?_
     have hp : 0 ≤ ∏ t, sa_mu A x (y t) := prod_nonneg fun t _ => sa_mu_nonneg A x (y t)
     split_ifs with h1 h2 h2
     · simp
     · exfalso
-      refine h2 (median_mem (fun t => |t - f| ≤ 26 * δ) (fun a b c ha hc hab hbc => ?_) _ ?_)
+      refine h2 (median_mem (fun t => |t - f| ≤ 26 * δ * r u) (fun a b c ha hc hab hbc => ?_) _ ?_)
       · rw [abs_le] at ha hc ⊢
         constructor <;> linarith
       · refine h1.trans_le (Finset.card_le_card fun k hk => ?_)
@@ -1111,12 +1117,12 @@ private lemma sa_union {α ι : Type} [Fintype α] (s : Finset ι) (p : α → �
 
 /-- **All rows** (union bound over `A`): some row's median misses by more than `26 δ` with
 probability at most `ε/3`. -/
-private lemma sa_rows_bad (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) (x : V → Bool)
+private lemma sa_rows_bad (G : V → V → ℝ) (r : V → ℝ) (A : Finset V) (x : V → Bool)
     {v δ ε : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2) (hε0 : 0 < ε) (hA : A.Nonempty)
-    (hsplit : ∀ u ∈ A, RowSplit G A x δ v u) (rh : Fin (A.card + 1))
+    (hsplit : ∀ u ∈ A, WeightedRowSplit G A x δ v u (r u)) (rh : Fin (A.card + 1))
     (hgood : CountGood (markedIn A x).card rh) (hr : (markedIn A x).card ≠ 0) :
     ∑ y : Fin ((2 * estBatches (Fintype.card V) ε + 1) * estBatch rh v δ) → V,
-      (if ∀ u ∈ A, |sa_z G A v δ ε (some ⟨rh, y⟩) u - coefSum G u (A ∩ marked x)| ≤ 26 * δ
+      (if ∀ u ∈ A, |sa_z G A v δ ε (some ⟨rh, y⟩) u - (∑ w ∈ A ∩ marked x, G u w)| ≤ 26 * δ * r u
         then 0 else ∏ t, sa_mu A x (y t)) ≤ ε / 3 := by
   have hn : 1 ≤ Fintype.card V := hA.card_pos.trans_le (card_le_univ A)
   have hpow := sa_pow_le hn hε0
@@ -1124,10 +1130,10 @@ private lemma sa_rows_bad (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V
   refine (sa_union A (fun y : Fin ((2 * estBatches (Fintype.card V) ε + 1) *
     estBatch rh v δ) → V => ∏ t, sa_mu A x (y t))
     (fun y => prod_nonneg fun t _ => sa_mu_nonneg A x (y t))
-    (fun u y => |sa_z G A v δ ε (some ⟨rh, y⟩) u - coefSum G u (A ∩ marked x)| ≤ 26 * δ) _
+    (fun u y => |sa_z G A v δ ε (some ⟨rh, y⟩) u - (∑ w ∈ A ∩ marked x, G u w)| ≤ 26 * δ * r u) _
     fun _ => Iff.rfl).trans ?_
   refine (Finset.sum_le_sum fun u hu =>
-    sa_row_bad G A x hδ hv hvδ (hsplit u hu) hgood hr (estBatches (Fintype.card V) ε)).trans ?_
+    sa_row_bad G r A x hδ hv hvδ (hsplit u hu) hgood hr (estBatches (Fintype.card V) ε)).trans ?_
   rw [sum_const, nsmul_eq_mul]
   have h0 : 0 ≤ (2 / 3 : ℝ) ^ estBatches (Fintype.card V) ε := by positivity
   nlinarith
@@ -1154,22 +1160,23 @@ private lemma sa_bad_ret {O O' : Type} [Fintype O] [DecidableEq O] [Fintype O'] 
 /-- **After a good count estimate**, the branch fails with probability at most `2ε/3`: a zero
 estimate means no marked label (`z = 0 = f`); otherwise sampling fails with probability at most
 `ε/3` and, given success, the rows fail with probability at most `ε/3`. -/
-private lemma sa_branch_bad (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) (R : ℝ)
+private lemma sa_branch_bad (G : V → V → ℝ) (r : V → ℝ) (A : Finset V) (R : ℝ)
     {v δ ε : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2) (hε0 : 0 < ε) (hη : 0 < ε / 3)
     (hA : A.Nonempty) (x : V → Bool) (hR : ((A ∩ marked x).card : ℝ) ≤ R)
-    (hsplit : ∀ u ∈ A, RowSplit G A x δ v u) (rh : Fin (A.card + 1))
+    (hsplit : ∀ u ∈ A, WeightedRowSplit G A x δ v u (r u)) (rh : Fin (A.card + 1))
     (hgood : CountGood (markedIn A x).card rh) :
-    ∑ o, (if ∀ u ∈ A, |sa_z G A v δ ε o u - coefSum G u (A ∩ marked x)| ≤ 26 * δ then 0
+    ∑ o, (if ∀ u ∈ A, |sa_z G A v δ ε o u - (∑ w ∈ A ∩ marked x, G u w)| ≤ 26 * δ * r u then 0
       else (sa_branch A R v δ ε hη rh).law x o) ≤ ε / 3 + ε / 3 := by
   by_cases hr : (markedIn A x).card = 0
   · have hc : (rh : ℕ) = 0 ∨ 2 * R < ((rh : ℕ) : ℝ) := Or.inl (hgood.1.mpr hr)
     rw [sa_branch, ite_eq_left_of_eq_true _ _ (eq_true hc)]
-    have hnone : ∀ u ∈ A, |sa_z G A v δ ε none u - coefSum G u (A ∩ marked x)| ≤ 26 * δ := by
-      intro u _
+    have hnone : ∀ u ∈ A, |sa_z G A v δ ε none u - (∑ w ∈ A ∩ marked x, G u w)| ≤ 26 * δ * r u := by
+      intro u hu
+      have hdru := mul_pos hδ (hsplit u hu).1
       have hempty : A ∩ marked x = ∅ := by
         rw [← sa_markedIn_eq]
         exact Finset.card_eq_zero.mp hr
-      simp only [sa_z, hempty, coefSum, sum_empty, CharP.cast_eq_zero, sub_zero, abs_zero]
+      simp only [sa_z, hempty, sum_empty, sub_zero, abs_zero]
       linarith
     refine le_trans (le_of_eq (Finset.sum_eq_zero fun o _ => ?_)) (by linarith)
     simp only [Prog.law]
@@ -1193,16 +1200,16 @@ private lemma sa_branch_bad (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset
       ((2 * estBatches (Fintype.card V) ε + 1) * estBatch rh v δ) hη
     have hs0 := hnone x (Nat.pos_of_ne_zero hrh0) hrr
     have hs0' := hreal.nonneg x none
-    have hrows := sa_rows_bad G A x hδ hv hvδ hε0 hA hsplit rh hgood hr
+    have hrows := sa_rows_bad G r A x hδ hv hvδ hε0 hA hsplit rh hgood hr
     have hX : 0 ≤ ∑ y : Fin ((2 * estBatches (Fintype.card V) ε + 1) * estBatch rh v δ) → V,
-        (if ∀ u ∈ A, |sa_z G A v δ ε (some ⟨rh, y⟩) u - coefSum G u (A ∩ marked x)| ≤ 26 * δ
+        (if ∀ u ∈ A, |sa_z G A v δ ε (some ⟨rh, y⟩) u - (∑ w ∈ A ∩ marked x, G u w)| ≤ 26 * δ * r u
           then 0 else ∏ t, sa_mu A x (y t)) :=
       Finset.sum_nonneg fun y _ => by
         split_ifs
         · exact le_rfl
         · exact prod_nonneg fun t _ => sa_mu_nonneg A x (y t)
     have h1 : (if ∀ u ∈ A, |sa_z G A v δ ε none u -
-        coefSum G u (A ∩ marked x)| ≤ 26 * δ then 0 else
+        (∑ w ∈ A ∩ marked x, G u w)| ≤ 26 * δ * r u then 0 else
           sa_smp A rh ((2 * estBatches (Fintype.card V) ε + 1) * estBatch rh v δ) hη x none) ≤
         sa_smp A rh ((2 * estBatches (Fintype.card V) ε + 1) * estBatch rh v δ) hη x none := by
       split_ifs
@@ -1210,12 +1217,12 @@ private lemma sa_branch_bad (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset
       · exact le_rfl
     have h2 : ∑ y : Fin ((2 * estBatches (Fintype.card V) ε + 1) * estBatch rh v δ) → V,
         (if ∀ u ∈ A, |sa_z G A v δ ε (some ⟨rh, y⟩) u -
-        coefSum G u (A ∩ marked x)| ≤ 26 * δ then 0 else
+        (∑ w ∈ A ∩ marked x, G u w)| ≤ 26 * δ * r u then 0 else
           sa_smp A rh ((2 * estBatches (Fintype.card V) ε + 1) * estBatch rh v δ) hη x (some y)) =
         (1 - sa_smp A rh ((2 * estBatches (Fintype.card V) ε + 1) * estBatch rh v δ) hη x none) *
           ∑ y : Fin ((2 * estBatches (Fintype.card V) ε + 1) * estBatch rh v δ) → V,
-            (if ∀ u ∈ A, |sa_z G A v δ ε (some ⟨rh, y⟩) u - coefSum G u (A ∩ marked x)| ≤
-              26 * δ then 0 else ∏ t, sa_mu A x (y t)) := by
+            (if ∀ u ∈ A, |sa_z G A v δ ε (some ⟨rh, y⟩) u - (∑ w ∈ A ∩ marked x, G u w)| ≤
+              26 * δ * r u then 0 else ∏ t, sa_mu A x (y t)) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun y _ => ?_
       rw [hsome, mul_ite, mul_zero]
@@ -1225,19 +1232,65 @@ private lemma sa_branch_bad (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset
 
 open Classical in
 /-- **The bad mass of Algorithm 8** is at most `ε`. -/
-private lemma sa_prog_bad (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) (R : ℝ)
+private lemma sa_prog_bad (G : V → V → ℝ) (r : V → ℝ) (A : Finset V) (R : ℝ)
     {v δ ε : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2) (hε0 : 0 < ε) (hη : 0 < ε / 3)
     (hA : A.Nonempty) (x : V → Bool) (hR : ((A ∩ marked x).card : ℝ) ≤ R)
-    (hsplit : ∀ u ∈ A, RowSplit G A x δ v u) :
-    ∑ o, (if ∀ u ∈ A, |sa_z G A v δ ε o u - coefSum G u (A ∩ marked x)| ≤ 26 * δ then 0
+    (hsplit : ∀ u ∈ A, WeightedRowSplit G A x δ v u (r u)) :
+    ∑ o, (if ∀ u ∈ A, |sa_z G A v δ ε o u - (∑ w ∈ A ∩ marked x, G u w)| ≤ 26 * δ * r u then 0
       else (sa_prog A R v δ ε hη).law x o) ≤ ε := by
   have hcnt := sa_cnt_spec A hη
   refine (Prog.bad_call_le (ε := ε / 3) x
     (fun rh : Fin (A.card + 1) => CountGood (markedIn A x).card rh) _
     (by positivity : (0 : ℝ) ≤ ε / 3 + ε / 3) ?_ fun rh hg =>
-      sa_branch_bad G A R hδ hv hvδ hε0 hη hA x hR hsplit rh hg).trans (by linarith)
+      sa_branch_bad G r A R hδ hv hvδ hε0 hη hA x hR hsplit rh hg).trans (by linarith)
   rw [sa_sum_ite_compl, sa_sum_eq_one hcnt.1 x]
   linarith [hcnt.2.2 x]
+
+
+private theorem sa_graph_bad (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) (R : ℝ)
+    {v δ ε : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2) (hε0 : 0 < ε) (hη : 0 < ε / 3)
+    (hA : A.Nonempty) (x : V → Bool) (hR : ((A ∩ marked x).card : ℝ) ≤ R)
+    (hsplit : ∀ u ∈ A, RowSplit G A x δ v u) :
+    ∑ o, (if ∀ u ∈ A, |sa_z (fun i j => (commonNeighbors G i j).card) A v δ ε o u -
+        coefSum G u (A ∩ marked x)| ≤ 26 * δ then 0
+      else (sa_prog A R v δ ε hη).law x o) ≤ ε := by
+  have hs : ∀ u ∈ A, WeightedRowSplit (fun i j => (commonNeighbors G i j).card) A x δ v u 1 :=
+    fun u hu => by simpa [WeightedRowSplit, RowSplit] using hsplit u hu
+  simpa [coefSum] using sa_prog_bad (fun i j => (commonNeighbors G i j).card)
+    (fun _ => 1) A R hδ hv hvδ hε0 hη hA x hR hs
+
+/-- The sharp estimator with arbitrary nonnegative coefficients and row-wise scales.
+Its output function and query budget are independent of the scales. -/
+theorem exists_weightedEstimates (G : V → V → ℝ)
+    (A : Finset V) (R : ℝ) {v δ ε : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2)
+    (hε0 : 0 < ε) :
+    ∃ (O : Type) (_ : Fintype O) (_ : DecidableEq O) (z : O → V → ℝ)
+      (P : (V → Bool) → O → ℝ),
+      Realizes (id : (V → Bool) → V → Bool)
+        (sharpEstimateBudget (Fintype.card V) A.card R v δ ε) P ∧
+      ∀ x (r : V → ℝ), ((A ∩ marked x).card : ℝ) ≤ R →
+        (∀ u ∈ A, WeightedRowSplit G A x δ v u (r u)) →
+        1 - ε ≤ ∑ o, if ∀ u ∈ A, |z o u - (∑ w ∈ A ∩ marked x, G u w)| ≤ 26 * δ * r u then P x o
+          else 0 := by
+  by_cases htriv : 1 ≤ ε ∨ A = ∅
+  · refine ⟨Unit, inferInstance, inferInstance, fun _ _ => 0, fun _ _ => 1,
+      (sa_realizes_mono (sa_realizes_const ()) (Nat.zero_le _)).congr fun _ _ => by simp,
+      fun x _ _ _ => ?_⟩
+    rcases htriv with h | h
+    · refine le_trans (by linarith) (Finset.sum_nonneg fun o _ => ?_)
+      split_ifs <;> norm_num
+    · subst h
+      simpa using hε0.le
+  · push Not at htriv
+    obtain ⟨hε1, hA'⟩ := htriv
+    have hη : 0 < ε / 3 := by positivity
+    refine ⟨sa_Out A v δ ε, inferInstance, inferInstance, sa_z G A v δ ε,
+      fun x o => (sa_prog A R v δ ε hη).law x o,
+      sa_realizes_mono (sa_prog A R v δ ε hη).realizes
+        (sh_prog_budget A R hδ hv hε0 hε1 hη hA'), fun x r hR hsplit => ?_⟩
+    have hbad := sa_prog_bad G r A R hδ hv hvδ hε0 hη hA' x hR hsplit
+    rw [sa_sum_ite_compl, Prog.sum_law] at hbad
+    linarith
 
 /-! ## The theorem -/
 
@@ -1263,11 +1316,12 @@ private theorem sa_exists_estimateSums (G : SimpleGraph V) [DecidableRel G.Adj] 
   · push Not at htriv
     obtain ⟨hε1, hA'⟩ := htriv
     have hη : 0 < ε / 3 := by positivity
-    refine ⟨sa_Out A v δ ε, inferInstance, inferInstance, sa_z G A v δ ε,
+    refine ⟨sa_Out A v δ ε, inferInstance, inferInstance,
+      sa_z (fun i j => (commonNeighbors G i j).card) A v δ ε,
       fun x o => (sa_prog A R v δ ε hη).law x o,
       sa_realizes_mono (sa_prog A R v δ ε hη).realizes
         (sa_prog_budget A R hδ hv hvδ hε0 hε1 hη hA'), fun x hR hsplit => ?_⟩
-    have hbad := sa_prog_bad G A R hδ hv hvδ hε0 hη hA' x hR hsplit
+    have hbad := sa_graph_bad G A R hδ hv hvδ hε0 hη hA' x hR hsplit
     rw [sa_sum_ite_compl, Prog.sum_law] at hbad
     linarith
 
@@ -1287,38 +1341,6 @@ theorem exists_estimateSums (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset
           else 0 := by
   exact sa_exists_estimateSums G A R hδ hv hvδ hε0
 
-/-- **Simultaneous estimates with the sharp budget** (`exists_estimateSums_sharp`): the program
-of `exists_estimateSums`, with the sharp budget bound. -/
-private theorem sh_exists_estimateSums_sharp (G : SimpleGraph V) [DecidableRel G.Adj]
-    (A : Finset V) (R : ℝ) {v δ ε : ℝ} (hδ : 0 < δ) (hv : 0 < v) (hvδ : v ≤ δ ^ 2)
-    (hε0 : 0 < ε) :
-    ∃ (O : Type) (_ : Fintype O) (_ : DecidableEq O) (z : O → V → ℝ)
-      (P : (V → Bool) → O → ℝ),
-      Realizes (id : (V → Bool) → V → Bool)
-        (sharpEstimateBudget (Fintype.card V) A.card R v δ ε) P ∧
-      ∀ x, ((A ∩ marked x).card : ℝ) ≤ R → (∀ u ∈ A, RowSplit G A x δ v u) →
-        1 - ε ≤ ∑ o, if ∀ u ∈ A, |z o u - coefSum G u (A ∩ marked x)| ≤ 26 * δ then P x o
-          else 0 := by
-  by_cases htriv : 1 ≤ ε ∨ A = ∅
-  · refine ⟨Unit, inferInstance, inferInstance, fun _ _ => 0, fun _ _ => 1,
-      (sa_realizes_mono (sa_realizes_const ()) (Nat.zero_le _)).congr fun _ _ => by simp,
-      fun x _ _ => ?_⟩
-    rcases htriv with h | h
-    · refine le_trans (by linarith) (Finset.sum_nonneg fun o _ => ?_)
-      split_ifs <;> norm_num
-    · subst h
-      simpa using hε0.le
-  · push Not at htriv
-    obtain ⟨hε1, hA'⟩ := htriv
-    have hη : 0 < ε / 3 := by positivity
-    refine ⟨sa_Out A v δ ε, inferInstance, inferInstance, sa_z G A v δ ε,
-      fun x o => (sa_prog A R v δ ε hη).law x o,
-      sa_realizes_mono (sa_prog A R v δ ε hη).realizes
-        (sh_prog_budget A R hδ hv hε0 hε1 hη hA'), fun x hR hsplit => ?_⟩
-    have hbad := sa_prog_bad G A R hδ hv hvδ hε0 hη hA' x hR hsplit
-    rw [sa_sum_ite_compl, Prog.sum_law] at hbad
-    linarith
-
 /-- **Simultaneous estimates with the sharp budget** [CGKLPZ26, Lemma 4.6 with (4.3) as used in
 Lemma 4.7]: `exists_estimateSums` with `sharpEstimateBudget n |A| R v δ ε` queries. The sampling
 cost `((2j + 1) h) √(a/r̂)` with `h = ⌈24 r̂ v/δ²⌉ + 1` is at most
@@ -1332,6 +1354,11 @@ theorem exists_estimateSums_sharp (G : SimpleGraph V) [DecidableRel G.Adj] (A : 
       ∀ x, ((A ∩ marked x).card : ℝ) ≤ R → (∀ u ∈ A, RowSplit G A x δ v u) →
         1 - ε ≤ ∑ o, if ∀ u ∈ A, |z o u - coefSum G u (A ∩ marked x)| ≤ 26 * δ then P x o
           else 0 := by
-  exact sh_exists_estimateSums_sharp G A R hδ hv hvδ hε0
+  obtain ⟨O,fo,de,z,P,hP,hz⟩ := exists_weightedEstimates
+    (fun i j => (commonNeighbors G i j).card) A R hδ hv hvδ hε0
+  refine ⟨O,fo,de,z,P,hP,fun x hc hs => ?_⟩
+  have hw : ∀ u ∈ A, WeightedRowSplit (fun i j => (commonNeighbors G i j).card) A x δ v u 1 :=
+    fun u hu => by simpa [WeightedRowSplit, RowSplit] using hs u hu
+  simpa [coefSum] using hz x (fun _ => 1) hc hw
 
 end QuantumQueryProblems.GraphCollision.Upper
