@@ -1,0 +1,156 @@
+\section{Planting a rectangle and interpolating}\label{sec:plant}
+
+In this section we compare the masses on a fixed exterior and compute
+the discrepancy before averaging. We follow the rectangle distributions
+of \cite[Section~4]{Lee26}. The new local estimate uses a four-point
+conditional variance identity.
+
+\subsection{Distributions}
+
+Let the rows and columns be disjoint copies of \([n]\), \(n\ge2\).
+The slot set is \(\cI=[n]\times[n]\) and the rectangle set is
+\(\cC=\{\{u,r\}\times\{v,b\}:u\ne r,\ v\ne b\}\).
+Every cycle alternates between the parts. Thus a four-cycle, counted as
+an edge set, is precisely a present rectangle.
+Fix throughout
+\begin{equation}\label{eq:parameters}
+ p=\tfrac1{100}n^{-2/3},\qquad T=n^{-1/4}.
+\end{equation}
+We work for sufficiently large \(n\). The symbols \(O\) and \(\lesssim\)
+use absolute constants independent of the workspace, the queried slot
+and the input functions.
+
+Let \(\pi\) be the product Bernoulli-\(p\) law on the slots. Let \(\mu\)
+be \(\pi\) conditioned on no rectangle being filled, and \(\nu_C\) be
+\(\pi\) conditioned on \(C\) being the unique filled rectangle. These
+conditioning events have positive probability, witnessed by the empty
+input and the input containing only \(C\), respectively. Take
+\(\nu(C,y)=\nu_C(y)/M\), where \(M=\binom n2^2\). Unless otherwise
+specified, norms and inner products on negative inputs use \(\mu\).
+
+\begin{lemma}[Domination]\label{lem:domination}
+For every increasing event \(A\), \(\mu(A)\le\pi(A)\).
+\end{lemma}
+\begin{proof}
+Expose the bits in a fixed order. For any prefix of positive
+\(\mu\)-probability, let \(s_0,s_1\) be the probabilities under the
+product law that the remaining bits produce a rectangle-free graph when
+the next bit is respectively zero or one. Deleting a bit cannot create
+a rectangle, so \(s_1\le s_0\). The conditional probability of a one
+under \(\mu\) is \(ps_1/((1-p)s_0+ps_1)\le p\). Using the same
+independent uniforms to sample this process and the product process
+couples the former below the latter coordinatewise.
+\end{proof}
+
+Write \((z,J)\) for a string with exterior \(z\) on \(\cI\setminus C\)
+and occupied set \(J\subseteq C\) inside. Call \(z\) good for \(C\) if
+\((z,C)\) has no other filled rectangle. Denote this event by \(G_C\).
+
+\begin{lemma}[Mass on a planted exterior]\label{lem:mass}
+Every \(z\in G_C\) gives a negative input \((z,J)\) for each
+\(J\subsetneq C\). Moreover,
+\[
+ \mu(G_C)\ge1-4(n-2)^2p^3-4(n-2)p^2,\qquad
+ \nu_C(z,C)=r_C\mu(z,\varnothing),\quad
+ r_C=\frac{1-p^4}{(1-p)^4\mu(G_C)}=O(1).
+\]
+\end{lemma}
+\begin{proof}
+Deletion cannot create any other rectangle and every proper deletion
+destroys \(C\). If filling \(C\) in a negative graph creates a further
+rectangle, that rectangle must share slots with \(C\). There are
+\(4(n-2)^2\) rectangles sharing one slot, by choosing the slot and
+the two new endpoints. There are \(4(n-2)\) sharing two slots, by
+retaining either both rows or both columns and replacing one endpoint
+on the other side. Three common slots determine both rows and both
+columns. The other slots of the new rectangle must already be occupied.
+Apply \cref{lem:domination} to these events and sum. By
+\eqref{eq:parameters} the resulting lower bound on \(\mu(G_C)\)
+is at least \(1/2\).
+
+Let \(Z\) be the product probability of a negative input and \(Z_C\)
+the exterior product probability of \(G_C\). For good exteriors the
+negative event excludes just the all-ones assignment on \(C\), giving
+\(\mu(G_C)=(1-p^4)Z_C/Z\). If \(\pi_{\rm out}\) denotes the exterior
+product law, the two point masses are \(\pi_{\rm out}(z)/Z_C\)
+and \((1-p)^4\pi_{\rm out}(z)/Z\), respectively. Dividing proves the claim.
+\end{proof}
+
+\subsection{Conditional differences and the local map}
+
+For \(i\in\cI\) put
+\[
+ E_i g=\E_\mu[g\mid x_{\cI\setminus\{i\}}],\qquad D_i=\id-E_i .
+\]
+These are complementary orthogonal projections in \(L^2(\mu;\cK)\).
+In fact, on each set of inputs with fixed other coordinates, \(E_i\)
+projects onto the constant vectors with respect to the conditional
+weights. The bit is either forced to zero or has parameter \(p\).
+In particular \(\norm{D_i g}\le\norm g\) and
+\(\norm{D_i g}_\infty\le2\norm g_\infty\).
+
+For a good exterior define \(g_J(z,C)=g(z,J)\) for \(J\subsetneq C\),
+with the shorthand and finite differences of \cref{sec:overview}.
+The functions \(\partial_i g,\partial_{ij}g\) are measured under
+\(\nu_C\). The operator products \(D_jD_i g\) are measured under
+\(\mu\), where the two projections need not commute.
+
+\begin{lemma}[Local differences]\label{lem:fibers}
+For \(i,j\in C\), \(i\ne j\),
+\[
+ \norm{g_0}_{\nu_C}^2\le r_C\norm g^2,\quad
+ \norm{\partial_i g}_{\nu_C}^2\le \frac{r_C}{p}\norm{D_i g}^2,\quad
+ \norm{\partial_{ij}g}_{\nu_C}^2
+ \le \frac{r_C}{p^2}\norm{D_jD_i g}^2 .
+\]
+The last bound also holds with \(i,j\) reversed.
+\end{lemma}
+
+\begin{proof}
+For the first inequality sum the pointwise mass comparison of
+\cref{lem:mass}. For the second, fix \(z\in G_C\) and all other slots
+of \(C\) to zero. The two-point conditional variance is
+\(p(1-p)\norm{g_i-g_0}^2\), and the total mass of this fiber is
+\(\mu(z,\varnothing)/(1-p)\).
+
+For the last inequality keep only \(i,j\) free. All four assignments
+are negative by \cref{lem:mass}, hence their conditional law is the product
+of two Bernoulli-\(p\) laws. On this fiber the function has the expansion
+\[
+ g=g_0+x_i\partial_i g+x_j\partial_j g+x_ix_j\partial_{ij}g .
+\]
+Applying \(D_jD_i\) gives
+\((x_i-p)(x_j-p)\partial_{ij}g\) in either order. Its conditional
+mean square is \(p^2(1-p)^2\norm{\partial_{ij}g}^2\). The fiber
+has mass \(\mu(z,\varnothing)/(1-p)^2\), so its contribution to
+\(\norm{D_jD_i g}^2\) is exactly
+\(p^2\mu(z,\varnothing)\norm{\partial_{ij}g}^2\). Distinct good exteriors
+give disjoint fibers. Sum these contributions and apply \cref{lem:mass}.
+\end{proof}
+
+\begin{proposition}[Quadratic interpolation]\label{prop:local}
+Define \(T_C\) by \eqref{eq:overview-map}. It preserves constants and
+has absolute row sum \(17\). For every \(g\),
+\begin{equation}\label{eq:local-bound}
+ \norm{T_Cg}_{\nu_C}^2\lesssim
+ \norm g^2+p^{-1}\sum_{i\in C}\norm{D_i g}^2+
+ p^{-2}\sum_{\{i,j\}\subset C}\norm{D_jD_i g}^2 .
+\end{equation}
+If \(e\notin C\), then \(Q_e^+T_C=T_CQ_e\). If \(e\in C\), then
+\begin{equation}\label{eq:through}
+ \norm{(Q_e^+T_C-T_CQ_e)g}_{\nu_C}^2
+ \lesssim p^{-2}\sum_{\{i,j\}\subset C\setminus\{e\}}
+                         \norm{D_jD_i g}^2.
+\end{equation}
+One may choose the order for each pair separately in both bounds.
+\end{proposition}
+\begin{proof}
+The coefficients sum to \(3-8+6=1\) and their absolute values to
+\(3+8+6=17\). Apply Cauchy--Schwarz to the eleven terms of the
+difference expansion of \(T_C\) and use \cref{lem:fibers}. Outside \(C\)
+the bit is fixed across all inputs in the row. Inside \(C\), a set
+\(J\) contributes a factor \(-1-(-1)^{\one_{\{e\in J\}}}\)
+times its coefficient. This leaves \(-2\) times the sum over sets
+avoiding \(e\), which equals the sum of three mixed differences times
+\(-2\) by \eqref{eq:overview-cancel}. Apply \cref{lem:fibers} again.
+\end{proof}

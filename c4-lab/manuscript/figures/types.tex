@@ -1,0 +1,37 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.41cm,y=.41cm,font=\small]
+% Coordinates count columns from the left and rows from the bottom.
+\newcommand{\querygrid}[5]{%
+\begin{scope}[shift={(#1,0)}]
+  \fill[sea!12] (0,4) rectangle (6,5);
+  \fill[sea!12] (1,0) rectangle (2,6);
+  \foreach \x in {#2,#3} {
+    \foreach \y in {#4,#5} {
+      \fill[clay!20] (\x,\y) rectangle ++(1,1);
+      \fill[pattern=north east lines,pattern color=clay] (\x,\y) rectangle ++(1,1);
+    }
+  }
+  \foreach \j in {0,...,6}{\draw[muted!60,thin] (0,\j)--(6,\j) (\j,0)--(\j,6);}
+  \draw[deep] (0,0) rectangle (6,6);
+  \fill[deep] (1.5,4.5) circle[radius=3.1pt];
+  \node[above] at (1.5,6) {\(v\)};
+  \node[left] at (0,4.5) {\(u\)};
+\end{scope}}
+\querygrid{0}{1}{4}{4}{1}
+\querygrid{11}{2}{5}{4}{1}
+\querygrid{22}{2}{5}{2}{0}
+\node at (3,-.9) {\(e\in C\)};
+\node at (14,-.9) {\(u\in V(C),\ v\notin V(C)\)};
+\node at (25,-.9) {\(u,v\notin V(C)\)};
+\node[font=\footnotesize,text=muted] at (3,-2) {\((n-1)^2\)};
+\node[font=\footnotesize,text=muted] at (14,-2) {\((n-1)\binom{n-1}{2}\)};
+\node[font=\footnotesize,text=muted] at (25,-2) {\(\binom{n-1}{2}^{\!2}\)};
+\end{tikzpicture}
+\caption{A query at the dot \(e=(u,v)\). Hatching marks the four slots of
+\(C\). The shaded row and column are the stars of the query endpoints.
+The counts below the panels are for the indicated classes. Transposition
+gives the other one-endpoint class. In the right panel the query commutes
+with both parts of the comparison map.}
+\label{fig:types}
+\end{figure}

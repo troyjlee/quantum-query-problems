@@ -903,4 +903,47 @@ lemma jNormSq_condDiff_condDiff_rectSmooth_le {b : ℝ} (hb0 : 0 ≤ b)
             * (negDist n q).infNormSq f from by ring] at habs
   exact habs
 
+/-! ## The crude resolvent energy bound (public interface) -/
+
+/-- **The crude resolvent energy bound, generic in the vector**: for any joint vector
+`g`, the energy of the smoothed vector `F_C g` obeys `ℰ_C(F_C g) ≤ R ‖g‖²`. Route: the
+energy-of-smoothed-vector bound `ℰ_C(F_C g) ≤ R ⟨g, F_C g⟩.re`, then Cauchy–Schwarz with
+the contraction of `F_C`. Used by `QueryBound.lean` at `g = t • a_C` to bound the energy
+of the query error `q_C = F_C (t • a_C)`. -/
+lemma re_jInner_rectOp_rectAvg_mul_le' {R : ℝ} (hR : 0 < R) (C : Rect (Fin n) (Fin n))
+    (g : JVec (negDist n q).Supp A) :
+    (jInner (rectAvg n q R C * g) (rectOp n q C * (rectAvg n q R C * g))).re
+      ≤ R * jNormSq g := by
+  refine (re_jInner_rectOp_rectAvg_mul_le hR C g).trans ?_
+  have hy := re_jInner_le_half g (rectAvg n q R C * g)
+  have hc := jNormSq_rectAvg_mul_le hR C g
+  have hmid : (jInner g (rectAvg n q R C * g)).re ≤ jNormSq g := by linarith
+  exact mul_le_mul_of_nonneg_left hmid hR.le
+
+/-- **The second-order commutator bound at a generic vector, public interface**: the
+private `jNormSq_varOp_condDiff_condDiff_le` (manuscript eq:second at `g` with the block
+weights `w = h_C`, `w_max = 4n`, combined with the reversal of the double difference)
+re-exported for `QueryBound.lean`'s P₂(q) route. -/
+lemma jNormSq_rectOp_condDiff_condDiff_le' {b : ℝ}
+    (hbg : (negCB n q).dist.prob (Finset.univ.filter
+      fun x : (negCB n q).dist.Supp => ¬ maxDegIn x.1 ≤ dThr n q) ≤ b)
+    (h1 : 1 ≤ (n : ℝ) * q.p) (h2 : 1000 * (n : ℝ) ^ 2 * q.p ^ 3 ≤ 1)
+    (C : Rect (Fin n) (Fin n)) (i j : Fin n × Fin n) (hij : i ≠ j)
+    (g : JVec (negDist n q).Supp A) :
+    jNormSq ((rectOp n q C * ((negDist n q).condDiff j * (negDist n q).condDiff i)
+        - ((negDist n q).condDiff j * (negDist n q).condDiff i) * rectOp n q C) * g)
+      ≤ 24 * jNormSq ((negDist n q).condDiff j * ((negDist n q).condDiff i * g))
+        + 48 * (q.p * jNormSq ((negDist n q).condDiff i * g))
+        + 48 * (q.p * jNormSq ((negDist n q).condDiff j * g))
+        + 400 * (q.p ^ 2 * jNormSq g)
+        + 8 * (q.p * (jInner ((negDist n q).condDiff i * g)
+            (rectOp n q C * ((negDist n q).condDiff i * g))).re)
+        + 8 * (q.p * (jInner ((negDist n q).condDiff j * g)
+            (rectOp n q C * ((negDist n q).condDiff j * g))).re)
+        + 48 * (q.p ^ 2 * (jInner g (rectOp n q C * g)).re)
+        + 120 * ((6 * q.p * (4 * (n : ℝ)) + 4 * q.p ^ 2 * (4 * (n : ℝ)) ^ 2) * b
+            * (negDist n q).infNormSq g)
+        + 32 * (q.p ^ 3 * (4 * (n : ℝ)) * b * (negDist n q).infNormSq g) :=
+  jNormSq_varOp_condDiff_condDiff_le hbg h1 h2 C i j hij g
+
 end QuantumQueryProblems.FourCycle.Improved

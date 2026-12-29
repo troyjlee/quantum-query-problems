@@ -1,0 +1,50 @@
+% Main file for Overleaf.  Compile with pdfLaTeX and BibTeX.
+\documentclass[11pt,letterpaper]{article}
+\input{preamble}
+
+% Set the author here when the draft is ready for circulation.
+\newcommand{\manuscriptauthor}{}
+\title{\bfseries Quadratic interpolation for a quantum query\\
+lower bound on four-cycle detection}
+\author{\manuscriptauthor}
+\date{\small\textsc{Research draft for review}}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a proof of an \(\Omega(N^{13/12})\) lower bound on the number of
+quantum adjacency queries needed to detect a four-cycle in an \(N\)-vertex
+graph. The argument works on graphs with a specified bipartition and at most
+one four-cycle. It uses the comparison of quantum computations developed
+for triangles by Cornelissen, Gilani and Zhou and applied to four-cycles by
+Lee, who obtained \(\Omega(N^{19/18})\).
+For a planted rectangle we interpolate from the eleven ways of retaining at
+most two of its four edges. The discrepancy of a query inside the rectangle
+then involves only mixed second differences. We control their sum across
+rectangles by using two vertex stars in succession. Continuous-time
+conditional resampling allows us to estimate the corresponding differences
+of the query commutator, including for rectangles that share just one
+vertex with the query. A bound on the absolute row sums of the comparison
+map gives the decision lower bound directly.
+\end{abstract}
+
+\input{sections/01-introduction}
+\input{sections/02-overview}
+\input{sections/03-comparison}
+\input{sections/04-planting}
+\input{sections/05-commutators}
+\input{sections/06-stars}
+\input{sections/07-heat}
+\input{sections/08-query}
+
+\clearpage
+\section*{Draft status and use of AI}
+An AI assistant was used to develop the argument and prepare this manuscript.
+The proof presented here has not been independently refereed or formally
+verified. The formalization reported in \cite{Lee26} concerns the results of
+that paper.
+
+\raggedright
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

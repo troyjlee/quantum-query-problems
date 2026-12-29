@@ -1,0 +1,175 @@
+\section{Averaging over stars}\label{sec:stars}
+
+For a vertex \(u\), let \(\starv{u}\) consist of the \(n\) incident
+slots, including empty slots. Write
+\[
+ L_u=\sum_{i\in\starv{u}}D_i,\qquad
+ H_C=\sum_{u\in V(C)}L_u=\sum_i w_C(i)D_i,\qquad
+ S_C(t)=e^{-tH_C}.
+\]
+The coefficient \(w_C(i)\in\{0,1,2\}\) counts the endpoints of \(i\)
+in \(V(C)\), and \(\sum_i w_C(i)=4n\). A \emph{partial sum} of \(H_C\)
+will mean a sum over a subset of these four vertices, each counted once.
+
+In this section we bound the sum with differences applied \emph{before}
+the heat operator. The operator depends on the rectangle, but a partial
+sum over the same one or two stars can serve many rectangles. Our
+argument uses positivity of resolvents twice, first to handle the sum
+over second slots and then the sum over first slots.
+
+\subsection{Resolvent estimates}
+
+For \(H\) as in \cref{sec:comm}, put \(S_H(t)=e^{-tH}\) and
+\(F_H(t)=(\id+tH)^{-1}\). Both operators preserve constants and are
+contractions for the mean-square and supremum norms. Indeed, \(H\)
+is positive semidefinite. If \(a=\sum_iw_i>0\), then
+\(P=a^{-1}\sum_iw_i E_i\) is a stochastic matrix and
+\[
+ S_H(t)=e^{-at}\sum_{k=0}^\infty\frac{(at)^k}{k!}P^k,\qquad
+ F_H(t)=\int_0^\infty e^{-s} S_H(st)\dd s .
+\]
+The second identity follows on each eigenspace of \(H\). For \(a=0\)
+both operators are the identity. The stochastic representations give
+the supremum-norm claims also for workspace vectors.
+
+For \(0\preceq L\preceq H\), we will use \(F_H(t)\preceq F_L(t)\).
+Indeed, conjugating \(\id+tH\succeq\id+tL\) by
+\((\id+tL)^{-1/2}\) gives a matrix with eigenvalues at least one.
+Invert this matrix and conjugate again by the same operator.
+For \(F=F_H(t)\) and \(t>0\), scalar spectral calculus also gives
+\begin{equation}\label{eq:rescalculus}
+ \cE_H(Fg)\le t^{-1}\ip g{Fg}\le t^{-1}\norm g^2,
+ \qquad \norm{HF}_{\op}\le t^{-1}.
+\end{equation}
+
+\begin{lemma}[Resolvent sums]\label{lem:resolvent}
+For \(0<t\le1\), \(F=F_H(t)\), and every \(g\),
+\begin{align}
+ \sum_i w_i\norm{F D_i g}^2
+ &\lesssim\cE_H(Fg)+\err^2\norm g_\infty^2,\label{eq:res1}\\
+ \sum_i w_i\ip{D_i g}{F D_i g}
+ &\lesssim t^{-1}\norm g^2+\err^2\norm g_\infty^2.\label{eq:res2}
+\end{align}
+\end{lemma}
+\begin{proof}
+With \(A_i=[H,D_i]\), multiplying on both sides by \(\id+tH\)
+verifies \(F D_i=D_i F-tF A_i F\). Consequently the left side of
+\eqref{eq:res1} is at most
+\[
+ 2\cE_H(Fg)+2t^2\sum_i w_i\norm{A_i Fg}^2 .
+\]
+Apply \eqref{eq:summed}, \(\norm{Fg}_\infty\le\norm g_\infty\)
+and \(t\le1\). For \eqref{eq:res2} the same identity gives
+\[
+ \sum_i w_i\ip{D_i g}{F D_i g}
+ =\ip g{HFg}-t\sum_i w_i\ip{F D_i g}{A_i Fg}.
+\]
+Here \(D_i^2=D_i\) in the first term. The absolute value of the sum
+in the second is at most a constant times
+\(\cE_H(Fg)+\err^2\norm g_\infty^2\), by Cauchy--Schwarz,
+\eqref{eq:res1} and \eqref{eq:summed}. Use \eqref{eq:rescalculus}.
+\end{proof}
+
+\begin{lemma}[Partial stars]\label{lem:partial}
+Let \(L\) be a partial sum of \(H_C\) and \(0<t\le1\). For every \(v\),
+\begin{equation}\label{eq:heat-res}
+ \norm{S_C(t)v}^2\lesssim
+ \norm{F_L(t)v}^2+\err^2\norm v_\infty^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write \(H=H_C=L+L'\), with slot weights \(\lambda_i,\lambda_i'\)
+for \(L,L'\). In \(LL'+L'L\) the terms with the same index are
+positive. By \eqref{eq:anti} the contribution of different indices to
+its quadratic form on \(g\) is at least
+\[
+ -p\sum_{i\ne j}\lambda_i\lambda'_j
+    \big(\norm{\Lambda_{ij}D_i g}^2+\norm{\Lambda_{ij}D_j g}^2\big).
+\]
+For the first sum use \eqref{eq:localized} on \(j\), and for the other
+use it on \(i\). Since \(pd=O(1)\) and
+\(\norm{D_i g}_\infty\le2\norm g_\infty\), the loss is at most
+\(O(\cE_H(g)+\err^2\norm g_\infty^2)\). Expanding \(H^2\) gives
+\begin{equation}\label{eq:partialgraph}
+ \norm{Lg}^2\le\norm{Hg}^2+
+ O\bigl(\cE_H(g)+\err^2\norm g_\infty^2\bigr).
+\end{equation}
+For \(S=S_C(t)\), spectral calculus gives
+\(\norm{HS}_{\op}\lesssim 1/t\) and
+\(\norm{H^{1/2}S}_{\op}\lesssim1/\sqrt t\).
+Apply \eqref{eq:partialgraph} to \(g=Sh\) to see that
+\[
+ \norm{(\id+tL)Sh}\lesssim\norm h+\err\norm h_\infty .
+\]
+Take \(h=Sv\). Self-adjointness gives the equality
+\[
+ \norm h^2=\ip{F_L(t)v}{(\id+tL)Sh}.
+\]
+Thus \(\norm h^2\lesssim\norm{F_L(t)v}
+(\norm h+\err\norm v_\infty)\). Absorb half of \(\norm h^2\) by
+Young's inequality. This choice of \(h\) controls the supremum norm
+of the test vector. The proof uses no order comparison between two
+matrix exponentials.
+\end{proof}
+
+\subsection{Two successive star sums}
+
+\begin{definition}[Admissible family]\label{def:family}
+An admissible family \(\cJ\) is a set of triples \((C,i,j)\), where
+\(C\in\cC\) and \(i,j\) are distinct slots of \(C\), satisfying the
+following conditions.
+\begin{enumerate}
+ \item Some vertex \(u\) belongs to every \(i\).
+ \item For each first slot \(i\) there is a vertex \(v(i)\) belonging
+ to every \(j\) paired with this \(i\).
+ \item The map \((C,i,j)\mapsto(i,j)\) is injective.
+\end{enumerate}
+\end{definition}
+An endpoint of a slot is identified here with a row or column vertex.
+The two vertices \(u,v(i)\) may be equal. There are at most \(n\)
+choices of \(i\) and then at most \(n\) choices of \(j\), so
+\(\abs{\cJ}\le n^2\). Below, \(\sum_{\cJ}\) means the sum over triples
+of this family. A rectangle may occur several times, with different
+ordered pairs.
+
+\begin{lemma}[Joint smoothing before commuting]\label{lem:before}
+For \(0<t\le1\), every admissible \(\cJ\) and every \(f\),
+\begin{align}
+ \sum_{\cJ}\norm{S_C(t)D_jD_i f}^2
+ &\lesssim t^{-2}\norm f^2+
+ (n^2+t^{-1})\err^2\norm f_\infty^2, \label{eq:before2}\\
+ \sum_{\cJ}\bigl(\norm{S_C(t)D_i f}^2+\norm{S_C(t)D_j f}^2\bigr)
+ &\lesssim (n/t)\norm f^2+n^2\err^2\norm f_\infty^2 .
+ \label{eq:before1}
+\end{align}
+\end{lemma}
+\begin{proof}
+Fix a first slot \(i\). Let \(L\) be the sum of the stars of the
+distinct vertices in \(\{u,v(i)\}\). It is a partial sum of every
+\(H_C\) in this group. The order \(i\) then \(j\) is important.
+Write \(F_L=F_L(t)\) and \(F_u=F_{L_u}(t)\). Each \(j\) occurs at
+most once in the group and has weight at least one in \(L\). Hence
+\begin{align*}
+ \sum_{(C,i,j)\in\cJ\ \text{with }i\text{ fixed}}
+          \norm{S_C(t)D_jD_i f}^2
+ &\lesssim \sum_{j\in\starv{v(i)}}\norm{F_LD_jD_i f}^2
+              +n\err^2\norm f_\infty^2\\
+ &\lesssim \cE_L(F_L D_i f)+n\err^2\norm f_\infty^2\\
+ &\le t^{-1}\ip{D_i f}{F_uD_i f}+n\err^2\norm f_\infty^2 .
+\end{align*}
+The first step uses \cref{lem:partial} and
+\(\norm{D_jD_i f}_\infty\le4\norm f_\infty\).
+The second uses \eqref{eq:res1} for \(D_i f\). For the last step use
+\eqref{eq:rescalculus} followed by \(F_L\preceq F_u\).
+Summing in \(i\in\starv u\) and applying \eqref{eq:res2} proves
+\eqref{eq:before2}.
+
+For the first term in \eqref{eq:before1}, each \(i\) occurs at most
+\(n\) times. Use \cref{lem:partial} with \(L_u\) and then
+\eqref{eq:res1} and \eqref{eq:rescalculus} to bound the sum by
+\(O(n/t)\norm f^2+O(n^2\err^2)\norm f_\infty^2\).
+For the second term fix \(i\) and use the star of \(v(i)\). The second
+slots are distinct within the group, giving
+\(O(1/t)\norm f^2+O(n\err^2)\norm f_\infty^2\) per group. There
+are at most \(n\) groups.
+\end{proof}

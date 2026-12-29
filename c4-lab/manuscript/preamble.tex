@@ -1,0 +1,75 @@
+\usepackage[margin=1in,headheight=14pt,headsep=16pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,enumitem}
+\usepackage{xcolor,tikz}
+\usetikzlibrary{patterns}
+\usepackage{fancyhdr}
+\definecolor{deep}{HTML}{153E55}
+\definecolor{muted}{HTML}{536977}
+\definecolor{sea}{HTML}{006C65}
+\definecolor{clay}{HTML}{93471D}
+\definecolor{pale}{HTML}{EFF4F6}
+\usepackage[colorlinks=true,linkcolor=deep,citecolor=sea,urlcolor=sea,
+  bookmarksnumbered=true,pdfdisplaydoctitle=true]{hyperref}
+\hypersetup{pdftitle={Quadratic interpolation for a quantum query lower bound on four-cycle detection},
+  pdfsubject={Quantum query complexity, subgraph detection}}
+\usepackage[capitalize,noabbrev,nameinlink]{cleveref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% With a shared counter, preserve the environment name in every reference.
+\AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}
+\AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}
+\AddToHook{env/definition/begin}{\crefalias{theorem}{definition}}
+\AddToHook{env/corollary/begin}{\crefalias{theorem}{corollary}}
+\AddToHook{env/remark/begin}{\crefalias{theorem}{remark}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}\textsc{Quantum queries for four-cycle detection}}
+\fancyhead[R]{\small\color{muted}\textsc{Research draft}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\setlist[enumerate]{label=\textup{(\alph*)},leftmargin=2em,itemsep=3pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.6em,itemsep=3pt,topsep=4pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\textfloatsep}{15pt plus 3pt minus 3pt}
+\setlength{\intextsep}{13pt plus 3pt minus 3pt}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\widowpenalty=5000
+\clubpenalty=5000
+\newcommand{\E}{\mathbb E}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\linf}{\infty}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\starv}[1]{\operatorname{st}(#1)}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\err}{\rho}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\nstar}[1]{\norm{#1}_{*}}
+\newcommand{\arxivlink}[1]{\href{https://arxiv.org/abs/#1}{\texttt{arXiv:#1}}}
+\DeclareMathOperator{\supp}{supp}
