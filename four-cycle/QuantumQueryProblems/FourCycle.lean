@@ -22,6 +22,7 @@ import QuantumQueryProblems.FourCycle.Quadratic.Interpolation
 import QuantumQueryProblems.FourCycle.Quadratic.Families
 import QuantumQueryProblems.FourCycle.Quadratic.Smoothing
 import QuantumQueryProblems.FourCycle.Quadratic.QueryError
+import QuantumQueryProblems.FourCycle.Quadratic.QueryBound
 
 /-!
 # Four-cycle detection
@@ -89,7 +90,10 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   over an admissible family (`Quadratic.Smoothing`: Lemma 15, (26) and (27), and
   Proposition 16 at the final time, with the moving rule it is built from), and the query error
   `[Qₑ, F_C] f` (`Quadratic.QueryError`: (39) for the resolvent, the source bounds (41), and
-  Proposition 17 at the final time). No endpoint yet.
+  Proposition 17 at the final time), and the query bound for the comparison map
+  `(Υf)_C = T_C F_C f` of Section 8 (`Quadratic.QueryBound`: the split (45), Lemma 18 on the
+  three classes of rectangles, Proposition 19, and the comparison criterion `queryBound13`).
+  No endpoint yet.
 
 Both bounds read the graph through `Lower.adjRead` and decide `Lower.fourCycleAnswer`
 (`FourCycle/Basic.lean`). The tests are `FourCycle/Test/Endpoints.lean` and

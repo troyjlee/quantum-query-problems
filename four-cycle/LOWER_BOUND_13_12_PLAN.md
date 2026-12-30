@@ -1,8 +1,8 @@
 # Four-cycle detection: plan for the `Ω(N^{13/12})` lower bound
 
-This is a plan, partly carried out. Milestones Q1–Q6 are implemented (Section 6, marked
+This is a plan, partly carried out. Milestones Q1–Q7 are implemented (Section 6, marked
 *done*, with their final names and constants). The declaration and module names given for the
-endpoints (Section 2) and for the later milestones Q7–Q9 are proposals.
+endpoints (Section 2) and for the later milestones Q8–Q9 are proposals.
 Names of the existing `Ω(N^{19/18})` development refer to `main` at `e7ce999`.
 
 The target is Theorem 1 of The-Anh Ta, *Ω(N^{13/12}) Quantum Query Lower Bound for Four-Cycle
@@ -162,7 +162,8 @@ algebraic:
 - The query error is exact: `[Qₑ, F_C] = (w_C(e)/R) F_C Kₑ F_C` (library
   `phaseOp_comm_resolvent`, Lee's `rectAvg_phase_comm`). This replaces the ODE (39), whose
   solution is a time integral of the same expression.
-- The first-difference energy that [Ta] integrates in (38) is bounded directly:
+- The first-difference energy is bounded directly, at the final time, in place of [Ta]'s bound
+  (38) on the time integral `∫₀ᵀ √(p E₁(h)) dt` of its weighted square root:
   `E_H(DᵢFf) ≤ 2R⟨Dᵢf, F Dᵢf⟩ + (1/(2R))‖[H, Dᵢ]Ff‖²`, using `F H F ⪯ R·F` and
   `E_H(F g) ≤ (R/4)‖g‖²`.
 - Lemma 13 (partial stars) holds for `F_C` with the same proof. The proof uses `‖H F_C‖ ≤ R`,
@@ -255,7 +256,7 @@ names are in `QuantumQueryProblems.FourCycle`; `L:` marks the library (`QuantumQ
 | Lemma 15 | first-order form via `jNormSq_rectAvg_condDiff_le` and `starAvg_block` | (26′) `sum_jNormSq_rectAvg_condDiff_condDiff_le`, (27′) `sum_re_jInner_rectAvg_condDiff_le`, `sum_jNormSq_rectAvg_condDiff_le` for `F_C` (Q5) |
 | Prop 16 | first differences: `rectAvg_move`, `rectangle_sums_*` | Prop 16′ for `F_C f`: `famNormSq_smoothed_le`, `famEnergy_smoothed_le`, `famDiffSq_smoothed_le`, `famDiffEnergy_smoothed_le`, `famMixSq_smoothed_le`, from the summed moving rule `fam*_rectAvg_le` (Q5) |
 | Prop 17 | `rectAvg_phase_comm`, `phaseComm_fiveMap_rectAvg(_eq_zero)` | Prop 17′ for `q_C = [Qₑ, F_C]f` (`queryErr`, `queryErr_eq`): `famNormSq_queryErr_le`, `famDiffSq_queryErr_le`, `famMixSq_queryErr_le`, from the source bounds (41) `fam*_recordComm_le` (Q6) |
-| Prop 19 | `upsilon`, `upsilon_mulVec_ket`, `jNormSq_phaseComm_upsilon`, `queryBound` (five-point) | `upsilonOf` for any per-rectangle map, `upsilon13`, `queryBound13` (Q7) |
+| Prop 19 | `upsilon`, `upsilon_mulVec_ket`, `jNormSq_phaseComm_upsilon`, `queryBound` (five-point) | `upsilonOf` for any per-rectangle map (`upsilonOf_mulVec_ket`, `jNormSq_phaseComm_upsilonOf`), `upsilon13`; the split (45) `phaseComm_elevenMap_rectAvg(_mul, _eq_zero)`; the class sums `sum_rectThrough_phaseComm_le`, `sum_oneEndRow_phaseComm_le`, `sum_oneEndCol_phaseComm_le`; `queryBound13` with `alpha13`, `beta13` (Q7) |
 | (7), (12), §8.3 | `pOf`, `qOf` (same density `p = n^{-2/3}/100`), `one_le_n_mul_p`, `thousand_mul_le`, `inv_p_le`, `card_rect_ge`; `maskedFinder_successProbOn`; `promised_of_bip`, `liftBip`, `adjRead_liftBip`, `xorComputes_restrictIdx`; `PlainEndpoints` | `R₁₃ = n^{1/4}`, thresholds, stronger tail, `α + n²β ≤ K n^{-13/6}`, endpoints (Q8, Q9) |
 
 ## 6. Milestones
@@ -517,32 +518,56 @@ fixed input, do not apply to them. The summed moving rule (`fam*_rectAvg_le`) is
   (`R ≥ 1`, `(np)² ≤ R³`: `P₁(q)² ≤ (3328pn/R + 288p²n²/R²) N + 42000n⁴b I`) and
   `famMixSq_queryErr_le` (also `R ≤ n`, `R² ≥ 12`:
   `P₂(q)² ≤ (520000p + 160000p²n/R + 24000p³n²/R²) N + 2·10⁷n⁴b I`). In the last, the remainder
-  `(16/R⁴)(3pE₁(y) + 9pP₁(y)² + 36p²E₀(y) + 140p²P₀(k)²)` of the rule, for `y_C = F_C k_C`, is
-  of lower order (`p²n/R² + p³n²/R³`, that is `n^{-3/4}` against `n^{-1/2}` at the chosen
-  parameters; Appendix B, item 5) and is absorbed into the main monomials using `R ≥ 1` only. At
-  `p = n^{-2/3}/100` and `R = n^{1/4}` the main terms are `O(n^{5/6})`, `O(n^{1/6})` and
+  `(16/R⁴)(3pE₁(y) + 9pP₁(y)² + 36p²E₀(y) + 140p²P₀(k)²)` of the rule, for `y_C = F_C k_C`, has
+  an `N` part of lower order (`p²n/R² + p³n²/R³`, that is `n^{-3/4}` against `n^{-1/2}` at the
+  chosen parameters; Appendix B, item 5), which is absorbed into the main monomials using
+  `R ≥ 1` only. Its exceptional part, `(16/R⁴)(24960p²R + 156000p² + 19968p)n⁴b I`
+  (`bracket_y_le`), is not absorbed: it is collected into the exceptional coefficient `2·10⁷`.
+  At `p = n^{-2/3}/100` and `R = n^{1/4}` the main terms are `O(n^{5/6})`, `O(n^{1/6})` and
   `O(n^{-1/2})` times `N`, the powers of (40); the exceptional terms stay separate.
 
-### Q7. The query bound [FC13-QUERYBOUND] (~600 lines)
+### Q7. The query bound [FC13-QUERYBOUND] (done)
 
-Module `Quadratic/QueryBound.lean`:
+Module `Quadratic/QueryBound.lean`, under the hypotheses of Q5, for a queried edge
+`e = (u, v)`, with `g_C = (Q⁺ₑT_CF_C − T_CF_CQₑ) f`.
 
-- `upsilonOf Φ` for any family of per-rectangle maps `Φ C : Matrix (posDist n q C).Supp
-  (negDist n q).Supp ℂ`, with `upsilonOf_mulVec_ket` (assuming `Φ C *ᵥ ket = ket` for every
-  `C`, which `elevenMap_mulVec_ket` and `rectAvg_mulVec_ket` give for `upsilon13`) and
-  `jNormSq_phaseComm_upsilonOf` (the
-  `1/M` average over rectangles), generalizing `upsilon`, `upsilon_mulVec_ket`,
-  `jNormSq_phaseComm_upsilon`; `upsilon13 R = upsilonOf (fun C => elevenMap n q C * rectAvg n q R C)`.
-- The split (45) and its vanishing off `rectThrough e ∪ oneEndRow ∪ oneEndCol`.
-- The three class sums: local discrepancy on `rectThrough e` (by (9) and Q5), query error on
-  `rectThrough e` (by (8) with the order `DₑDᵢ` for pairs through `e`, and Q6), query error on
-  the one-endpoint classes (by (8) and Q6 on the `12n` families).
-- `queryBound13`, under the hypotheses of Q5: `CompBound (negDist n q) (fun cy => cy.1.2)
-  (fun x => x) (upsilon13 R) (fun _ => α₁₃) (fun _ => β₁₃) W` for every finite `W`, with
-  `α₁₃ = K₁ M⁻¹ Ψ(n, p, R)` and `β₁₃ = K₂ n^k b / M`. Here `Ψ` is the sum of the monomials
-  `n^a p^b R^c` of the three class sums (Appendix B, item 6). At `p = pOf n`, `R = n^{1/4}` each
-  is at most an explicit constant times `n^{11/6}`; the critical local monomial `p⁻²R²` equals
-  `10⁴·n^{11/6}`. The numerals `K₁`, `K₂` and the exponent `k` are fixed in the proof.
+- The comparison map: `upsilonOf n q Φ` for any family of per-rectangle maps
+  `Φ C : Matrix (posDist n q C).Supp (negDist n q).Supp ℂ` (the block of `(C, y)` is `M^{-1/2}`
+  times row `y` of `Φ C`), with `upsilon_eq_upsilonOf` (Lee's `upsilon` is the case
+  `Φ C = fiveMap n q C * rectAvg n q R C`), `upsilonOf_mulVec_ket` (`Φ C *ᵥ ket = ket` for every
+  `C` gives `Υ|μ⟩ = |μ⁺⟩`) and `jNormSq_phaseComm_upsilonOf`
+  (`‖(Q⁺ₑΥ − ΥQₑ)f‖² = M⁻¹ ∑_C ‖(Q⁺ₑΦ_C − Φ_CQₑ)f‖²`). The map of [Ta, §8] is
+  `upsilon13 n q R = upsilonOf n q (fun C => elevenMap n q C * rectAvg n q R C)`, and
+  `upsilon13_mulVec_ket` (`R > 0`) follows from `elevenMap_mulVec_ket` and `rectAvg_mulVec_ket`.
+- The split (45): `phaseComm_elevenMap_rectAvg`
+  (`Q⁺ₑT_CF_C − T_CF_CQₑ = (Q⁺ₑT_C − T_CQₑ)F_C + T_C[Qₑ, F_C]`), `phaseComm_elevenMap_rectAvg_mul`
+  (`g_C = (Q⁺ₑT_C − T_CQₑ)h_C + T_C q_C`) and `phaseComm_elevenMap_rectAvg_eq_zero`
+  (`h_C(e) = 0`: then `e ∉ C` and `[Qₑ, F_C] = 0`).
+- The three class sums, with `r_C ≤ 17` and `‖a + b‖² ≤ 2‖a‖² + 2‖b‖²`:
+  `sum_rectThrough_phaseComm_le` (`𝒜 = rectThrough e`:
+  `∑_𝒜 ‖g_C‖² ≤ (2.5·10⁶R²/p² + 3·10⁷n²/R² + 8·10⁸n/(pR)) N + 3·10¹⁰n⁶b I`; the local
+  discrepancy by (9) in the order `throughOrder e` and Prop 16′, the query error by (8) in the
+  order `throughOrder e`, which orients the pairs through `e` as `(i, e)`, with the differences
+  at `e` dropped by `‖Dₑx‖ ≤ ‖x‖`, and Prop 17′; the multiplicities `3, 2, 1` of the three
+  families `throughFamily e k`), and `sum_oneEndRow_phaseComm_le`, `sum_oneEndCol_phaseComm_le`
+  (`𝓑_u = oneEndRow u v`, `𝓑_v = oneEndCol u v`: the local part vanishes, `g_C = T_C q_C`; (8) in
+  the order `rowOrder u`, resp. `colOrder v`, and Prop 17′ on the `6n` families of the class, of
+  multiplicities `6, 3, 1`: `∑ ‖g_C‖² ≤ (6·10⁸n/p + 2·10⁸n²/R + 3·10⁷pn³/R²) N + 3·10¹⁰n⁷b I`).
+  Exactly, the coefficients are `2448000`, `27263104`, `766694016`, `22634004000` for `𝒜` and
+  `583440000`, `180764672`, `27038704`, `22455708000` for `𝓑_u` and `𝓑_v` (module docstring);
+  the monomials `pn²/R²`, `n/R` and `1/p` of the query error through `e` are folded into
+  `n²/R²` and `n/(pR)` (`p ≤ 1`, `R ≤ n`), and `1/p ≤ n` raises the exceptional degree.
+- `queryBound13` (`[Nonempty (Rect (Fin n) (Fin n))]`): `CompBound (negDist n q)
+  (fun cy => cy.1.2) (fun x => x) (upsilon13 n q R) (fun _ => alpha13 qb13K₁ n q R)
+  (fun _ => beta13 qb13K₂ n b) W` for every finite `W`, with
+  `alpha13 K₁ n q R = K₁/M · (R²/p² + n³p/R² + n²/R)`, `beta13 K₂ n b = K₂n⁷b/M`, `K₁ = 2·10⁹`,
+  `K₂ = 10¹¹` (`alpha13_nonneg`, `beta13_nonneg`). The last step uses `n²/R² ≤ n²/R` (`R ≥ 1`),
+  `n/(pR) ≤ n²/R` (`1/p ≤ n`) and `n/p ≤ R²/p²` (`np ≤ R²`), and the rectangles outside the
+  three classes contribute nothing. At `p = pOf n` and `R = n^{1/4}` the three monomials of `Ψ`
+  are `10⁴n^{11/6}`, `n^{11/6}/100` and `n^{7/4}`, so with `M ≥ n⁴/16` (`card_rect_ge`),
+  `α₁₃ ≤ 2·10⁹·16·(10⁴ + 1/100 + 1) n^{-13/6} < 4·10¹⁴ n^{-13/6}`; the query error through
+  `e` alone is `O(n^{3/2})` before division by `M`, as in Appendix B, item 6. The exceptional
+  exponent is `k = 7`, as Q8 assumed.
 
 ### Q8. Parameters and the planted finding bound [FC13-PARAMS] (~400 lines)
 

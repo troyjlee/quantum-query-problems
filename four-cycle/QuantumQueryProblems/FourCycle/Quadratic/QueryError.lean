@@ -67,8 +67,10 @@ the summed moving rule of `Quadratic.Smoothing` (`famDiffSq_rectAvg_le`,
 `z_C = k_C`, which depend on the rectangle, with `X = 4I` (`‖Kₑ g‖∞ ≤ 2‖g‖∞`, `‖F_C f‖∞ ≤ ‖f‖∞`).
 The rule's inputs `B₁(k) ≤ P₁(k)²`, `B₂(k) ≤ P₂(k)²` and `P₀(k)²` are bounded by the source
 bounds. The remainder of the mixed estimate, `(16/R⁴)(3p E₁(y) + 9p P₁(y)² + 36p² E₀(y) +
-140p² P₀(k)²)`, is of lower order (`O(p²n/R² + p³n²/R³)`, plan, Appendix B, item 5) and is
-absorbed into the main monomials using `R ≥ 1` only.
+140p² P₀(k)²)`, has an `N` part of lower order (`O(p²n/R² + p³n²/R³)`, plan, Appendix B,
+item 5), which is absorbed into the main monomials using `R ≥ 1` only. Its exceptional part,
+`(16/R⁴)(24960p²R + 156000p² + 19968p) n⁴ b I` (from `bracket_y_le`), is not absorbed: it is
+collected into the exceptional coefficient `2·10⁷`.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Quadratic
