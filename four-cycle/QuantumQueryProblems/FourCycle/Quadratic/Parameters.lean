@@ -28,11 +28,11 @@ the degree tail, and applies the library's comparison theorem to the comparison 
   (`n_mul_p_sq_le_R₁₃_cube`: `(np)² = n^{2/3}/10⁴` and `R³ = n^{3/4}`).
 * **The degree tail** (`tail_le13`): for `n ≥ 10¹⁹`, `b₀ = μ(max_w deg_x(w) > D) ≤ n^{-20}`,
   with `Lower`'s threshold `D = ⌈4np⌉` (`dThr`; plan, §4.3). [Ta] bounds its remainder terms
-  (of size `n⁶ρ`, `ρ = n⁴b`) by `ξ = n^{-20}` after (12) (§7.1); here the exceptional terms are
+  (of size `n⁶ρ`, `ρ = n⁴√b`) by `ξ = n^{-20}` after (12) (§7.1); here the exceptional terms are
   explicit, `β₁₃ = K₂n⁷b/M`, and the tail `b ≤ n^{-20}` itself suffices.
-* **The final estimate** (`alpha13_add_beta13_le`): for `n ≥ 2`, `p = pOf n`, `R = R₁₃ n` and
-  any `b ≤ n^{-20}` (no sign condition is needed), the coefficients `α₁₃ = alpha13 K₁ n p R`
-  and `β₁₃ = beta13 K₂ n b` of `queryBound13` satisfy
+* **The final estimate** (`alpha13_add_beta13_le`): for constants `K₁, K₂ ≥ 0`, `n ≥ 2`,
+  `p = pOf n`, `R = R₁₃ n` and any `b ≤ n^{-20}` (no sign condition on `b` is needed), the
+  coefficients `α₁₃ = alpha13 K₁ n p R` and `β₁₃ = beta13 K₂ n b` of `queryBound13` satisfy
   `α₁₃ + n²β₁₃ ≤ (16(10⁴ + 2)K₁ + 16K₂) n^{-13/6}`, the order `n^{-13/6}` of [Ta, (46)]. Here
   `n²` is the number of query coordinates. At `K₁ = qb13K₁ = 2·10⁹` and `K₂ = qb13K₂ = 10¹¹` the
   constant is `quadConst = 3.21664·10¹⁴`, so `√(α₁₃ + n²β₁₃) ≤ √quadConst · n^{-13/12}`
@@ -56,9 +56,10 @@ statement becomes one about powers of `s`.
 `2·(25200 s)^{252} ≤ (s⁴)^{252}`, which holds once `s³ ≥ 2·25200`, that is
 `n ≥ 50400⁴ ≈ 6.45·10¹⁸`. (`Lower.tail_le`, `b₀ ≤ 2·24!·10⁴⁸ n^{-7}`, is too weak here.)
 
-**The final estimate.** The three monomials of `Mα₁₃/K₁` are `R²/p² = 10⁴s²²`,
-`n³p/R² = s²²/100` and `n²/R = s²¹`, of sum at most `(10⁴ + 2)s²²`, and `M ≥ n⁴/16 = s⁴⁸/16`
-(`card_rect_ge`) gives `α₁₃ ≤ 16(10⁴ + 2)K₁ s^{-26}`. The exceptional part is
+**The final estimate.** `α₁₃ = (K₁/M)(R²/p² + n³p/R² + n²/R)`, and the three monomials of the
+bracket are `R²/p² = 10⁴s²²`, `n³p/R² = s²²/100` and `n²/R = s²¹`, of sum at most
+`(10⁴ + 2)s²²`; with `K₁ ≥ 0` and `M ≥ n⁴/16 = s⁴⁸/16` (`card_rect_ge`) this gives
+`α₁₃ ≤ 16(10⁴ + 2)K₁ s^{-26}`. The exceptional part is, with `K₂ ≥ 0`,
 `n²β₁₃ = K₂n⁹b/M ≤ K₂n⁹n^{-20}/M ≤ 16K₂ n^{-15} ≤ 16K₂ n^{-13/6}` (first `b ≤ n^{-20}`, then
 `M ≥ n⁴/16`, so that no sign condition on `b` is needed).
 
@@ -308,8 +309,8 @@ private lemma beta13_core {K₂ M b s : ℝ} (hK₂ : 0 ≤ K₂) (hs : 1 ≤ s)
         field_simp
     _ ≤ 16 * K₂ * (s ^ 26)⁻¹ := mul_le_mul_of_nonneg_left h26 (by positivity)
 
-/-- **The final estimate**: for `n ≥ 2`, `p = n^{-2/3}/100`, `R = n^{1/4}` and any
-`b ≤ n^{-20}` (no sign condition is needed), the coefficients
+/-- **The final estimate**: for constants `K₁, K₂ ≥ 0`, `n ≥ 2`, `p = n^{-2/3}/100`,
+`R = n^{1/4}` and any `b ≤ n^{-20}` (no sign condition on `b` is needed), the coefficients
 `α₁₃ = K₁/M · (R²/p² + n³p/R² + n²/R)` and `β₁₃ = K₂ n⁷ b/M` of `queryBound13` satisfy
 `α₁₃ + n²β₁₃ ≤ (16(10⁴ + 2)K₁ + 16K₂) n^{-13/6}`. Here `n²` is the number of query
 coordinates. -/

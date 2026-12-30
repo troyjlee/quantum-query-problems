@@ -1,8 +1,8 @@
 # Four-cycle detection: plan for the `Ω(N^{13/12})` lower bound
 
-This is a plan, partly carried out. Milestones Q1–Q8 are implemented (Section 6, marked
-*done*, with their final names and constants). The declaration and module names given for the
-endpoints (Section 2) and for the last milestone Q9 are proposals.
+This plan has been carried out. All nine milestones Q1–Q9 are implemented (Section 6, marked
+*done*, with their final names and constants), and Section 2 gives the final endpoint
+statements.
 Names of the existing `Ω(N^{19/18})` development refer to `main` at `e7ce999`.
 
 The target is Theorem 1 of The-Anh Ta, *Ω(N^{13/12}) Quantum Query Lower Bound for Four-Cycle
@@ -35,7 +35,7 @@ formalization is not available here, and this plan does not depend on it.
 Keep the existing manifest and pin. Every new result in this plan can be proved in the problems
 repository. Section 7 lists the library lemmas that would be worth upstreaming later.
 
-## 2. The theorem and the proposed endpoints
+## 2. The theorem and the endpoints
 
 **[Ta, Theorem 1].** There are constants `a > 0` and `N₀` such that for every `N ≥ N₀`, a quantum
 algorithm deciding four-cycle detection with error at most `1/3` on every input requires at
@@ -46,45 +46,47 @@ The endpoints reuse the model of the `Ω(N^{19/18})` endpoints unchanged: the re
 `Sym2 (Fin N)`, the answer `fourCycleAnswer`, the promise `PromisedBip a b` (cross-edge bits of
 the graph `bipGraph x` with public parts `Fin a`, `Fin b` and at most one four-cycle), and
 correctness as `XorComputesWithErrorOn` (XOR oracle) or `ComputesWithErrorOn` (value oracle) at
-error `1/3` on every input of the domain. The names below are proposed, in a new namespace
-`QuantumQueryProblems.FourCycle.Quadratic` (after the quadratic interpolation). `N₁₃` and `c₁₃`
-are explicit numerals. Section 6 proposes `N₁₃ = 10³⁰` and `c₁₃ = 10²⁴` (Decision D3), and Q8
-confirmed that its constants give them with a wide margin (Q8, last item).
+error `1/3` on every input of the domain. The endpoints are in the namespace
+`QuantumQueryProblems.FourCycle.Quadratic` (after the quadratic interpolation), module
+`Quadratic/Main.lean` (milestone Q9), with the explicit numerals `N₁₃ = 10²⁰` and `c₁₃ = 10¹²`.
+The plan proposed `10³⁰` and `10²⁴` (Decision D3); Q8 showed that its constants give both
+choices (Q8, last item), and the user chose the smaller numerals on 2026-12-30.
 
 ```lean
 namespace QuantumQueryProblems.FourCycle.Quadratic
 open QuantumQueryComplexity QuantumQueryProblems.FourCycle QuantumQueryProblems.FourCycle.Lower
 
 -- square planted instance, the analogue of `Lower.promised_square_bound`
-theorem promised_square_bound {n : ℕ} (hn : n₁₃ ≤ n) {W : Type} [Fintype W] [DecidableEq W]
+theorem promised_square_bound {n : ℕ} (hn : 10 ^ 19 ≤ n) {W : Type} [Fintype W] [DecidableEq W]
     (A : QAlg (Fin n × Fin n) Bool Bool W) (t : ℕ)
     (hA : XorComputesWithErrorOn A t (fun x : Promised n => x.1) (fun x => hasRect x.1)
       (1 / 3)) :
     7 / 64 ≤ (1344 * (t : ℝ) + 4) * Real.sqrt quadConst * (n : ℝ) ^ (-(13 / 12 : ℝ))
 
-theorem unique_bipartite_detection_lower {N : ℕ} (hN : N₁₃ ≤ N) {W : Type} [Fintype W]
+theorem unique_bipartite_detection_lower {N : ℕ} (hN : 10 ^ 20 ≤ N) {W : Type} [Fintype W]
     [DecidableEq W] (A : QAlg (Fin (N / 2) × Fin (N - N / 2)) Bool Bool W) (t : ℕ)
     (hA : XorComputesWithErrorOn A t (fun x : PromisedBip (N / 2) (N - N / 2) => x.1)
       (fun x => fourCycleAnswer (bipGraph x.1)) (1 / 3)) :
-    (N : ℝ) ^ ((13 : ℝ) / 12) / c₁₃ ≤ t
+    (N : ℝ) ^ ((13 : ℝ) / 12) / 10 ^ 12 ≤ t
 
-theorem unique_bipartite_detection_lower_std ... -- `ComputesWithErrorOn`, bound N^{13/12}/(2 c₁₃)
+theorem unique_bipartite_detection_lower_std ... -- `ComputesWithErrorOn`, N^{13/12}/(2·10¹²) ≤ t
 
-theorem detection_lower {N : ℕ} (hN : N₁₃ ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+theorem detection_lower {N : ℕ} (hN : 10 ^ 20 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
     (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
     (hA : XorComputesWithErrorOn A t adjRead (fun G : SimpleGraph (Fin N) => fourCycleAnswer G)
       (1 / 3)) :
-    (N : ℝ) ^ ((13 : ℝ) / 12) / c₁₃ ≤ t
+    (N : ℝ) ^ ((13 : ℝ) / 12) / 10 ^ 12 ≤ t
 
-theorem detection_lower_std ...         -- value oracle, N^{13/12}/(2 c₁₃)
+theorem detection_lower_std ...         -- value oracle, N^{13/12}/(2·10¹²) ≤ t
 
 -- the standard XOR model on pairs of distinct vertices, as in `Plain.detection_lower_plain`
 theorem detection_lower_plain ...
 theorem unique_bipartite_detection_lower_plain ...
+theorem unique_bipartite_detection_lower_plain_offDiag ...  -- the full adjacency oracle
 
 -- [Ta, Theorem 1] in its own words: some a > 0 and N₀ work, for both statements
-theorem theorem_1 : ∃ a > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ (W : Type) [Fintype W] [DecidableEq W]
-    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ),
+theorem theorem_1 : ∃ a : ℝ, 0 < a ∧ ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ (W : Type) [Fintype W]
+    [DecidableEq W] (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ),
     XorComputesWithErrorOn A t adjRead (fun G : SimpleGraph (Fin N) => fourCycleAnswer G) (1 / 3) →
       a * (N : ℝ) ^ ((13 : ℝ) / 12) ≤ t
 theorem theorem_1_bipartite ...        -- the same for `PromisedBip (N / 2) (N - N / 2)`
@@ -137,8 +139,8 @@ formalization makes all of them explicit, as the existing development does.
 ## 4. Route: what is formalized and where it departs from the paper
 
 The theorem and its hypotheses are formalized as stated. The proof departs from [Ta] in four
-places, as changes of proof. Each departure is recorded in `PAPER_CORRESPONDENCE.md` when it
-lands.
+places, as changes of proof. Each departure is recorded in the [Ta] section of
+`PAPER_CORRESPONDENCE.md`.
 
 ### 4.1 Decision D1: the averaging operator (resolvent, recommended)
 
@@ -230,7 +232,7 @@ not needed. The remainder terms reach `β` as `poly(n)·b/M`, and a tail bound `
 The existing development states every estimate as an explicit inequality (for example
 `rectangle_sums_through`, `sum_rectThrough_le`, `queryBound` with `K₁ = K₂ = 10¹²`). The new one
 does the same. Each `≲` of [Ta] becomes a stated numeral, and the endpoints carry explicit
-`N₁₃`, `c₁₃`. Generous round constants are fine, as in the existing modules.
+`N₁₃ = 10²⁰`, `c₁₃ = 10¹²`. Generous round constants are fine, as in the existing modules.
 
 ## 5. What exists and what is new
 
@@ -258,7 +260,7 @@ names are in `QuantumQueryProblems.FourCycle`; `L:` marks the library (`QuantumQ
 | Prop 16 | first differences: `rectAvg_move`, `rectangle_sums_*` | Prop 16′ for `F_C f`: `famNormSq_smoothed_le`, `famEnergy_smoothed_le`, `famDiffSq_smoothed_le`, `famDiffEnergy_smoothed_le`, `famMixSq_smoothed_le`, from the summed moving rule `fam*_rectAvg_le` (Q5) |
 | Prop 17 | `rectAvg_phase_comm`, `phaseComm_fiveMap_rectAvg(_eq_zero)` | Prop 17′ for `q_C = [Qₑ, F_C]f` (`queryErr`, `queryErr_eq`): `famNormSq_queryErr_le`, `famDiffSq_queryErr_le`, `famMixSq_queryErr_le`, from the source bounds (41) `fam*_recordComm_le` (Q6) |
 | Prop 19 | `upsilon`, `upsilon_mulVec_ket`, `jNormSq_phaseComm_upsilon`, `queryBound` (five-point) | `upsilonOf` for any per-rectangle map (`upsilonOf_mulVec_ket`, `jNormSq_phaseComm_upsilonOf`), `upsilon13`; the split (45) `phaseComm_elevenMap_rectAvg(_mul, _eq_zero)`; the class sums `sum_rectThrough_phaseComm_le`, `sum_oneEndRow_phaseComm_le`, `sum_oneEndCol_phaseComm_le`; `queryBound13` with `alpha13`, `beta13` (Q7) |
-| (7), (12), §8.3 | `pOf`, `qOf` (same density `p = n^{-2/3}/100`), `one_le_n_mul_p`, `thousand_mul_le`, `inv_p_le`, `card_rect_ge`; `maskedFinder_successProbOn`; `promised_of_bip`, `liftBip`, `adjRead_liftBip`, `xorComputes_restrictIdx`; `PlainEndpoints` | `R₁₃ = n^{1/4}` (`one_le_R₁₃`, `R₁₃_le`, `twelve_le_R₁₃_sq`, `n_mul_p_sq_le_R₁₃_cube`), the stronger tail `tail_le13`, `alpha13_add_beta13_le`, `quadConst`, `finding_bound13(_std)`, `finding_bound13_params(_std)` (Q8); endpoints (Q9) |
+| (7), (12), §8.3 | `pOf`, `qOf` (same density `p = n^{-2/3}/100`), `one_le_n_mul_p`, `thousand_mul_le`, `inv_p_le`, `card_rect_ge`; `maskedFinder_successProbOn`; `promised_of_bip`, `liftBip`, `adjRead_liftBip`, `xorComputes_restrictIdx`; `PlainEndpoints` | `R₁₃ = n^{1/4}` (`one_le_R₁₃`, `R₁₃_le`, `twelve_le_R₁₃_sq`, `n_mul_p_sq_le_R₁₃_cube`), the stronger tail `tail_le13`, `alpha13_add_beta13_le`, `quadConst`, `finding_bound13(_std)`, `finding_bound13_params(_std)` (Q8); the endpoints `promised_square_bound`, `unique_bipartite_detection_lower(_std)`, `detection_lower(_std)`, `detection_lower_plain`, `unique_bipartite_detection_lower_plain(_offDiag)`, `theorem_1`, `theorem_1_bipartite` (Q9) |
 
 ## 6. Milestones
 
@@ -266,10 +268,10 @@ Each milestone is one `lean-loop` (topic in brackets), on a branch that contains
 with its main statements added to the protected targets when they are created. New modules go
 under `four-cycle/QuantumQueryProblems/FourCycle/Quadratic/` (namespace
 `QuantumQueryProblems.FourCycle.Quadratic`), are imported by the root `FourCycle.lean`, are
-audited by `Test/Axioms.lean` (module list and pins), and have their main results restated in a
-new `Test/QuadraticEndpoints.lean`. Lemmas about an arbitrary `μ : CondBern ι` (Q1, Q2) are
-stated in that generality, so that they can later move to the library unchanged. The strict build
-(no warnings, no `sorry`) holds at every audit.
+audited by `Test/Axioms.lean` (module list and pins); the endpoints, with the results they
+combine, are restated in `Test/QuadraticEndpoints.lean` (Q9). Lemmas about an arbitrary
+`μ : CondBern ι` (Q1, Q2) are stated in that generality, so that they can later move to the
+library unchanged. The strict build (no warnings, no `sorry`) holds at every audit.
 
 Sizes are rough. The existing lower bound is about 6000 lines.
 
@@ -565,11 +567,14 @@ Module `Quadratic/QueryBound.lean`, under the hypotheses of Q5, for a queried ed
   `K₂ = 10¹¹` (`alpha13_nonneg`, `beta13_nonneg`). The last step uses `n²/R² ≤ n²/R` (`R ≥ 1`),
   `n/(pR) ≤ n²/R` (`1/p ≤ n`) and `n/p ≤ R²/p²` (`np ≤ R²`), and the rectangles outside the
   three classes contribute nothing. At `p = pOf n` and `R = n^{1/4}` the three monomials
-  `R²/p²`, `n³p/R²`, `n²/R` of `Mα₁₃/K₁` are `10⁴n^{11/6}`, `n^{11/6}/100` and `n^{7/4}`, so
+  `R²/p²`, `n³p/R²`, `n²/R` of the bracket of `alpha13` are `10⁴n^{11/6}`, `n^{11/6}/100` and
+  `n^{7/4}`, so
   with `M ≥ n⁴/16` (`card_rect_ge`), `α₁₃ ≤ 2·10⁹·16·(10⁴ + 1/100 + 1) n^{-13/6}
   < 4·10¹⁴ n^{-13/6}`. The main (`‖f‖²`) coefficient of the query error through `e` alone is
-  `O(n^{3/2})` before division by `M`, as in Appendix B, item 6; its exceptional term
-  `3·10¹⁰n⁶b‖f‖∞²` is separate and is made negligible by the tail `b ≤ n^{-20}` of Q8. The
+  `O(n^{3/2})` before division by `M`, as in Appendix B, item 6. Its exceptional term
+  `3·10¹⁰n⁶b‖f‖∞²` is separate and is not small for every `f`: it enters `β₁₃`, its coefficient
+  is at most `3·10¹⁰n^{-14}` before division by `M` once `b ≤ n^{-20}` (Q8), and the comparison
+  theorem charges it against `‖f‖∞²`, which is at most `1` on the states of an algorithm. The
   exceptional exponent is `k = 7`, as Q8 assumed.
 
 ### Q8. Parameters and the planted finding bound [FC13-PARAMS] (done)
@@ -587,10 +592,11 @@ Module `Quadratic/Parameters.lean`. All of it works with twelfth roots: for `n �
   (`≤ 2n·exp(−cTail·np)`), `one_le_cTail` and `eʸ ≥ (y/252)^{252}` (from `1 + x ≤ eˣ`): the
   bound `2s¹²(25200/s⁴)^{252} ≤ s^{-240}` holds once `s³ ≥ 2·25200`, that is
   `n ≥ 50400⁴ ≈ 6.45·10¹⁸`. (The proposal's `log s ≤ √s` route is not needed.)
-- `alpha13_add_beta13_le` (`n ≥ 2`, any `b ≤ 1/n²⁰`, any `K₁, K₂ ≥ 0`):
-  `α₁₃ + n²β₁₃ ≤ (16(10⁴ + 2)K₁ + 16K₂) n^{-13/6}` at `p = pOf n`, `R = R₁₃ n`. The three
-  monomials of `Mα₁₃/K₁` are `10⁴s²²`, `s²²/100` and `s²¹`, `M ≥ s⁴⁸/16`, and
-  `n²β₁₃ ≤ 16K₂n^{-15}`. `quadConst = 16(10⁴ + 2)qb13K₁ + 16qb13K₂ = 3.21664·10¹⁴`, with
+- `alpha13_add_beta13_le` (constants `K₁, K₂ ≥ 0`, `n ≥ 2`, and any `b ≤ 1/n²⁰`, of either
+  sign): `α₁₃ + n²β₁₃ ≤ (16(10⁴ + 2)K₁ + 16K₂) n^{-13/6}` at `p = pOf n`, `R = R₁₃ n`. The
+  three monomials of the bracket `R²/p² + n³p/R² + n²/R` of `alpha13` are `10⁴s²²`, `s²²/100`
+  and `s²¹`, `M ≥ s⁴⁸/16`, and `n²β₁₃ ≤ 16K₂n^{-15}`.
+  `quadConst = 16(10⁴ + 2)qb13K₁ + 16qb13K₂ = 3.21664·10¹⁴`, with
   `sqrt_alpha13_add_beta13_le` (`√(α₁₃ + n²β₁₃) ≤ √quadConst·n^{-13/12}`) and
   `sqrt_quadConst_le` (`√quadConst ≤ 2·10⁷`).
 - `finding_bound13`, `finding_bound13_std`: under the hypotheses of `queryBound13`,
@@ -604,30 +610,41 @@ Module `Quadratic/Parameters.lean`. All of it works with twelfth roots: for `n �
   `N^{13/12}/c ≤ t` as soon as `c ≥ 5376·64·√quadConst/7 ≈ 10¹²` and `n^{13/12}` is large
   (about `10⁹` for `c = 10²⁴`, about `5·10¹⁰` for `c = 10¹²`). So the proposed `N₁₃ = 10³⁰` and
   `c₁₃ = 10²⁴` hold with a wide margin. The smaller `N₁₃ = 10²⁰` (so `n ≥ 10¹⁹`) and
-  `c₁₃ = 10¹²` would also hold; choosing them changes D3 and is the user's decision, before Q9.
+  `c₁₃ = 10¹²` also hold; the user chose them on 2026-12-30 (D3, revised), and Q9 uses them.
 
-### Q9. Endpoints, tests and documentation [FC13-ENDPOINTS] (~400 lines)
+### Q9. Endpoints, tests and documentation [FC13-ENDPOINTS] (done)
 
-Module `Quadratic/Main.lean` (and the plain-model restatements, in the same module or in
-`Quadratic/PlainEndpoints.lean`): the statements of Section 2, by the proofs of
-`Lower.promised_square_bound`, `Lower.unique_bipartite_detection_lower(_std)`,
-`Lower.detection_lower(_std)` and `Plain.*` with the new finding bound; `theorem_1` and
-`theorem_1_bipartite` from the explicit forms. These proofs use three private helpers, which
-are copied into the new modules: `xorComputes_simToXor` (the value-oracle forms) and
-`bip_of_graph` (all graphs) of `Lower.Main`, and `padRead_some_val` (the plain model) of
-`PlainEndpoints`; the private `three_rpow_le` of `Lower.Main` gets a `13/12` version. Everything
-else they use is public: `promised_of_bip`, `padIdx`, `adjRead_liftBip`, `liftBip`, `crossIdx`,
-`hasFourCycle_map_iff`, `xorComputes_restrictIdx`, and the library's `A.toXor` and
-`xorComputes_toXor` for the plain model. The other private helpers of those modules are not
-needed: `padRead_padIdx_castLE` and `lt_of_padRead_padIdx` serve only inside `promised_of_bip`,
-`liftBip_adj_iff`, `crossIdx_eq_some` and `crossIdx_eq_none` only inside `adjRead_liftBip`, and
-`padRead_offIdx` and `plain_of_xorQueryCounts` only the upper bound. Dropping `private` in the
-approved modules would change no statement, but the approved modules are kept as they are. Then: the axiom driver (all new modules, pins on every main statement),
-`Test/QuadraticEndpoints.lean` (imported by `QuantumQueryProblemsChecks.lean`, like the existing
-drivers), the root docstring, the README row (both
-lower bounds, with their papers), a `PAPER_CORRESPONDENCE.md` section for [Ta] listing the
-changes of proof of Section 4. An EZLean reader
-(`papers/four-cycle-13-12/`) is a separate, optional step.
+Module `Quadratic/Main.lean`, the statements of Section 2 with `N₁₃ = 10²⁰` and `c₁₃ = 10¹²`
+(D3, revised), by the proofs of `Lower.promised_square_bound`,
+`Lower.unique_bipartite_detection_lower(_std)`, `Lower.detection_lower(_std)` and `Plain.*` with
+the new finding bound:
+
+- `promised_square_bound` (`n ≥ 10¹⁹`): a `t`-query XOR decider on `Promised n` gives
+  `7/64 ≤ (1344t + 4)√quadConst·n^{-13/12}`, by `maskedFinder_successProbOn` on the support of
+  `posMix` and `finding_bound13_params_std` for the finder at `672t` value queries.
+- `unique_bipartite_detection_lower` and `detection_lower` (`N ≥ 10²⁰`, XOR oracle):
+  `N^{13/12}/10¹² ≤ t`; `_std` (value oracle): `N^{13/12}/(2·10¹²) ≤ t`. With `n = ⌊N/2⌋ ≥ 5·10¹⁹`
+  (`promised_of_bip`), `√quadConst ≤ 2·10⁷`, `N ≤ 3n` and `3^{13/12} ≤ 4`, the slope is
+  `4·(64/7)·1344·2·10⁷ ≈ 9.83·10¹¹ < 10¹²`, and `n^{13/12} ≥ n` forces `t ≥ 2·10⁸`, which absorbs
+  the verifier cost `4`. All graphs reduce to the bipartite promise as in `Lower.detection_lower`.
+- The standard XOR model, with the same constants: `detection_lower_plain`,
+  `unique_bipartite_detection_lower_plain` and `unique_bipartite_detection_lower_plain_offDiag`
+  (the full adjacency oracle on the promised graphs), as in `PlainEndpoints`.
+- `theorem_1` and `theorem_1_bipartite`: [Ta, Theorem 1] in the paper's form,
+  `∃ a > 0, ∃ N₀, ∀ N ≥ N₀, …`, with the witnesses `a = 10⁻¹²` and `N₀ = 10²⁰`.
+- The private helpers `xorComputes_simToXor`, `bip_of_graph` (`Lower.Main`) and
+  `padRead_some_val` (`PlainEndpoints`) are reproduced, and `three_rpow_le` has a `13/12`
+  version. Everything else is public (`promised_of_bip`, `padIdx`, `adjRead_liftBip`, `liftBip`,
+  `crossIdx`, `hasFourCycle_map_iff`, `xorComputes_restrictIdx`, and the library's `A.toXor`,
+  `xorComputes_toXor`). The approved modules are unchanged.
+- Tests and documentation: `Test/Axioms.lean` (thirty-two modules, pins on the ten endpoints),
+  the new `Test/QuadraticEndpoints.lean` (every endpoint restated in full, with nonexistence
+  forms, the paper's form, a comparison with the `Ω(N^{19/18})` bound, the planted finding bound
+  and its constant, concrete workspaces and the standard model; imported by
+  `QuantumQueryProblemsChecks.lean` and run by CI with the other drivers), the root docstring, the
+  README row (both lower bounds, with their papers) and its checking section, and the [Ta]
+  section of `PAPER_CORRESPONDENCE.md` (the changes of proof of Section 4). An EZLean reader
+  (`papers/four-cycle-13-12/`) is a separate, optional step.
 
 ## 7. Risks
 
@@ -651,15 +668,16 @@ changes of proof of Section 4. An EZLean reader
 
 **Decided** by the user on 2026-12-30: D1 Route R; D2–D5 as proposed (the namespace and folder
 `Quadratic`; the proposed numerals, to be confirmed in Q8; copy CGZ (4.29) into this repository;
-Lemma 2 not formalized).
+Lemma 2 not formalized). D3 **revised** by the user on 2026-12-30, after Q8: `N ≥ 10²⁰` and
+`N^{13/12}/10¹² ≤ t`.
 
 - **D1** (Section 4.1): Route R, the resolvent `F_C(T) = (I + T H_C)⁻¹` with algebraic proofs
   (recommended), or Route H, the paper's heat semigroup with time integration.
 - **D2**: the namespace and folder name `Quadratic` (proposed). Not a choice: the approved
   `Ω(N^{19/18})` endpoints stay as they are (Section 2).
 - **D3**: the numerals of the explicit endpoints (proposed: `N ≥ 10³⁰` and
-  `N^{13/12}/10²⁴ ≤ t`, confirmed in Q8, with `√quadConst ≤ 2·10⁷` and `n₁₃ = 10¹⁹`; Q8's
-  constants would also give `N ≥ 10²⁰` and `N^{13/12}/10¹² ≤ t`). Not a choice: the plan
+  `N^{13/12}/10²⁴ ≤ t`; Q8's constants, `√quadConst ≤ 2·10⁷` and `n₁₃ = 10¹⁹`, give these and
+  also `N ≥ 10²⁰` and `N^{13/12}/10¹² ≤ t`, which the user chose). Not a choice: the plan
   delivers both the explicit endpoints and the existential `theorem_1`, `theorem_1_bipartite`.
 - **D4**: copy CGZ (4.29) and its intermediate estimate `jNormSq_comm_le_sum` into the problems
   repository (proposed), or make them public in the library and raise the pin first.

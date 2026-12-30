@@ -24,13 +24,14 @@ import QuantumQueryProblems.FourCycle.Quadratic.Smoothing
 import QuantumQueryProblems.FourCycle.Quadratic.QueryError
 import QuantumQueryProblems.FourCycle.Quadratic.QueryBound
 import QuantumQueryProblems.FourCycle.Quadratic.Parameters
+import QuantumQueryProblems.FourCycle.Quadratic.Main
 
 /-!
 # Four-cycle detection
 
 Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
 
-* **Lower bound** (`QuantumQueryProblems.FourCycle.Lower`, endpoints in
+* **Lower bound `Ω(N^{19/18})`** (`QuantumQueryProblems.FourCycle.Lower`, endpoints in
   `QuantumQueryProblems.FourCycle.Lower.Main`): Theorem 1 of T. Lee, *A superlinear quantum query
   lower bound for four-cycle detection*, manuscript in progress, 2026. For
   `N ≥ 10⁴⁵`, two-sided
@@ -74,32 +75,42 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   the pairs of distinct vertices as indices, with the same constants: `Plain.detection_lower_plain`
   and `Plain.unique_bipartite_detection_lower_plain` (`N^{19/18}/10⁴⁸ ≤ t` for `N ≥ 10⁴⁵`),
   `Plain.detection_upper_plain` (`2K·2^{1/4}·N^{5/4}` for `N ≥ 2`) and
-  `Plain.detection_upper_rms_plain` (`2K·N·√D`).
+  `Plain.detection_upper_rms_plain` (`2K·N·√D`). The `Ω(N^{13/12})` bound is restated in the
+  standard model in `Quadratic.Main`.
 
-* **Towards `Ω(N^{13/12})`** (`QuantumQueryProblems.FourCycle.Quadratic`, work in progress):
-  Theorem 1 of The-Anh Ta, *Ω(N^{13/12}) Quantum Query Lower Bound for Four-Cycle Detection*,
-  2026, following the plan `four-cycle/LOWER_BOUND_13_12_PLAN.md`. Done so far: the
-  second-order calculus of conditional differences of Ta's Section 5 and (25) for any
-  conditioned Bernoulli law (`Quadratic.SecondOrder`: Lemma 7, (13)–(20), (25)), its
-  hypotheses for the four-star operators `H_C` (`Quadratic.RectHypotheses`), and the resolvent
-  comparisons of Route R, which replace Ta's heat semigroup by `(I + H/R)⁻¹`
-  (`Quadratic.Resolvents`: (21), Lemma 12 (22), Lemma 13 for resolvents, moving two
-  differences, the energy of a first difference), the eleven-point quadratic interpolation
-  map `T_C` (`Quadratic.Interpolation`: (2), (3), Lemma 5, Proposition 6 with (8) and (9)),
-  the admissible families of slot pairs (`Quadratic.Families`: Definition 14, Lemma 18 and
-  Table 2, with the summation identities of Section 8), the smoothed state `F_C f` summed
-  over an admissible family (`Quadratic.Smoothing`: Lemma 15, (26) and (27), and
-  Proposition 16 at the final time, with the moving rule it is built from), and the query error
-  `[Qₑ, F_C] f` (`Quadratic.QueryError`: (39) for the resolvent, the source bounds (41), and
-  Proposition 17 at the final time), and the query bound for the comparison map
+* **Lower bound `Ω(N^{13/12})`** (`QuantumQueryProblems.FourCycle.Quadratic`, endpoints in
+  `QuantumQueryProblems.FourCycle.Quadratic.Main`): Theorem 1 of The-Anh Ta,
+  *Ω(N^{13/12}) Quantum Query Lower Bound for Four-Cycle Detection*, 2026. For `N ≥ 10²⁰`,
+  two-sided bounded-error detection with `t` adjacency queries needs `N^{13/12}/10¹² ≤ t` in the
+  XOR model (`QuantumQueryProblems.FourCycle.Quadratic.detection_lower`), also for graphs on two
+  public parts of sizes `N/2` and `N - N/2` promised to have at most one four-cycle
+  (`Quadratic.unique_bipartite_detection_lower`); the value-oracle versions (`_std`) give
+  `N^{13/12}/(2·10¹²) ≤ t`, the standard-model versions (`Quadratic.detection_lower_plain`,
+  `Quadratic.unique_bipartite_detection_lower_plain` and its `_offDiag` form) give the same
+  bounds, and `Quadratic.theorem_1`, `Quadratic.theorem_1_bipartite` state the theorem in the
+  paper's form (some `a > 0` and `N₀`). The plan is `four-cycle/LOWER_BOUND_13_12_PLAN.md`, the
+  correspondence with the paper the [Ta] section of `four-cycle/PAPER_CORRESPONDENCE.md`. The
+  proof keeps the laws, the density, the verifier, the masked finder and the transport of the
+  `Ω(N^{19/18})` bound. The new parts: the second-order calculus of conditional differences of
+  Ta's Section 5 and (25) for any conditioned Bernoulli law (`Quadratic.SecondOrder`: Lemma 7,
+  (13)–(20), (25)) and its hypotheses for the four-star operators `H_C`
+  (`Quadratic.RectHypotheses`); the resolvent comparisons of Route R, which replace Ta's heat
+  semigroup by `(I + H/R)⁻¹` (`Quadratic.Resolvents`: (21), Lemma 12 (22), Lemma 13 for
+  resolvents, moving two differences, the energy of a first difference); the eleven-point
+  quadratic interpolation map `T_C` (`Quadratic.Interpolation`: (2), (3), Lemma 5,
+  Proposition 6 with (8) and (9)); the admissible families of slot pairs (`Quadratic.Families`:
+  Definition 14, Lemma 18 and Table 2, with the summation identities of Section 8); the
+  smoothed state `F_C f` summed over an admissible family (`Quadratic.Smoothing`: Lemma 15, (26)
+  and (27), and Proposition 16 at the final time, with the moving rule it is built from); the
+  query error `[Qₑ, F_C] f` (`Quadratic.QueryError`: (39) for the resolvent, the source bounds
+  (41), and Proposition 17 at the final time); the query bound for the comparison map
   `(Υf)_C = T_C F_C f` of Section 8 (`Quadratic.QueryBound`: the split (45), Lemma 18 on the
-  three classes of rectangles, Proposition 19, and the comparison criterion `queryBound13`),
-  and the parameters with the planted finding bound (`Quadratic.Parameters`: (7) with
+  three classes of rectangles, Proposition 19, and the comparison criterion `queryBound13`);
+  the parameters with the planted finding bound (`Quadratic.Parameters`: (7) with
   `R = n^{1/4}`, the degree tail `n^{-20}`, `α₁₃ + n²β₁₃ ≤ quadConst·n^{-13/6}`, and
-  `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`, `finding_bound13_params`). No endpoint
-  yet.
+  `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
-Both bounds read the graph through `Lower.adjRead` and decide `Lower.fourCycleAnswer`
-(`FourCycle/Basic.lean`). The tests are `FourCycle/Test/Endpoints.lean` and
-`FourCycle/Test/Axioms.lean`.
+All bounds read the graph through `Lower.adjRead` and decide `Lower.fourCycleAnswer`
+(`FourCycle/Basic.lean`). The tests are `FourCycle/Test/Endpoints.lean`,
+`FourCycle/Test/QuadraticEndpoints.lean` and `FourCycle/Test/Axioms.lean`.
 -/
