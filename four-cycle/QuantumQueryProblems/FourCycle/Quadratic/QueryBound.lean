@@ -61,11 +61,11 @@ local discrepancy and the query error. The local part is [Ta, (9)]
 `throughFamily e k`) and bounded by Proposition 16′ (`famMixSq_smoothed_le`). The query part is
 [Ta, (8)] (`jNormSq_elevenMap_mul_le`) with the order `throughOrder e`, which orients the pairs
 through `e` as `(i, e)` (`sum_powersetCard_throughOrder`); the differences at `e` are dropped by
-`‖Dₑ x‖ ≤ ‖x‖` (`FinDist.jNormSq_condDiff_mul_le`), as in [Ta, §8.1]. Then the multiplicities of
-Lemma 18 (a) (`sum_throughFamily_rects`, `sum_throughFamily_slots`, `sum_throughFamily_pairs`:
-`3`, `2`, `1`) turn the sums over `𝒜` into the family sums, and Proposition 17′
-(`famNormSq_queryErr_le`, `famDiffSq_queryErr_le`, `famMixSq_queryErr_le`; the families have
-`i, j ≠ e`, `throughFamily_mem`) bounds them.
+`‖Dₑ x‖ ≤ ‖x‖` (`FinDist.jNormSq_condDiff_mul_le`), as in [Ta, §8.2, (48)]. Then the
+multiplicities of Lemma 18 (a) (`sum_throughFamily_rects`, `sum_throughFamily_slots`,
+`sum_throughFamily_pairs`: `3`, `2`, `1`) turn the sums over `𝒜` into the family sums, and
+Proposition 17′ (`famNormSq_queryErr_le`, `famDiffSq_queryErr_le`, `famMixSq_queryErr_le`; the
+families have `i, j ≠ e`, `throughFamily_mem`) bounds them.
 
 For `C ∈ 𝓑_u` (`e ∉ C`, `h_C(e) = 1`) the local part vanishes (`phaseComm_elevenMap_of_not_mem`),
 so `g_C = T_C q_C`, bounded by (8) with the order `rowOrder u` of [Ta, Table 2]; the
@@ -80,7 +80,7 @@ contribute nothing, and `jNormSq_phaseComm_upsilonOf` divides by `M`.
   monomials `R²/p²` (local part, order `n^{11/6}`), and `n²/R²`, `pn²/R²` (into `n²/R²`, as
   `p ≤ 1`), `n/(pR)`, `n/R`, `1/p` (into `n/(pR)`, as `p ≤ 1` and `R ≤ n`), of orders
   `n^{3/2}`, `n^{5/6}`, `n^{17/12}`, `n^{3/4}`, `n^{2/3}` (query part, `O(n^{3/2})` as in
-  [Ta, §8.1]);
+  [Ta, §8.2, (48)]);
 * `𝓑_u`, `𝓑_v`: `(583440000 n/p + 180764672 n²/R + 27038704 pn³/R²) N + 22455708000 n⁷ b I`,
   of orders `n^{5/3}`, `n^{7/4}`, `n^{11/6}`;
 the stated numerals round these up. The exceptional terms use `1/p ≤ n` (from `np ≥ 1`). In
@@ -556,7 +556,7 @@ private lemma jNormSq_elevenMap_mul_le_order (h1 : 1 ≤ (n : ℝ) * q.p)
 /-- **[Ta, (8)] for a rectangle through `e`**, with the order `throughOrder e` (the pairs
 through `e` as `(i, e)`) and the differences at `e` dropped by `‖Dₑ x‖ ≤ ‖x‖`:
 `‖T_C g‖² ≤ 187 ((1 + p⁻¹)‖g‖² + (p⁻¹ + p⁻²) ∑_{i∈C∖e} ‖Dᵢ g‖²
-  + p⁻² ∑_{S ⊆ C∖e} ‖D_{o(S)₂} D_{o(S)₁} g‖²)`. -/
+  + p⁻² ∑_{S ⊆ C∖e, |S| = 2} ‖D_{o(S)₂} D_{o(S)₁} g‖²)`. -/
 private lemma jNormSq_elevenMap_mul_le_through (h1 : 1 ≤ (n : ℝ) * q.p)
     (h2 : 1000 * (n : ℝ) ^ 2 * q.p ^ 3 ≤ 1) (C : Rect (Fin n) (Fin n)) {e : Fin n × Fin n}
     (he : e ∈ C.edges) (g : JVec (negDist n q).Supp A) :
@@ -590,7 +590,7 @@ private lemma jNormSq_elevenMap_mul_le_through (h1 : 1 ≤ (n : ℝ) * q.p)
     (sum_le_sum fun i _ => (negDist n q).jNormSq_condDiff_mul_le e _) h8
 
 /-- **[Ta, (9)] with `r_C ≤ 17`** for a rectangle through `e`, in the order `throughOrder e`:
-`‖(Q⁺ₑT_C − T_CQₑ) g‖² ≤ 204 p⁻² ∑_{S ⊆ C∖e} ‖D_{o(S)₂} D_{o(S)₁} g‖²`. -/
+`‖(Q⁺ₑT_C − T_CQₑ) g‖² ≤ 204 p⁻² ∑_{S ⊆ C∖e, |S| = 2} ‖D_{o(S)₂} D_{o(S)₁} g‖²`. -/
 private lemma jNormSq_phaseComm_elevenMap_mul_le_through (h1 : 1 ≤ (n : ℝ) * q.p)
     (h2 : 1000 * (n : ℝ) ^ 2 * q.p ^ 3 ≤ 1) (C : Rect (Fin n) (Fin n)) {e : Fin n × Fin n}
     (he : e ∈ C.edges) (g : JVec (negDist n q).Supp A) :

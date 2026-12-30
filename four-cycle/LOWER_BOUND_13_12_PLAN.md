@@ -1,8 +1,8 @@
 # Four-cycle detection: plan for the `Ω(N^{13/12})` lower bound
 
-This is a plan, partly carried out. Milestones Q1–Q7 are implemented (Section 6, marked
+This is a plan, partly carried out. Milestones Q1–Q8 are implemented (Section 6, marked
 *done*, with their final names and constants). The declaration and module names given for the
-endpoints (Section 2) and for the later milestones Q8–Q9 are proposals.
+endpoints (Section 2) and for the last milestone Q9 are proposals.
 Names of the existing `Ω(N^{19/18})` development refer to `main` at `e7ce999`.
 
 The target is Theorem 1 of The-Anh Ta, *Ω(N^{13/12}) Quantum Query Lower Bound for Four-Cycle
@@ -48,8 +48,8 @@ the graph `bipGraph x` with public parts `Fin a`, `Fin b` and at most one four-c
 correctness as `XorComputesWithErrorOn` (XOR oracle) or `ComputesWithErrorOn` (value oracle) at
 error `1/3` on every input of the domain. The names below are proposed, in a new namespace
 `QuantumQueryProblems.FourCycle.Quadratic` (after the quadratic interpolation). `N₁₃` and `c₁₃`
-are explicit numerals fixed in milestone Q8 (Section 6). Section 6 proposes `N₁₃ = 10³⁰` and
-`c₁₃ = 10²⁴`.
+are explicit numerals. Section 6 proposes `N₁₃ = 10³⁰` and `c₁₃ = 10²⁴` (Decision D3), and Q8
+confirmed that its constants give them with a wide margin (Q8, last item).
 
 ```lean
 namespace QuantumQueryProblems.FourCycle.Quadratic
@@ -90,10 +90,11 @@ theorem theorem_1 : ∃ a > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ (W : Type) [F
 theorem theorem_1_bipartite ...        -- the same for `PromisedBip (N / 2) (N - N / 2)`
 ```
 
-Here `quadConst` is the explicit constant of the planted finding bound (Section 6, Q8) and
-`n₁₃` its size threshold. The transport from `n × n` matrices to `N`-vertex graphs is the
-existing one (`Lower.promised_of_bip`, `Lower.adjRead_liftBip`, `Lower.xorComputes_restrictIdx`,
-`Lower.hasFourCycle_map_iff`), so only the exponent and the constants change.
+Here `quadConst = 16(10⁴ + 2)·2·10⁹ + 16·10¹¹ = 3.21664·10¹⁴` is the explicit constant of the
+planted finding bound and `n₁₃ = 10¹⁹` its size threshold (both fixed in Q8). The transport
+from `n × n` matrices to `N`-vertex graphs is the existing one (`Lower.promised_of_bip`,
+`Lower.adjRead_liftBip`, `Lower.xorComputes_restrictIdx`, `Lower.hasFourCycle_map_iff`), so only
+the exponent and the constants change.
 
 The `Ω(N^{19/18})` endpoints stay as they are. For large `N` the new bound is the stronger one,
 but the old endpoints are approved, audited, pinned and read by `papers/four-cycle`.
@@ -221,8 +222,8 @@ degree is at most `D`), `sum_hC_interact_le` (weighted, `≤ 6D²`), `blockInter
 The remainder `ρ = n⁴√b` of [Ta] is never formed. Every bound is homogeneous,
 `(main)·‖f‖² + (poly(n)·b)·‖f‖∞²`, as in the existing development. The normalization (28) is
 not needed. The remainder terms reach `β` as `poly(n)·b/M`, and a tail bound `b ≤ n^{-20}` for
-`n ≥ n₁₃` (milestone Q8) makes `n²β` negligible for every power of `n` that occurs (a rough
-count gives at most about `n⁸`). Lee's `tail_le` (`b ≤ 2·24!·10⁴⁸·n⁻⁷`) is too weak here.
+`n ≥ 10¹⁹` (`tail_le13`, milestone Q8) makes `n²β` negligible for every power of `n` that occurs
+(Q7 gives `β₁₃ = K₂n⁷b/M`). Lee's `tail_le` (`b ≤ 2·24!·10⁴⁸·n⁻⁷`) is too weak here.
 
 ### 4.4 Explicit constants
 
@@ -257,7 +258,7 @@ names are in `QuantumQueryProblems.FourCycle`; `L:` marks the library (`QuantumQ
 | Prop 16 | first differences: `rectAvg_move`, `rectangle_sums_*` | Prop 16′ for `F_C f`: `famNormSq_smoothed_le`, `famEnergy_smoothed_le`, `famDiffSq_smoothed_le`, `famDiffEnergy_smoothed_le`, `famMixSq_smoothed_le`, from the summed moving rule `fam*_rectAvg_le` (Q5) |
 | Prop 17 | `rectAvg_phase_comm`, `phaseComm_fiveMap_rectAvg(_eq_zero)` | Prop 17′ for `q_C = [Qₑ, F_C]f` (`queryErr`, `queryErr_eq`): `famNormSq_queryErr_le`, `famDiffSq_queryErr_le`, `famMixSq_queryErr_le`, from the source bounds (41) `fam*_recordComm_le` (Q6) |
 | Prop 19 | `upsilon`, `upsilon_mulVec_ket`, `jNormSq_phaseComm_upsilon`, `queryBound` (five-point) | `upsilonOf` for any per-rectangle map (`upsilonOf_mulVec_ket`, `jNormSq_phaseComm_upsilonOf`), `upsilon13`; the split (45) `phaseComm_elevenMap_rectAvg(_mul, _eq_zero)`; the class sums `sum_rectThrough_phaseComm_le`, `sum_oneEndRow_phaseComm_le`, `sum_oneEndCol_phaseComm_le`; `queryBound13` with `alpha13`, `beta13` (Q7) |
-| (7), (12), §8.3 | `pOf`, `qOf` (same density `p = n^{-2/3}/100`), `one_le_n_mul_p`, `thousand_mul_le`, `inv_p_le`, `card_rect_ge`; `maskedFinder_successProbOn`; `promised_of_bip`, `liftBip`, `adjRead_liftBip`, `xorComputes_restrictIdx`; `PlainEndpoints` | `R₁₃ = n^{1/4}`, thresholds, stronger tail, `α + n²β ≤ K n^{-13/6}`, endpoints (Q8, Q9) |
+| (7), (12), §8.3 | `pOf`, `qOf` (same density `p = n^{-2/3}/100`), `one_le_n_mul_p`, `thousand_mul_le`, `inv_p_le`, `card_rect_ge`; `maskedFinder_successProbOn`; `promised_of_bip`, `liftBip`, `adjRead_liftBip`, `xorComputes_restrictIdx`; `PlainEndpoints` | `R₁₃ = n^{1/4}` (`one_le_R₁₃`, `R₁₃_le`, `twelve_le_R₁₃_sq`, `n_mul_p_sq_le_R₁₃_cube`), the stronger tail `tail_le13`, `alpha13_add_beta13_le`, `quadConst`, `finding_bound13(_std)`, `finding_bound13_params(_std)` (Q8); endpoints (Q9) |
 
 ## 6. Milestones
 
@@ -563,35 +564,47 @@ Module `Quadratic/QueryBound.lean`, under the hypotheses of Q5, for a queried ed
   `alpha13 K₁ n q R = K₁/M · (R²/p² + n³p/R² + n²/R)`, `beta13 K₂ n b = K₂n⁷b/M`, `K₁ = 2·10⁹`,
   `K₂ = 10¹¹` (`alpha13_nonneg`, `beta13_nonneg`). The last step uses `n²/R² ≤ n²/R` (`R ≥ 1`),
   `n/(pR) ≤ n²/R` (`1/p ≤ n`) and `n/p ≤ R²/p²` (`np ≤ R²`), and the rectangles outside the
-  three classes contribute nothing. At `p = pOf n` and `R = n^{1/4}` the three monomials of `Ψ`
-  are `10⁴n^{11/6}`, `n^{11/6}/100` and `n^{7/4}`, so with `M ≥ n⁴/16` (`card_rect_ge`),
-  `α₁₃ ≤ 2·10⁹·16·(10⁴ + 1/100 + 1) n^{-13/6} < 4·10¹⁴ n^{-13/6}`; the query error through
-  `e` alone is `O(n^{3/2})` before division by `M`, as in Appendix B, item 6. The exceptional
-  exponent is `k = 7`, as Q8 assumed.
+  three classes contribute nothing. At `p = pOf n` and `R = n^{1/4}` the three monomials
+  `R²/p²`, `n³p/R²`, `n²/R` of `Mα₁₃/K₁` are `10⁴n^{11/6}`, `n^{11/6}/100` and `n^{7/4}`, so
+  with `M ≥ n⁴/16` (`card_rect_ge`), `α₁₃ ≤ 2·10⁹·16·(10⁴ + 1/100 + 1) n^{-13/6}
+  < 4·10¹⁴ n^{-13/6}`. The main (`‖f‖²`) coefficient of the query error through `e` alone is
+  `O(n^{3/2})` before division by `M`, as in Appendix B, item 6; its exceptional term
+  `3·10¹⁰n⁶b‖f‖∞²` is separate and is made negligible by the tail `b ≤ n^{-20}` of Q8. The
+  exceptional exponent is `k = 7`, as Q8 assumed.
 
-### Q8. Parameters and the planted finding bound [FC13-PARAMS] (~400 lines)
+### Q8. Parameters and the planted finding bound [FC13-PARAMS] (done)
 
-Module `Quadratic/Parameters.lean`:
+Module `Quadratic/Parameters.lean`. All of it works with twelfth roots: for `n ≥ 1`,
+`n = s¹²` with `s = n^{1/12}`, so that `p = s^{-8}/100`, `np = s⁴/100`, `R = s³`,
+`n^{-13/6} = s^{-26}` and `n^{-13/12} = s^{-13}`.
 
-- `R₁₃ n = (n : ℝ) ^ (1/4 : ℝ)` and the hypotheses of Q5 at `R = R₁₃ n` for `n ≥ n₁₃`:
-  `1 ≤ R ≤ n`, `R² ≥ R₀`, and `(np)² = n^{2/3}/10⁴ ≤ n^{3/4} = R³`. The density facts are
-  reused from `Lower.Parameters` (`qOf` is unchanged).
-- `tail_le13`: `μ(maxDeg > dThr) ≤ n^{-20}` for `n ≥ n₁₃`, from `negDist_probOf_maxDegIn_gt`
-  (`≤ 2n·exp(−cTail·n^{1/3}/100)`), `one_le_cTail` and `log s ≤ √s`. This holds from
-  `n ≥ 10²³` on.
-- `alpha13_add_beta13_le`: `α₁₃ + n²β₁₃ ≤ quadConst · n^{-13/6}` at `p = pOf n`, `R = R₁₃ n`,
-  `n ≥ n₁₃`, where every term of `α₁₃` is at most a constant times `n^{11/6}/M`.
-- `finding_bound13`, `finding_bound13_std`, `finding_bound13_params(_std)`: as in
-  `Lower.Finding`, with `upsilon13` and the exponent `−13/12`. `Lower.Finding`'s private helper
-  `iSup_add_sum_const` is reproduced locally.
-- Fix the numerals `n₁₃`, `quadConst`, `N₁₃`, `c₁₃`. From
-  `7/64 ≤ (1344t + 4)√K n^{-13/12}`, absorbing the `4` and passing from `n = ⌊N/2⌋` to `N`, as
-  `Lower.unique_bipartite_detection_lower` does, needs roughly `c₁₃ ≥ 10⁵·√quadConst` and
-  `n^{13/12} ≥ 100·√quadConst`. So the proposed `N₁₃ = 10³⁰` and `c₁₃ = 10²⁴` hold whenever
-  `√quadConst ≤ 10¹⁹`, which leaves a wide margin for generous constants. One independent
-  calculation gives exceptional coefficients of degree at most `7` in `n` before division by
-  `M` (so `n²β = O(n^{-15})` at `b ≤ n^{-20}`) and `quadConst < 10¹⁵`. Smaller numerals are
-  welcome. Larger ones need the user's approval.
+- The parameters of [Ta, (7)]: the density `qOf n` of `Lower.Parameters` (`p = n^{-2/3}/100`,
+  with `one_le_n_mul_p` and `thousand_mul_le` for `n ≥ 10⁶` reused), and
+  `R₁₃ n = (n : ℝ) ^ (1/4 : ℝ)` with the other hypotheses of Q5/Q7: `one_le_R₁₃`, `R₁₃_le`
+  (`n ≥ 1`), `twelve_le_R₁₃_sq` (`n ≥ 144`, as `R² = √n`) and `n_mul_p_sq_le_R₁₃_cube`
+  (`n ≥ 1`: `(np)² = n^{2/3}/10⁴ ≤ n^{3/4} = R³`).
+- `tail_le13`: `μ(maxDeg > dThr) ≤ 1/n²⁰` for `n ≥ 10¹⁹`, from `negDist_probOf_maxDegIn_gt`
+  (`≤ 2n·exp(−cTail·np)`), `one_le_cTail` and `eʸ ≥ (y/252)^{252}` (from `1 + x ≤ eˣ`): the
+  bound `2s¹²(25200/s⁴)^{252} ≤ s^{-240}` holds once `s³ ≥ 2·25200`, that is
+  `n ≥ 50400⁴ ≈ 6.45·10¹⁸`. (The proposal's `log s ≤ √s` route is not needed.)
+- `alpha13_add_beta13_le` (`n ≥ 2`, any `b ≤ 1/n²⁰`, any `K₁, K₂ ≥ 0`):
+  `α₁₃ + n²β₁₃ ≤ (16(10⁴ + 2)K₁ + 16K₂) n^{-13/6}` at `p = pOf n`, `R = R₁₃ n`. The three
+  monomials of `Mα₁₃/K₁` are `10⁴s²²`, `s²²/100` and `s²¹`, `M ≥ s⁴⁸/16`, and
+  `n²β₁₃ ≤ 16K₂n^{-15}`. `quadConst = 16(10⁴ + 2)qb13K₁ + 16qb13K₂ = 3.21664·10¹⁴`, with
+  `sqrt_alpha13_add_beta13_le` (`√(α₁₃ + n²β₁₃) ≤ √quadConst·n^{-13/12}`) and
+  `sqrt_quadConst_le` (`√quadConst ≤ 2·10⁷`).
+- `finding_bound13`, `finding_bound13_std`: under the hypotheses of `queryBound13`,
+  `√σ ≤ (t + 4)√(α₁₃ + n²β₁₃)`, resp. `(2t + 4)√(α₁₃ + n²β₁₃)`, by the library's
+  `theorem_4_1(_std)` with `upsilon13`, `upsilon13_mulVec_ket`, `queryBound13` and Lee's
+  `rectVerifier`, as in `Lower.Finding` (whose private `iSup_add_sum_const` is reproduced).
+  `finding_bound13_params(_std)`: for `n ≥ 10¹⁹`, `√σ ≤ (t + 4)√quadConst·n^{-13/12}`, resp.
+  `(2t + 4)√quadConst·n^{-13/12}`. The threshold is `n₁₃ = 10¹⁹`, set by the tail.
+- The numerals of the endpoints (D3). As in `Lower.unique_bipartite_detection_lower`,
+  `7/64 ≤ (1344t + 4)√quadConst·n^{-13/12}` with `n = ⌊N/2⌋` and `N^{13/12} ≤ 4n^{13/12}` give
+  `N^{13/12}/c ≤ t` as soon as `c ≥ 5376·64·√quadConst/7 ≈ 10¹²` and `n^{13/12}` is large
+  (about `10⁹` for `c = 10²⁴`, about `5·10¹⁰` for `c = 10¹²`). So the proposed `N₁₃ = 10³⁰` and
+  `c₁₃ = 10²⁴` hold with a wide margin. The smaller `N₁₃ = 10²⁰` (so `n ≥ 10¹⁹`) and
+  `c₁₃ = 10¹²` would also hold; choosing them changes D3 and is the user's decision, before Q9.
 
 ### Q9. Endpoints, tests and documentation [FC13-ENDPOINTS] (~400 lines)
 
@@ -645,8 +658,9 @@ Lemma 2 not formalized).
 - **D2**: the namespace and folder name `Quadratic` (proposed). Not a choice: the approved
   `Ω(N^{19/18})` endpoints stay as they are (Section 2).
 - **D3**: the numerals of the explicit endpoints (proposed: `N ≥ 10³⁰` and
-  `N^{13/12}/10²⁴ ≤ t`, confirmed in Q8). Not a choice: the plan delivers both the explicit
-  endpoints and the existential `theorem_1`, `theorem_1_bipartite`.
+  `N^{13/12}/10²⁴ ≤ t`, confirmed in Q8, with `√quadConst ≤ 2·10⁷` and `n₁₃ = 10¹⁹`; Q8's
+  constants would also give `N ≥ 10²⁰` and `N^{13/12}/10¹² ≤ t`). Not a choice: the plan
+  delivers both the explicit endpoints and the existential `theorem_1`, `theorem_1_bipartite`.
 - **D4**: copy CGZ (4.29) and its intermediate estimate `jNormSq_comm_le_sum` into the problems
   repository (proposed), or make them public in the library and raise the pin first.
 - **D5**: whether to also formalize [Ta, Lemma 2] (decision comparison with row sums), with its

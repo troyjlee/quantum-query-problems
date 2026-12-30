@@ -9,9 +9,9 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the thirty proof modules of the `FourCycle` library
+Every declaration of the thirty-one proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
-`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, and the eight under `FourCycle/Quadratic/`)
+`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, and the nine under `FourCycle/Quadratic/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -29,8 +29,8 @@ library's standard XOR model (whose equivalence with the XOR model the library a
 the `Ω(N^{13/12})` bound in progress (`LOWER_BOUND_13_12_PLAN.md`), the second-order calculus of
 milestone Q1 and its hypotheses for the four-star operators, the resolvent comparisons of
 milestone Q2, the quadratic interpolation of milestone Q3, the admissible families of
-milestone Q4, the smoothed state of milestone Q5, the query error of milestone Q6, and the
-query bound of milestone Q7.
+milestone Q4, the smoothed state of milestone Q5, the query error of milestone Q6, the query
+bound of milestone Q7, and the parameters and the planted finding bound of milestone Q8.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -65,7 +65,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Quadratic.Families,
     QuantumQueryProblems.FourCycle.Quadratic.Smoothing,
     QuantumQueryProblems.FourCycle.Quadratic.QueryError,
-    QuantumQueryProblems.FourCycle.Quadratic.QueryBound]
+    QuantumQueryProblems.FourCycle.Quadratic.QueryBound,
+    QuantumQueryProblems.FourCycle.Quadratic.Parameters]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -322,4 +323,16 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Quadratic.sum_oneEndCol_phaseComm_le,
     QuantumQueryProblems.FourCycle.Quadratic.alpha13_nonneg,
     QuantumQueryProblems.FourCycle.Quadratic.beta13_nonneg,
-    QuantumQueryProblems.FourCycle.Quadratic.queryBound13]
+    QuantumQueryProblems.FourCycle.Quadratic.queryBound13,
+    QuantumQueryProblems.FourCycle.Quadratic.one_le_R₁₃,
+    QuantumQueryProblems.FourCycle.Quadratic.R₁₃_le,
+    QuantumQueryProblems.FourCycle.Quadratic.twelve_le_R₁₃_sq,
+    QuantumQueryProblems.FourCycle.Quadratic.n_mul_p_sq_le_R₁₃_cube,
+    QuantumQueryProblems.FourCycle.Quadratic.tail_le13,
+    QuantumQueryProblems.FourCycle.Quadratic.alpha13_add_beta13_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sqrt_alpha13_add_beta13_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sqrt_quadConst_le,
+    QuantumQueryProblems.FourCycle.Quadratic.finding_bound13,
+    QuantumQueryProblems.FourCycle.Quadratic.finding_bound13_std,
+    QuantumQueryProblems.FourCycle.Quadratic.finding_bound13_params,
+    QuantumQueryProblems.FourCycle.Quadratic.finding_bound13_params_std]
