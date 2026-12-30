@@ -122,8 +122,13 @@ Every step of [Ta] was checked while planning. The checks of note:
   the table recovers the rectangle.
 - **Theorem 1.** At `ε = 10⁻⁴`, `√(1 − ε) − 17√ε > 0.829 > 0.82`. Majority voting gives
   `Pr(X ≥ k/2) ≤ (4/(3√2))^k`, with base below `0.95`.
+- **Lemma 2** needs `α, β ≥ 0`, which the paper leaves implicit. Without it the lemma is false:
+  for point masses at `00` and `11` and `U = [1]`, the choice `α = 8`, `β = −4` makes (5) an
+  equality in every workspace, while one query decides exactly and (6) would give `1 ≤ 0`.
+  Ta's application has positive coefficients, and the library's `theorem_4_1` assumes
+  `0 ≤ αₑ`, `0 ≤ βₑ`.
 
-No mathematical error was found. The constants hidden in `≲` are not given in the paper. The
+Apart from this implicit sign convention, no mathematical error was found. The constants hidden in `≲` are not given in the paper. The
 formalization makes all of them explicit, as the existing development does.
 
 ## 4. Route: what is formalized and where it departs from the paper
@@ -149,8 +154,9 @@ algebraic:
 - The exact identity `[B, F] = R⁻¹ F [H, B] F` (library `commutator_resolvent`) replaces the
   Duhamel formula. With `B = DⱼDᵢ` and Lemma 10,
   `‖DⱼDᵢFf‖² ≤ 2‖FDⱼDᵢf‖² + 2R⁻²‖[H, DⱼDᵢ]Ff‖²`. Since `‖[H, DⱼDᵢ]g‖²` contains
-  `c‖DⱼDᵢg‖²` with an absolute `c`, the term is absorbed into the left side once `R² ≥ 4c`.
-  This absorption replaces the Grönwall step (34) and holds for large `n` because `R = n^{1/4}`.
+  `c‖DⱼDᵢg‖²` with an absolute `c` (given `pd ≤ 2/5`, Q1), the term is absorbed into the left
+  side once `R² ≥ 4c`. One calculation gives `c = 200`, so `R² ≥ 800` suffices. This absorption
+  replaces the Grönwall step (34) and holds for large `n` because `R = n^{1/4}`.
 - The query error is exact: `[Qₑ, F_C] = (w_C(e)/R) F_C Kₑ F_C` (library
   `phaseOp_comm_resolvent`, Lee's `rectAvg_phase_comm`). This replaces the ODE (39), whose
   solution is a time integral of the same expression.
@@ -160,9 +166,11 @@ algebraic:
   `E_H(F_C g) ≤ (R/4)‖g‖²`, self-adjointness, the supremum-norm contraction, and (25).
 
 Appendix B carries the estimates through and recovers each conclusion of Propositions 16 and 17
-at `t = T`: `∑_J ‖DⱼDᵢF_Cf‖² ≲ R²`, and `P₀(q)² ≲ n²p/R²`, `P₁(q)² ≲ pn/R + p²n²/R²`,
-`P₂(q)² ≲ p + p²n/R + p³n²/R²`. These are `O(n^{5/6})`, `O(n^{1/6})` and `O(n^{-1/2})` at
-`R = n^{1/4}`, as in (40). Section 8 of [Ta] then goes through unchanged.
+at `t = T`, up to exceptional terms `poly(n)·b‖f‖∞²`: `∑_J ‖DⱼDᵢF_Cf‖² ≲ R²‖f‖²`, and
+`P₀(q)² ≲ (n²p/R²)‖f‖²`, `P₁(q)² ≲ (pn/R + p²n²/R²)‖f‖²`, `P₂(q)² ≲ (p + p²n/R + p³n²/R²)‖f‖²`.
+At `R = n^{1/4}` these are `O(n^{5/6})`, `O(n^{1/6})` and `O(n^{-1/2})` times `‖f‖²`, as in
+(40). Reducing the raw bounds to these powers uses `1 ≤ R ≤ n` and `(np)² ≤ R³` (Q5), both
+true at `R = n^{1/4}`. Section 8 of [Ta] then goes through unchanged.
 
 **Route H (the paper's):** formalize the heat semigroup and Section 7 as written. Appendix A
 lists what that needs: a matrix heat semigroup with its derivative, its order properties and its
@@ -179,11 +187,15 @@ The comparison map is internal to the proof: neither route changes any endpoint 
 `B = 17` of `U`, followed by majority amplification. The repository already formalizes another
 route, which needs only the comparison bound:
 
-- the library's `theorem_4_1` and `theorem_4_1_std` (CGZ Theorem 4.1), with Lee's 4-query
-  rectangle verifier `rectVerifier`, give `√σ ≤ (t + 4)·√(maxₑ αₑ + ∑ₑ βₑ)` for the average
-  success `σ` of a finder on the planted law (`finding_bound`);
+- the library's `theorem_4_1` (CGZ Theorem 4.1) and its value-oracle form `theorem_4_1_std`,
+  with Lee's 4-query rectangle verifier `rectVerifier`, bound the average success `σ` of a
+  finder on the planted law. For an XOR-oracle finder with `t` queries,
+  `√σ ≤ (t + 4)·√(maxₑ αₑ + ∑ₑ βₑ)` (`finding_bound`). For a value-oracle finder with `t`
+  queries, `√σ ≤ (2t + 4)·√(maxₑ αₑ + ∑ₑ βₑ)` (`finding_bound_std`);
 - Lee's masked finder (`maskedFinder_successProbOn`: `672t` value queries and success at least
-  `49/4096` from any promised `t`-query decider) turns a decider into a finder.
+  `49/4096` from any promised `t`-query decider) turns a decider into a finder. The
+  value-oracle bound at `672t` queries gives the factor `2·672t + 4 = 1344t + 4` of
+  `promised_square_bound`.
 
 So the new work is a new comparison bound (`CompBound` for the new map). Its `α` is
 `K n^{-13/6}` and its `β` makes `n²β` at most `K n^{-13/6}`; then the existing finding, masking
@@ -230,7 +242,7 @@ names are in `QuantumQueryProblems.FourCycle`; `L:` marks the library (`QuantumQ
 | Prop 6 | five-point analogues `fiveMap`, `fiveMap_mul_eq`, `fiveMap_mulVec_ket`, `phaseComm_fiveMap_of_not_mem`, `phaseComm_fiveMap_mul_of_mem` | `fTwo`, `elevenMap` (`T_C`), its expansion, ket, (8), (9) (Q3) |
 | Lemma 7 | L: `lemma_4_3` ((10) as (4.18) with `A`, (11) as (4.19)), `diffComm_sq_le_interactOp` (`[Dᵢ,Dⱼ]ᴴ[Dᵢ,Dⱼ] ≤ p² A_{ij}`), `qNormSq_wvec_diffComm_le` (pointwise, `≤ 4p² A_{ij}(x)‖f‖∞²`), `commute_condDiff_coordDiag` | `Zᵢ = Dᵢ − Xᵢ` with `Xᵢ = coordDiag i (if · then 1 else 0)`: `Zᵢᴴ Zᵢ ≤ p`, `‖Zᵢ g‖∞ ≤ 3‖g‖∞`, `‖[Dⱼ, Zⱼ]‖ ≤ 2√p` (Q1) |
 | Lemma 8, (13) | `negDist_probOf_maxDegIn_gt`, `card_interact_le`, `sum_hC_interact_le`, `blockInteract_star_le` | (13) for an arbitrary vector and weights (Q1) |
-| Lemma 9 | (14) is L: `CondBern.jNormSq_comm_le` (CGZ (4.29)), **private** in `MovingDifference.lean` | copy (14) with its helpers into the problems repository (D4); prove (15) (Q1) |
+| Lemma 9 | (14) is L: `CondBern.jNormSq_comm_le` (CGZ (4.29)); the first step of (16) is its helper `jNormSq_comm_le_sum` (`‖[Dᵢ, H]g‖² ≤ d ∑_{j≠i} wⱼ‖[Dᵢ, Dⱼ]g‖² + 4p²wmax²b‖g‖∞²`); both **private** in `MovingDifference.lean` | copy both with their helpers into the problems repository (D4); prove (15) from the copy of `jNormSq_comm_le_sum` (Q1) |
 | Lemma 10 | — | (18), (19), (17) in squared form (Q1) |
 | Lemma 11 | L: `recordComm_sq_le` (`‖Kₑ‖ ≤ 2√p`), `condDiff_comm_recordComm` (`[Dᵢ, Kₑ] = [[Dᵢ, Dₑ], Qₑ]` for `i ≠ e`), `condDiff_comm_recordComm_sq_le` (`‖[Dᵢ,Kₑ]‖ ≤ 2p`) | `‖[Dⱼ, [Dᵢ, Kₑ]]‖ ≤ 4p^{3/2}` for distinct `e, i, j` (Q1) |
 | §6.1, (21) | L: `lemma_4_2` (Hermitian, `F² ≤ F ≤ 1`, ket, supremum contraction, monotonicity in `H`, commutator identity, `E_H(Ff) ≤ (R/4)‖f‖²`), `resolvent_le_resolvent` | `F H F ⪯ R·F`, `(HF)ᴴ(HF) ⪯ R²` (Q2) |
@@ -272,10 +284,16 @@ strict gates then need the proofs within that loop.
 
 Module `Quadratic/SecondOrder.lean`, for any `μ : CondBern ι`, weights `w ≥ 0` with `wᵢ ≤ 2`
 and `∑ w ≤ wmax`, an event `G` failing with probability at most `b`, and a weighted interaction
-bound `∑_{j ≠ i} wⱼ A_{ij}(x) ≤ d` at the support points of `G`, with `0 ≤ d ≤ wmax`. These are
-the hypotheses of L: `lemma_4_6`. For `H_C` they hold with `w = hC C`, `wmax = 4n`, `d = 6D²`,
-`D = dThr n q` and `G` the event that every degree is at most `D` (`sum_hC_interact_le`,
-`negDist_probOf_maxDegIn_gt`).
+bound `∑_{j ≠ i} wⱼ A_{ij}(x) ≤ d` at the support points of `G`, with `0 ≤ d ≤ wmax` and
+`p·d ≤ 2/5`. These are the hypotheses of L: `lemma_4_6`.
+
+The bound on `pd` is essential. Without it the absolute constants of (17) and (18) fail: take
+`p = 1/2`, a center coordinate forbidden together with each of `m` leaves of weight one, and
+`d = wmax = m`; the required constants grow with `m`. Ta's proof of (18) uses `dp = O(1)` in
+the same way. For `H_C`, and for every partial sum of its stars (whose weights are at most
+`hC C`), the hypotheses hold with `wmax = 4n`, `d = 6D²`, `D = dThr n q` and `G` the event that
+every degree is at most `D`. The facts are `sum_hC_interact_le`, `negDist_probOf_maxDegIn_gt`,
+`six_mul_dThr_sq_le` (`6D² ≤ 4n`) and `six_mul_p_mul_dThr_sq_le` (`6pD² ≤ 2/5`).
 
 - `xOp i` (`= coordDiag i (if · then 1 else 0)`) and `zOp i = Dᵢ − xOp i`;
   `zOp_sq_le : (zOp i)ᴴ * zOp i ≤ p • 1`; `infNormSq_zOp_mul_le` (`≤ 9‖g‖∞²`);
@@ -285,8 +303,10 @@ the hypotheses of L: `lemma_4_6`. For `H_C` they hold with `w = hC C`, `wmax = 4
   fixed in the proof).
 - (14) `jNormSq_comm_varOp_le`: the library's private CGZ (4.29),
   `‖[Dᵢ, H]g‖² ≤ (1+p)(pd)²‖Dᵢg‖² + (1+p)p²d·E_H(g) + 16p²wmax²b‖g‖∞²`, copied with its
-  helpers (Decision D4).
-- (15) `sum_jNormSq_comm_varOp_le`: `∑ᵢ wᵢ‖[H, Dᵢ]g‖² ≤ c·(pd)²·E_H(g) + c′·b‖g‖∞²`.
+  helpers, including `jNormSq_comm_le_sum` (Decision D4).
+- (15) `sum_jNormSq_comm_varOp_le`: `∑ᵢ wᵢ‖[H, Dᵢ]g‖² ≤ c·(pd)²·E_H(g) + c′·b‖g‖∞²`. Start from
+  the copy of `jNormSq_comm_le_sum`, keep both interaction indicators of (4.18), and use the
+  symmetry of the double sum before applying (13), as in Ta's proof of (15).
 - (18) `energy_zOp_le`: `E_H(Zⱼg) ≤ 2pE_H(g) + c·p·‖g‖² + c′·b‖g‖∞²`.
 - (19) `comm_varOp_condDiff_mul_condDiff` (exact identity) and (17) `jNormSq_comm_varOp_two_le`:
   `‖[H, DⱼDᵢ]g‖² ≤ c(‖DⱼDᵢg‖² + p‖Dᵢg‖² + p‖Dⱼg‖² + p²‖g‖² + p²E_H(g) + pE_H(Dᵢg) + pE_H(Dⱼg)) + c′b‖g‖∞²`
@@ -310,7 +330,8 @@ Module `Quadratic/Resolvents.lean`, same generality, `F = resolvent R H`, `R ≥
   `‖F_H v‖² ≤ c‖F_{H_λ} v‖² + c′·b‖v‖∞²`, by the proof of [Ta, Lemma 13] with `F_H` in place of
   `S_C` (identity `‖h‖² = ⟨F_{H_λ} v, (I + H_λ/R) F_H h⟩` for `h = F_H v`).
 - Moving two differences, `jNormSq_condDiff_condDiff_resolvent_le`: for `i ≠ j` and
-  `R² ≥ R₀` (an explicit absolute constant), `‖DⱼDᵢ F f‖² ≤ 4‖F DⱼDᵢ f‖² + c R⁻²(p‖DᵢFf‖² +
+  `R² ≥ R₀ = 4c`, with `c` the constant of (17) (one calculation gives `c = 200`, `R₀ = 800`),
+  `‖DⱼDᵢ F f‖² ≤ 4‖F DⱼDᵢ f‖² + c R⁻²(p‖DᵢFf‖² +
   p‖DⱼFf‖² + p²‖Ff‖² + p²E_H(Ff) + pE_H(DᵢFf) + pE_H(DⱼFf)) + c′b‖f‖∞²`, from
   L: `commutator_resolvent` and (17) by absorption.
 - The first-difference energy `energy_condDiff_resolvent_le`:
@@ -354,62 +375,93 @@ Module `Quadratic/Families.lean`:
 
 ### Q5. The smoothed state [FC13-SMOOTHING] (~700 lines)
 
-Module `Quadratic/Smoothing.lean`, for `F_C = rectAvg n q R C`, an admissible family `J` and the
-density hypotheses of the existing modules (`1 ≤ np`, `1000n²p³ ≤ 1`, the tail `b`), `R` large:
+Module `Quadratic/Smoothing.lean`, for `F_C = rectAvg n q R C`, an admissible family `J`, the
+density hypotheses of the existing modules (`1 ≤ np`, `1000n²p³ ≤ 1`, the tail `b`), and
+`1 ≤ R ≤ n`, `R² ≥ R₀`, `(np)² ≤ R³`. The last condition implies `np ≤ R²`. Together they reduce
+the raw bounds of Appendix B to the powers of [Ta]: without them `n²p/R` is not `O(nR)` and
+`p²n²/R` is not `O(R²)`. The bound `R ≤ n` keeps the exceptional terms polynomial in `n` of
+fixed degree. Q8 checks all of them at `R = n^{1/4}`.
 
-- (27′) `sum_rectAvg_condDiff_le`: `∑_J (‖F_C Dᵢ f‖² + ‖F_C Dⱼ f‖²) ≤ 6nR‖f‖² + 2n²b‖f‖∞²`, from
-  `jNormSq_rectAvg_condDiff_le` and `starAvg_block`.
+- The summed moving rule `sum_moving_le`, for inputs `z_C` that may depend on the rectangle of
+  the triple. Put `y_C = F_C z_C` and take bounds `Z₀ ≥ ∑_J ‖z_C‖²`,
+  `B₁ ≥ ∑_J (⟨Dᵢz_C, F_C Dᵢz_C⟩ + ⟨Dⱼz_C, F_C Dⱼz_C⟩)`, `B₂ ≥ ∑_J ‖F_C DⱼDᵢ z_C‖²` and
+  `‖z_C‖∞² ≤ s‖f‖∞²`. Write `E₀(y)`, `E₁(y)` for the summed energies of `y_C` and of its first
+  differences. Then `E₀(y) ≤ RZ₀/4`, `P₁(y)² ≤ 4B₁ + 2pZ₀/R + …`,
+  `E₁(y) ≤ 2RB₁ + (2/R)(P₁(y)² + 2pE₀(y) + …)` and
+  `P₂(y)² ≤ 4B₂ + (R₀/R²)(pP₁(y)² + p²(Z₀ + E₀(y)) + pE₁(y)) + …`, where `…` are exceptional
+  terms `s·poly(n)·b‖f‖∞²`. These follow from `rectAvg_move` and the energy and moving lemmas of
+  Q2. The rule is used twice: here with `z_C = f`, and in Q6 with inputs that depend on `C`.
+- (27′) `sum_rectAvg_condDiff_le`:
+  `∑_J (⟨Dᵢf, F_C Dᵢf⟩ + ⟨Dⱼf, F_C Dⱼf⟩) ≤ 6nR‖f‖² + 2n²b‖f‖∞²`, from `rectAvg_le_starAvg`
+  (`F_C ⪯ F_u` and `F_C ⪯ F_{v(i)}`) and `starAvg_block`. Since `F_C² ⪯ F_C`
+  (`rectAvg_sq_le_rectAvg`), it also bounds `∑_J (‖F_C Dᵢ f‖² + ‖F_C Dⱼ f‖²)`, the form of [Ta, (27)].
 - (26′) `sum_rectAvg_condDiff_condDiff_le`: `∑_J ‖F_C DⱼDᵢ f‖² ≤ c R²‖f‖² + c′ n^k b‖f‖∞²`, from
   Lemma 13′ (`L` = the sum of the stars of the distinct vertices in `{u, v(i)}`, a partial sum
   of `H_C`), (22) for `L`, (21), `F_L ⪯ F_u` and `starAvg_block`.
-- Prop 16′ `sum_condDiff_rectAvg_le` (`P₁(F f)² ≤ c nR‖f‖² + …`, from `rectAvg_move`),
+- Prop 16′, the rule with `z_C = f`, `s = 1`, `Z₀ = n²‖f‖²` and `B₁`, `B₂` from (27′), (26′):
+  `sum_condDiff_rectAvg_le` (`P₁(F f)² ≤ c nR‖f‖² + …`),
   `sum_energy_condDiff_rectAvg_le` (`∑_J (E(DᵢF_Cf) + E(DⱼF_Cf)) ≤ c nR²‖f‖² + …`) and
   `sum_condDiff_condDiff_rectAvg_le` (`P₂(F f)² ≤ c R²‖f‖² + …`).
 
 ### Q6. The query error [FC13-QUERYERR] (~600 lines)
 
-Module `Quadratic/QueryError.lean`, for `qC = (Qₑ F_C − F_C Qₑ) f = (w_C(e)/R) F_C Kₑ F_C f`
-(`rectAvg_phase_comm`) and an admissible family with `i, j ≠ e`: Prop 17′,
-`sum_queryErr_le` (`P₀(q)² ≤ 16n²p/R²·‖f‖²`), `sum_condDiff_queryErr_le`
-(`P₁(q)² ≤ c(pn/R + p²n²/R²)‖f‖² + …`) and `sum_condDiff_condDiff_queryErr_le`
-(`P₂(q)² ≤ c(p + p²n/R + p³n²/R²)‖f‖² + …`).
+Module `Quadratic/QueryError.lean`, under the hypotheses of Q5, for
+`q_C = (Qₑ F_C − F_C Qₑ) f = (w_C(e)/R) F_C k_C` with `k_C = Kₑ F_C f` (`rectAvg_phase_comm`) and
+an admissible family with `i, j ≠ e`. The inputs `k_C` depend on `C`, so the star sums of Q5,
+which are for one fixed input, do not apply to them. Apply the summed moving rule with
+`z_C = k_C` and `s = 4` (`CondBern.infNormSq_recordComm_mul_le`) instead. Its inputs are bounded
+by contraction and (20), expanding `DᵢKₑ` and `DⱼDᵢKₑ` as in [Ta, p. 16], with `g_C = F_C f`
+from Q5:
+`Z₀ = 4pn²‖f‖²`, `B₁ = 8p P₁(g)² + 16p²n²‖f‖²`, `B₂ = 16p P₂(g)² + 16p² P₁(g)² + 64p³n²‖f‖²`.
+Prop 17′ then consists of `sum_queryErr_le` (`P₀(q)² ≤ 16n²p/R²·‖f‖²`),
+`sum_condDiff_queryErr_le` (`P₁(q)² ≤ c(pn/R + p²n²/R²)‖f‖² + …`) and
+`sum_condDiff_condDiff_queryErr_le` (`P₂(q)² ≤ c(p + p²n/R + p³n²/R²)‖f‖² + …`). In the last, the
+absorption remainders are of lower order (`n^{-3/4}` against `n^{-1/2}` at the chosen
+parameters; Appendix B, item 5).
 
 ### Q7. The query bound [FC13-QUERYBOUND] (~600 lines)
 
 Module `Quadratic/QueryBound.lean`:
 
 - `upsilonOf Φ` for any family of per-rectangle maps `Φ C : Matrix (posDist n q C).Supp
-  (negDist n q).Supp ℂ`, with `upsilonOf_mulVec_ket` and `jNormSq_phaseComm_upsilonOf` (the
+  (negDist n q).Supp ℂ`, with `upsilonOf_mulVec_ket` (assuming `Φ C *ᵥ ket = ket` for every
+  `C`, which `elevenMap_mulVec_ket` and `rectAvg_mulVec_ket` give for `upsilon13`) and
+  `jNormSq_phaseComm_upsilonOf` (the
   `1/M` average over rectangles), generalizing `upsilon`, `upsilon_mulVec_ket`,
   `jNormSq_phaseComm_upsilon`; `upsilon13 R = upsilonOf (fun C => elevenMap C * rectAvg n q R C)`.
 - The split (45) and its vanishing off `rectThrough e ∪ oneEndRow ∪ oneEndCol`.
 - The three class sums: local discrepancy on `rectThrough e` (by (9) and Q5), query error on
   `rectThrough e` (by (8) with the order `DₑDᵢ` for pairs through `e`, and Q6), query error on
   the one-endpoint classes (by (8) and Q6 on the `12n` families).
-- `queryBound13`: `CompBound (negDist n q) (fun cy => cy.1.2) (fun x => x) (upsilon13 R)
-  (fun _ => α₁₃) (fun _ => β₁₃) W` for every finite `W`, with `α₁₃ = K₁ M⁻¹ Ψ(n, p, R)` and
-  `β₁₃ = K₂ n^k b / M`. Here `Ψ` is the sum of the monomials `n^a p^b R^c` of the three class
-  sums (Appendix B, item 6); each is at most `n^{11/6}` at `p = pOf n`, `R = n^{1/4}`. The
-  numerals `K₁`, `K₂` and the exponent `k` are fixed in the proof.
+- `queryBound13`, under the hypotheses of Q5: `CompBound (negDist n q) (fun cy => cy.1.2)
+  (fun x => x) (upsilon13 R) (fun _ => α₁₃) (fun _ => β₁₃) W` for every finite `W`, with
+  `α₁₃ = K₁ M⁻¹ Ψ(n, p, R)` and `β₁₃ = K₂ n^k b / M`. Here `Ψ` is the sum of the monomials
+  `n^a p^b R^c` of the three class sums (Appendix B, item 6). At `p = pOf n`, `R = n^{1/4}` each
+  is at most an explicit constant times `n^{11/6}`; the critical local monomial `p⁻²R²` equals
+  `10⁴·n^{11/6}`. The numerals `K₁`, `K₂` and the exponent `k` are fixed in the proof.
 
 ### Q8. Parameters and the planted finding bound [FC13-PARAMS] (~400 lines)
 
 Module `Quadratic/Parameters.lean`:
 
-- `R₁₃ n = (n : ℝ) ^ (1/4 : ℝ)`, the thresholds it must meet (`R² ≥ R₀` for the absorption),
-  and the density facts reused from `Lower.Parameters` (`qOf` is unchanged).
+- `R₁₃ n = (n : ℝ) ^ (1/4 : ℝ)` and the hypotheses of Q5 at `R = R₁₃ n` for `n ≥ n₁₃`:
+  `1 ≤ R ≤ n`, `R² ≥ R₀`, and `(np)² = n^{2/3}/10⁴ ≤ n^{3/4} = R³`. The density facts are
+  reused from `Lower.Parameters` (`qOf` is unchanged).
 - `tail_le13`: `μ(maxDeg > dThr) ≤ n^{-20}` for `n ≥ n₁₃`, from `negDist_probOf_maxDegIn_gt`
   (`≤ 2n·exp(−cTail·n^{1/3}/100)`), `one_le_cTail` and `log s ≤ √s`. This holds from
   `n ≥ 10²³` on.
 - `alpha13_add_beta13_le`: `α₁₃ + n²β₁₃ ≤ quadConst · n^{-13/6}` at `p = pOf n`, `R = R₁₃ n`,
   `n ≥ n₁₃`, where every term of `α₁₃` is at most a constant times `n^{11/6}/M`.
 - `finding_bound13`, `finding_bound13_std`, `finding_bound13_params(_std)`: as in
-  `Lower.Finding`, with `upsilon13` and the exponent `−13/12`.
+  `Lower.Finding`, with `upsilon13` and the exponent `−13/12`. `Lower.Finding`'s private helper
+  `iSup_add_sum_const` is reproduced locally.
 - Fix the numerals `n₁₃`, `quadConst`, `N₁₃`, `c₁₃`. From
   `7/64 ≤ (1344t + 4)√K n^{-13/12}`, absorbing the `4` and passing from `n = ⌊N/2⌋` to `N`, as
   `Lower.unique_bipartite_detection_lower` does, needs roughly `c₁₃ ≥ 10⁵·√quadConst` and
   `n^{13/12} ≥ 100·√quadConst`. So the proposed `N₁₃ = 10³⁰` and `c₁₃ = 10²⁴` hold whenever
-  `√quadConst ≤ 10¹⁹`, which leaves a wide margin for generous constants. Smaller values are
+  `√quadConst ≤ 10¹⁹`, which leaves a wide margin for generous constants. One independent
+  calculation gives exceptional coefficients of degree at most `7` in `n` before division by
+  `M` (so `n²β = O(n^{-15})` at `b ≤ n^{-20}`) and `quadConst < 10¹⁵`. Smaller numerals are
   welcome. Larger ones need the user's approval.
 
 ### Q9. Endpoints, tests and documentation [FC13-ENDPOINTS] (~400 lines)
@@ -418,8 +470,15 @@ Module `Quadratic/Main.lean` (and the plain-model restatements, in the same modu
 `Quadratic/PlainEndpoints.lean`): the statements of Section 2, by the proofs of
 `Lower.promised_square_bound`, `Lower.unique_bipartite_detection_lower(_std)`,
 `Lower.detection_lower(_std)` and `Plain.*` with the new finding bound; `theorem_1` and
-`theorem_1_bipartite` from the explicit forms. Then: the axiom driver (all new modules, pins on
-every main statement), `Test/QuadraticEndpoints.lean`, the root docstring, the README row (both
+`theorem_1_bipartite` from the explicit forms. The private helpers of `Lower.Main` and
+`PlainEndpoints` that these proofs use (among them `xorComputes_simToXor`, `bip_of_graph`,
+`liftBip_adj_iff`, `crossIdx_eq_some`, `crossIdx_eq_none`, `padRead_padIdx_castLE`,
+`lt_of_padRead_padIdx`, `padRead_offIdx`, `padRead_some_val`, `plain_of_xorQueryCounts`) are
+copied into the new modules, and `three_rpow_le` gets a `13/12` version. Dropping `private` in
+the approved modules would change no statement, but the approved modules are kept as they
+are. Then: the axiom driver (all new modules, pins on every main statement),
+`Test/QuadraticEndpoints.lean` (imported by `QuantumQueryProblemsChecks.lean`, like the existing
+drivers), the root docstring, the README row (both
 lower bounds, with their papers), a `PAPER_CORRESPONDENCE.md` section for [Ta] listing the
 changes of proof of Section 4. An EZLean reader
 (`papers/four-cycle-13-12/`) is a separate, optional step.
@@ -446,14 +505,16 @@ changes of proof of Section 4. An EZLean reader
 
 - **D1** (Section 4.1): Route R, the resolvent `F_C(T) = (I + T H_C)⁻¹` with algebraic proofs
   (recommended), or Route H, the paper's heat semigroup with time integration.
-- **D2**: the namespace and folder `Quadratic` (proposed), and keeping the approved
-  `Ω(N^{19/18})` endpoints alongside the new ones (proposed).
-- **D3**: explicit numerals in the endpoints (proposed: `N ≥ 10³⁰`, `N^{13/12}/10²⁴ ≤ t`, fixed
-  in Q8) together with the existential `theorem_1`, or the existential form alone.
-- **D4**: copy CGZ (4.29) into the problems repository (proposed) or make it public in the
-  library and raise the pin first.
-- **D5**: whether to also formalize [Ta, Lemma 2] (decision comparison with row sums) and its
-  majority-vote conclusion as an alternative final step. It is not needed for the endpoints.
+- **D2**: the namespace and folder name `Quadratic` (proposed). Not a choice: the approved
+  `Ω(N^{19/18})` endpoints stay as they are (Section 2).
+- **D3**: the numerals of the explicit endpoints (proposed: `N ≥ 10³⁰` and
+  `N^{13/12}/10²⁴ ≤ t`, confirmed in Q8). Not a choice: the plan delivers both the explicit
+  endpoints and the existential `theorem_1`, `theorem_1_bipartite`.
+- **D4**: copy CGZ (4.29) and its intermediate estimate `jNormSq_comm_le_sum` into the problems
+  repository (proposed), or make them public in the library and raise the pin first.
+- **D5**: whether to also formalize [Ta, Lemma 2] (decision comparison with row sums), with its
+  implicit hypothesis `α, β ≥ 0` made explicit, and its majority-vote conclusion as an
+  alternative final step. It is not needed for the endpoints.
 
 ## Appendix A. Route H: what the heat semigroup would need
 
@@ -483,18 +544,20 @@ integration infrastructure.
 ## Appendix B. Route R: the estimates at `t = T`
 
 Write `R = 1/T`, `F = F_C = (I + H_C/R)⁻¹`, `g_C = F_C f`, `Aᵢ = [H_C, Dᵢ]`, and sum over an admissible
-family `J`, `|J| ≤ n²`. Constants `c` are absolute and change from line to line; remainder terms
-`poly(n)·b·‖f‖∞²` are dropped from the display.
+family `J`, `|J| ≤ n²`. Assume the hypotheses of Q1 and Q5: `pd ≤ 2/5`, `1 ≤ R ≤ n`,
+`R² ≥ R₀` and `(np)² ≤ R³`, hence `np ≤ R²`. Constants `c` are absolute and change from line to
+line; exceptional terms `poly(n)·b·‖f‖∞²` are dropped from the display.
 
 1. **First differences.** `rectAvg_move` gives `‖Dᵢ g_C‖² ≤ 4‖F_C Dᵢ f‖² + (p/R)‖f‖²`. For a
    fixed first slot `i` there are at most `n` triples, `F_C ⪯ F_u` (`rectAvg_le_starAvg`), and
    `starAvg_block` sums `⟨Dᵢf, F_u Dᵢf⟩` over `star u`. The second slots are distinct for each
    first slot and lie in `star (v i)`, and there are at most `n` first slots. Hence
-   `P₁(g)² ≤ c(nR + n²p/R)‖f‖²`, which is `O(n^{5/4})`, as in (35) at `t = T`.
+   `P₁(g)² ≤ c(nR + n²p/R)‖f‖² ≤ 2c·nR‖f‖²`, using `np ≤ R²`. This is `O(n^{5/4})‖f‖²`, as in
+   (35) at `t = T`.
 2. **Energy of first differences.** `DᵢF = FDᵢ + R⁻¹ F Aᵢ F` and `F H F ⪯ R F` give
    `E(Dᵢ g) ≤ 2R⟨Dᵢf, F Dᵢf⟩ + 2R⁻¹‖Aᵢ g‖²`, and (14) bounds `‖Aᵢ g‖²` by
    `c(‖Dᵢ g‖² + p E(g))` with `E(g) ≤ (R/4)‖f‖²`. Summed as in 1:
-   `∑_J (E(Dᵢg) + E(Dⱼg)) ≤ c(nR² + n + pn²)‖f‖²`.
+   `∑_J (E(Dᵢg) + E(Dⱼg)) ≤ c(nR² + n + pn²)‖f‖² ≤ 3c·nR²‖f‖²`.
 3. **Smoothed mixed differences (26′).** For fixed `i`, let `L` be the sum of the stars of the
    distinct vertices in `{u, v(i)}` (one star when `u = v(i)`), a partial sum of every `H_C` of
    the group. Lemma 13′ gives
@@ -504,25 +567,33 @@ family `J`, `|J| ≤ n²`. Constants `c` are absolute and change from line to li
 4. **Mixed differences (Prop 16′).** The two-difference moving lemma (absorption, `R² ≥ R₀`) gives
    `‖DⱼDᵢ g‖² ≤ 4‖F DⱼDᵢ f‖² + cR⁻²(p‖Dᵢg‖² + p‖Dⱼg‖² + p²‖g‖² + p²E(g) + pE(Dᵢg) + pE(Dⱼg))`.
    Summing with 1–3 gives
-   `P₂(g)² ≤ c(R² + pn/R + p²n²/R² + p²n²/R + pn + p/R² (n + pn²))‖f‖²`. At `p = n^{-2/3}/100`
-   and `R = n^{1/4}`, the terms are `n^{1/2}, n^{1/12}, n^{1/6}, n^{5/12}, n^{1/3}` and smaller:
-   `P₂(g)² = O(n^{1/2})`, as in (36).
-5. **Query error (Prop 17′).** With `w = w_C(e) ≤ 2`, `k = Kₑ g`, `q = (w/R) F k`:
-   `P₀(q)² ≤ 16n²p/R²` from `‖Kₑ‖² ≤ 4p` (`n^{5/6}`). For one difference, `rectAvg_move` applied to
-   `k`, and `Dᵢk = KₑDᵢg + [Dᵢ, Kₑ]g` with `‖[Dᵢ, Kₑ]‖ ≤ 2p`, give
-   `P₁(q)² ≤ cR⁻²(p P₁(g)² + p²n² + p²n²/R) ≤ c(pn/R + p²n²/R²)`, which is `O(n^{1/6})`. For two
-   differences, the moving lemma applied to `k`, together with
-   `DⱼDᵢKₑ = KₑDⱼDᵢ + [Dⱼ, Kₑ]Dᵢ + [Dᵢ, Kₑ]Dⱼ + [Dⱼ, [Dᵢ, Kₑ]]` (all of `e, i, j` distinct) and
-   `‖[Dⱼ, [Dᵢ, Kₑ]]‖ ≤ 4p^{3/2}`, gives
-   `P₂(q)² ≤ cR⁻²(p P₂(g)² + p²P₁(g)² + p³n²) + (smaller) ≤ c(p + p²n/R + p³n²/R²)`, which is
-   `O(n^{-1/2})`. The smaller terms are the absorption remainders, of the same shape as in 4
-   with `k` in place of `f`, each multiplied by `R⁻²`.
+   `P₂(g)² ≤ c(R² + pn/R + p²n²/R² + p²n²/R + pn + p/R² (n + pn²))‖f‖²`. Under `(np)² ≤ R³`
+   and `R ≥ 1` every term is at most a constant times `R²` (for example `p²n²/R ≤ R²`), so
+   `P₂(g)² ≤ c′R²‖f‖²`. At `p = n^{-2/3}/100` and `R = n^{1/4}`, the terms are
+   `n^{1/2}, n^{1/12}, n^{1/6}, n^{5/12}, n^{1/3}` and smaller: `P₂(g)² = O(n^{1/2})‖f‖²`, as in
+   (36).
+5. **Query error (Prop 17′).** Put `w = w_C(e) ≤ 2`, `k_C = Kₑ g_C` and `q_C = (w/R) F_C k_C`.
+   The inputs `k_C` depend on `C`. Items 1–3 sum star forms of one fixed input `f`, so they do
+   not apply to `k_C`. Use the summed moving rule of Q5 with `z_C = k_C` and `y_C = F_C k_C`, and
+   bound its inputs crudely, by contraction (`⟨Dz, F_C Dz⟩ ≤ ‖Dz‖²`), (20) and the expansions
+   `DᵢKₑ = KₑDᵢ + [Dᵢ, Kₑ]` and `DⱼDᵢKₑ = KₑDⱼDᵢ + [Dⱼ, Kₑ]Dᵢ + [Dᵢ, Kₑ]Dⱼ + [Dⱼ, [Dᵢ, Kₑ]]`
+   (all of `e, i, j` distinct):
+   `Z₀ = ∑‖k_C‖² ≤ 4pn²‖f‖²`, `B₁ ≤ ∑(‖Dᵢk_C‖² + ‖Dⱼk_C‖²) ≤ 8pP₁(g)² + 16p²n²‖f‖²` and
+   `B₂ ≤ ∑‖DⱼDᵢk_C‖² ≤ 16pP₂(g)² + 16p²P₁(g)² + 64p³n²‖f‖²`. For the exceptional terms,
+   `‖k_C‖∞² ≤ 4‖f‖∞²` (`CondBern.infNormSq_recordComm_mul_le`). Then:
+   - `P₀(q)² ≤ (4/R²)Z₀ ≤ (16pn²/R²)‖f‖²`, which is `O(n^{5/6})‖f‖²`;
+   - `P₁(q)² ≤ (4/R²)(4B₁ + 2pZ₀/R) ≤ c(pn/R + p²n²/R²)‖f‖²`, which is `O(n^{1/6})‖f‖²`;
+   - `P₂(q)² ≤ (4/R²)(4B₂ + (R₀/R²)(pP₁(y)² + p²(Z₀ + E₀(y)) + pE₁(y)))`. The first part is
+     `c(p + p²n/R + p³n²/R²)‖f‖²`, which is `O(n^{-1/2})‖f‖²`. In the remainder,
+     `E₀(y) ≤ RZ₀/4` has order `n^{19/12}` and `E₁(y) ≤ 2RB₁ + (2/R)(P₁(y)² + 2pE₀(y))` has
+     order `n^{11/12}`. The bracket is therefore `O(n^{1/4})`, and with the factor `R⁻⁴` the
+     remainder is `O(n^{-3/4})‖f‖²`.
 6. **Section 8 of [Ta].** With `r_C ≤ 17`, (8), (9), the families of Lemma 18 and `M ≥ n⁴/16`:
-   - local discrepancy on `rectThrough e`: `p⁻²·3·P₂(g)² = O(n^{11/6})`;
-   - query error on `rectThrough e`: `P₀² + p⁻¹(P₀² + P₁²) + p⁻²(P₁² + P₂²) = O(n^{3/2})`
+   - local discrepancy on `rectThrough e`: `p⁻²·3·P₂(g)² = O(n^{11/6})‖f‖²`;
+   - query error on `rectThrough e`: `P₀² + p⁻¹(P₀² + P₁²) + p⁻²(P₁² + P₂²) = O(n^{3/2})‖f‖²`
      (differences at `e` are dropped by `‖Dₑ x‖ ≤ ‖x‖`, with the order `DₑDᵢ` in (8));
    - query error on the one-endpoint classes:
-     `12n·(P₀² + p⁻¹P₁² + p⁻²P₂²) = O(n^{11/6})`.
+     `12n·(P₀² + p⁻¹P₁² + p⁻²P₂²) = O(n^{11/6})‖f‖²`.
 
    Division by `M` gives `α = O(n^{-13/6})`, the rows of [Ta, Table 3]. The remainders are
    `poly(n)·b/M`, and the tail `b ≤ n^{-20}` makes `n²β = o(n^{-13/6})`.
