@@ -155,7 +155,7 @@ algebraic:
   Duhamel formula. With `B = DⱼDᵢ` and Lemma 10,
   `‖DⱼDᵢFf‖² ≤ 2‖FDⱼDᵢf‖² + 2R⁻²‖[H, DⱼDᵢ]Ff‖²`. Since `‖[H, DⱼDᵢ]g‖²` contains
   `c‖DⱼDᵢg‖²` with an absolute `c` (given `pd ≤ 2/5`, Q1), the term is absorbed into the left
-  side once `R² ≥ 4c`. One calculation gives `c = 200`, so `R² ≥ 800` suffices. This absorption
+  side once `R² ≥ 4c`. Q1 proves (17) with `c = 3`, so `R² ≥ 12` suffices. This absorption
   replaces the Grönwall step (34) and holds for large `n` because `R = n^{1/4}`.
 - The query error is exact: `[Qₑ, F_C] = (w_C(e)/R) F_C Kₑ F_C` (library
   `phaseOp_comm_resolvent`, Lee's `rectAvg_phase_comm`). This replaces the ODE (39), whose
@@ -280,41 +280,57 @@ Lean file that no library root builds. If the user wants the endpoint statements
 their proofs, the Q9 loop can start from a skeleton with `--snapshot-build "lake build"`; its
 strict gates then need the proofs within that loop.
 
-### Q1. Second-order calculus of conditional differences [FC13-CALCULUS] (~1000 lines)
+### Q1. Second-order calculus of conditional differences [FC13-CALCULUS] (done)
 
-Module `Quadratic/SecondOrder.lean`, for any `μ : CondBern ι`, weights `w ≥ 0` with `wᵢ ≤ 2`
-and `∑ w ≤ wmax`, an event `G` failing with probability at most `b`, and a weighted interaction
-bound `∑_{j ≠ i} wⱼ A_{ij}(x) ≤ d` at the support points of `G`, with `0 ≤ d ≤ wmax` and
-`p·d ≤ 2/5`. These are the hypotheses of L: `lemma_4_6`.
+Modules `Quadratic/SecondOrder.lean` and `Quadratic/RectHypotheses.lean`. The first is about any
+`μ : CondBern ι`, for joint vectors on every finite workspace. Its hypotheses are bundled as
+`InteractionBound μ w wmax G b d`: weights `w ≥ 0` with `∑ w ≤ wmax`, an event `G` failing with
+probability at most `b`, a weighted interaction bound `∑_{j ≠ i} wⱼ A_{ij}(x) ≤ d` at the
+support points of `G` for every `i`, `0 ≤ d ≤ wmax` and `p·d ≤ 2/5`. These are the hypotheses
+of L: `lemma_4_6`, for all coordinates at once. The bound `wⱼ ≤ 2` is a separate hypothesis of
+(17), (18) and their parts.
 
 The bound on `pd` is essential. Without it the absolute constants of (17) and (18) fail: take
 `p = 1/2`, a center coordinate forbidden together with each of `m` leaves of weight one, and
 `d = wmax = m`; the required constants grow with `m`. Ta's proof of (18) uses `dp = O(1)` in
 the same way. For `H_C`, and for every partial sum of its stars (whose weights are at most
 `hC C`), the hypotheses hold with `wmax = 4n`, `d = 6D²`, `D = dThr n q` and `G` the event that
-every degree is at most `D`. The facts are `sum_hC_interact_le`, `negDist_probOf_maxDegIn_gt`,
-`six_mul_dThr_sq_le` (`6D² ≤ 4n`) and `six_mul_p_mul_dThr_sq_le` (`6pD² ≤ 2/5`).
+every degree is at most `D`: `interactionBound_hC` (from `sum_hC_interact_le`, `sum_hC`,
+`six_mul_dThr_sq_le` (`6D² ≤ 4n`) and `six_mul_p_mul_dThr_sq_le` (`6pD² ≤ 2/5`), with `b` any
+bound on `μ(maxDeg > D)`, e.g. by `negDist_probOf_maxDegIn_gt`), `InteractionBound.mono` for the
+partial sums, and `hC_le_two` for `wⱼ ≤ 2`.
 
-- `xOp i` (`= coordDiag i (if · then 1 else 0)`) and `zOp i = Dᵢ − xOp i`;
-  `zOp_sq_le : (zOp i)ᴴ * zOp i ≤ p • 1`; `infNormSq_zOp_mul_le` (`≤ 9‖g‖∞²`);
-  `comm_condDiff_zOp_sq_le` (`‖[Dᵢ, Zᵢ]‖² ≤ 4p`); `commute_xOp_condDiff` for `i ≠ j` (from
-  L: `commute_condDiff_coordDiag`).
-- (13) `sum_jNormSq_interactOp_le`: `∑_{ℓ≠i} w_ℓ‖A_{iℓ} h‖² ≤ d‖h‖² + wmax·b‖h‖∞²` (constants
-  fixed in the proof).
-- (14) `jNormSq_comm_varOp_le`: the library's private CGZ (4.29),
-  `‖[Dᵢ, H]g‖² ≤ (1+p)(pd)²‖Dᵢg‖² + (1+p)p²d·E_H(g) + 16p²wmax²b‖g‖∞²`, copied with its
-  helpers, including `jNormSq_comm_le_sum` (Decision D4).
-- (15) `sum_jNormSq_comm_varOp_le`: `∑ᵢ wᵢ‖[H, Dᵢ]g‖² ≤ c·(pd)²·E_H(g) + c′·b‖g‖∞²`. Start from
-  the copy of `jNormSq_comm_le_sum`, keep both interaction indicators of (4.18), and use the
-  symmetry of the double sum before applying (13), as in Ta's proof of (15).
-- (18) `energy_zOp_le`: `E_H(Zⱼg) ≤ 2pE_H(g) + c·p·‖g‖² + c′·b‖g‖∞²`.
-- (19) `comm_varOp_condDiff_mul_condDiff` (exact identity) and (17) `jNormSq_comm_varOp_two_le`:
-  `‖[H, DⱼDᵢ]g‖² ≤ c(‖DⱼDᵢg‖² + p‖Dᵢg‖² + p‖Dⱼg‖² + p²‖g‖² + p²E_H(g) + pE_H(Dᵢg) + pE_H(Dⱼg)) + c′b‖g‖∞²`
-  for `i ≠ j`.
-- (20) `comm_condDiff_comm_recordComm_sq_le`: `‖[Dⱼ, [Dᵢ, Kₑ]]‖² ≤ 16p³` for pairwise distinct
-  `e, i, j`.
-- (25) `jNormSq_varOp_partial_le`: for `H = H_λ + H_λ′` with `λ, λ′ ≥ 0`,
-  `‖H_λ g‖² ≤ ‖Hg‖² + c·pd·E_H(g) + c′·b‖g‖∞²` (from L: `anticomm_ge` and (13)).
+The results, with `N = ‖g‖²`, `I = ‖g‖∞²`, `E = E_H(g)` (`energy`, `= Re⟨g, Hg⟩` by
+`energy_eq`), `W = wmax`, `Aᵢ = [H, Dᵢ] = HDᵢ − DᵢH`:
+
+- `xOp i` (`= coordDiag i (if · then 1 else 0)`) and `zOp i = Dᵢ − xOp i`; `zOp_mul_self`
+  (`Zᵢ² = p` on free fibres and `0` on forced ones), `zOp_sq_le : (zOp i)ᴴ * zOp i ≤ p • 1`,
+  `infNormSq_zOp_mul_le` (`≤ 9I`), `condDiff_comm_zOp_sq_le` (`[Dᵢ, Zᵢ]ᴴ[Dᵢ, Zᵢ] ≤ 4p • 1`),
+  `commute_xOp_condDiff` (`i ≠ j`, from L: `commute_condDiff_coordDiag`),
+  `condDiff_comm_zOp_of_ne` (`[D_l, Zⱼ] = [D_l, Dⱼ]` for `l ≠ j`).
+- (13) `sum_jNormSq_interactOp_le`: for weights `0 ≤ v ≤ w` and every `h`,
+  `∑_{ℓ≠i} v_ℓ‖A_{iℓ} h‖² ≤ d‖h‖² + W·b‖h‖∞²`.
+- (16), first step, `jNormSq_varOp_comm_condDiff_le_sum`:
+  `‖Aᵢg‖² ≤ d∑_{j≠i} wⱼ‖[Dᵢ, Dⱼ]g‖² + 4p²W²bI`, and (14) `jNormSq_varOp_comm_condDiff_le`:
+  `‖Aᵢg‖² ≤ (1+p)(pd)²‖Dᵢg‖² + (1+p)p²d·E + 16p²W²bI`: the right-hand sides of the library's
+  private `jNormSq_comm_le_sum` and CGZ (4.29), whose helpers are copied and whose second step is
+  reproved from (13), under `InteractionBound` (Decision D4). Simplified by
+  `pd ≤ 2/5`: `jNormSq_varOp_comm_condDiff_le'`, `‖Aᵢg‖² ≤ ‖Dᵢg‖²/4 + pE + 16p²W²bI`.
+- (15) `sum_jNormSq_varOp_comm_condDiff_le`: `∑ᵢ wᵢ‖Aᵢg‖² ≤ 3(pd)²E + 16p²W³bI`, from the first
+  step of (16), both interaction indicators of (4.18), the symmetry of the double sum and (13).
+- (18) `energy_zOp_mul_le` (`wⱼ ≤ 2`): `E_H(Zⱼg) ≤ 2pE + 3pN + 2p²W·b·I`.
+- (19) `varOp_comm_condDiff_mul_condDiff` (exact identity:
+  `[H, DⱼDᵢ] = AⱼDᵢ + AᵢDⱼ + [Dⱼ, Aᵢ]`); the parts of (17) for `i ≠ j`, `wⱼ ≤ 2`:
+  `xOp_comm_varOp_comm` (`[Xⱼ, Aᵢ] = wⱼ[Xⱼ, [Dⱼ, Dᵢ]]`), `jNormSq_xOp_comm_varOp_comm_le`
+  (`≤ 16p²N`), `jNormSq_zOp_comm_varOp_comm_le` and `jNormSq_condDiff_comm_varOp_comm_le`
+  (`‖[Dⱼ, Aᵢ]g‖² ≤ 3p‖Dᵢg‖² + 12p²E + 46p²N + (608p²W² + 4p²W)bI`).
+- (17) `jNormSq_varOp_comm_condDiff_mul_condDiff_le` (`i ≠ j`, `wⱼ ≤ 2`):
+  `‖[H, DⱼDᵢ]g‖² ≤ 3‖DⱼDᵢg‖² + 3p(E_H(Dᵢg) + E_H(Dⱼg)) + 9p‖Dᵢg‖² + 36p²E + 140p²N
+  + 2400p²(W+1)²bI`. No `p‖Dⱼg‖²` term is needed.
+- (20) `condDiff_comm_condDiff_comm_recordComm_sq_le`: `[Dⱼ, [Dᵢ, Kₑ]]ᴴ[Dⱼ, [Dᵢ, Kₑ]] ≤ 16p³ • 1`
+  for pairwise distinct `e, i, j`.
+- (25) `jNormSq_varOp_partial_le`: for weights `0 ≤ l ≤ w` (so `H = varOp l + varOp (w − l)`),
+  `‖varOp l · g‖² ≤ ‖Hg‖² + 2pd·E + 8pW²bI` (from L: `anticomm_ge` and (13)).
 
 ### Q2. Resolvent comparisons [FC13-RESOLVENT] (~600 lines)
 
@@ -329,11 +345,11 @@ Module `Quadratic/Resolvents.lean`, same generality, `F = resolvent R H`, `R ≥
 - Lemma 13′ `jNormSq_resolvent_le_partial`: for `H = H_λ + H_λ′`,
   `‖F_H v‖² ≤ c‖F_{H_λ} v‖² + c′·b‖v‖∞²`, by the proof of [Ta, Lemma 13] with `F_H` in place of
   `S_C` (identity `‖h‖² = ⟨F_{H_λ} v, (I + H_λ/R) F_H h⟩` for `h = F_H v`).
-- Moving two differences, `jNormSq_condDiff_condDiff_resolvent_le`: for `i ≠ j` and
-  `R² ≥ R₀ = 4c`, with `c` the constant of (17) (one calculation gives `c = 200`, `R₀ = 800`),
-  `‖DⱼDᵢ F f‖² ≤ 4‖F DⱼDᵢ f‖² + c R⁻²(p‖DᵢFf‖² +
-  p‖DⱼFf‖² + p²‖Ff‖² + p²E_H(Ff) + pE_H(DᵢFf) + pE_H(DⱼFf)) + c′b‖f‖∞²`, from
-  L: `commutator_resolvent` and (17) by absorption.
+- Moving two differences, `jNormSq_condDiff_condDiff_resolvent_le`: for `i ≠ j`, `wⱼ ≤ 2` and
+  `R² ≥ R₀ = 12` (four times the coefficient `3` of `‖DⱼDᵢg‖²` in (17)),
+  `‖DⱼDᵢ F f‖² ≤ 4‖F DⱼDᵢ f‖² + (4/R²)(3p(E_H(DᵢFf) + E_H(DⱼFf)) + 9p‖DᵢFf‖² + 36p²E_H(Ff)
+  + 140p²‖Ff‖² + 2400p²(wmax+1)²b‖f‖∞²)`, from L: `commutator_resolvent`
+  (`DⱼDᵢF − FDⱼDᵢ = R⁻¹F[H, DⱼDᵢ]F`), `‖F‖ ≤ 1`, `‖Ff‖∞ ≤ ‖f‖∞` and (17) by absorption.
 - The first-difference energy `energy_condDiff_resolvent_le`:
   `E_H(DᵢFf) ≤ 2R⟨Dᵢf, F Dᵢf⟩ + 2R⁻¹‖[H, Dᵢ]Ff‖²`.
 
@@ -388,7 +404,8 @@ fixed degree. Q8 checks all of them at `R = n^{1/4}`.
   `‖z_C‖∞² ≤ s‖f‖∞²`. Write `E₀(y)`, `E₁(y)` for the summed energies of `y_C` and of its first
   differences. Then `E₀(y) ≤ RZ₀/4`, `P₁(y)² ≤ 4B₁ + 2pZ₀/R + …`,
   `E₁(y) ≤ 2RB₁ + (2/R)(P₁(y)² + 2pE₀(y) + …)` and
-  `P₂(y)² ≤ 4B₂ + (R₀/R²)(pP₁(y)² + p²(Z₀ + E₀(y)) + pE₁(y)) + …`, where `…` are exceptional
+  `P₂(y)² ≤ 4B₂ + (c/R²)(pP₁(y)² + p²(Z₀ + E₀(y)) + pE₁(y)) + …` (`c` absolute, from Q2),
+  where `…` are exceptional
   terms `s·poly(n)·b‖f‖∞²`. These follow from `rectAvg_move` and the energy and moving lemmas of
   Q2. The rule is used twice: here with `z_C = f`, and in Q6 with inputs that depend on `C`.
 - (27′) `sum_rectAvg_condDiff_le`:
@@ -503,6 +520,10 @@ changes of proof of Section 4. An EZLean reader
 
 ## 8. Decisions for the user
 
+**Decided** by the user on 2026-12-30: D1 Route R; D2–D5 as proposed (the namespace and folder
+`Quadratic`; the proposed numerals, to be confirmed in Q8; copy CGZ (4.29) into this repository;
+Lemma 2 not formalized).
+
 - **D1** (Section 4.1): Route R, the resolvent `F_C(T) = (I + T H_C)⁻¹` with algebraic proofs
   (recommended), or Route H, the paper's heat semigroup with time integration.
 - **D2**: the namespace and folder name `Quadratic` (proposed). Not a choice: the approved
@@ -583,7 +604,7 @@ line; exceptional terms `poly(n)·b·‖f‖∞²` are dropped from the display.
    `‖k_C‖∞² ≤ 4‖f‖∞²` (`CondBern.infNormSq_recordComm_mul_le`). Then:
    - `P₀(q)² ≤ (4/R²)Z₀ ≤ (16pn²/R²)‖f‖²`, which is `O(n^{5/6})‖f‖²`;
    - `P₁(q)² ≤ (4/R²)(4B₁ + 2pZ₀/R) ≤ c(pn/R + p²n²/R²)‖f‖²`, which is `O(n^{1/6})‖f‖²`;
-   - `P₂(q)² ≤ (4/R²)(4B₂ + (R₀/R²)(pP₁(y)² + p²(Z₀ + E₀(y)) + pE₁(y)))`. The first part is
+   - `P₂(q)² ≤ (4/R²)(4B₂ + (c/R²)(pP₁(y)² + p²(Z₀ + E₀(y)) + pE₁(y)))`. The first part is
      `c(p + p²n/R + p³n²/R²)‖f‖²`, which is `O(n^{-1/2})‖f‖²`. In the remainder,
      `E₀(y) ≤ RZ₀/4` has order `n^{19/12}` and `E₁(y) ≤ 2RB₁ + (2/R)(P₁(y)² + 2pE₀(y))` has
      order `n^{11/12}`. The bracket is therefore `O(n^{1/4})`, and with the factor `R⁻⁴` the

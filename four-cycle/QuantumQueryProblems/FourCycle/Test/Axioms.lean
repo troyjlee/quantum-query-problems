@@ -9,9 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the twenty-two proof modules of the `FourCycle` library
+Every declaration of the twenty-four proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
-`FourCycle/Upper/`, and `FourCycle/PlainEndpoints.lean`) may depend
+`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, and the two under `FourCycle/Quadratic/`)
+may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
 contributes no declaration also fails, as does a missing pin.
@@ -23,8 +24,10 @@ the degree tail, the interaction counts and the star estimates, the rectangle su
 bound, the parameters and the planted finding bound, the vertex masks and the masked finder, and
 the endpoints of Theorem 1 in both oracle models; and, for the upper bound (Theorem 2), the query
 histories, the extended learning graph and the dual solution, the witness sizes, the degree
-moment and the endpoints of Theorem 2 in both oracle models; and both bounds restated in the
-library's standard XOR model (whose equivalence with the XOR model the library audits).
+moment and the endpoints of Theorem 2 in both oracle models; both bounds restated in the
+library's standard XOR model (whose equivalence with the XOR model the library audits); and, for
+the `Ω(N^{13/12})` bound in progress (`LOWER_BOUND_13_12_PLAN.md`), the second-order calculus of
+milestone Q1 and its hypotheses for the four-star operators.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -51,7 +54,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Upper.WitnessCosts,
     QuantumQueryProblems.FourCycle.Upper.DegreeMoment,
     QuantumQueryProblems.FourCycle.Upper.Main,
-    QuantumQueryProblems.FourCycle.PlainEndpoints]
+    QuantumQueryProblems.FourCycle.PlainEndpoints,
+    QuantumQueryProblems.FourCycle.Quadratic.SecondOrder,
+    QuantumQueryProblems.FourCycle.Quadratic.RectHypotheses]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -198,4 +203,21 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.walshCoeff_rectMask,
     QuantumQueryProblems.FourCycle.qNormSq_signedRun_sub_le,
     QuantumQueryProblems.FourCycle.maskedFinder_prob,
-    QuantumQueryProblems.FourCycle.maskedFinder_successProbOn]
+    QuantumQueryProblems.FourCycle.maskedFinder_successProbOn,
+    QuantumQueryProblems.FourCycle.Quadratic.zOp_mul_self,
+    QuantumQueryProblems.FourCycle.Quadratic.zOp_sq_le,
+    QuantumQueryProblems.FourCycle.Quadratic.infNormSq_zOp_mul_le,
+    QuantumQueryProblems.FourCycle.Quadratic.condDiff_comm_zOp_sq_le,
+    QuantumQueryProblems.FourCycle.Quadratic.energy_eq,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_interactOp_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_comm_condDiff_le_sum,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_comm_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_comm_condDiff_le',
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_varOp_comm_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.energy_zOp_mul_le,
+    QuantumQueryProblems.FourCycle.Quadratic.varOp_comm_condDiff_mul_condDiff,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_condDiff_comm_varOp_comm_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_comm_condDiff_mul_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.condDiff_comm_condDiff_comm_recordComm_sq_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_partial_le,
+    QuantumQueryProblems.FourCycle.Quadratic.interactionBound_hC]
