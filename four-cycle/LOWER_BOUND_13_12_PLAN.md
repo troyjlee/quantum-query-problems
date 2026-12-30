@@ -1,7 +1,9 @@
 # Four-cycle detection: plan for the `Ω(N^{13/12})` lower bound
 
-This is a plan. No Lean statement, definition or proof has been written for it yet. New
-declaration and module names below are proposals; existing names refer to `main` at `e7ce999`.
+This is a plan, partly carried out. Milestones Q1 and Q2 are implemented, audited and approved
+(Section 6, marked *done*, with their final names and constants). The declaration and module
+names given for the endpoints (Section 2) and for the later milestones Q3–Q9 are proposals.
+Names of the existing `Ω(N^{19/18})` development refer to `main` at `e7ce999`.
 
 The target is Theorem 1 of The-Anh Ta, *Ω(N^{13/12}) Quantum Query Lower Bound for Four-Cycle
 Detection* (29 December 2026, 21 pages), cited as **[Ta]** below. It improves the `Ω(N^{19/18})`
@@ -161,7 +163,8 @@ algebraic:
   `phaseOp_comm_resolvent`, Lee's `rectAvg_phase_comm`). This replaces the ODE (39), whose
   solution is a time integral of the same expression.
 - The first-difference energy that [Ta] integrates in (38) is bounded directly:
-  `E_H(DᵢFf) ≤ 2R⟨Dᵢf, F Dᵢf⟩ + 2R⁻¹‖[H, Dᵢ]Ff‖²`, using `F H F ⪯ R·F`.
+  `E_H(DᵢFf) ≤ 2R⟨Dᵢf, F Dᵢf⟩ + (1/(2R))‖[H, Dᵢ]Ff‖²`, using `F H F ⪯ R·F` and
+  `E_H(F g) ≤ (R/4)‖g‖²`.
 - Lemma 13 (partial stars) holds for `F_C` with the same proof. The proof uses `‖H F_C‖ ≤ R`,
   `E_H(F_C g) ≤ (R/4)‖g‖²`, self-adjointness, the supremum-norm contraction, and (25).
 
@@ -294,8 +297,9 @@ The bound on `pd` is essential. Without it the absolute constants of (17) and (1
 `p = 1/2`, a center coordinate forbidden together with each of `m` leaves of weight one, and
 `d = wmax = m`; the required constants grow with `m`. Ta's proof of (18) uses `dp = O(1)` in
 the same way. For `H_C`, and for every partial sum of its stars (whose weights are at most
-`hC C`), the hypotheses hold with `wmax = 4n`, `d = 6D²`, `D = dThr n q` and `G` the event that
-every degree is at most `D`: `interactionBound_hC` (from `sum_hC_interact_le`, `sum_hC`,
+`hC C`), the hypotheses hold under the density hypotheses `np ≥ 1` and `1000n²p³ ≤ 1` of the
+existing modules (which Q5 assumes and Q8 checks), with `wmax = 4n`, `d = 6D²`, `D = dThr n q`
+and `G` the event that every degree is at most `D`: `interactionBound_hC` (from `sum_hC_interact_le`, `sum_hC`,
 `six_mul_dThr_sq_le` (`6D² ≤ 4n`) and `six_mul_p_mul_dThr_sq_le` (`6pD² ≤ 2/5`), with `b` any
 bound on `μ(maxDeg > D)`, e.g. by `negDist_probOf_maxDegIn_gt`), `InteractionBound.mono` for the
 partial sums, and `hC_le_two` for `wⱼ ≤ 2`.
@@ -322,7 +326,9 @@ The results, with `N = ‖g‖²`, `I = ‖g‖∞²`, `E = E_H(g)` (`energy`, `
 - (19) `varOp_comm_condDiff_mul_condDiff` (exact identity:
   `[H, DⱼDᵢ] = AⱼDᵢ + AᵢDⱼ + [Dⱼ, Aᵢ]`); the parts of (17) for `i ≠ j`, `wⱼ ≤ 2`:
   `xOp_comm_varOp_comm` (`[Xⱼ, Aᵢ] = wⱼ[Xⱼ, [Dⱼ, Dᵢ]]`), `jNormSq_xOp_comm_varOp_comm_le`
-  (`≤ 16p²N`), `jNormSq_zOp_comm_varOp_comm_le` and `jNormSq_condDiff_comm_varOp_comm_le`
+  (`≤ 16p²N`), `jNormSq_zOp_comm_varOp_comm_le`
+  (`‖[Zⱼ, Aᵢ]g‖² ≤ (3/2)p‖Dᵢg‖² + 6p²E + 7p²N + (304p²W² + 2p²W)bI`) and
+  `jNormSq_condDiff_comm_varOp_comm_le`
   (`‖[Dⱼ, Aᵢ]g‖² ≤ 3p‖Dᵢg‖² + 12p²E + 46p²N + (608p²W² + 4p²W)bI`).
 - (17) `jNormSq_varOp_comm_condDiff_mul_condDiff_le` (`i ≠ j`, `wⱼ ≤ 2`):
   `‖[H, DⱼDᵢ]g‖² ≤ 3‖DⱼDᵢg‖² + 3p(E_H(Dᵢg) + E_H(Dⱼg)) + 9p‖Dᵢg‖² + 36p²E + 140p²N
@@ -332,26 +338,40 @@ The results, with `N = ‖g‖²`, `I = ‖g‖∞²`, `E = E_H(g)` (`energy`, `
 - (25) `jNormSq_varOp_partial_le`: for weights `0 ≤ l ≤ w` (so `H = varOp l + varOp (w − l)`),
   `‖varOp l · g‖² ≤ ‖Hg‖² + 2pd·E + 8pW²bI` (from L: `anticomm_ge` and (13)).
 
-### Q2. Resolvent comparisons [FC13-RESOLVENT] (~600 lines)
+### Q2. Resolvent comparisons [FC13-RESOLVENT] (done)
 
-Module `Quadratic/Resolvents.lean`, same generality, `F = resolvent R H`, `R ≥ 1`:
+Module `Quadratic/Resolvents.lean`, for any `μ : CondBern ι` (and, for the results that use no
+interaction bound, any `ρ : FinDist (ι → σ)`), `H = varOp w` with `w ≥ 0`,
+`F = resolvent R H = (I + H/R)⁻¹`, joint vectors on every finite workspace, and the notation of
+Q1. The interaction bound is `InteractionBound μ w wmax G b d` of Q1.
 
-- (21) `resolvent_mul_varOp_mul_resolvent_le : F * H * F ≤ R • F` and
-  `(H * F)ᴴ * (H * F) ≤ R² • 1`; hence `E_H(Fg) ≤ R⟨g, Fg⟩` on every workspace (via
-  L: `jInner_le_of_le`).
-- (22) `sum_jNormSq_resolvent_condDiff_le`: `∑ᵢ wᵢ‖F Dᵢ g‖² ≤ c·E_H(Fg) + c′·b‖g‖∞²`, from
-  `F Dᵢ = Dᵢ F − R⁻¹ F [H, Dᵢ] F` (L: `commutator_resolvent`), `E_H(Fg) = ∑ᵢ wᵢ‖Dᵢ F g‖²` and
-  (15).
-- Lemma 13′ `jNormSq_resolvent_le_partial`: for `H = H_λ + H_λ′`,
-  `‖F_H v‖² ≤ c‖F_{H_λ} v‖² + c′·b‖v‖∞²`, by the proof of [Ta, Lemma 13] with `F_H` in place of
-  `S_C` (identity `‖h‖² = ⟨F_{H_λ} v, (I + H_λ/R) F_H h⟩` for `h = F_H v`).
-- Moving two differences, `jNormSq_condDiff_condDiff_resolvent_le`: for `i ≠ j`, `wⱼ ≤ 2` and
-  `R² ≥ R₀ = 12` (four times the coefficient `3` of `‖DⱼDᵢg‖²` in (17)),
-  `‖DⱼDᵢ F f‖² ≤ 4‖F DⱼDᵢ f‖² + (4/R²)(3p(E_H(DᵢFf) + E_H(DⱼFf)) + 9p‖DᵢFf‖² + 36p²E_H(Ff)
-  + 140p²‖Ff‖² + 2400p²(wmax+1)²b‖f‖∞²)`, from L: `commutator_resolvent`
-  (`DⱼDᵢF − FDⱼDᵢ = R⁻¹F[H, DⱼDᵢ]F`), `‖F‖ ≤ 1`, `‖Ff‖∞ ≤ ‖f‖∞` and (17) by absorption.
-- The first-difference energy `energy_condDiff_resolvent_le`:
-  `E_H(DᵢFf) ≤ 2R⟨Dᵢf, F Dᵢf⟩ + 2R⁻¹‖[H, Dᵢ]Ff‖²`.
+- (21), for every positive semidefinite `H` and `R > 0`:
+  `resolvent_mul_mul_resolvent_le_resolvent` (`F H F ⪯ R F`) and
+  `conjTranspose_mul_resolvent_mul_le` (`(HF)ᴴ(HF) ⪯ R² I`); on vectors,
+  `energy_resolvent_le_re_jInner` (`E_H(Fg) ≤ R⟨g, Fg⟩`) and `jNormSq_varOp_mul_resolvent_le`
+  (`‖HFg‖² ≤ R²‖g‖²`). With them, `energy_resolvent_le` (`E_H(Fg) ≤ (R/4)‖g‖²`, L: (4.10)) and
+  `jNormSq_resolvent_mul_le_re_jInner` (`‖Fg‖² ≤ ⟨g, Fg⟩`, from `F² ⪯ F`).
+- (22) `sum_jNormSq_resolvent_condDiff_le` (`R ≥ 1`):
+  `∑ᵢ wᵢ‖F Dᵢ g‖² ≤ 3E_H(Fg) + (32p²W³b/R²)‖g‖∞²`, from `F Dᵢ = Dᵢ F − R⁻¹ F Aᵢ F`
+  (L: `commutator_resolvent`) and (15).
+- Lemma 13′ `jNormSq_resolvent_le_partial`: for weights `0 ≤ l ≤ w` (so `L = varOp l` is a
+  partial sum of `H`, e.g. the stars of one or two vertices of `C` inside `H_C`) and `R ≥ 1`,
+  `‖F_H v‖² ≤ 5‖F_L v‖² + (4pW²b/R²)‖v‖∞²`. The proof is [Ta]'s with `F_H` in place of `S_C`: for
+  `h = F_H v`, `‖h‖² = ⟨F_L v, (I + L/R) F_H h⟩`; then (25) at `F_H h`, (21), (4.10), and
+  `2Re⟨a, b⟩ ≤ ε‖a‖² + ε⁻¹‖b‖²` with `ε = 22/5`.
+- Moving two differences, `jNormSq_condDiff_condDiff_resolvent_le`: for `i ≠ j`, `wⱼ ≤ 2`,
+  `R > 0` and `R² ≥ R₀ = 12` (four times the coefficient `3` of `‖DⱼDᵢg‖²` in (17)), with
+  `g = Ff`,
+  `‖DⱼDᵢ g‖² ≤ 4‖F DⱼDᵢ f‖² + (4/R²)(3p(E_H(Dᵢg) + E_H(Dⱼg)) + 9p‖Dᵢg‖² + 36p²E_H(g)
+  + 140p²‖g‖² + 2400p²(W+1)²b‖f‖∞²)`, from `DⱼDᵢF = FDⱼDᵢ + R⁻¹F[H, DⱼDᵢ]F`
+  (L: `commutator_resolvent`), `‖F‖ ≤ 1`, `‖Ff‖∞ ≤ ‖f‖∞` and (17) at `g`, by absorption.
+- The first-difference energy, `energy_condDiff_resolvent_le` (`w ≥ 0`, `R > 0`):
+  `E_H(DᵢFf) ≤ 2R⟨Dᵢf, F Dᵢf⟩ + (1/(2R))‖[H, Dᵢ]Ff‖²`; with (14′),
+  `energy_condDiff_resolvent_le'`:
+  `E_H(DᵢFf) ≤ 2R⟨Dᵢf, F Dᵢf⟩ + (1/(2R))(‖DᵢFf‖²/4 + pE_H(Ff) + 16p²W²b‖f‖∞²)`.
+
+[Ta]'s (23) is not needed: Q5 uses the star form of the library, `starAvg_block`, as planned in
+Section 5.
 
 ### Q3. Quadratic interpolation [FC13-INTERP] (~700 lines)
 
@@ -487,13 +507,17 @@ Module `Quadratic/Main.lean` (and the plain-model restatements, in the same modu
 `Quadratic/PlainEndpoints.lean`): the statements of Section 2, by the proofs of
 `Lower.promised_square_bound`, `Lower.unique_bipartite_detection_lower(_std)`,
 `Lower.detection_lower(_std)` and `Plain.*` with the new finding bound; `theorem_1` and
-`theorem_1_bipartite` from the explicit forms. The private helpers of `Lower.Main` and
-`PlainEndpoints` that these proofs use (among them `xorComputes_simToXor`, `bip_of_graph`,
-`liftBip_adj_iff`, `crossIdx_eq_some`, `crossIdx_eq_none`, `padRead_padIdx_castLE`,
-`lt_of_padRead_padIdx`, `padRead_offIdx`, `padRead_some_val`, `plain_of_xorQueryCounts`) are
-copied into the new modules, and `three_rpow_le` gets a `13/12` version. Dropping `private` in
-the approved modules would change no statement, but the approved modules are kept as they
-are. Then: the axiom driver (all new modules, pins on every main statement),
+`theorem_1_bipartite` from the explicit forms. These proofs use three private helpers, which
+are copied into the new modules: `xorComputes_simToXor` (the value-oracle forms) and
+`bip_of_graph` (all graphs) of `Lower.Main`, and `padRead_some_val` (the plain model) of
+`PlainEndpoints`; the private `three_rpow_le` of `Lower.Main` gets a `13/12` version. Everything
+else they use is public: `promised_of_bip`, `padIdx`, `adjRead_liftBip`, `liftBip`, `crossIdx`,
+`hasFourCycle_map_iff`, `xorComputes_restrictIdx`, and the library's `A.toXor` and
+`xorComputes_toXor` for the plain model. The other private helpers of those modules are not
+needed: `padRead_padIdx_castLE` and `lt_of_padRead_padIdx` serve only inside `promised_of_bip`,
+`liftBip_adj_iff`, `crossIdx_eq_some` and `crossIdx_eq_none` only inside `adjRead_liftBip`, and
+`padRead_offIdx` and `plain_of_xorQueryCounts` only the upper bound. Dropping `private` in the
+approved modules would change no statement, but the approved modules are kept as they are. Then: the axiom driver (all new modules, pins on every main statement),
 `Test/QuadraticEndpoints.lean` (imported by `QuantumQueryProblemsChecks.lean`, like the existing
 drivers), the root docstring, the README row (both
 lower bounds, with their papers), a `PAPER_CORRESPONDENCE.md` section for [Ta] listing the
@@ -576,7 +600,7 @@ line; exceptional terms `poly(n)·b·‖f‖∞²` are dropped from the display.
    `P₁(g)² ≤ c(nR + n²p/R)‖f‖² ≤ 2c·nR‖f‖²`, using `np ≤ R²`. This is `O(n^{5/4})‖f‖²`, as in
    (35) at `t = T`.
 2. **Energy of first differences.** `DᵢF = FDᵢ + R⁻¹ F Aᵢ F` and `F H F ⪯ R F` give
-   `E(Dᵢ g) ≤ 2R⟨Dᵢf, F Dᵢf⟩ + 2R⁻¹‖Aᵢ g‖²`, and (14) bounds `‖Aᵢ g‖²` by
+   `E(Dᵢ g) ≤ 2R⟨Dᵢf, F Dᵢf⟩ + (1/(2R))‖Aᵢ g‖²` (Q2), and (14) bounds `‖Aᵢ g‖²` by
    `c(‖Dᵢ g‖² + p E(g))` with `E(g) ≤ (R/4)‖f‖²`. Summed as in 1:
    `∑_J (E(Dᵢg) + E(Dⱼg)) ≤ c(nR² + n + pn²)‖f‖² ≤ 3c·nR²‖f‖²`.
 3. **Smoothed mixed differences (26′).** For fixed `i`, let `L` be the sum of the stars of the

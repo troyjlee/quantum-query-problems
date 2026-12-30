@@ -17,6 +17,7 @@ import QuantumQueryProblems.FourCycle.Upper.Main
 import QuantumQueryProblems.FourCycle.PlainEndpoints
 import QuantumQueryProblems.FourCycle.Quadratic.SecondOrder
 import QuantumQueryProblems.FourCycle.Quadratic.RectHypotheses
+import QuantumQueryProblems.FourCycle.Quadratic.Resolvents
 
 /-!
 # Four-cycle detection
@@ -73,8 +74,11 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   Theorem 1 of The-Anh Ta, *Ω(N^{13/12}) Quantum Query Lower Bound for Four-Cycle Detection*,
   2026, following the plan `four-cycle/LOWER_BOUND_13_12_PLAN.md`. Done so far: the
   second-order calculus of conditional differences of Ta's Section 5 and (25) for any
-  conditioned Bernoulli law (`Quadratic.SecondOrder`: Lemma 7, (13)–(20), (25)), and its
-  hypotheses for the four-star operators `H_C` (`Quadratic.RectHypotheses`). No endpoint yet.
+  conditioned Bernoulli law (`Quadratic.SecondOrder`: Lemma 7, (13)–(20), (25)), its
+  hypotheses for the four-star operators `H_C` (`Quadratic.RectHypotheses`), and the resolvent
+  comparisons of Route R, which replace Ta's heat semigroup by `(I + H/R)⁻¹`
+  (`Quadratic.Resolvents`: (21), Lemma 12 (22), Lemma 13 for resolvents, moving two
+  differences, the energy of a first difference). No endpoint yet.
 
 Both bounds read the graph through `Lower.adjRead` and decide `Lower.fourCycleAnswer`
 (`FourCycle/Basic.lean`). The tests are `FourCycle/Test/Endpoints.lean` and
