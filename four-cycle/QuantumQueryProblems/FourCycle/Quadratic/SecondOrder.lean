@@ -44,6 +44,8 @@ The bound `wⱼ ≤ 2` of [Ta] is assumed separately, where it is used.
   lemma are the library's `CondBern.recordComm_sq_le` and `CondBern.condDiff_comm_recordComm_sq_le`.
 * **Lemma 13 (§6.1).** (25) `jNormSq_varOp_partial_le`, for every partial sum `varOp l`,
   `0 ≤ l ≤ w`.
+* Joint-vector norm identities, public for the later `Quadratic` modules: `jNormSq_neg`,
+  `jNormSq_add_le_two`, `jNormSq_sub_le_two` and `jNormSq_add_eq`.
 
 **Provenance (Decision D4 of the plan).** CGZ (4.29) and its intermediate estimate are private
 in the library's `QuantumQueryComplexity.Quantum.Records.MovingDifference` (pin `194b3f5`).
@@ -74,7 +76,8 @@ variable {X : Type} [Fintype X] [DecidableEq X]
 private lemma qNormSq_neg (v : A → ℂ) : qNormSq (-v) = qNormSq v := by
   simp [qNormSq_def]
 
-private lemma jNormSq_neg (f : JVec X A) : jNormSq (-f) = jNormSq f := by
+/-- `‖−f‖² = ‖f‖²`. -/
+theorem jNormSq_neg (f : JVec X A) : jNormSq (-f) = jNormSq f := by
   have h : -f = ((-1 : ℂ)) • f := by simp
   rw [h, jNormSq_smul]
   simp
@@ -107,14 +110,14 @@ private lemma qNormSq_add_add_le_three (u v w : A → ℂ) :
     sq_nonneg (√(qNormSq u) - √(qNormSq w))]
 
 /-- `‖f + g‖² ≤ 2‖f‖² + 2‖g‖²`. -/
-private lemma jNormSq_add_le_two (f g : JVec X A) :
+theorem jNormSq_add_le_two (f g : JVec X A) :
     jNormSq (f + g) ≤ 2 * jNormSq f + 2 * jNormSq g := by
   unfold jNormSq
   rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun x _ => qNormSq_add_le_two (f x) (g x)
 
 /-- `‖f − g‖² ≤ 2‖f‖² + 2‖g‖²`. -/
-private lemma jNormSq_sub_le_two (f g : JVec X A) :
+theorem jNormSq_sub_le_two (f g : JVec X A) :
     jNormSq (f - g) ≤ 2 * jNormSq f + 2 * jNormSq g := by
   rw [sub_eq_add_neg, ← jNormSq_neg g]
   exact jNormSq_add_le_two f (-g)
@@ -1325,7 +1328,7 @@ section Helpers2
 variable {X : Type} [Fintype X] [DecidableEq X]
 
 /-- `‖f + g‖² = ‖f‖² + ‖g‖² + 2 Re⟨f, g⟩`. -/
-private lemma jNormSq_add_eq (f g : JVec X A) :
+theorem jNormSq_add_eq (f g : JVec X A) :
     jNormSq (f + g) = jNormSq f + jNormSq g + 2 * (jInner f g).re := by
   classical
   unfold jNormSq jInner

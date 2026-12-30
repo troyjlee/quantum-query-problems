@@ -68,48 +68,14 @@ open Matrix
 
 variable {ι A : Type} [Fintype ι] [DecidableEq ι] [Fintype A]
 
-/-! ## Norm helpers -/
+/-! ## Norm helpers
+
+The joint-vector norm identities `jNormSq_neg`, `jNormSq_add_le_two`, `jNormSq_sub_le_two` and
+`jNormSq_add_eq` are those of `Quadratic.SecondOrder`. -/
 
 section Helpers
 
 variable {X : Type} [Fintype X] [DecidableEq X]
-
-private lemma jNormSq_neg (f : JVec X A) : jNormSq (-f) = jNormSq f := by
-  have h : -f = ((-1 : ℂ)) • f := by simp
-  rw [h, jNormSq_smul]
-  simp
-
-private lemma qNormSq_add_le_two (u v : A → ℂ) :
-    qNormSq (u + v) ≤ 2 * qNormSq u + 2 * qNormSq v := by
-  classical
-  have h := sqrt_qNormSq_add_le u v
-  have hu := Real.sq_sqrt (qNormSq_nonneg u)
-  have hv := Real.sq_sqrt (qNormSq_nonneg v)
-  have huv := Real.sq_sqrt (qNormSq_nonneg (u + v))
-  have h0 := Real.sqrt_nonneg (qNormSq (u + v))
-  have h2 := mul_self_le_mul_self h0 h
-  nlinarith [sq_nonneg (√(qNormSq u) - √(qNormSq v))]
-
-/-- `‖f + g‖² ≤ 2‖f‖² + 2‖g‖²`. -/
-private lemma jNormSq_add_le_two (f g : JVec X A) :
-    jNormSq (f + g) ≤ 2 * jNormSq f + 2 * jNormSq g := by
-  unfold jNormSq
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun x _ => qNormSq_add_le_two (f x) (g x)
-
-/-- `‖f − g‖² ≤ 2‖f‖² + 2‖g‖²`. -/
-private lemma jNormSq_sub_le_two (f g : JVec X A) :
-    jNormSq (f - g) ≤ 2 * jNormSq f + 2 * jNormSq g := by
-  rw [sub_eq_add_neg, ← jNormSq_neg g]
-  exact jNormSq_add_le_two f (-g)
-
-/-- `‖f + g‖² = ‖f‖² + ‖g‖² + 2 Re⟨f, g⟩`. -/
-private lemma jNormSq_add_eq (f g : JVec X A) :
-    jNormSq (f + g) = jNormSq f + jNormSq g + 2 * (jInner f g).re := by
-  classical
-  unfold jNormSq jInner
-  rw [Complex.re_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun x _ => qNormSq_add (f x) (g x)
 
 /-- `Re⟨c f, −g⟩ = −c Re⟨f, g⟩` for real `c`. -/
 private lemma re_jInner_ofReal_smul_neg (c : ℝ) (f g : JVec X A) :

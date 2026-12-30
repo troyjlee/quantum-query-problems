@@ -1,8 +1,8 @@
 # Four-cycle detection: plan for the `Ω(N^{13/12})` lower bound
 
-This is a plan, partly carried out. Milestones Q1 and Q2 are implemented, audited and approved
-(Section 6, marked *done*, with their final names and constants). The declaration and module
-names given for the endpoints (Section 2) and for the later milestones Q3–Q9 are proposals.
+This is a plan, partly carried out. Milestones Q1, Q2 and Q3 are implemented (Section 6, marked
+*done*, with their final names and constants). The declaration and module names given for the
+endpoints (Section 2) and for the later milestones Q4–Q9 are proposals.
 Names of the existing `Ω(N^{19/18})` development refer to `main` at `e7ce999`.
 
 The target is Theorem 1 of The-Anh Ta, *Ω(N^{13/12}) Quantum Query Lower Bound for Four-Cycle
@@ -241,8 +241,8 @@ names are in `QuantumQueryProblems.FourCycle`; `L:` marks the library (`QuantumQ
 | §3 model, Lemma 2 | L: `CompBound`, `phaseComm`, `theorem_4_1(_std)`; `rectVerifier_*`, `finding_bound` | finding bound for the new map (Q8); Lemma 2 optional (D5) |
 | §4.1 laws, Lemma 3 | `negCB`, `negDist`, `posDist`, `posMix`, `prior`; L: `probOf_le_prior` | — |
 | Lemma 4 | `one_sub_le_probOf_plantOK` (with `(n−1)` in place of `(n−2)`), `posDist_mass_eq`, `rC_le` (`r_C ≤ 17`), `mass_pos_negDist_setC` | — |
-| Lemma 5, first two bounds | `jNormSq_fZero_le`, `jNormSq_fOne_sub_fZero_le` | third bound `‖∂ᵢⱼg‖² ≤ (r_C/p²)‖DⱼDᵢg‖²`, both orders (Q3) |
-| Prop 6 | five-point analogues `fiveMap`, `fiveMap_mul_eq`, `fiveMap_mulVec_ket`, `phaseComm_fiveMap_of_not_mem`, `phaseComm_fiveMap_mul_of_mem` | `fTwo`, `elevenMap` (`T_C`), its expansion, ket, (8), (9) (Q3) |
+| Lemma 5, first two bounds | `jNormSq_fZero_le`, `jNormSq_fOne_sub_fZero_le` | third bound `‖∂ᵢⱼg‖² ≤ (r_C/p²)‖DⱼDᵢg‖²`, both orders: `jNormSq_mixDiff_le`, `jNormSq_mixDiff_le'` (Q3) |
+| Prop 6 | five-point analogues `fiveMap`, `fiveMap_mul_eq`, `fiveMap_mulVec_ket`, `phaseComm_fiveMap_of_not_mem`, `phaseComm_fiveMap_mul_of_mem` | `fSet`, `mixDiff`, `elevenMap` (`T_C`), its expansion `elevenMap_mul_eq`, `elevenMap_mulVec_ket`, (8), (9) (Q3) |
 | Lemma 7 | L: `lemma_4_3` ((10) as (4.18) with `A`, (11) as (4.19)), `diffComm_sq_le_interactOp` (`[Dᵢ,Dⱼ]ᴴ[Dᵢ,Dⱼ] ≤ p² A_{ij}`), `qNormSq_wvec_diffComm_le` (pointwise, `≤ 4p² A_{ij}(x)‖f‖∞²`), `commute_condDiff_coordDiag` | `Zᵢ = Dᵢ − Xᵢ` with `Xᵢ = coordDiag i (if · then 1 else 0)`: `Zᵢᴴ Zᵢ ≤ p`, `‖Zᵢ g‖∞ ≤ 3‖g‖∞`, `‖[Dⱼ, Zⱼ]‖ ≤ 2√p` (Q1) |
 | Lemma 8, (13) | `negDist_probOf_maxDegIn_gt`, `card_interact_le`, `sum_hC_interact_le`, `blockInteract_star_le` | (13) for an arbitrary vector and weights (Q1) |
 | Lemma 9 | (14) is L: `CondBern.jNormSq_comm_le` (CGZ (4.29)); the first step of (16) is its helper `jNormSq_comm_le_sum` (`‖[Dᵢ, H]g‖² ≤ d ∑_{j≠i} wⱼ‖[Dᵢ, Dⱼ]g‖² + 4p²wmax²b‖g‖∞²`); both **private** in `MovingDifference.lean` | copy both with their helpers into the problems repository (D4); prove (15) from the copy of `jNormSq_comm_le_sum` (Q1) |
@@ -373,24 +373,37 @@ Q1. The interaction bound is `InteractionBound μ w wmax G b d` of Q1.
 [Ta]'s (23) is not needed: Q5 uses the star form of the library, `starAvg_block`, as planned in
 Section 5.
 
-### Q3. Quadratic interpolation [FC13-INTERP] (~700 lines)
+### Q3. Quadratic interpolation [FC13-INTERP] (done)
 
-Module `Quadratic/Interpolation.lean`, parallel to `LocalComparison.lean`:
+Module `Quadratic/Interpolation.lean`, parallel to `Lower/LocalComparison.lean`, with explicit
+`n q` as for `fiveMap`. The pairs `{i, j} ⊂ C` are the two-element subsets
+`C.edges.powersetCard 2` (six of them; three inside `C ∖ {e}`).
 
-- `fTwo C i j f : JVec (posDist n q C).Supp A`, the value at `setC n C {i, j} y`;
-  `elevenMap C : Matrix (posDist n q C).Supp (negDist n q).Supp ℂ` with coefficients `3, −2, +1` on
-  `∅`, singletons and pairs of `C.edges`, in the weighted coordinates of `fiveMap`.
-- `elevenMap_mul_eq`: `T_C f = fZero + ∑ᵢ (fOne i − fZero) + ∑_{pairs} (fTwo i j − fOne i − fOne j + fZero)`.
-- `elevenMap_mulVec_ket : elevenMap C *ᵥ ket = ket`.
-- Lemma 5(c) `jNormSq_fTwo_sub_le`: `‖∂ᵢⱼ f‖² ≤ (r_C/p²)‖DⱼDᵢf‖²`, and the same with `DᵢDⱼ`.
-- (8) `jNormSq_elevenMap_mul_le`:
-  `‖T_C f‖² ≤ 11 r_C (‖f‖² + p⁻¹∑_{i∈C}‖Dᵢf‖² + p⁻²∑_{pairs} ‖D_{σ}D_{τ}f‖²)` with the order of each pair
-  chosen by an argument.
+- `fSet n q C S f : JVec (posDist n q C).Supp A`, the value at `setC n C S y`
+  (`fSet_empty`, `fSet_singleton`: it is `fZero`, `fOne i` for `S = ∅`, `{i}`);
+  `mixDiff n q C S f = fSet S − ∑_{i∈S} fOne i + fZero` (`mixDiff_pair`:
+  `∂ᵢⱼ f = fᵢⱼ − fᵢ − fⱼ + f₀`); `elevenMap n q C : Matrix (posDist n q C).Supp
+  (negDist n q).Supp ℂ` with coefficients `3, −2, +1` on `∅`, singletons and pairs, in the
+  weighted coordinates of `fiveMap` (`wvec_elevenMap_mul`).
+- `elevenMap_mul_eq`: `T_C f = fZero + ∑ᵢ (fOne i − fZero) + ∑_S mixDiff S`.
+- `elevenMap_mulVec_ket`: `elevenMap n q C *ᵥ ket = ket` (`3 − 8 + 6 = 1`).
+- Lemma 5, last bound: `jNormSq_mixDiff_le` (`‖∂ᵢⱼ f‖² ≤ (r_C/p²)‖DⱼDᵢ f‖²` for `i ≠ j` in `C`)
+  and `jNormSq_mixDiff_le'` (the order `DᵢDⱼ`). Proof: the library's conditional-variance
+  formula for `Dⱼ` at `g = Dᵢ f`; its free pairs at `(z, ∅)` and `(z, {i})` contribute
+  `p³μ(z,∅)‖∂ᵢⱼf‖²` and `p(1−p)²μ(z,{i})‖∂ᵢⱼf‖² = p²(1−p)μ(z,∅)‖∂ᵢⱼf‖²`.
+- `jNormSq_elevenMap_mul_le_diff` (`‖T_C f‖² ≤ 11(‖f₀‖² + ∑ᵢ‖fᵢ − f₀‖² + ∑_S‖∂_S f‖²)`) and
+  (8) `jNormSq_elevenMap_mul_le`: for any `o : Finset _ → _ × _` with `S = {(o S).1, (o S).2}`
+  for every pair `S` of `C`,
+  `‖T_C f‖² ≤ 11 r_C (‖f‖² + p⁻¹∑_{i∈C}‖Dᵢf‖² + p⁻²∑_S ‖D_{(o S).2} D_{(o S).1} f‖²)`.
 - `phaseComm_elevenMap_of_not_mem` (`e ∉ C`: zero) and (3) `phaseComm_elevenMap_mul_of_mem`
-  (`e ∈ C`: `−2 ∑_{pairs ⊆ C∖{e}} ∂ᵢⱼ f`), hence (9) `jNormSq_phaseComm_elevenMap_mul_le`
-  (`≤ 12 r_C p⁻² ∑_{pairs ⊆ C∖{e}} ‖DⱼDᵢf‖²`).
-- Optional: `sum_abs_elevenMap_row` (absolute row sums at most `17` in function coordinates), only
-  if Lemma 2 is formalized.
+  (`e ∈ C`: `−2 ∑_{S ∈ (C.edges.erase e).powersetCard 2} ∂_S f`), hence (9)
+  `jNormSq_phaseComm_elevenMap_mul_le`
+  (`≤ 12 r_C p⁻² ∑_S ‖D_{(o S).2} D_{(o S).1} f‖²` over the three pairs of `C ∖ {e}`, for any
+  order `o` of them).
+- Not formalized: the absolute row sum `17`, which only [Ta, Lemma 2] uses (D5).
+- With Q3 (the open MINOR F1 of FC13-RESOLVENT): `jNormSq_neg`, `jNormSq_add_le_two`,
+  `jNormSq_sub_le_two` and `jNormSq_add_eq` are public in `Quadratic/SecondOrder.lean`, and
+  `Quadratic/Resolvents.lean` no longer repeats them.
 
 ### Q4. Admissible families [FC13-FAMILIES] (~600 lines)
 
@@ -465,7 +478,7 @@ Module `Quadratic/QueryBound.lean`:
   `C`, which `elevenMap_mulVec_ket` and `rectAvg_mulVec_ket` give for `upsilon13`) and
   `jNormSq_phaseComm_upsilonOf` (the
   `1/M` average over rectangles), generalizing `upsilon`, `upsilon_mulVec_ket`,
-  `jNormSq_phaseComm_upsilon`; `upsilon13 R = upsilonOf (fun C => elevenMap C * rectAvg n q R C)`.
+  `jNormSq_phaseComm_upsilon`; `upsilon13 R = upsilonOf (fun C => elevenMap n q C * rectAvg n q R C)`.
 - The split (45) and its vanishing off `rectThrough e ∪ oneEndRow ∪ oneEndCol`.
 - The three class sums: local discrepancy on `rectThrough e` (by (9) and Q5), query error on
   `rectThrough e` (by (8) with the order `DₑDᵢ` for pairs through `e`, and Q6), query error on

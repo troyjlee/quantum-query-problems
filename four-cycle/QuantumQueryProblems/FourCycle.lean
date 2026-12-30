@@ -18,6 +18,7 @@ import QuantumQueryProblems.FourCycle.PlainEndpoints
 import QuantumQueryProblems.FourCycle.Quadratic.SecondOrder
 import QuantumQueryProblems.FourCycle.Quadratic.RectHypotheses
 import QuantumQueryProblems.FourCycle.Quadratic.Resolvents
+import QuantumQueryProblems.FourCycle.Quadratic.Interpolation
 
 /-!
 # Four-cycle detection
@@ -78,7 +79,9 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   hypotheses for the four-star operators `H_C` (`Quadratic.RectHypotheses`), and the resolvent
   comparisons of Route R, which replace Ta's heat semigroup by `(I + H/R)⁻¹`
   (`Quadratic.Resolvents`: (21), Lemma 12 (22), Lemma 13 for resolvents, moving two
-  differences, the energy of a first difference). No endpoint yet.
+  differences, the energy of a first difference), and the eleven-point quadratic interpolation
+  map `T_C` (`Quadratic.Interpolation`: (2), (3), Lemma 5, Proposition 6 with (8) and (9)).
+  No endpoint yet.
 
 Both bounds read the graph through `Lower.adjRead` and decide `Lower.fourCycleAnswer`
 (`FourCycle/Basic.lean`). The tests are `FourCycle/Test/Endpoints.lean` and
