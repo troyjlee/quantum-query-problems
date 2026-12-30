@@ -1,8 +1,8 @@
 # Four-cycle detection: plan for the `Ω(N^{13/12})` lower bound
 
-This is a plan, partly carried out. Milestones Q1–Q5 are implemented (Section 6, marked
+This is a plan, partly carried out. Milestones Q1–Q6 are implemented (Section 6, marked
 *done*, with their final names and constants). The declaration and module names given for the
-endpoints (Section 2) and for the later milestones Q6–Q9 are proposals.
+endpoints (Section 2) and for the later milestones Q7–Q9 are proposals.
 Names of the existing `Ω(N^{19/18})` development refer to `main` at `e7ce999`.
 
 The target is Theorem 1 of The-Anh Ta, *Ω(N^{13/12}) Quantum Query Lower Bound for Four-Cycle
@@ -254,7 +254,7 @@ names are in `QuantumQueryProblems.FourCycle`; `L:` marks the library (`QuantumQ
 | Def 14, Lemma 18 | `rectThrough`, `oneEndRow`, `oneEndCol` with cardinalities, `hC_eq_*` | `AdmFamily`; `throughFamily`, `oneEndRowFamily`, `oneEndColFamily` (the 3 + 6n + 6n families of a query); summation identities (Q4) |
 | Lemma 15 | first-order form via `jNormSq_rectAvg_condDiff_le` and `starAvg_block` | (26′) `sum_jNormSq_rectAvg_condDiff_condDiff_le`, (27′) `sum_re_jInner_rectAvg_condDiff_le`, `sum_jNormSq_rectAvg_condDiff_le` for `F_C` (Q5) |
 | Prop 16 | first differences: `rectAvg_move`, `rectangle_sums_*` | Prop 16′ for `F_C f`: `famNormSq_smoothed_le`, `famEnergy_smoothed_le`, `famDiffSq_smoothed_le`, `famDiffEnergy_smoothed_le`, `famMixSq_smoothed_le`, from the summed moving rule `fam*_rectAvg_le` (Q5) |
-| Prop 17 | `rectAvg_phase_comm`, `phaseComm_fiveMap_rectAvg(_eq_zero)` | Prop 17′ for `qC = [Qₑ, F_C]f` (Q6) |
+| Prop 17 | `rectAvg_phase_comm`, `phaseComm_fiveMap_rectAvg(_eq_zero)` | Prop 17′ for `q_C = [Qₑ, F_C]f` (`queryErr`, `queryErr_eq`): `famNormSq_queryErr_le`, `famDiffSq_queryErr_le`, `famMixSq_queryErr_le`, from the source bounds (41) `fam*_recordComm_le` (Q6) |
 | Prop 19 | `upsilon`, `upsilon_mulVec_ket`, `jNormSq_phaseComm_upsilon`, `queryBound` (five-point) | `upsilonOf` for any per-rectangle map, `upsilon13`, `queryBound13` (Q7) |
 | (7), (12), §8.3 | `pOf`, `qOf` (same density `p = n^{-2/3}/100`), `one_le_n_mul_p`, `thousand_mul_le`, `inv_p_le`, `card_rect_ge`; `maskedFinder_successProbOn`; `promised_of_bip`, `liftBip`, `adjRead_liftBip`, `xorComputes_restrictIdx`; `PlainEndpoints` | `R₁₃ = n^{1/4}`, thresholds, stronger tail, `α + n²β ≤ K n^{-13/6}`, endpoints (Q8, Q9) |
 
@@ -487,24 +487,41 @@ remainders are explicit terms `c n⁴ b X`, and its normalization (28) is not us
   (`E₀(h) ≤ (R/4)n²N`), `famDiffSq_smoothed_le` (`R ≥ 1`, `(np)² ≤ R³`:
   `P₁(h)² ≤ 26nR N + 520n⁴b I`), `famDiffEnergy_smoothed_le` (also `R ≤ n`:
   `E₁(h) ≤ 16nR² N + 200n⁴b I`) and `famMixSq_smoothed_le` (also `R² ≥ 12`:
-  `P₂(h)² ≤ 2000R² N + 120000n⁴b I`). At `R = n^{1/4}` these are `O(n^{5/4})`, `O(n^{3/2})` and
-  `O(n^{1/2})` times `N`, as in (35), (38) and (36).
+  `P₂(h)² ≤ 2000R² N + 120000n⁴b I`). The two energy bounds hold at the final time, in place of
+  the time-integrated energy of (37) and the bound (38) on `∫₀ᵀ √(p E₁(h)) dt`. At `R = n^{1/4}`
+  the main terms of the bounds on `P₁(h)²` and `P₂(h)²` are `O(n^{5/4})` and `O(n^{1/2})` times
+  `N`, as in (35) and (36) at `T`, and that of `E₁(h)` is `O(n^{3/2})` times `N`; the exceptional
+  terms stay separate.
 
-### Q6. The query error [FC13-QUERYERR] (~600 lines)
+### Q6. The query error [FC13-QUERYERR] (done)
 
-Module `Quadratic/QueryError.lean`, under the hypotheses of Q5, for
-`q_C = (Qₑ F_C − F_C Qₑ) f = (w_C(e)/R) F_C k_C` with `k_C = Kₑ F_C f` (`rectAvg_phase_comm`) and
-an admissible family with `i, j ≠ e`. The inputs `k_C` depend on `C`, so the star sums of Q5,
-which are for one fixed input, do not apply to them. Apply the summed moving rule
-(`fam*_rectAvg_le`) with `z_C = k_C` and `X = 4‖f‖∞²` (`CondBern.infNormSq_recordComm_mul_le`)
-instead. Its inputs are bounded by contraction and (20), expanding `DᵢKₑ` and `DⱼDᵢKₑ` as in
-[Ta, p. 16], with `g_C = F_C f` from Q5: `P₀(k)² ≤ 4pn²‖f‖²`,
-`B₁ ≤ 8p P₁(g)² + 16p²n²‖f‖²`, `B₂ ≤ 16p P₂(g)² + 16p² P₁(g)² + 64p³n²‖f‖²`.
-Prop 17′ then consists of `sum_queryErr_le` (`P₀(q)² ≤ 16n²p/R²·‖f‖²`),
-`sum_condDiff_queryErr_le` (`P₁(q)² ≤ c(pn/R + p²n²/R²)‖f‖² + …`) and
-`sum_condDiff_condDiff_queryErr_le` (`P₂(q)² ≤ c(p + p²n/R + p³n²/R²)‖f‖² + …`). In the last, the
-absorption remainders are of lower order (`n^{-3/4}` against `n^{-1/2}` at the chosen
-parameters; Appendix B, item 5).
+Module `Quadratic/QueryError.lean`, under the hypotheses of Q5, for the query error
+`queryErr n q R e f C = (Qₑ F_C − F_C Qₑ) f` and an admissible family with `i, j ≠ e` for every
+triple (hypothesis `∀ t ∈ J.triples, t.2.1 ≠ e ∧ t.2.2 ≠ e`). `queryErr_eq`
+(`rectAvg_phase_comm`) gives `q_C = (h_C(e)/R) F_C k_C` with `k_C = Kₑ F_C f`, and
+`(h_C(e)/R)² ≤ 4/R²`. The inputs `k_C` depend on `C`, so the star sums of Q5, which are for one
+fixed input, do not apply to them. The summed moving rule (`fam*_rectAvg_le`) is applied with
+`z_C = k_C` and `X = 4‖f‖∞²` (`CondBern.infNormSq_recordComm_mul_le`) instead.
+
+- The source bounds (41), for any vectors `y_C`: `famNormSq_recordComm_le`
+  (`P₀(Kₑy)² ≤ 4p P₀(y)²`), `famDiffSq_recordComm_le` (`P₁(Kₑy)² ≤ 8p P₁(y)² + 16p² P₀(y)²`)
+  and `famMixSq_recordComm_le` (`P₂(Kₑy)² ≤ 16p P₂(y)² + 16p² P₁(y)² + 64p³ P₀(y)²`, using
+  `i ≠ j` from `AdmFamily.fst_ne_snd`), by the expansions of `DᵢKₑ` and `DⱼDᵢKₑ` of
+  [Ta, p. 16] and (20). With Prop 16′ for `g_C = F_C f`: `famNormSq_recordComm_smoothed_le`
+  (`P₀(k)² ≤ 4pn² N`), `famDiffSq_recordComm_smoothed_le`
+  (`P₁(k)² ≤ (208pnR + 16p²n²) N + 4160p n⁴b I`) and `famMixSq_recordComm_smoothed_le`
+  (`P₂(k)² ≤ (32000pR² + 416p²nR + 64p³n²) N + (1920000p + 8320p²) n⁴b I`).
+- The inputs of the rule by contraction (`F_C ⪯ 1`): `sum_re_jInner_rectAvg_le_famDiffSq`
+  (`B₁(z) ≤ P₁(z)²`) and `sum_jNormSq_rectAvg_le_famMixSq` (`B₂(z) ≤ P₂(z)²`).
+- Prop 17′: `famNormSq_queryErr_le` (`R > 0`: `P₀(q)² ≤ (16pn²/R²) N`), `famDiffSq_queryErr_le`
+  (`R ≥ 1`, `(np)² ≤ R³`: `P₁(q)² ≤ (3328pn/R + 288p²n²/R²) N + 42000n⁴b I`) and
+  `famMixSq_queryErr_le` (also `R ≤ n`, `R² ≥ 12`:
+  `P₂(q)² ≤ (520000p + 160000p²n/R + 24000p³n²/R²) N + 2·10⁷n⁴b I`). In the last, the remainder
+  `(16/R⁴)(3pE₁(y) + 9pP₁(y)² + 36p²E₀(y) + 140p²P₀(k)²)` of the rule, for `y_C = F_C k_C`, is
+  of lower order (`p²n/R² + p³n²/R³`, that is `n^{-3/4}` against `n^{-1/2}` at the chosen
+  parameters; Appendix B, item 5) and is absorbed into the main monomials using `R ≥ 1` only. At
+  `p = n^{-2/3}/100` and `R = n^{1/4}` the main terms are `O(n^{5/6})`, `O(n^{1/6})` and
+  `O(n^{-1/2})` times `N`, the powers of (40); the exceptional terms stay separate.
 
 ### Q7. The query bound [FC13-QUERYBOUND] (~600 lines)
 

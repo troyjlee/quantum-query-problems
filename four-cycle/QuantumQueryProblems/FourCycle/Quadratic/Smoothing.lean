@@ -58,11 +58,15 @@ rectangle (`X = I` for the smoothed state). There is no normalization (28).
 * **[Ta, (26)]** `sum_jNormSq_rectAvg_condDiff_condDiff_le`:
   `∑_𝒥 ‖F_C DⱼDᵢ f‖² ≤ 45 R² N + 11000 n⁴ b I`.
 * **[Ta, Proposition 16] at `t = T`**, for the smoothed state `h_C = F_C f`:
-  `famNormSq_smoothed_le` (`P₀(h)² ≤ n² N`) and `famEnergy_smoothed_le` (`E₀(h) ≤ (R/4) n² N`)
-  ([Ta, (37)]); `famDiffSq_smoothed_le` (`P₁(h)² ≤ 26 nR N + 520 n⁴ b I`, [Ta, (35)]);
-  `famDiffEnergy_smoothed_le` (`E₁(h) ≤ 16 nR² N + 200 n⁴ b I`, the integrand of [Ta, (38)]);
-  `famMixSq_smoothed_le` (`P₂(h)² ≤ 2000 R² N + 120000 n⁴ b I`, [Ta, (36)]). At `R = n^{1/4}`
-  these are `O(n^{5/4})`, `O(n^{3/2})` and `O(n^{1/2})` times `N`, as in [Ta].
+  `famNormSq_smoothed_le` (`P₀(h)² ≤ n² N`, the mass bound of [Ta, (37)]);
+  `famEnergy_smoothed_le` (`E₀(h) ≤ (R/4) n² N`); `famDiffSq_smoothed_le`
+  (`P₁(h)² ≤ 26 nR N + 520 n⁴ b I`, [Ta, (35)]); `famDiffEnergy_smoothed_le`
+  (`E₁(h) ≤ 16 nR² N + 200 n⁴ b I`); `famMixSq_smoothed_le`
+  (`P₂(h)² ≤ 2000 R² N + 120000 n⁴ b I`, [Ta, (36)]). The two energy bounds hold at the final
+  time: they replace the time-integrated estimates of [Ta], `∫₀ᵗ E₀(h) ds ≤ n²/2` in (37) and the
+  bound (38) on `∫₀ᵀ √(p E₁(h)) dt`. At `R = n^{1/4}` the main terms of the bounds on `P₁(h)²`
+  and `P₂(h)²` are `O(n^{5/4})` and `O(n^{1/2})` times `N`, as in (35) and (36) at `T`, and that
+  of `E₁(h)` is `O(n^{3/2})` times `N`; the exceptional terms `c n⁴ b I` stay separate.
 
 ## Proofs
 
@@ -770,7 +774,8 @@ theorem famNormSq_smoothed_le (hR : 0 < R) (J : AdmFamily n) (f : JVec (negDist 
     famNormSq q J (fun C => rectAvg n q R C * f) ≤ n ^ 2 * jNormSq f :=
   (famNormSq_rectAvg_le hR J fun _ => f).trans (famNormSq_const_le J f)
 
-/-- **[Ta, (37)], energy**: `E₀(h) ≤ (R/4) n² ‖f‖²` for the smoothed state. -/
+/-- **The energy of the smoothed state** at the final time: `E₀(h) ≤ (R/4) n² ‖f‖²`. This
+replaces the time-integrated energy bound of [Ta, (37)]. -/
 theorem famEnergy_smoothed_le (hR : 0 < R) (J : AdmFamily n) (f : JVec (negDist n q).Supp A) :
     famEnergy q J (fun C => rectAvg n q R C * f) ≤ R / 4 * n ^ 2 * jNormSq f := by
   have h := (famEnergy_rectAvg_le hR J fun _ => f).trans
@@ -806,9 +811,9 @@ theorem famDiffSq_smoothed_le (h1 : 1 ≤ (n : ℝ) * q.p) (h2 : 1000 * (n : ℝ
   have e4 := mul_le_mul_of_nonneg_right e3 (mul_nonneg hb0 hX0)
   linarith
 
-/-- **The first-difference energy of the smoothed state** (the integrand of [Ta, (38)] at
-`t = T`): under the density hypotheses, `1 ≤ R ≤ n` and `(np)² ≤ R³`,
-`E₁(h) ≤ 16 nR² ‖f‖² + 200 n⁴ b ‖f‖∞²`. -/
+/-- **The first-difference energy of the smoothed state** at the final time: under the density
+hypotheses, `1 ≤ R ≤ n` and `(np)² ≤ R³`, `E₁(h) ≤ 16 nR² ‖f‖² + 200 n⁴ b ‖f‖∞²`. This
+replaces [Ta, (38)], a bound on the time integral of `√(p E₁(h))`. -/
 theorem famDiffEnergy_smoothed_le (h1 : 1 ≤ (n : ℝ) * q.p)
     (h2 : 1000 * (n : ℝ) ^ 2 * q.p ^ 3 ≤ 1)
     (hb : (negDist n q).probOf (fun x => dThr n q < maxDegIn x) ≤ b) (hR : 1 ≤ R)

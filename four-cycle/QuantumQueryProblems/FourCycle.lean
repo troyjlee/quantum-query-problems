@@ -21,6 +21,7 @@ import QuantumQueryProblems.FourCycle.Quadratic.Resolvents
 import QuantumQueryProblems.FourCycle.Quadratic.Interpolation
 import QuantumQueryProblems.FourCycle.Quadratic.Families
 import QuantumQueryProblems.FourCycle.Quadratic.Smoothing
+import QuantumQueryProblems.FourCycle.Quadratic.QueryError
 
 /-!
 # Four-cycle detection
@@ -84,9 +85,11 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   differences, the energy of a first difference), the eleven-point quadratic interpolation
   map `T_C` (`Quadratic.Interpolation`: (2), (3), Lemma 5, Proposition 6 with (8) and (9)),
   the admissible families of slot pairs (`Quadratic.Families`: Definition 14, Lemma 18 and
-  Table 2, with the summation identities of Section 8), and the smoothed state `F_C f` summed
+  Table 2, with the summation identities of Section 8), the smoothed state `F_C f` summed
   over an admissible family (`Quadratic.Smoothing`: Lemma 15, (26) and (27), and
-  Proposition 16 at the final time, with the moving rule it is built from). No endpoint yet.
+  Proposition 16 at the final time, with the moving rule it is built from), and the query error
+  `[Qₑ, F_C] f` (`Quadratic.QueryError`: (39) for the resolvent, the source bounds (41), and
+  Proposition 17 at the final time). No endpoint yet.
 
 Both bounds read the graph through `Lower.adjRead` and decide `Lower.fourCycleAnswer`
 (`FourCycle/Basic.lean`). The tests are `FourCycle/Test/Endpoints.lean` and
