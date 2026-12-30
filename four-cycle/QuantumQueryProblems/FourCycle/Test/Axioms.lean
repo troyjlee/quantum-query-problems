@@ -9,9 +9,9 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the twenty-seven proof modules of the `FourCycle` library
+Every declaration of the twenty-eight proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
-`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, and the five under `FourCycle/Quadratic/`)
+`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, and the six under `FourCycle/Quadratic/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -28,8 +28,8 @@ moment and the endpoints of Theorem 2 in both oracle models; both bounds restate
 library's standard XOR model (whose equivalence with the XOR model the library audits); and, for
 the `Ω(N^{13/12})` bound in progress (`LOWER_BOUND_13_12_PLAN.md`), the second-order calculus of
 milestone Q1 and its hypotheses for the four-star operators, the resolvent comparisons of
-milestone Q2, the quadratic interpolation of milestone Q3, and the admissible families of
-milestone Q4.
+milestone Q2, the quadratic interpolation of milestone Q3, the admissible families of
+milestone Q4, and the smoothed state of milestone Q5.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -61,7 +61,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Quadratic.RectHypotheses,
     QuantumQueryProblems.FourCycle.Quadratic.Resolvents,
     QuantumQueryProblems.FourCycle.Quadratic.Interpolation,
-    QuantumQueryProblems.FourCycle.Quadratic.Families]
+    QuantumQueryProblems.FourCycle.Quadratic.Families,
+    QuantumQueryProblems.FourCycle.Quadratic.Smoothing]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -271,4 +272,26 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Quadratic.throughOrder_spec_erase,
     QuantumQueryProblems.FourCycle.Quadratic.rowOrder_spec,
     QuantumQueryProblems.FourCycle.Quadratic.colOrder_spec,
-    QuantumQueryProblems.FourCycle.Quadratic.sum_powersetCard_throughOrder]
+    QuantumQueryProblems.FourCycle.Quadratic.sum_powersetCard_throughOrder,
+    QuantumQueryProblems.FourCycle.Quadratic.hC_eq_vertWeight,
+    QuantumQueryProblems.FourCycle.Quadratic.vertWeight_nonneg,
+    QuantumQueryProblems.FourCycle.Quadratic.vertWeight_le_two,
+    QuantumQueryProblems.FourCycle.Quadratic.vertWeight_mono,
+    QuantumQueryProblems.FourCycle.Quadratic.one_le_vertWeight,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_vertWeight,
+    QuantumQueryProblems.FourCycle.Quadratic.varOp_vertWeight,
+    QuantumQueryProblems.FourCycle.Quadratic.vertAvg_le_starAvg,
+    QuantumQueryProblems.FourCycle.Quadratic.interactionBound_vertWeight,
+    QuantumQueryProblems.FourCycle.Quadratic.famNormSq_rectAvg_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famEnergy_rectAvg_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famDiffSq_rectAvg_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famDiffEnergy_rectAvg_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famMixSq_rectAvg_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_re_jInner_rectAvg_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_rectAvg_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_rectAvg_condDiff_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famNormSq_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famEnergy_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famDiffSq_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famDiffEnergy_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famMixSq_smoothed_le]

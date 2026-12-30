@@ -1,8 +1,8 @@
 # Four-cycle detection: plan for the `Ω(N^{13/12})` lower bound
 
-This is a plan, partly carried out. Milestones Q1–Q4 are implemented (Section 6, marked
+This is a plan, partly carried out. Milestones Q1–Q5 are implemented (Section 6, marked
 *done*, with their final names and constants). The declaration and module names given for the
-endpoints (Section 2) and for the later milestones Q5–Q9 are proposals.
+endpoints (Section 2) and for the later milestones Q6–Q9 are proposals.
 Names of the existing `Ω(N^{19/18})` development refer to `main` at `e7ce999`.
 
 The target is Theorem 1 of The-Anh Ta, *Ω(N^{13/12}) Quantum Query Lower Bound for Four-Cycle
@@ -252,8 +252,8 @@ names are in `QuantumQueryProblems.FourCycle`; `L:` marks the library (`QuantumQ
 | Lemma 12 | (23) for one star: L: `lemma_4_5`, `starAvg_block` (`∑_{j∈star w} ⟨Dⱼf, F_w Dⱼf⟩ ≤ 3R‖f‖² + nb‖f‖∞²`); moving one difference: L: `lemma_4_6`, `rectAvg_move` | (22): `∑ᵢ wᵢ‖F Dᵢ g‖² ≤ c·E_H(Fg) + …` (Q2) |
 | Lemma 13 | `starOp`, `rectOp`, `rectOp_eq_sum_starOp`, `rectAvg_le_starAvg`, `jNormSq_rectAvg_condDiff_le` | (25) and Lemma 13′ for resolvents (Q1, Q2) |
 | Def 14, Lemma 18 | `rectThrough`, `oneEndRow`, `oneEndCol` with cardinalities, `hC_eq_*` | `AdmFamily`; `throughFamily`, `oneEndRowFamily`, `oneEndColFamily` (the 3 + 6n + 6n families of a query); summation identities (Q4) |
-| Lemma 15 | first-order form via `jNormSq_rectAvg_condDiff_le` and `starAvg_block` | (26′), (27′) for `F_C` (Q5) |
-| Prop 16 | first differences: `rectAvg_move`, `rectangle_sums_*` | Prop 16′: first differences, their energy, mixed differences of `F_C f` (Q5) |
+| Lemma 15 | first-order form via `jNormSq_rectAvg_condDiff_le` and `starAvg_block` | (26′) `sum_jNormSq_rectAvg_condDiff_condDiff_le`, (27′) `sum_re_jInner_rectAvg_condDiff_le`, `sum_jNormSq_rectAvg_condDiff_le` for `F_C` (Q5) |
+| Prop 16 | first differences: `rectAvg_move`, `rectangle_sums_*` | Prop 16′ for `F_C f`: `famNormSq_smoothed_le`, `famEnergy_smoothed_le`, `famDiffSq_smoothed_le`, `famDiffEnergy_smoothed_le`, `famMixSq_smoothed_le`, from the summed moving rule `fam*_rectAvg_le` (Q5) |
 | Prop 17 | `rectAvg_phase_comm`, `phaseComm_fiveMap_rectAvg(_eq_zero)` | Prop 17′ for `qC = [Qₑ, F_C]f` (Q6) |
 | Prop 19 | `upsilon`, `upsilon_mulVec_ket`, `jNormSq_phaseComm_upsilon`, `queryBound` (five-point) | `upsilonOf` for any per-rectangle map, `upsilon13`, `queryBound13` (Q7) |
 | (7), (12), §8.3 | `pOf`, `qOf` (same density `p = n^{-2/3}/100`), `one_le_n_mul_p`, `thousand_mul_le`, `inv_p_le`, `card_rect_ge`; `maskedFinder_successProbOn`; `promised_of_bip`, `liftBip`, `adjRead_liftBip`, `xorComputes_restrictIdx`; `PlainEndpoints` | `R₁₃ = n^{1/4}`, thresholds, stronger tail, `α + n²β ≤ K n^{-13/6}`, endpoints (Q8, Q9) |
@@ -415,9 +415,9 @@ Module `Quadratic/Families.lean` (combinatorics only). A triple is
   triple and `t ↦ (i, j)` injective on `triples`. `u` and `v i` may coincide (rows `(A, B)` and
   `(D, E)` of Table 2). Consequences: `AdmFamily.sum_le_sum_star`
   (`∑_𝒥 ψ(i, j) ≤ ∑_{i ∈ star u} ∑_{j ∈ star (v i)} ψ(i, j)` for `ψ ≥ 0` there),
-  `AdmFamily.sum_fst_le` (`∑_𝒥 φ(i) ≤ n ∑_{i ∈ star u} φ(i)`), `AdmFamily.card_le` (`≤ n²`),
-  `AdmFamily.card_filter_fst_le` (at most `n` triples per first slot), `AdmFamily.snd_injOn`
-  (distinct second slots per first slot), `AdmFamily.u_mem_rectVerts`,
+  `AdmFamily.sum_fst_le` (`∑_𝒥 φ(i) ≤ n ∑_{i ∈ star u} φ(i)` for `φ ≥ 0` on `star u`),
+  `AdmFamily.card_le` (`≤ n²`), `AdmFamily.card_filter_fst_le` (at most `n` triples per first
+  slot), `AdmFamily.snd_injOn` (distinct second slots per first slot), `AdmFamily.u_mem_rectVerts`,
   `AdmFamily.v_mem_rectVerts`; the transpose `AdmFamily.swap`.
 - Orders: `orient κ d S` orients a pair `S = {i, j}` as `(i, j)` with `κ i < κ j`
   (`orient_pair`); for `κ` injective on `X`, `sum_keyPairs` turns a sum over
@@ -436,53 +436,70 @@ Module `Quadratic/Families.lean` (combinatorics only). A triple is
   construction; `throughFamily_mem`, `oneEndRowFamily_mem`, `oneEndColFamily_mem`: the rectangle
   is in its class and `i, j ≠ e`.
 - Summation identities, for any `Φ`: `sum_throughFamily_pairs`
-  (`∑_{C ∈ rectThrough e} ∑_{S ⊆ C∖{e}} Φ(C, throughOrder e S) = ∑_k ∑_{𝒥_k} Φ(C, i, j)`),
+  (`∑_{C ∈ rectThrough e} ∑_{S ⊆ C∖{e}, |S| = 2} Φ(C, throughOrder e S) = ∑_k ∑_{𝒥_k} Φ(C, i, j)`),
   `sum_throughFamily_slots` (multiplicity `2`), `sum_throughFamily_rects` (`3`);
   `sum_oneEndRowFamily_pairs` (all six pairs of `C ∈ oneEndRow u v` in `rowOrder u`),
   `sum_oneEndRowFamily_slots` (`3`), `sum_oneEndRowFamily_rects` (`6`); the same for
   `oneEndCol u v` and `colOrder v`.
 
-### Q5. The smoothed state [FC13-SMOOTHING] (~700 lines)
+### Q5. The smoothed state [FC13-SMOOTHING] (done)
 
 Module `Quadratic/Smoothing.lean`, for `F_C = rectAvg n q R C`, an admissible family `J`, the
-density hypotheses of the existing modules (`1 ≤ np`, `1000n²p³ ≤ 1`, the tail `b`), and
-`1 ≤ R ≤ n`, `R² ≥ R₀`, `(np)² ≤ R³`. The last condition implies `np ≤ R²`. Together they reduce
-the raw bounds of Appendix B to the powers of [Ta]: without them `n²p/R` is not `O(nR)` and
-`p²n²/R` is not `O(R²)`. The bound `R ≤ n` keeps the exceptional terms polynomial in `n` of
-fixed degree. Q8 checks all of them at `R = n^{1/4}`.
+density hypotheses of the existing modules (`1 ≤ np`, `1000n²p³ ≤ 1`, the tail `b`), and, where
+used, `1 ≤ R ≤ n`, `R² ≥ 12`, `(np)² ≤ R³`. The last condition implies `np ≤ R²`. Together they
+reduce the raw bounds of Appendix B to the powers of [Ta]: without them `n²p/R` is not `O(nR)`
+and `p²n²/R` is not `O(R²)`. The bound `R ≤ n` keeps the exceptional terms polynomial in `n` of
+fixed degree. Q8 checks all of them at `R = n^{1/4}`. Write `N = ‖f‖²` and `I = ‖f‖∞²`. [Ta]'s
+remainders are explicit terms `c n⁴ b X`, and its normalization (28) is not used.
 
-- The summed moving rule `sum_moving_le`, for inputs `z_C` that may depend on the rectangle of
-  the triple. Put `y_C = F_C z_C` and take bounds `Z₀ ≥ ∑_J ‖z_C‖²`,
-  `B₁ ≥ ∑_J (⟨Dᵢz_C, F_C Dᵢz_C⟩ + ⟨Dⱼz_C, F_C Dⱼz_C⟩)`, `B₂ ≥ ∑_J ‖F_C DⱼDᵢ z_C‖²` and
-  `‖z_C‖∞² ≤ s‖f‖∞²`. Write `E₀(y)`, `E₁(y)` for the summed energies of `y_C` and of its first
-  differences. Then `E₀(y) ≤ RZ₀/4`, `P₁(y)² ≤ 4B₁ + 2pZ₀/R + …`,
-  `E₁(y) ≤ 2RB₁ + (2/R)(P₁(y)² + 2pE₀(y) + …)` and
-  `P₂(y)² ≤ 4B₂ + (c/R²)(pP₁(y)² + p²(Z₀ + E₀(y)) + pE₁(y)) + …` (`c` absolute, from Q2),
-  where `…` are exceptional
-  terms `s·poly(n)·b‖f‖∞²`. These follow from `rectAvg_move` and the energy and moving lemmas of
-  Q2. The rule is used twice: here with `z_C = f`, and in Q6 with inputs that depend on `C`.
-- (27′) `sum_rectAvg_condDiff_le`:
-  `∑_J (⟨Dᵢf, F_C Dᵢf⟩ + ⟨Dⱼf, F_C Dⱼf⟩) ≤ 6nR‖f‖² + 2n²b‖f‖∞²`, from `rectAvg_le_starAvg`
-  (`F_C ⪯ F_u` and `F_C ⪯ F_{v(i)}`) and `starAvg_block`. Since `F_C² ⪯ F_C`
-  (`rectAvg_sq_le_rectAvg`), it also bounds `∑_J (‖F_C Dᵢ f‖² + ‖F_C Dⱼ f‖²)`, the form of [Ta, (27)].
-- (26′) `sum_rectAvg_condDiff_condDiff_le`: `∑_J ‖F_C DⱼDᵢ f‖² ≤ c R²‖f‖² + c′ n^k b‖f‖∞²`, from
-  Lemma 13′ (`L` = the sum of the stars of the distinct vertices in `{u, v(i)}`, a partial sum
-  of `H_C`), (22) for `L`, (21), `F_L ⪯ F_u` and `starAvg_block`.
-- Prop 16′, the rule with `z_C = f`, `s = 1`, `Z₀ = n²‖f‖²` and `B₁`, `B₂` from (27′), (26′):
-  `sum_condDiff_rectAvg_le` (`P₁(F f)² ≤ c nR‖f‖² + …`),
-  `sum_energy_condDiff_rectAvg_le` (`∑_J (E(DᵢF_Cf) + E(DⱼF_Cf)) ≤ c nR²‖f‖² + …`) and
-  `sum_condDiff_condDiff_rectAvg_le` (`P₂(F f)² ≤ c R²‖f‖² + …`).
+- Partial sums of stars: `vertWeight V k = #{w ∈ V : k ∈ B_w}` (`hC_eq_vertWeight`,
+  `vertWeight_le_two`, `vertWeight_mono`, `one_le_vertWeight`, `sum_vertWeight`), with
+  `varOp_vertWeight` (`L_V = ∑_{w ∈ V} L_w`); `vertAvg n q R V` its resolvent,
+  `vertAvg_le_starAvg` (`F_L ⪯ F_w` for `w ∈ V`), and `interactionBound_vertWeight` (the
+  hypotheses `InteractionBound` for `|V| ≤ 4`, with the constants of `interactionBound_hC`).
+- Sums over `J` of vectors `y_C` indexed by rectangles, each triple counted once:
+  `famNormSq` (`P₀(y)² = ∑_J ‖y_C‖²`), `famDiffSq` (`P₁(y)² = ∑_J (‖Dᵢy_C‖² + ‖Dⱼy_C‖²)`),
+  `famMixSq` (`P₂(y)² = ∑_J ‖DⱼDᵢy_C‖²`), `famEnergy` (`E₀(y) = ∑_J E_{H_C}(y_C)`) and
+  `famDiffEnergy` (`E₁(y) = ∑_J (E_{H_C}(Dᵢy_C) + E_{H_C}(Dⱼy_C))`).
+- The summed moving rule, for inputs `z_C` that may depend on the rectangle, with
+  `‖z_C‖∞² ≤ X` for every `C`, `y_C = F_C z_C`,
+  `B₁ = ∑_J (⟨Dᵢz_C, F_C Dᵢz_C⟩ + ⟨Dⱼz_C, F_C Dⱼz_C⟩)` and `B₂ = ∑_J ‖F_C DⱼDᵢ z_C‖²` (written
+  out in the statements): `famNormSq_rectAvg_le` (`P₀(y)² ≤ P₀(z)²`), `famEnergy_rectAvg_le`
+  (`E₀(y) ≤ (R/4) P₀(z)²`), `famDiffSq_rectAvg_le` (`R ≥ 1`:
+  `P₁(y)² ≤ 4B₁ + (2p/R) P₀(z)² + 512n⁴bX`), `famDiffEnergy_rectAvg_le` (`R ≥ 1`:
+  `E₁(y) ≤ 2RB₁ + (1/(2R))(P₁(y)²/4 + 2pE₀(y)) + 64n⁴bX`) and `famMixSq_rectAvg_le` (`R ≥ 1`,
+  `R² ≥ 12`: `P₂(y)² ≤ 4B₂ + (4/R²)(3pE₁(y) + 9pP₁(y)² + 36p²E₀(y) + 140p²P₀(z)²) + 60000n⁴bX`).
+  They sum `rectAvg_move`, `energy_condDiff_resolvent_le'` and
+  `jNormSq_condDiff_condDiff_resolvent_le` (which uses `i ≠ j` and `h_C(j) ≤ 2`) triple by
+  triple, with `|J| ≤ n²`. The rule is used here with `z_C = f`, `X = I`, and in Q6 with
+  `z_C = Kₑ F_C f`, `X = 4I`.
+- (27′) `sum_re_jInner_rectAvg_condDiff_le` (`R > 0`):
+  `∑_J (⟨Dᵢf, F_C Dᵢf⟩ + ⟨Dⱼf, F_C Dⱼf⟩) ≤ 6nR N + 2n²b I`, from `rectAvg_le_starAvg`
+  (`F_C ⪯ F_u` and `F_C ⪯ F_{v(i)}`), `AdmFamily.sum_fst_le`, `AdmFamily.sum_le_sum_star` and
+  `starAvg_block`; and Ta's form `sum_jNormSq_rectAvg_condDiff_le`
+  (`∑_J (‖F_C Dᵢf‖² + ‖F_C Dⱼf‖²) ≤ 6nR N + 2n²b I`, as `‖F_C g‖² ≤ ⟨g, F_C g⟩`).
+- (26′) `sum_jNormSq_rectAvg_condDiff_condDiff_le` (`1 ≤ R ≤ n`):
+  `∑_J ‖F_C DⱼDᵢf‖² ≤ 45R² N + 11000n⁴b I`, from Lemma 13′ with `L = vertWeight {u, v(i)}` (a
+  partial sum of `H_C`), (22) for `L` (whose weights are at least one on `star (v i)`), (21),
+  `F_L ⪯ F_u` and `starAvg_block`.
+- Prop 16′, for the smoothed state `h_C = F_C f`: the rule at `z_C = f` with `P₀(f)² ≤ n²N`,
+  (27′) and (26′). `famNormSq_smoothed_le` (`P₀(h)² ≤ n²N`), `famEnergy_smoothed_le`
+  (`E₀(h) ≤ (R/4)n²N`), `famDiffSq_smoothed_le` (`R ≥ 1`, `(np)² ≤ R³`:
+  `P₁(h)² ≤ 26nR N + 520n⁴b I`), `famDiffEnergy_smoothed_le` (also `R ≤ n`:
+  `E₁(h) ≤ 16nR² N + 200n⁴b I`) and `famMixSq_smoothed_le` (also `R² ≥ 12`:
+  `P₂(h)² ≤ 2000R² N + 120000n⁴b I`). At `R = n^{1/4}` these are `O(n^{5/4})`, `O(n^{3/2})` and
+  `O(n^{1/2})` times `N`, as in (35), (38) and (36).
 
 ### Q6. The query error [FC13-QUERYERR] (~600 lines)
 
 Module `Quadratic/QueryError.lean`, under the hypotheses of Q5, for
 `q_C = (Qₑ F_C − F_C Qₑ) f = (w_C(e)/R) F_C k_C` with `k_C = Kₑ F_C f` (`rectAvg_phase_comm`) and
 an admissible family with `i, j ≠ e`. The inputs `k_C` depend on `C`, so the star sums of Q5,
-which are for one fixed input, do not apply to them. Apply the summed moving rule with
-`z_C = k_C` and `s = 4` (`CondBern.infNormSq_recordComm_mul_le`) instead. Its inputs are bounded
-by contraction and (20), expanding `DᵢKₑ` and `DⱼDᵢKₑ` as in [Ta, p. 16], with `g_C = F_C f`
-from Q5:
-`Z₀ = 4pn²‖f‖²`, `B₁ = 8p P₁(g)² + 16p²n²‖f‖²`, `B₂ = 16p P₂(g)² + 16p² P₁(g)² + 64p³n²‖f‖²`.
+which are for one fixed input, do not apply to them. Apply the summed moving rule
+(`fam*_rectAvg_le`) with `z_C = k_C` and `X = 4‖f‖∞²` (`CondBern.infNormSq_recordComm_mul_le`)
+instead. Its inputs are bounded by contraction and (20), expanding `DᵢKₑ` and `DⱼDᵢKₑ` as in
+[Ta, p. 16], with `g_C = F_C f` from Q5: `P₀(k)² ≤ 4pn²‖f‖²`,
+`B₁ ≤ 8p P₁(g)² + 16p²n²‖f‖²`, `B₂ ≤ 16p P₂(g)² + 16p² P₁(g)² + 64p³n²‖f‖²`.
 Prop 17′ then consists of `sum_queryErr_le` (`P₀(q)² ≤ 16n²p/R²·‖f‖²`),
 `sum_condDiff_queryErr_le` (`P₁(q)² ≤ c(pn/R + p²n²/R²)‖f‖² + …`) and
 `sum_condDiff_condDiff_queryErr_le` (`P₂(q)² ≤ c(p + p²n/R + p³n²/R²)‖f‖² + …`). In the last, the
