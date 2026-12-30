@@ -1,8 +1,8 @@
 # Four-cycle detection: plan for the `Ω(N^{13/12})` lower bound
 
-This is a plan, partly carried out. Milestones Q1, Q2 and Q3 are implemented (Section 6, marked
+This is a plan, partly carried out. Milestones Q1–Q4 are implemented (Section 6, marked
 *done*, with their final names and constants). The declaration and module names given for the
-endpoints (Section 2) and for the later milestones Q4–Q9 are proposals.
+endpoints (Section 2) and for the later milestones Q5–Q9 are proposals.
 Names of the existing `Ω(N^{19/18})` development refer to `main` at `e7ce999`.
 
 The target is Theorem 1 of The-Anh Ta, *Ω(N^{13/12}) Quantum Query Lower Bound for Four-Cycle
@@ -251,7 +251,7 @@ names are in `QuantumQueryProblems.FourCycle`; `L:` marks the library (`QuantumQ
 | §6.1, (21) | L: `lemma_4_2` (Hermitian, `F² ≤ F ≤ 1`, ket, supremum contraction, monotonicity in `H`, commutator identity, `E_H(Ff) ≤ (R/4)‖f‖²`), `resolvent_le_resolvent` | `F H F ⪯ R·F`, `(HF)ᴴ(HF) ⪯ R²` (Q2) |
 | Lemma 12 | (23) for one star: L: `lemma_4_5`, `starAvg_block` (`∑_{j∈star w} ⟨Dⱼf, F_w Dⱼf⟩ ≤ 3R‖f‖² + nb‖f‖∞²`); moving one difference: L: `lemma_4_6`, `rectAvg_move` | (22): `∑ᵢ wᵢ‖F Dᵢ g‖² ≤ c·E_H(Fg) + …` (Q2) |
 | Lemma 13 | `starOp`, `rectOp`, `rectOp_eq_sum_starOp`, `rectAvg_le_starAvg`, `jNormSq_rectAvg_condDiff_le` | (25) and Lemma 13′ for resolvents (Q1, Q2) |
-| Def 14, Lemma 18 | `rectThrough`, `oneEndRow`, `oneEndCol` with cardinalities, `hC_eq_*` | admissible families; the 3 + 6n + 6n families of a query; summation identities (Q4) |
+| Def 14, Lemma 18 | `rectThrough`, `oneEndRow`, `oneEndCol` with cardinalities, `hC_eq_*` | `AdmFamily`; `throughFamily`, `oneEndRowFamily`, `oneEndColFamily` (the 3 + 6n + 6n families of a query); summation identities (Q4) |
 | Lemma 15 | first-order form via `jNormSq_rectAvg_condDiff_le` and `starAvg_block` | (26′), (27′) for `F_C` (Q5) |
 | Prop 16 | first differences: `rectAvg_move`, `rectangle_sums_*` | Prop 16′: first differences, their energy, mixed differences of `F_C f` (Q5) |
 | Prop 17 | `rectAvg_phase_comm`, `phaseComm_fiveMap_rectAvg(_eq_zero)` | Prop 17′ for `qC = [Qₑ, F_C]f` (Q6) |
@@ -405,22 +405,42 @@ Module `Quadratic/Interpolation.lean`, parallel to `Lower/LocalComparison.lean`,
   `jNormSq_sub_le_two` and `jNormSq_add_eq` are public in `Quadratic/SecondOrder.lean`, and
   `Quadratic/Resolvents.lean` no longer repeats them.
 
-### Q4. Admissible families [FC13-FAMILIES] (~600 lines)
+### Q4. Admissible families [FC13-FAMILIES] (done)
 
-Module `Quadratic/Families.lean`:
+Module `Quadratic/Families.lean` (combinatorics only). A triple is
+`Triple n = Rect × (slot × slot)`, `t = (C, (i, j))`.
 
-- `structure AdmFamily (n)`: a finset of triples `(C, i, j)` with `i ≠ j` slots of `C`, a vertex
-  `u` with `i ∈ star u` for every triple, a map `v` with `j ∈ star (v i)`, and `(C, i, j) ↦ (i, j)`
-  injective (Definition 14). The vertices `u` and `v i` may coincide (rows `(A, B)` and
-  `(D, E)` of Table 2). The consequences used later: `card_le` (`≤ n²`), at most `n` triples
-  per first slot, distinct second slots per first slot, `u, v i ∈ rectVerts C`.
-- Lemma 18 for `e = (u, v)`: `throughFamily e k` for `k : Fin 3` (orders `(a, a′)`, `(a, a″)`,
-  `(a′, a″)` on `rectThrough e`) and `oneEndRowFamily u v k s`, `oneEndColFamily u v k s` for
-  `k : Fin 6`, `s : Fin n` (Table 2 and its transpose); admissibility, `i, j ≠ e` for every triple,
-  and the summation identities that rewrite
-  `∑_{C ∈ rectThrough e} ∑_{pairs ⊆ C∖{e}}` and `∑_{C ∈ oneEndRow u v} ∑_{pairs ⊆ C}` (and the
-  order-zero and order-one sums with their multiplicities 3 and 2, resp. 6 and 3) as sums over
-  the families.
+- `structure AdmFamily n` (Definition 14): `triples : Finset (Triple n)`, `u : Vert n`,
+  `v : slot → Vert n`, with `i, j ∈ C`, `i ≠ j`, `i ∈ star u`, `j ∈ star (v i)` for every
+  triple and `t ↦ (i, j)` injective on `triples`. `u` and `v i` may coincide (rows `(A, B)` and
+  `(D, E)` of Table 2). Consequences: `AdmFamily.sum_le_sum_star`
+  (`∑_𝒥 ψ(i, j) ≤ ∑_{i ∈ star u} ∑_{j ∈ star (v i)} ψ(i, j)` for `ψ ≥ 0` there),
+  `AdmFamily.sum_fst_le` (`∑_𝒥 φ(i) ≤ n ∑_{i ∈ star u} φ(i)`), `AdmFamily.card_le` (`≤ n²`),
+  `AdmFamily.card_filter_fst_le` (at most `n` triples per first slot), `AdmFamily.snd_injOn`
+  (distinct second slots per first slot), `AdmFamily.u_mem_rectVerts`,
+  `AdmFamily.v_mem_rectVerts`; the transpose `AdmFamily.swap`.
+- Orders: `orient κ d S` orients a pair `S = {i, j}` as `(i, j)` with `κ i < κ j`
+  (`orient_pair`); for `κ` injective on `X`, `sum_keyPairs` turns a sum over
+  `X.powersetCard 2` in this orientation into a sum over the ordered pairs `keyPairs κ X`.
+  The keys are `throughRank e` (`0` on row `u`, `1` on column `v`, `2` off both, `3` at `e`),
+  `rowKey u` (`A, B, D, E ↦ b, c, n + b, n + c` on `{u, r} × {b, c}`, `b < c`) and its
+  transpose `colKey v`; the orders `throughOrder e`, `rowOrder u`, `colOrder v` satisfy the
+  hypothesis `ho` of (8) and (9) (`throughOrder_spec`, `throughOrder_spec_erase`,
+  `rowOrder_spec`, `colOrder_spec`), and `sum_powersetCard_throughOrder` splits the six pairs of
+  `C ∋ e` in `throughOrder e` into the `(i, e)`, `i ∈ C ∖ {e}` (the order `DₑDᵢ` of Q7), and
+  the three pairs of `C ∖ {e}`.
+- Lemma 18 for `e = (u, v)`: `throughFamily e k`, `k : Fin 3` (the orders `(a, a′)`, `(a, a″)`,
+  `(a′, a″)`, vertices `(u, v)`, `(u, b)`, `(v, r)`); `oneEndRowFamily u v k s`, `k : Fin 6` the
+  row of Table 2 and `s : Fin n` its fixed parameter (the fibers of `rowClass`), and
+  `oneEndColFamily u v k s`, the transposes of `oneEndRowFamily v u k s`. Admissibility holds by
+  construction; `throughFamily_mem`, `oneEndRowFamily_mem`, `oneEndColFamily_mem`: the rectangle
+  is in its class and `i, j ≠ e`.
+- Summation identities, for any `Φ`: `sum_throughFamily_pairs`
+  (`∑_{C ∈ rectThrough e} ∑_{S ⊆ C∖{e}} Φ(C, throughOrder e S) = ∑_k ∑_{𝒥_k} Φ(C, i, j)`),
+  `sum_throughFamily_slots` (multiplicity `2`), `sum_throughFamily_rects` (`3`);
+  `sum_oneEndRowFamily_pairs` (all six pairs of `C ∈ oneEndRow u v` in `rowOrder u`),
+  `sum_oneEndRowFamily_slots` (`3`), `sum_oneEndRowFamily_rects` (`6`); the same for
+  `oneEndCol u v` and `colOrder v`.
 
 ### Q5. The smoothed state [FC13-SMOOTHING] (~700 lines)
 
