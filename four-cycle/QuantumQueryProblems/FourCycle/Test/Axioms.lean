@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the seventy-nine proof modules of the `FourCycle` library
+Every declaration of the eighty-two proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-twenty directly under `FourCycle/Subgraph/`, the ten under `FourCycle/Subgraph/Certificates/`
+twenty-three directly under `FourCycle/Subgraph/`, the ten under `FourCycle/Subgraph/Certificates/`
 and the seventeen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -73,7 +73,16 @@ inequality of a positive semidefinite form, the one-step and iterated replacemen
 Jensen step, the recursion of (11) and (11) for every power (also on a degree event), one factor `M`
 on the squared norm, the commutator error, the identity for `‖B g‖²` and the odd step, both halves
 of (10), the monotonicity of the degree event, the forms `J_k` of a partial sum and (9), and (9) and
-(11) on the law of copies; and the statements of G1 (section 7 of the plan, the certificate search
+(11) on the law of copies; and the statements of milestone S7: the regrouping of sublists by
+level, the proper-sublist split and `W_A² ≤ 2^|L| ∑ p^{|L|−|J|} ‖D_J g‖²`, Lemma T′ and the first
+bound of (13), the count of admissible lists, the size of a forest family, the forest hypothesis
+from the powers of S2 and S3, the first estimate of (12) over the admissible lists and on a
+family, the generation step and its iteration, the second estimate of (12), the sums over S4's
+families as forests, the resolvent identity for `D_J`, one smoothing step for a list and for a
+family, the regrouping of cut sums, the first bound of (14), the iteration of the identity, the
+second bound of (14), the second bound of (13) squared, the query error of a power (`q₁` and the
+recursion, its sup norm), one step of the query error and (15); and the statements of G1
+(section 7 of the plan, the certificate search
 theorem of Gilani and Zhou): Parseval in the database basis, the moments of the database size, the
 norm of the conditioning map, its normalization and the averaging identity, progress across a
 threshold (both parts), the conditioning norm below threshold, the boundary crossing bound, Theorem
@@ -164,6 +173,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Hypotheses,
     QuantumQueryProblems.FourCycle.Subgraph.TwoSlot,
     QuantumQueryProblems.FourCycle.Subgraph.Powers,
+    QuantumQueryProblems.FourCycle.Subgraph.Mixed,
+    QuantumQueryProblems.FourCycle.Subgraph.Forests,
+    QuantumQueryProblems.FourCycle.Subgraph.SmoothingD,
     QuantumQueryProblems.FourCycle.Subgraph.Masks,
     QuantumQueryProblems.FourCycle.Subgraph.Verifier,
     QuantumQueryProblems.FourCycle.Subgraph.Finder,
@@ -710,6 +722,35 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_le_of_degreeBound,
     QuantumQueryProblems.FourCycle.Subgraph.re_jInner_resolvent_pow_vertWeight_le,
     QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_vertWeight_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_sublists_ite_lt_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_sublists_eq_add_properSum,
+    QuantumQueryProblems.FourCycle.Subgraph.sq_wA_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_jNormSq_ordProd_varOp_comm_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_comm_ordProd_le,
+    QuantumQueryProblems.FourCycle.Subgraph.card_admLists_le,
+    QuantumQueryProblems.FourCycle.Subgraph.ForestFamily.card_le,
+    QuantumQueryProblems.FourCycle.Subgraph.forestHyp_of_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_admLists_levSum_le,
+    QuantumQueryProblems.FourCycle.Subgraph.ForestFamily.sum_levSum_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_admLists_re_jInner_succ_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_admLists_re_jInner_le,
+    QuantumQueryProblems.FourCycle.Subgraph.ForestFamily.sum_jNormSq_copyAvg_pow_le,
+    QuantumQueryProblems.FourCycle.Subgraph.AdmFamily.sum_toForest,
+    QuantumQueryProblems.FourCycle.Subgraph.ordProd_mul_resolvent_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_ordProd_resolvent_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_levSum_cutSum_le,
+    QuantumQueryProblems.FourCycle.Subgraph.levSum_copyAvg_step_le,
+    QuantumQueryProblems.FourCycle.Subgraph.famLev_copyAvg_step_le,
+    QuantumQueryProblems.FourCycle.Subgraph.ForestFamily.famLev_smooth_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_jNormSq_ordProd_resolvent_pow_sub_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_ordProd_resolvent_pow_le,
+    QuantumQueryProblems.FourCycle.Subgraph.ForestFamily.sum_jNormSq_ordProd_smooth_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_ordProd_recordComm_le,
+    QuantumQueryProblems.FourCycle.Subgraph.queryErrPow_one,
+    QuantumQueryProblems.FourCycle.Subgraph.queryErrPow_succ,
+    QuantumQueryProblems.FourCycle.Subgraph.infNormSq_queryErrPow_le,
+    QuantumQueryProblems.FourCycle.Subgraph.levSum_queryErrPow_step_le,
+    QuantumQueryProblems.FourCycle.Subgraph.ForestFamily.famLev_queryErrPow_le,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_dbMat_mul,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.dbMoment_jointXorState_le,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_condMat_mul,
