@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the forty-two proof modules of the `FourCycle` library
+Every declaration of the forty-six proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
-`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, and
-the ten under `FourCycle/Subgraph/`)
+`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
+ten directly under `FourCycle/Subgraph/`, and the four under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -47,7 +47,11 @@ the degree tail on a general host with the square-host regression, the interacti
 the interactions, the overlap gap, the prefix sums, the moment recursion, the moment bound and
 the interaction tails, the star weights with the square-host regression, the good event and its
 failure probability, and `InteractionBound` for the star sums with failure bounds
-`n²/2^k + 2n e^{−c₀ np}` and `n^{−A}`.
+`n²/2^k + 2n e^{−c₀ np}` and `n^{−A}`; and, for the block-transfer track
+(`BLOCK_TRANSFER_PLAN.md`), the graph statements of milestone B0: the metric argument, the arc
+bound for a full copy, the layouts from a block copy and from maximum edge count, the farthest
+copy, the disjoint branches, the deterministic transfer, the labelled transfer with its label
+count, and the cancellation of a common summand.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -94,7 +98,11 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Laws,
     QuantumQueryProblems.FourCycle.Subgraph.Local,
     QuantumQueryProblems.FourCycle.Subgraph.Tails,
-    QuantumQueryProblems.FourCycle.Subgraph.Hypotheses]
+    QuantumQueryProblems.FourCycle.Subgraph.Hypotheses,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.DisjointSum]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -490,4 +498,18 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight,
     QuantumQueryProblems.FourCycle.Subgraph.sq_div_two_pow_momentOrder_le,
     QuantumQueryProblems.FourCycle.Subgraph.two_mul_exp_le_of_log_le,
-    QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight_pow]
+    QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.no_escape,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.full_copy,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.layout_of_block,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.layout_of_most_edges,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.exposed_layout,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.disjoint_branches,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.transfer,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.block_transfer,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.maximum_block_transfer,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.label_forward,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.label_backward,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.label_count,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.arbitrary_block_transfer,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.disjoint_cancel]

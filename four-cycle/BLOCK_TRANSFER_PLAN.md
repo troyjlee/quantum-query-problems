@@ -166,6 +166,23 @@ Check three invariants in review.
 the label count pass the repository audit. Keep `NoCut` and `IsBlock` distinct.
 `IsBlock` alone does not assert two-connectivity.
 
+**Done** (loop BLOCKS-B0, 31 December 2026, branch `blocks-b0`). The modules are
+`Subgraph/Blocks/Structure`, `Attachment`, `Labels` and `DisjointSum`, in the namespace
+`QuantumQueryProblems.FourCycle.Subgraph.Blocks`; they import only Mathlib. The statement driver
+is `Test/BlockEndpoints.lean`, which restates the B0 statements and receives the endpoints from
+B1 on. `Structure` holds what concerns $H$ alone: `Attached`, `no_escape`, `NoCut`, `Layout`,
+`exposed_layout`, `Arcs`, `MostEdges`, `IsBlock`, `full_copy` and `layout_of_block`, with the
+private lemmas of the maximality argument (`keep_side`, `Fits`, `extend_side`, `fits_of_max`)
+kept private in the same file. `Attachment` holds the gadget `Layout.attach`, `disjoint_branches`,
+`Layout.transfer`, `block_transfer` and `maximum_block_transfer`; `Labels` holds
+`Layout.selectBranch`, `label_forward`, `label_backward`, `label_count` and
+`arbitrary_block_transfer`; `DisjointSum` holds `disjoint_cancel`. The definitions and proofs are
+the prototype's, with the namespace changed; the quantifier order of `maximum_block_transfer`
+and `arbitrary_block_transfer` is unchanged. Two small helpers are added, `NoCut.mono` (extra
+edges preserve `NoCut`) and `noCut_top`. The driver also checks nonvacuity on the paw, a
+triangle with a pendant vertex: the paw has a cut, the triangle is a block of maximum edge
+count, and both transfers apply to it.
+
 ### B1. Exact queries and the first end-to-end endpoint
 
 Create `Oracle.lean` and `Square.lean`. Import the prototype results, use S0's

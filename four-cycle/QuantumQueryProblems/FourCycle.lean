@@ -35,6 +35,10 @@ import QuantumQueryProblems.FourCycle.Subgraph.Laws
 import QuantumQueryProblems.FourCycle.Subgraph.Local
 import QuantumQueryProblems.FourCycle.Subgraph.Tails
 import QuantumQueryProblems.FourCycle.Subgraph.Hypotheses
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.DisjointSum
 
 /-!
 # Four-cycle detection
@@ -154,6 +158,19 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   for the stars of at most `v` vertices (`Subgraph.interactionBound_vertWeight`, and with failure
   probability `n^{−A}`, `Subgraph.interactionBound_vertWeight_pow`).
 
+* **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestone B0 of
+  `four-cycle/BLOCK_TRANSFER_PLAN.md`, the graph proofs of the reductions from a two-connected
+  block `B` of a pattern `H` to `H` itself, in modules that import only Mathlib; no query bound is
+  transferred yet. `Blocks.Structure` holds the separation form `Blocks.NoCut` of
+  two-connectivity, layouts of a copy (`Blocks.Layout`), block copies (`Blocks.IsBlock`,
+  `Blocks.MostEdges`), the metric argument `Blocks.no_escape`, `Blocks.layout_of_block` and the
+  farthest copy `Blocks.exposed_layout`; `Blocks.Attachment` the gadget `Blocks.Layout.attach`
+  and the deterministic transfer `Blocks.maximum_block_transfer`
+  (`H ⊑ L.attach b G ↔ B ⊑ G` for every input `G`); `Blocks.Labels` the labelled gadget
+  `Blocks.Layout.selectBranch` and `Blocks.arbitrary_block_transfer` (every labelling sound, at
+  least a `1/|I|^{|I|}` fraction complete); `Blocks.DisjointSum` the cancellation
+  `Blocks.disjoint_cancel` (`C ⊕g K ⊑ G ⊕g K ↔ C ⊑ G` for finite `K`).
+
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
 of distinct vertices `Plain.OffDiag N`. The bipartite lower bounds read the cross-edge bits
@@ -161,6 +178,6 @@ themselves (`x.1`), or, in the `_offDiag` forms, `Plain.offRead` of the graph th
 `Lower.liftBip` places on `Fin N`. All decide `Lower.fourCycleAnswer` (`FourCycle/Basic.lean`)
 of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
-`FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean` and
-`FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
+`FourCycle/Test/BlockEndpoints.lean` and `FourCycle/Test/Axioms.lean`.
 -/
