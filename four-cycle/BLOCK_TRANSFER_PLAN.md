@@ -204,6 +204,27 @@ This is the first independently releasable result. As a separate graph corollary
 finding, reduce $G$ to the base edges used by a returned $H$-copy and reapply the
 equivalence. This does not by itself formalize a quantum finder.
 
+**Done** (loop BLOCKS-B1, 31 December 2026, branch `blocks-b0`). The modules are
+`Subgraph/Blocks/Oracle` and `Square`. The `FourCycle` library imports no other problem library,
+so `Oracle` re-proves the Triangle library's `maskAlg`, `xorState_maskAlg` and
+`xorSuccessProbOn_maskAlg` with the same statements, and states success through S0's `answer`
+(the package's `success_eq`, here `xorSuccessProbOn_contains_eq`, links it to the relation
+`o = true ↔ H ⊑ G` of `IsSubgraphDetectOut`). The single lemma for a fixed construction is
+`LocalConstruction.exists_alg`: for `F` with an address map and a mask fixed before the input
+(`LocalConstruction F`), `(maskAlg A m).restrictIdx φ` has on every `G` and after every number of
+queries `t`, including `0`, the output distribution of `A` on `F G`; `mem_xorQueryCounts` is its
+budget form. `Layout.localConstruction_attach` shows that the placed gadget is local, with the
+placement facts `adjRead_map_apply` (inside the range), `adjRead_map_of_not_mem_range` (outside)
+and `adjRead_diag`; `Layout.answer_attach_map` uses S0's `answer_map`. `maximum_block_detector`
+keeps the prototype's quantifier order and general success parameter `σ`, stated for the Boolean
+answer; `Cost` is section 3's and `exact_cost` the package's. The finding corollary is
+`Layout.exists_copy_of_attach` (from a copy `a` of `H` in the gadget, a copy of `B` in `G` whose
+edges are root-layer edges of `a`) and `maximum_block_finding`. `Square` holds `square`,
+`square_no_cut`, `contains_square_iff`, `answer_square` and `square_block_lower` with the
+prototype's floor `⌊N/h⌋` and threshold `10²⁰ h ≤ N`, stated for an algorithm computing `answer H`
+with error at most `1/3`, and its `Cost` form `square_block_lower_cost`. The driver checks
+nonvacuity on the square with a pendant vertex.
+
 ### B2. From a cycle to a block and a component
 
 Create `Existence.lean` and `Components.lean`. These are new proof obligations.
