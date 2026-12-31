@@ -21,9 +21,9 @@ definitions by `rfl`:
   a present sequence and the expected number of present short sequences, the edges lost by
   deletion, no short cycle after deletion, and a bipartite graph of girth at least `g` with at
   least `L` edges per vertex;
-* the densest set: `e(U) ≤ |U|²`, connectivity from strict balance, two edges span three vertices,
-  `e(U)` under an embedding, the existence of a densest set, the girth, the colouring, the
-  hypotheses of G2, the exponent bound and strict 2-balance of `B[U]`;
+* the densest set: `e(U) ≤ |U|²`, connectivity from strict balance, two distinct edges span at
+  least three vertices, `e(U)` under an embedding, the existence of a densest set, the girth, the
+  colouring, the hypotheses of G2, the exponent bound and strict 2-balance of `B[U]`;
 * the endpoints: a fixed high-girth pattern with exponent above `2 − ε`, and the bound
   `c N^{2 − ε}` with a public bipartition and at most one copy, written out with the algorithm,
   the read and the promise, and its derived forms.

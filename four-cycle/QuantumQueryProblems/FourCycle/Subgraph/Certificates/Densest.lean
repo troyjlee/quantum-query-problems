@@ -125,7 +125,8 @@ theorem subset_edgesIn_support {J : Finset (Sym2 V)} (hJ : J ⊆ H.edgeFinset) :
     J ⊆ edgesIn H (support J) := fun e he =>
   mem_edgesIn.2 ⟨hJ he, fun u hu => mem_filter.2 ⟨mem_univ u, e, he, hu⟩⟩
 
-/-- **Two edges span at least three vertices.** -/
+/-- **Two distinct edges span at least three vertices**: a set of at least two edges of `H` has
+at least three endpoints. -/
 theorem three_le_card_support {J : Finset (Sym2 V)} (hJ : J ⊆ H.edgeFinset)
     (h2 : 2 ≤ J.card) : 3 ≤ (support J).card := by
   by_contra hlt

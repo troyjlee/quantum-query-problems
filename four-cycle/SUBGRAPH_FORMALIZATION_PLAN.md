@@ -1,7 +1,16 @@
 # Lean plan for subgraph detection lower bounds
 
-**30 December 2026, refreshed 31 December 2026 against `0ad341f` · proposed work in the
-`FourCycle` library, namespace `QuantumQueryProblems.FourCycle.Subgraph`**
+**30 December 2026, refreshed 31 December 2026 against `0ad341f` · work in the `FourCycle`
+library, namespace `QuantumQueryProblems.FourCycle.Subgraph`**
+
+**Status (1 January 2027).** Every milestone is merged: S0–S8 (the endpoints for $K_{2,3}$,
+$K_{3,3}$, $C_6$ and the Heawood graph in all four forms, and the general theorem
+`interpolation_lower`) and the certificate track G1–G3. Each milestone's **Done** note in
+sections 6 and 7 says what landed, with the constants as proved, where they differ from the proposals of
+section 2.3 (Decision S-D3); the
+[correspondence](PAPER_CORRESPONDENCE.md#subgraph-detection-the-working-notes) maps the endpoints
+to the working notes. The rest of the text is the plan as written; its proposals are kept for
+comparison.
 
 The working notes extend The-Anh Ta's quadratic interpolation from the four-cycle to every
 strictly 2-balanced pattern of girth at least $d+2$, with exponent
@@ -50,7 +59,7 @@ $K_n$ (Decision S-D2).
 **Sources and status.** The baseline is `0ad341f` on the branch `four-cycle-subgraph-plan`
 (Lean `v4.35.0-rc2`, Mathlib `065356127b1d`, `QuantumQueryComplexity` (QQC) at `194b3f5`).
 The [correspondence](PAPER_CORRESPONDENCE.md) records the proved $19/18$ and $13/12$ lower
-bounds and the $5/4$ upper bound. The working notes dated 30 December 2026 live outside this
+bounds and the $5/4$ upper bound, and, since this plan's milestones landed, its endpoints. The working notes dated 30 December 2026 live outside this
 checkout, in `output/pdf/` beside the repository; their SHA-256 are listed at the end.
 
 - `subgraph-interpolation.tex`, pp. 1–8, equations (1)–(16): the proof to formalize.
@@ -923,9 +932,13 @@ lines.
 parameters split out as in S4–S5), and the statement driver `Test/SubgraphQueryBoundD.lean`;
 `Subgraph/Complete.lean` of A2 is the complete host, unchanged. *Forest cover*: for a queried slot
 $e$ and $s\le d$, the copies through $e$ and their $s$-sets of other slots are covered by role
-families (`roleFamily`: the $s$ edges are listed by peeling leaves, so that each new slot lies in
-the star of a parent fixed by the role and the earlier slots, the pins being the ends of $e$; such
-orders exist since every set of at most $d+1$ edges of $H$ is acyclic, `exists_role`), at most $v^{2s+2}2^{s+2}\lvert W\rvert^{v-s-2}$ of the first kind and
+families of the first kind, whose pins are the two ends of the pattern edge sent to $e$, and the
+copies not through $e$ that meet an endpoint of $e$, with their $s$-sets, by role families of the
+second kind, whose single pin is the pattern vertex sent to that endpoint (`roleFamily`: the $s$
+edges are listed by peeling leaves, so that each new slot lies in the star of a parent that is an
+earlier child or a vertex that is no child of the role, a pin or a root whose label the
+assignment fixes; such orders exist since every set of at most $d+1$ edges of $H$ is acyclic,
+`exists_role`), at most $v^{2s+2}2^{s+2}\lvert W\rvert^{v-s-2}$ of the first kind and
 $v^{2s+1}2^{s+1}\lvert W\rvert^{v-s-1}$ of the second (`card_forestIdxA_le`,
 `card_forestIdxB_le`, `cover_forestA`, `cover_forestB`, `sum_coverForest_le`). *Query bound*:
 $\Upsilon=(P_CF_C^b)_C$ with $b=\lceil d/2\rceil$ (`upsilonD`, `resPow`); `CompBound` with
@@ -955,10 +968,12 @@ S5; four forms of 2.3 and `BipLowerBound`; numerals fixed by Decision S-D3):
 The value-oracle forms divide by $2C$. The proposals of 2.3 ($N_0=10^{400}$, $C=10^{100}$, and
 $2C$ for the value oracle) follow from these and are checked in the driver. The size of $C_6$ is
 set by the scale ($u\ge2^{20}\ge$ `scaleMin 4 6`), that of the Heawood graph by the tails
-(`tailConstD` $\approx2^{688}$) and the moments; the Heawood gap $\gamma=2/5$ of the table in 2.2
-is proved by a kernel check over the $2^{14}$ vertex masks ($3e(U)+9\le5\lvert U\rvert$ for every
-proper $U$ spanning at least two edges, `heawood_gap_masks`), since strict 2-balance and
-integrality give only $1/5$, with which the moment threshold would need $n\ge2^{1410}$. *General*
+(`tailConstD` $\approx2^{688}$) and the moments; the Heawood gap $\gamma=2/5$ of the table in
+section 1 is proved by a kernel check over the $2^{14}$ vertex masks ($3e(U)+9\le5\lvert U\rvert$
+for every proper $U$ spanning at least two edges, `heawood_gap_masks`), since strict 2-balance and
+integrality give only $1/5$, with which the moment threshold would fail at the proposed
+$10^{400}$ (`moment_threshold_order` at $e=70$ gives it for $n\ge2^{1405}$, a sufficient
+threshold, not a necessary one). *General*
 (complete host `Host.complete N`, Decision S-D2): `InterpHyp H d` gives $d+2\le v\le m$
 (`InterpHyp.add_two_le_card`: a cycle of $H$ exists by minimum degree two and has at least
 $d+2$ edges; `InterpHyp.card_le_card_edgeFinset`: the handshake lemma), so $0\le\theta<1$ and
@@ -1237,4 +1252,4 @@ project after S8).
   f7b79ae9becaff5ebc36edc7d8b494a749533f2668aaa2a9c143b8fb2ca492d1  triangle-interpolation.tex
   ```
 
-The decision lower bounds and the analytic estimates remain to be proved in Lean.
+All milestones of this plan are proved in Lean (see the status at the top).

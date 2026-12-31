@@ -17,9 +17,12 @@ endpoints `Subgraph.Cycles`, `Subgraph.Heawood` (square host) and the general th
 **The parameters.** The resolvent power is `b = resPow d = ⌈d/2⌉` (so `d ≤ 2b`), the density
 `p = κ^{d+2} n^{−θ}` with `θ = thetaS H = (v − 2)/(m − 1)`, so `D = np = u^{d+2}` with the scale
 `u = κ n^{(1−θ)/(d+2)}` (`n_mul_p_eq_d`, `scaleD_eq_d`), the radius `R = D^{(d+1)/(d+2)} = u^{d+1}`
-and the copy constant `c_M = copyConst v = (2^v v!)⁻¹` (every host used here has
-`n^v ≤ 2^v v! M`). `DegParams H d κ γ n` collects the hypotheses of S8's `queryBoundD_closing`
-at these parameters: `d + 2 ≤ v`, `d < m`, the overlap gap `γ`, the planting bound
+and the copy constant `c_M = copyConst v = (2^v v!)⁻¹` (for `n ≥ 2v`, the complete host has
+`n^v ≤ 2^v v! M` when `H` has no isolated vertex, and the square host when moreover `H` has a
+proper 2-colouring; without one it may have no copy at all, so the theorems take the copy count,
+or the colouring, separately). Beside `InterpHyp H d`, which the theorems also take separately,
+`DegParams H d κ γ n` collects the hypotheses of S8's `queryBoundD_closing` at these parameters:
+`d + 2 ≤ v`, `d < m`, the overlap gap `γ`, the planting bound
 `2^{m+v+1} v^v κ^{d+2} ≤ 1`, the moment constant `m² 2^{m+v} κ^{d+2} ≤ 1/10`, the size `n ≥ 2v`,
 the moment threshold `(v q_A)^v ≤ n^γ` and the degree threshold `(A + 1) log n + log 4 ≤ u^{d+2}`
 at `A = tailExp d = 11d + 8`, the scale `u ≥ scaleMin d v` and `n ≥ tailConstD H d b c_M`.
@@ -27,9 +30,11 @@ at `A = tailExp d = 11d + 8`, the scale `u ≥ scaleMin d v` and `n ≥ tailCons
 **The thresholds for all large `n`** (`moment_threshold_d`, `degree_threshold_d`): the forms of
 S5's `moment_threshold` and `degree_threshold` for any tail exponent, any degree and any gap:
 `(a⌈log₂ n⌉)^v ≤ n^γ` for `n ≥ 2^{k₀}` from `(a k₀)^e ≤ 2^{k₀−1}`, `2e ≤ k₀` and `v ≤ γ e`; and
-`(A + 1) log n + log 4 ≤ (κ s)^e` from `(A + 1)/ρ + 3 ≤ κ^e s^{e−1}` with `s = n^ρ ≥ 1`.
+`(A + 1) log n + log 4 ≤ (κ s)^e` from `(A + 1)/ρ + 3 ≤ κ^e s^{e−1}` with `s = n^ρ`, for
+`ρ > 0` and `n ≥ 1` (`s ≥ 1` alone does not suffice).
 
-**The bounds** (any host `T` with `n^v ≤ 2^v v! M`): `deg_contract` (the map sends `|μ⟩` to
+**The bounds** (under `InterpHyp H d` and `DegParams`, on any host `T` with
+`n^v ≤ 2^v v! M`): `deg_contract` (the map sends `|μ⟩` to
 `|ν⟩`, nonnegative coefficients, `CompBound` on every finite workspace, and
 `√(sup α + ∑ β) ≤ √K_H/(√(κ^d) n^r)` with `K_H = degConst H d` and `r = expo H d`),
 `finding_bound_deg`, `finding_bound_deg_std` (the planted finding bound in the XOR and value
@@ -85,7 +90,10 @@ structure DegParams (d : ℕ) (κ γ : ℝ) (n : ℕ) : Prop where
     * κ ^ (d + 2) ≤ 1
   /-- The moment constant `m² 2^{m+v} κ^{d+2} ≤ 1/10` (S2). -/
   moment_const : momentConst H (κ ^ (d + 2)) ≤ 1 / 10
-  /-- The size `n ≥ 2v` (a copy exists and `M ≥ n^v/(2^v v!)`). -/
+  /-- The size `n ≥ 2v` (with it, a copy exists and `M ≥ n^v/(2^v v!)` on the complete host
+  for `H` without isolated vertices, and on the square host for such an `H` with a proper
+  2-colouring; these host facts are hypotheses of the theorems, not consequences of this
+  field). -/
   size : 2 * Fintype.card V ≤ n
   /-- The moment threshold of S2 at the tail `n^{−A}`, `A = 11d + 8`. -/
   moment : ((Fintype.card V * momentOrder (tailExp d) n : ℕ) : ℝ) ^ Fintype.card V
@@ -208,8 +216,10 @@ theorem moment_threshold_order {v A e k₀ n : ℕ} {γ : ℝ} (hv : 1 ≤ v) (h
   rw [hmo]
   exact moment_threshold_d (Nat.one_le_iff_ne_zero.2 (by positivity)) hk₀ he h0 hn hγ hve
 
-/-- **The degree threshold at degree `d`**: `(A + 1) log n + log 4 ≤ (κ s)^e` with `s = n^ρ ≥ 1`,
-from `(A + 1)/ρ + 3 ≤ κ^e s^{e−1}` and `e ≥ 1`: `log n = log s/ρ ≤ s/ρ` and `log 4 ≤ 3 ≤ 3s`. -/
+/-- **The degree threshold at degree `d`**: `(A + 1) log n + log 4 ≤ (κ s)^e` with `s = n^ρ`,
+from `(A + 1)/ρ + 3 ≤ κ^e s^{e−1}`, `ρ > 0`, `n ≥ 1` and `e ≥ 1`: `s ≥ 1`,
+`log n = log s/ρ ≤ s/ρ` (this needs `ρ > 0`; `s ≥ 1` alone does not suffice) and
+`log 4 ≤ 3 ≤ 3s`. -/
 theorem degree_threshold_d {κ ρ : ℝ} (hρ : 0 < ρ) {n : ℕ} (hn : 1 ≤ n) {A e : ℕ} (he : 1 ≤ e)
     (h : ((A : ℝ) + 1) / ρ + 3 ≤ κ ^ e * ((n : ℝ) ^ ρ) ^ (e - 1)) :
     ((A : ℝ) + 1) * Real.log n + Real.log 4 ≤ (κ * (n : ℝ) ^ ρ) ^ e := by

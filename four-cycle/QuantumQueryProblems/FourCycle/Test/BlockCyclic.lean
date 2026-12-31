@@ -23,8 +23,10 @@ the library theorem, so that a change of statement fails this file:
 * the order of a block (`BlockIn.card_le`, the two-connected case, the blocks on three vertices);
 * the bounds: `two_connected_uniform_lower`, `min_degree_two_uniform_lower`,
   `block_uniform_lower`, `cyclic_lower`, `target`, `cyclic_lower_card` and
-  `cyclic_superlinear_lower`, the last four also expanded to `XorComputesWithErrorOn` on
-  `SimpleGraph (Fin N)`, and the corollary also for `xorQQueryOn`.
+  `cyclic_superlinear_lower`; `cyclic_lower`, `cyclic_lower_card` and `cyclic_superlinear_lower`
+  also expanded to `XorComputesWithErrorOn` on `SimpleGraph (Fin N)` (`Target` is expanded only to
+  `XorQueryCounts` membership; `cyclic_lower` is the stronger statement), and the corollary also
+  for `xorQQueryOn`.
 
 The tests are the rows of the plan's section 6 that these statements cover, with the minimum
 order `b` of `cyclic_lower` determined exactly in each case:

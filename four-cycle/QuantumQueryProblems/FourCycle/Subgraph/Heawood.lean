@@ -52,8 +52,9 @@ forms of section 2.3 of the plan (as in S5's `Subgraph.Main` and `Subgraph.Cycle
 
 **The numerals** (Decision S-D3): the plan proposed `N₀ = 10⁴⁰⁰` and `C = 10¹⁰⁰`; the proof gives
 `N₀ = 10²⁰⁹` and `C = 10⁷⁴`, and the proposed values follow (checked in
-`Test/SubgraphQueryBoundD.lean`). With the gap `1/5` alone the moment threshold would need
-`n ≥ 2¹⁴¹⁰`, beyond `10⁴⁰⁰`.
+`Test/SubgraphQueryBoundD.lean`). With the gap `1/5` alone the moment threshold would fail at
+the proposed `10⁴⁰⁰`; `moment_threshold_order` at `e = 70` gives it from `n ≥ 2¹⁴⁰⁵` on (a
+sufficient threshold, not a necessary one).
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph

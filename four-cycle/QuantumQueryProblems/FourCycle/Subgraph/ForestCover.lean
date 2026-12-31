@@ -19,8 +19,10 @@ it does not change.
 newest first, aligned with the slot lists of `Subgraph.Forests` (`L = [i_s, …, i_1]`). It is
 *valid* for a pin set `P` (`RoleValid H P ρ`) if each `(p, c)` is an edge of `H` whose child `c`
 is outside `P` and is not a vertex of any earlier edge (`roleVerts`). So the children are
-distinct and outside `P`, every parent is a pin, a vertex outside the role, or an earlier child,
-and the edges are distinct (`RoleValid.nodup_edges`).
+distinct and outside `P`, the edges are distinct (`RoleValid.nodup_edges`), and every parent is
+either an earlier child or a vertex that is no child of the role: a pin, or a root outside the
+pins, which may itself be a vertex of the role (for `C₆` with pins `{0, 1}`, the role `[(2, 3)]`
+has the parent `2`). The assignment `σ` fixes the labels of the parents of the second sort.
 
 **The labelled family** (`roleFamily`). For a slot `e`, a role `ρ` valid for `P`, an assignment
 `σ : V → W` and a length `s`, the members are the pairs `(C, L)` of a copy and an admissible list

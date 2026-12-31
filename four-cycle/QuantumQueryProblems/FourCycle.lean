@@ -91,7 +91,9 @@ import QuantumQueryProblems.FourCycle.Subgraph.General
 /-!
 # Four-cycle detection
 
-Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
+Quantum query bounds for detecting a four-cycle in an `N`-vertex graph, and lower bounds for
+detecting a fixed pattern graph `H` (subgraph detection), with their transfer from a two-connected
+block of `H` to `H` itself.
 
 * **Lower bound `Ω(N^{19/18})`** (`QuantumQueryProblems.FourCycle.Lower`, endpoints in
   `QuantumQueryProblems.FourCycle.Lower.Main`): Theorem 1 of T. Lee, *A superlinear quantum query
@@ -174,13 +176,18 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
 * **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0, S1, S2, S3,
-  S4, S5, S6, S7, S8 and G1 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the
-  subgraph track and their checks, the laws and the local map, the tails and the interaction
-  hypotheses, the two-slot facts, the quadratic query bound, the comparison of powers, the forests
-  and smoothing for degree `d`, the masked finder with its verifier, the lower bounds
-  `N^{11/10}/10¹⁹ ≤ t` for `K₂,₃` and `N^{9/8}/10²¹ ≤ t` for `K₃,₃` under the promise of at most one
-  copy (`Subgraph.k23_unique_bipartite_detection_lower`,
-  `Subgraph.k33_unique_bipartite_detection_lower`), and the certificate search theorem. A
+  S4, S5, S6, S7 and S8 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md` and G1, G2 and G3 of its
+  certificate track (section 7), the statements of the subgraph track and their checks, the laws
+  and the local map, the tails and the interaction hypotheses, the two-slot facts, the quadratic
+  query bound, the comparison of powers, the forests and smoothing for degree `d`, the masked
+  finder with its verifier, the lower bounds `N^{11/10}/10¹⁹ ≤ t` for `K₂,₃` and
+  `N^{9/8}/10²¹ ≤ t` for `K₃,₃` under the promise of at most one copy
+  (`Subgraph.k23_unique_bipartite_detection_lower`,
+  `Subgraph.k33_unique_bipartite_detection_lower`), `N^{16/15}/10⁵⁴ ≤ t` for `C₆` and
+  `N^{17/15}/10⁷⁴ ≤ t` for the Heawood graph, the general theorem `c N^{r(H,d)} ≤ t` for every `H`
+  with `InterpHyp H d` (`Subgraph.interpolation_lower`), the certificate search theorem, the bound
+  `c N^{γ − ξ}` for every high-girth pattern of G2, and a fixed bipartite pattern of girth at
+  least `g` with the bound `c N^{2 − ε}` (`Subgraph.Certificates.highGirth_bipLowerBound`). A
   graph `G` is a yes input for a pattern `H` when it contains a copy of `H` (`Subgraph.answer`);
   the copies are the distinct image edge sets of the labellings of `H` in `G`
   (`Subgraph.copies`), and the promise allows at most one (`Subgraph.PromisedCopies`).
@@ -264,12 +271,14 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `M ≥ n^v/(2^v v!)` copies and on the square host (`Subgraph.promised_bound_deg`,
   `Subgraph.promised_square_bound_deg`); `Subgraph.Cycles` and `Subgraph.Heawood` the
   endpoints at `d = 4`, `N^{16/15}/10⁵⁴ ≤ t` for `C₆` (`N ≥ 10²²⁷`) and `N^{17/15}/10⁷⁴ ≤ t`
-  for the Heawood graph (`N ≥ 10²⁰⁹`), in the four forms of section 2.3
-  (`Subgraph.c6_unique_bipartite_detection_lower`, `Subgraph.c6_detection_lower`, `_std`,
-  `_plain`, and the same for `heawood`); and `Subgraph.General` the general theorem on the
-  complete host, `c N^{r(H,d)} ≤ t` for every `H` with `InterpHyp H d` under the promise of at
-  most one copy (`Subgraph.interpolation_lower`) and on all graphs
-  (`Subgraph.interpolation_detection_lower`). G1 (section 7 of the plan):
+  for the Heawood graph (`N ≥ 10²⁰⁹`), in the four forms of section 2.3: the promised bipartite
+  bound (`Subgraph.c6_unique_bipartite_detection_lower`), all graphs on `Fin N`
+  (`Subgraph.c6_detection_lower`), the value oracle with the constant doubled,
+  `N^{16/15}/(2·10⁵⁴) ≤ t` (`_std`), and the standard model (`_plain`), and the same for
+  `heawood`, with `N^{17/15}/(2·10⁷⁴) ≤ t` for the value oracle; and `Subgraph.General` the
+  general theorem, proved on the complete host, `c N^{r(H,d)} ≤ t` for every `H` with
+  `InterpHyp H d` on the graphs on `Fin N` with at most one copy (`Subgraph.interpolation_lower`)
+  and on all graphs (`Subgraph.interpolation_detection_lower`). G1 (section 7 of the plan):
   `Subgraph.Certificates.Database` the database basis of Bernoulli bits and the moments of the
   database size, `Subgraph.Certificates.Conditioning` the conditioning map and the averaging
   identity, and `Subgraph.Certificates.Search` the certificate search theorem of Gilani and Zhou
@@ -277,7 +286,7 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `Subgraph.Certificates.certificate_search_queries`) and the plan's form of it in both oracle
   models (`Subgraph.Certificates.certificate_search_lower`, `_lower_std`). G2:
   `Subgraph.Certificates.Pattern` the hypotheses on a high-girth pattern (`GirthHyp`: bipartite,
-  strictly balanced, degrees at most `Δ`, `(h − 1)Δ < m`, `0 < B ≤ v` and the extension
+  strictly balanced, `1 ≤ h`, degrees at most `Δ`, `(h − 1)Δ < m`, `0 < B ≤ v` and the extension
   condition (1)) and the exponent `γ = girthExpo` of (2), `Subgraph.Certificates.Konig` König's
   theorem for finite bipartite relations, `Subgraph.Certificates.Readout` the post-processed
   verifier read, `Subgraph.Certificates.Uniqueness` the thinning that keeps exactly one
@@ -292,9 +301,11 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `Subgraph.Certificates.Deletion` a bipartite graph of girth at least `g` with at least `L` edges
   per vertex, by deleting the short cycles of a random bipartite graph
   (`Subgraph.Certificates.exists_bipGraph_girth`), `Subgraph.Certificates.Densest` a densest set
-  `U` of a graph, maximizing `e(U)/(|U| − (2h − 1))`, as a pattern (`GirthHyp` at `B = 2h − 1`,
-  `Subgraph.Certificates.girthHyp_onFin`; strictly 2-balanced, `StrictTwoBal`; connected; the
-  exponent bound `Subgraph.Certificates.girthExpo_onFin_ge`), and
+  `U` of a graph `B`, maximizing `λ = e(U)/(|U| − (2h − 1))`, as a pattern when `λ ≥ 16h²`
+  (maximization alone is not enough): `GirthHyp` at `B = 2h − 1` for a bipartite `B` and `h ≥ 1`
+  (`Subgraph.Certificates.girthHyp_onFin`), strictly 2-balanced for `h ≥ 2`
+  (`Subgraph.Certificates.strictTwoBal_onFin`), connected, and the exponent bound
+  `γ ≥ (2h − 1)/(h + 1) − 4h/λ` (`Subgraph.Certificates.girthExpo_onFin_ge`), and
   `Subgraph.Certificates.HighGirth` a fixed bipartite, connected, strictly 2-balanced pattern of
   girth at least `g` with the bound `c N^{2 − ε}`, a public bipartition and at most one copy
   (`Subgraph.Certificates.exists_highGirth_pattern`,
@@ -324,20 +335,20 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `N ≥ 10²⁰ h`, every `t`-query XOR algorithm computing `answer H` on all graphs on `Fin N` with
   error at most `1/3` has `⌊N/h⌋^{13/12}/10¹² ≤ t`. Milestone B2, with A1 folded in:
   `Blocks.Existence` relates `NoCut` to connectivity after deleting any vertex
-  (`Blocks.noCut_iff_connected`) and to minimum degree two, `IsBlock` to inclusion maximality
-  (`Blocks.isBlock_iff_maximal`), and gives a maximum-edge block and, separately, a minimum-order
-  block of every finite graph that is not a forest (`Blocks.exists_blockIn_mostEdges`,
+  (`Blocks.noCut_iff_connected`) and to minimum degree at least two, `IsBlock` to inclusion
+  maximality (`Blocks.isBlock_iff_maximal`), and gives a maximum-edge block and, separately, a
+  minimum-order block of every finite graph that is not a forest (`Blocks.exists_blockIn_mostEdges`,
   `Blocks.exists_min_blockIn`); `Blocks.Components` the component of a block, `H ≃ C ⊔ K` and the
   block restricted to it (`Blocks.BlockIn.exists_component`); `Blocks.Room`, which also uses S1 and
   S2, the uniform planting density `θ = (v − 2)/(v − 1)` for every connected pattern of minimum
-  degree two (`Blocks.overlapHyp_uniform`, with the gap `1/(v − 1)`), the constant `Blocks.cB`, and
-  planting and `InteractionBound` at `c_B` (`Blocks.uniform_interactionBound`). Milestone B3, for
-  any block: `Blocks.Seeded` compiles bounded-error deciders for seed predicates `g ω` on a finite
-  input type, where every seed predicate is false on each negative input of `f` and at least a `1/M`
-  fraction of them is true on each positive input, into one decider for `f` with `688 s k t` XOR
-  queries, `k = 4M`, `s = ⌊log₂(6k)⌋ + 1` (`Blocks.seeded_cost`), by amplification, a uniform
-  mixture and `k` fresh trials; `Blocks.LabelledOracle` applies it to the labelled gadget
-  (`Blocks.labelled_cost`, and the connected case of the plan's `FiniteTransfer`,
+  degree at least two (`Blocks.overlapHyp_uniform`, with the gap `1/(v − 1)`), the constant
+  `Blocks.cB`, and planting and `InteractionBound` at `c_B` (`Blocks.uniform_interactionBound`).
+  Milestone B3, for any block: `Blocks.Seeded` compiles bounded-error deciders for seed predicates
+  `g ω` on a finite input type, where every seed predicate is false on each negative input of `f`
+  and at least a `1/M` fraction of them is true on each positive input, into one decider for `f`
+  with `688 s k t` XOR queries, `k = 4M`, `s = ⌊log₂(6k)⌋ + 1` (`Blocks.seeded_cost`), by
+  amplification, a uniform mixture and `k` fresh trials; `Blocks.LabelledOracle` applies it to the
+  labelled gadget (`Blocks.labelled_cost`, and the connected case of the plan's `FiniteTransfer`,
   `Blocks.connected_finite_transfer`: for a connected `H` and a block copy `e : B.Copy H` of a
   `NoCut` `B` on `|I| ≥ 3` vertices, `Cost H N t → Cost B n (overhead |I| · t)` for `n |V| ≤ N`,
   `overhead b = 688 · rounds b · 4 b^b`). Milestone B4a: `Blocks.ComponentOracle` reduces a pattern
@@ -373,9 +384,10 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `N ≥ 10²⁰⁹ |V|`), and the general row from S8's general theorem
   (`Blocks.interpolation_of_block`: `BlockIn B H → InterpHyp B d → LB H (expo B d)`, the exponent
   computed in `B`; the plan's `Blocks.GirthTransfer` as `Blocks.girthTransfer`) with the girth
-  bridge (`Blocks.interpHyp_iff_girth`: the field `acyclic` of `InterpHyp B d` is
-  `d + 2 ≤ B.girth`; `Blocks.interpHyp_girth` at `d = B.girth − 2`; `Blocks.girth_block_lower`: a
-  strictly 2-balanced block `B` gives `LB H (1 + (1 − θ_B)(g − 2)/(2g))` with `g = B.girth`).
+  bridge (`Blocks.interpHyp_iff_girth`: `InterpHyp B d` holds iff `B` is connected, of minimum
+  degree at least two and strictly 2-balanced, `1 ≤ d` and `d + 2 ≤ B.girth`;
+  `Blocks.interpHyp_girth` at `d = B.girth − 2`; `Blocks.girth_block_lower`: a strictly
+  2-balanced block `B` gives `LB H (1 + (1 − θ_B)(g − 2)/(2g))` with `g = B.girth`).
   Milestone A2:
   `Subgraph.Complete` the complete host on `Fin n` (its copy count and the transport of a graph
   detector to a promised host detector, `Host.xorComputes_complete`); `Blocks.Affine` the affine
@@ -383,15 +395,15 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   every host, its per-copy bounds, and `CompBound` with the closing condition
   (`Blocks.affine_compBound`, `Blocks.affine_promised_bound`); `Blocks.Uniform` the uniform
   parameters on the complete host and the lower bound `c N^{1 + 1/(6(v − 1))} ≤ t` for every
-  connected pattern of minimum degree two (`Blocks.min_degree_two_lower`) and every two-connected
-  pattern on `v ≥ 3` vertices (`Blocks.two_connected_lower`, `Blocks.two_connected_lower_cost`), the
-  exponent of A1's `Blocks.expo_uniform`. The end of A2: `Blocks.Cyclic` puts it in `LB` form with
-  `Blocks.uniformExp b = 1 + 1/(6(b − 1))` (`Blocks.two_connected_uniform_lower`,
-  `Blocks.min_degree_two_uniform_lower`), transfers it through any block by B5
-  (`Blocks.block_uniform_lower`: `BlockIn B H → LB H (uniformExp |I|)`), and applies it at a block
-  of minimum order: `Blocks.cyclic_lower` (every finite `H` that is not a forest has a block on
-  `Fin b` with no block of `H` on fewer vertices, and `LB H (uniformExp b)`), the plan's
-  `Blocks.Target H` for every finite `H` (`Blocks.target`), `Blocks.cyclic_lower_card`
+  connected pattern of minimum degree at least two (`Blocks.min_degree_two_lower`) and every
+  two-connected pattern on `v ≥ 3` vertices (`Blocks.two_connected_lower`,
+  `Blocks.two_connected_lower_cost`), the exponent of A1's `Blocks.expo_uniform`. The end of A2:
+  `Blocks.Cyclic` puts it in `LB` form with `Blocks.uniformExp b = 1 + 1/(6(b − 1))`
+  (`Blocks.two_connected_uniform_lower`, `Blocks.min_degree_two_uniform_lower`), transfers it
+  through any block by B5 (`Blocks.block_uniform_lower`: `BlockIn B H → LB H (uniformExp |I|)`), and
+  applies it at a block of minimum order: `Blocks.cyclic_lower` (every finite `H` that is not a
+  forest has a block on `Fin b` with no block of `H` on fewer vertices, and `LB H (uniformExp b)`),
+  the plan's `Blocks.Target H` for every finite `H` (`Blocks.target`), `Blocks.cyclic_lower_card`
   (`LB H (uniformExp |V|)`) and the corollary `Blocks.cyclic_superlinear_lower`
   (`¬ H.IsAcyclic → ∃ ε > 0, LB H (1 + ε)`), with no hypothesis beyond the graph.
 
@@ -400,7 +412,10 @@ The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read th
 of distinct vertices `Plain.OffDiag N`. The bipartite lower bounds read the cross-edge bits
 themselves (`x.1`), or, in the `_offDiag` forms, `Plain.offRead` of the graph that
 `Lower.liftBip` places on `Fin N`. All decide `Lower.fourCycleAnswer` (`FourCycle/Basic.lean`)
-of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
+of the graph they read. The subgraph and block bounds read graphs in the same ways (the promised
+bipartite forms, `Subgraph.BipLowerBound`, the cross-edge bits of two public parts; the general
+theorem and the block rows `Lower.adjRead` of a graph on `Fin N`) and decide `Subgraph.answer H`.
+The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
 `FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
 `FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphQueryBound.lean`,

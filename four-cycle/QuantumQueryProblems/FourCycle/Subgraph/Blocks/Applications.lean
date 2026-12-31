@@ -46,8 +46,9 @@ source bound `f n ≤ t` for every budget `t` for `B` on `n ≥ n₀` vertices, 
 `f ⌊N/|V|⌋ ≤ overhead |I| · t` for every budget `t` for `H` on `N ≥ n₀ |V|` vertices
 (`any_block_cost` at `n = ⌊N/|V|⌋`, which satisfies `n₀ ≤ n` and `n |V| ≤ N`). Given `BlockIn B H`
 and moreover `MostEdges B H` (a block of maximum edge count), it gives `f ⌊N/|V|⌋ ≤ t`
-(`maximum_any_block_cost`). `MostEdges B H` alone is not enough: a pattern without a copy of `B`,
-such as a single vertex, satisfies it, and its answer is constant. The square forms above were
+(`maximum_any_block_cost`). `MostEdges B H` alone is not enough: the single-vertex pattern
+satisfies `MostEdges B H` for every `B` (no induced subgraph of it has an edge), and its answer
+is `true` on every host with a vertex, so zero queries decide it. The square forms above were
 proved before these and do the same step inline.
 
 **`K₂,₃` and `K₃,₃` blocks** (`noCut_completeBipartite`, `k23_…`, `k33_…`). A complete bipartite
@@ -119,7 +120,7 @@ also a cycle of `B` (`Walk.IsCycle.mapLe`), so `g(B)` is at most its length
 (`acyclic_of_card_lt_girth`), and `d + 2 ≤ g(B)` gives the field (`acyclic_of_add_two_le_girth`).
 Conversely, if `B` has a cycle, the edges of a shortest one are `g(B)` distinct edges that do not
 span a forest, so the field forces `d + 2 ≤ g(B)` (`add_two_le_girth_of_acyclic`). So
-`InterpHyp B d` holds exactly when `B` is connected, of minimum degree two and strictly
+`InterpHyp B d` holds exactly when `B` is connected, of minimum degree at least two and strictly
 2-balanced, `1 ≤ d` and `d + 2 ≤ g(B)` (`interpHyp_iff_girth`): the largest degree is
 `d = g(B) − 2`. For a `NoCut` `B` on at least three vertices, which has a cycle (B2's
 `NoCut.not_isAcyclic`), so `g(B) ≥ 3` (`three_le_girth`) and `d = g(B) − 2 ≥ 1`, strict
@@ -528,7 +529,7 @@ theorem add_two_le_girth_of_acyclic {d : ℕ} (hB : ¬ B.IsAcyclic)
   exact hac _ (hc.transfer hmem)
 
 /-- **`InterpHyp` through the girth**: `InterpHyp B d` holds exactly when `B` is connected, of
-minimum degree two and strictly 2-balanced, `1 ≤ d`, and `d + 2 ≤ g(B)`. -/
+minimum degree at least two and strictly 2-balanced, `1 ≤ d`, and `d + 2 ≤ g(B)`. -/
 theorem interpHyp_iff_girth {d : ℕ} :
     InterpHyp B d ↔ B.Connected ∧ (∀ u, 2 ≤ B.degree u) ∧
       (∀ J ⊂ B.edgeFinset, 2 ≤ J.card →
@@ -544,7 +545,7 @@ theorem interpHyp_iff_girth {d : ℕ} :
 
 /-- **The sharp girth specialization**: a `NoCut` `B` on at least three vertices that is strictly
 2-balanced satisfies `InterpHyp B (g(B) − 2)`. It has a cycle, so `g(B) ≥ 3` and `g(B) − 2 ≥ 1`;
-it is connected and of minimum degree two. -/
+it is connected and of minimum degree at least two. -/
 theorem interpHyp_girth (hb : NoCut B) (h3 : 3 ≤ Fintype.card I)
     (hs : ∀ J ⊂ B.edgeFinset, 2 ≤ J.card →
       ((Fintype.card I : ℝ) - 2) * ((J.card : ℝ) - 1)

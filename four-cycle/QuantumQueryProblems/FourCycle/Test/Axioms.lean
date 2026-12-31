@@ -114,10 +114,11 @@ and bounds; and the statements of G3 (a fixed high-girth pattern): the edges of 
 expected numbers of edges and of present short closed sequences, the slots of a present sequence,
 the edges lost by deletion, no short cycle after deletion and the girth bound, a bipartite graph of
 girth at least `g` with at least `L` edges per vertex, `e(U) ≤ |U|²`, connectivity from strict
-balance, two edges spanning three vertices, `e(U)` under an embedding, a densest set, the girth,
-colouring, hypotheses of G2, exponent bound and strict 2-balance of the densest pattern, a fixed
-high-girth pattern with exponent above `2 − ε`, and its bound `c N^{2 − ε}` with a public
-bipartition; and, for the block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the graph statements of
+balance, two distinct edges spanning at least three vertices, `e(U)` under an embedding, a densest
+set, the girth, colouring, hypotheses of G2, exponent bound and strict 2-balance of the densest
+pattern, a fixed high-girth pattern with exponent above `2 − ε` and its bound `c N^{2 − ε}`, with a
+public bipartition; and, for the block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the graph
+statements of
 milestone B0: the metric argument, the arc bound for a full copy, the layouts from a block copy and
 from maximum edge count, the farthest copy, the disjoint branches, the deterministic transfer, the
 labelled transfer with its label count, and the cancellation of a common summand; and the query

@@ -22,8 +22,9 @@ graph of girth at least `g` with at least `L` times as many edges as vertices
 * **Short cycles.** A closed sequence `c : Fin (ℓ + 3) → Fin s ⊕ Fin s` is present in `x`
   (`SeqPresent x c`) when each vertex is adjacent in `bipGraph x` to the next one, the last to the
   first (indices are added in `Fin (ℓ + 3)`, so `k + 1` wraps around). An injective one has
-  `ℓ + 3` distinct consecutive pairs, so if it is present for some input, its consecutive pairs are
-  `ℓ + 3` distinct slots (`card_seqSlots`) and it is present with probability at most `ρ^{ℓ+3}`
+  `ℓ + 3` distinct consecutive pairs, so if it is present for some input, it has at least `ℓ + 3`
+  slots, `ℓ + 3 ≤ (seqSlots c).card` (`card_seqSlots`, a lower bound, which is all the probability
+  bound needs), and it is present with probability at most `ρ^{ℓ+3}`
   (`sum_bernMass_seqPresent_le`). There are at most `(2s)^{ℓ+3}` sequences, so the expected number
   `E shortCount g x` of present injective sequences of the lengths `3, …, g + 2` is at most
   `∑_{ℓ < g} (2sρ)^{ℓ+3}` (`sum_bernMass_shortCount_le`).
@@ -184,7 +185,8 @@ theorem seq_pair_injective {ℓ : ℕ} {c : Fin (ℓ + 3) → Fin s ⊕ Fin s}
       Nat.mod_eq_of_lt (by omega)] at h4
     omega
 
-/-- **An injective sequence that is present for some input has `ℓ + 3` slots.** -/
+/-- **An injective sequence that is present for some input has at least `ℓ + 3` slots**:
+`ℓ + 3 ≤ (seqSlots c).card`. -/
 theorem card_seqSlots {x : Fin s × Fin s → Bool} {ℓ : ℕ} {c : Fin (ℓ + 3) → Fin s ⊕ Fin s}
     (hc : Function.Injective c) (h : SeqPresent x c) : ℓ + 3 ≤ (seqSlots c).card := by
   choose f hf using fun k => bipGraph_adj_iff_exists.1 (h k)

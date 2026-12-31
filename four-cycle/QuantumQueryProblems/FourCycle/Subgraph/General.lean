@@ -32,8 +32,9 @@ diagonal), with no padding of the vertex set.
    minimum degree two makes `H` not a forest (a connected acyclic `H` would be a tree with a
    leaf), so `H` has a cycle; its edge set has length at least `d + 2` (every set of at most
    `d + 1` edges is acyclic, and the cycle transfers to the graph of its edges), and at most `v`
-   (its support is a list of distinct vertices). So `d + 2 ≤ v`; the handshake lemma gives
-   `v ≤ m`, so `d < m` and `θ < 1`.
+   (its `support` repeats the starting vertex at the end; deleting the first occurrence,
+   `support.tail`, leaves a list of distinct vertices of the same length). So `d + 2 ≤ v`; the
+   handshake lemma gives `v ≤ m`, so `d < m` and `θ < 1`.
 2. *The parameters* (`InterpHyp.exists_degParams`): `κ = (10·2^{m+v+1} v^v m²)⁻¹` (planting
    bound and moment constant), the gap `γ > 0` of S2 (`InterpHyp.exists_overlapGap`), and the
    moment threshold at `e = v⌈1/γ⌉` with a `k₀` such that `(v(A + 3)k₀)^e ≤ 2^{k₀−1}`
@@ -71,7 +72,8 @@ theorem InterpHyp.not_isAcyclic (hH : InterpHyp H d) : ¬ H.IsAcyclic := by
   omega
 
 /-- **`d + 2 ≤ v`**: a cycle of `H` has at least `d + 2` edges, since its edge set is a set of
-edges of `H` that is not acyclic, and at most `v` edges. -/
+edges of `H` that is not acyclic, and at most `v` edges, since its length is that of
+`support.tail`, a list of distinct vertices (the full `support` repeats the starting vertex). -/
 theorem InterpHyp.add_two_le_card (hH : InterpHyp H d) : d + 2 ≤ Fintype.card V := by
   have hna := hH.not_isAcyclic
   simp only [SimpleGraph.IsAcyclic, not_forall, not_not] at hna

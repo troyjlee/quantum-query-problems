@@ -2,8 +2,16 @@
 
 **31 December 2026 · FourCycle library · baseline `5af01c8`**
 
-This is the companion to [the girth and interpolation plan](SUBGRAPH_FORMALIZATION_PLAN.md)
-for the Lee–Ta paper. Keep S0–S8, the accepted S-D1–S-D7 choices and the four named
+**Status (1 January 2027).** Every milestone is merged: B0, B1, B2 (with A1), B3, B4a, B4b, B5
+with all six rows of the table in section 6 and the girth bridge, and A2 with the targets of
+section 3 (`cyclic_lower`, `target`, `cyclic_superlinear_lower`). Each milestone's **Done** note
+below says what landed and where; the
+[correspondence](PAPER_CORRESPONDENCE.md#block-transfer-the-working-notes) maps the endpoints to
+the working notes `block-transfer.tex` and `cyclic-patterns.tex`. The text before the Done notes
+is the plan as written.
+
+This is the companion to [the girth and interpolation plan](SUBGRAPH_FORMALIZATION_PLAN.md),
+for the same working notes. Keep S0–S8, the accepted S-D1–S-D7 choices and the four named
 targets. The work here adds the block reductions and the missing proof that supplies a
 lower bound for every two-connected block. The separate certificate construction G1–G3
 has no role in these proofs.
@@ -525,15 +533,16 @@ by `lower_of_block` at $r=$ `expo B d` $\ge1$), and section 3's `GirthTransfer`,
 distinct edges, so length at most $|J|$, and is a cycle of $B$, so `Walk.IsCycle.girth_le_length`
 applies), `acyclic_of_add_two_le_girth` (the field `acyclic` of `InterpHyp B d` from
 $d+2\le g(B)$), the converse `add_two_le_girth_of_acyclic` (for $B$ with a cycle), hence
-`interpHyp_iff_girth` (`InterpHyp B d` iff connected, minimum degree two, strictly 2-balanced,
+`interpHyp_iff_girth` (`InterpHyp B d` iff connected, minimum degree at least two, strictly 2-balanced,
 $1\le d$ and $d+2\le g(B)$); `interpHyp_girth` (a strictly 2-balanced `NoCut` $B$ on at least three
 vertices satisfies `InterpHyp B (g − 2)`, with $g\ge3$ by `three_le_girth`); `expo_girth_sub_two`
 (at $d=g-2$ the exponent is section 1's $1+(1-\theta_B)(g-2)/(2g)$); `expo_le_expo_girth` ($d=g-2$
 is the best degree); and `girth_block_lower` (`BlockIn B H` and strict 2-balance of $B$ give
 `LB H` at that exponent). The driver restates each, expands the `LB` forms to
 `XorComputesWithErrorOn`, computes $g(C_6)=g(\text{Heawood})=6$ and
-$g(K_{2,3})=g(K_{3,3})=g(C_4)=4$ (lower bounds from S0's `InterpHyp` through the converse, upper
-bounds from a cycle), checks that the formula at $d=g-2$ gives $16/15$, $17/15$, $11/10$, $9/8$ and
+$g(K_{2,3})=g(K_{3,3})=g(C_4)=4$ (lower bounds for $C_6$, the Heawood graph, $K_{2,3}$ and
+$K_{3,3}$ from S0's `InterpHyp` through the converse, for $C_4$ from a cycle and the absence of
+triangles, `four_le_girth`; upper bounds from a cycle), checks that the formula at $d=g-2$ gives $16/15$, $17/15$, $11/10$, $9/8$ and
 $13/12$, that `interpHyp_girth` gives back `InterpHyp C6 4` and `InterpHyp heawood 4`, and that
 $d=5$ fails. It tests both rows on a pendant vertex, on two isolated vertices (with and without
 overhead) and on a block that does not have the most edges ($C_6$ and $K_5$, the Heawood graph and
@@ -718,8 +727,10 @@ $C_4$ gives $19/18$ (section 6) and $C_6$ gives $31/30$.
 branch `blocks-a2`, after B5), in `Subgraph/Blocks/Cyclic`, with the driver
 `Test/BlockCyclic.lean`. It defines section 3's `uniformExp` and `Target`. A2's bound in `LB` form
 is `two_connected_uniform_lower` (`NoCut B`, $|I|\ge3$) and `min_degree_two_uniform_lower`; the
-minimum-degree-two form does not transfer, since a block is `NoCut` and a connected graph of
-minimum degree two with a cut vertex is not, so it is kept for the pattern itself. The direct form
+minimum-degree-two form does not go through B5's block hypothesis, since a block is `NoCut` and a
+connected graph of minimum degree two with a cut vertex is not, so it is kept for the pattern
+itself. It still transfers through B4a when such a graph is an entire component of the pattern
+(`component_cost`): two squares sharing a vertex beside an isolated vertex get $37/36$ that way. The direct form
 is `block_uniform_lower` (`BlockIn B H → LB H (uniformExp (Fintype.card I))`, by B5's
 `lower_of_block`). `cyclic_lower` takes B2's `exists_min_blockIn`: for every finite `H` that is not
 a forest, a block on `Fin b` such that no block of `H` on any vertex type has fewer vertices, and

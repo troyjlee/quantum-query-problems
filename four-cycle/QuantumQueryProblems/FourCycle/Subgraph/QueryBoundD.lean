@@ -22,11 +22,12 @@ local map `P_C^{(d)} = localMap T H hE q C d` and `F_C = copyAvg T hE q R C`; it
 **The per-copy discrepancy.** `copyErrD = (Q⁺ₑ P_C F_C^b − P_C F_C^b Qₑ) f` splits as
 `(Q⁺ₑ P_C − P_C Qₑ) h_C + P_C y_C` with `h_C = F_C^b f` and `y_C = queryErrPow … b f C`
 (`copyErrD_eq`); it vanishes on copies that neither contain `e` nor meet an endpoint of `e`
-(`copyErrD_eq_zero`). With `a = 2^m` and `r_C ≤ 4`:
-* every copy: `‖P_C y‖² ≤ a ∑_{S ⊆ C, |S| ≤ d} ‖∂_S y‖²` (`jNormSq_localMapD_le_sum`);
+(`copyErrD_eq_zero`). With `r_C ≤ 4`, and the factor `2^m` (at most `2^m` sets `S`; this is not
+the occupancy `a` of the coefficients below):
+* every copy: `‖P_C y‖² ≤ 2^m ∑_{S ⊆ C, |S| ≤ d} ‖∂_S y‖²` (`jNormSq_localMapD_le_sum`);
 * `e ∈ C`: the sets through `e` are `insert e S` with `S ⊆ C ∖ e`, `|S| < d`
-  (`sum_powerset_le_insert`), and `‖(Q⁺ₑP_C − P_CQₑ) h‖² ≤ 4a ∑_{S ⊆ C∖e, |S| = d} ‖∂_S h‖²`
-  ((16), `jNormSq_phaseCommD_le`);
+  (`sum_powerset_le_insert`), and
+  `‖(Q⁺ₑP_C − P_CQₑ) h‖² ≤ 4·2^m ∑_{S ⊆ C∖e, |S| = d} ‖∂_S h‖²` ((16), `jNormSq_phaseCommD_le`);
 * `(5)` with the list of a family: `‖∂_S z‖² ≤ (4/p^{|S|}) ‖D_L z‖²` for `L.toFinset = S`, and
   `‖∂_{S ∪ e} z‖² ≤ (4/p^{|S|+1}) ‖D_L z‖²` (the difference at `e` acts last and is a
   contraction; `jNormSq_mixDiff_list_le`, `jNormSq_mixDiff_insert_le`).
@@ -39,13 +40,17 @@ copies not through `e` meeting an endpoint of `e` (`classB`) by those of the sec
 the families (`famLev`), which (14) (`ForestFamily.sum_jNormSq_ordProd_smooth_le`, at `r = d`,
 `c = b`) and (15) (`ForestFamily.famLev_queryErrPow_le`, at `r = t = s`) bound uniformly.
 
-**The coefficients** (`alphaD`, `betaD`): with `cA(s) = v^{2s+2} 2^{s+2} (2n)^{v−s−2}`,
+**The coefficients** (`alphaD`, `betaD`), for S7's occupancy constant `a = 2Λ + 2p wmax` (the
+`a` of `smoothConst` and `qCoefD`; `Λ` the occupancy of the degree event): with
+`cA(s) = v^{2s+2} 2^{s+2} (2n)^{v−s−2}`,
 `cB(s) = v^{2s+1} 2^{s+1} (2n)^{v−s−1}` the family counts (`card_forestIdxA_le`,
 `card_forestIdxB_le`, `|W| ≤ 2n`),
 `α = 2^m/M · (32 cA(d) p^{−d} Σ + ∑_{s ≤ d} (8 cA(s)(p^{−s} + p^{−s−1}) + 4 cB(s) p^{−s}) Q_s)`
 with `Σ = smoothConst a R d b` the coefficient of `‖f‖²` of (14) and
 `Q_s = queryY s^{b+s} p · 128 (s+1) 16^s smoothY s · 2^s a^s / R²` that of (15), and `β` the
-same with the coefficients of `‖f‖∞²` (`smoothTailB` and the tails of (15)). `compBound_upsilonD`
+same with the coefficients of `‖f‖∞²` (`smoothTailB` and the tails of (15)), in which the degree
+tail `bd` (the failure bound of the degree events) and the moment tail `bm` (that of
+`InteractionBound`) enter; the letter `b` is the resolvent power. `compBound_upsilonD`
 proves `CompBound` with them on every finite workspace, under S7's `ForestHyp`, `r_C ≤ 4`, the
 girth condition, `d < m`, `d ≤ v`, `d ≤ 2b` and the absorption conditions of (14) and (15).
 
@@ -54,7 +59,7 @@ with `D = np = u^{d+2}` and `R = u^{d+1}` (so `R = D^{(d+1)/(d+2)}` and `D^{−d
 `M ≥ c_M n^v` and `0 ≤ a ≤ 12v D`:
 * `α ≤ K₁ n^{−2} u^{−d}` with the explicit `K₁ = closingConstD H d b c_M` (`(R/D)^d = u^{−d}`,
   `D/R² = u^{−d}`, `R^{−2} ≤ u^{−d}`, `1 + d · mixConst a d ≤ (1 + d(1 + 24v + 32d²)) D`);
-* `∑ₑ β ≤ n^{−(d+2)} ≤ n^{−2} u^{−d}` when every tail parameter is at most `n^{−A}` with
+* `∑ₑ β ≤ n^{−(d+2)} ≤ n^{−2} u^{−d}` when both tails `bd`, `bm` are at most `n^{−A}` with
   `A ≥ tailExp d = 11d + 8` and `n ≥ tailConstD H d b c_M` (gap a: under `TailScale` every tail
   is at most a constant times `X^{10d+4} δ` with `X = (12v + 2) n`, `δ = n^{−A}`; the highest
   power comes from `forestTail`, `R^d n^d` against the `Θ^{2d} = O(X^{8d})` of `nineTail`; the
@@ -1640,12 +1645,12 @@ noncomputable def aD (v n : ℕ) (q : Density) : ℝ :=
 /-- **The growth factor** `ν = 1 + (a + 1)/R` at degree `d`. -/
 noncomputable def nuD (v n : ℕ) (q : Density) (d : ℕ) : ℝ := 1 + (aD v n q + 1) / radiusD n q d
 
-/-- **The least scale** of the closing: `u ≥ 12 d² 8^d + 32 d² + 38 v + 1` makes the absorption
-conditions of (14) and (15) hold at `R = u^{d+1}` (`closing_conds`). -/
+/-- **A sufficient scale** for the closing (not the least one): `u ≥ 12 d² 8^d + 32 d² + 38 v + 1`
+makes the absorption conditions of (14) and (15) hold at `R = u^{d+1}` (`closing_conds`). -/
 noncomputable def scaleMin (d v : ℕ) : ℝ := 12 * (d : ℝ) ^ 2 * 8 ^ d + 32 * (d : ℝ) ^ 2 + 38 * v + 1
 
-/-- **The tail exponent** `A = 11d + 8`: the tails `b, b' ≤ n^{−A}` beat `X^{10d+4}` with room
-`n^{−d−4}`. -/
+/-- **The tail exponent** `A = 11d + 8`: the two tails `bd, bm ≤ n^{−A}` (the degree tail and the
+moment tail; `b` is the resolvent power) beat `X^{10d+4}` with room `n^{−d−4}`. -/
 def tailExp (d : ℕ) : ℕ := 11 * d + 8
 
 variable (H : SimpleGraph V) [DecidableRel H.Adj]
@@ -1795,8 +1800,9 @@ noncomputable def alphaPar (q : Density) (d b : ℕ) : ℝ :=
   alphaD T H q (radiusD n q d) d b (aD (Fintype.card V) n q)
 
 /-- **`β` at the parameters** (those of `forestHyp_of_pow` at `A = tailExp d`): `wmax = vn`, the
-degree tail `2n e^{−c np}`, the moment tail `n^{−A}`, the interaction bound
-`min (4K/p) (vn)` with `K = momentConst H c`, the occupancy `v ⌈4np⌉` and `ν = nuD`. -/
+degree tail `bd = 2n e^{−c₀ np}` with S2's constant `c₀ = cTail = 4 log 4 − 3` (not the density
+constant `c`), the moment tail `bm = n^{−A}`, the interaction bound `min (4K/p) (vn)` with
+`K = momentConst H c`, the occupancy `v ⌈4np⌉` and `ν = nuD`. -/
 noncomputable def betaPar (q : Density) (c : ℝ) (d b : ℕ) : ℝ :=
   betaD T H q (radiusD n q d) d b ((Fintype.card V : ℝ) * n)
     (2 * n * Real.exp (-(cTail * n * q.p))) ((n : ℝ) ^ tailExp d)⁻¹

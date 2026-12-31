@@ -36,10 +36,13 @@ theorem, so that a change of statement fails this file:
   `InterpHyp` and G3's `StrictTwoBal`.
 
 **The test of `d = g − 2`.** The girths of the patterns of S5 and S8 are computed: `g(C₆) = 6`,
-`g(Heawood) = 6`, `g(K₂,₃) = g(K₃,₃) = g(C₄) = 4`. Each lower bound is the converse bridge
-applied to S0's `InterpHyp` (`C₆` and the Heawood graph at `d = 4`, `K₂,₃` and `K₃,₃` at `d = 2`);
-each upper bound is a cycle (`C₆` and `C₄` have at most as many vertices as their length; the
-Heawood graph contains `C₆`, and `K₂,₃` and `K₃,₃` contain `C₄`). Then section 1's formula
+`g(Heawood) = 6`, `g(K₂,₃) = g(K₃,₃) = g(C₄) = 4`. The lower bounds for `C₆`, the Heawood graph,
+`K₂,₃` and `K₃,₃` are the converse bridge applied to S0's `InterpHyp` (`C₆` and the Heawood graph
+at `d = 4`, `K₂,₃` and `K₃,₃` at `d = 2`); that for `C₄` is separate (`four_le_girth`: a graph
+with a cycle and no triangle has girth at least four, with `not_isAcyclic_C4` and the
+triangle-freeness of `cycleGraph 4` by `decide`). Each upper bound is a cycle (`C₆` and `C₄`
+have at most as many vertices as their length; the Heawood graph contains `C₆`, and `K₂,₃` and
+`K₃,₃` contain `C₄`). Then section 1's formula
 `1 + (1 − θ)(g − 2)/(2g)`, as `expo_girth_sub_two` states it, evaluates to `16/15`, `17/15`,
 `11/10`, `9/8` and `13/12`; `interpHyp_girth` gives back S0's degrees (`InterpHyp C6 4`,
 `InterpHyp heawood 4`), and no larger degree is allowed (`¬ InterpHyp C6 5`).
@@ -262,6 +265,21 @@ example {V : Type} [Fintype V] (H : SimpleGraph V) (hB : BlockIn K33 H) :
 
 /-! ## The girth bridge -/
 
+/-! `expo_girth_sub_two` needs no `DecidableEq I`: it is restated in its own section, with only
+`Fintype I` and `DecidableRel B.Adj`, so that a version of the theorem asking for more instances
+would fail here. -/
+
+section GirthExpo
+
+variable {I : Type} {B : SimpleGraph I} [Fintype I] [DecidableRel B.Adj]
+
+example (hB : ¬ B.IsAcyclic) :
+    expo B (B.girth - 2) = 1 + (1 - ((Fintype.card I : ℝ) - 2) / ((B.edgeFinset.card : ℝ) - 1)) *
+      ((B.girth : ℝ) - 2) / (2 * B.girth) :=
+  expo_girth_sub_two hB
+
+end GirthExpo
+
 section Bridge
 
 variable {V I : Type} {H : SimpleGraph V} {B : SimpleGraph I} [Fintype I] [DecidableEq I]
@@ -295,11 +313,6 @@ example (hb : NoCut B) (h3 : 3 ≤ Fintype.card I)
         < ((B.edgeFinset.card : ℝ) - 1) * (((support J).card : ℝ) - 2)) :
     InterpHyp B (B.girth - 2) :=
   interpHyp_girth hb h3 hs
-
-example (hB : ¬ B.IsAcyclic) :
-    expo B (B.girth - 2) = 1 + (1 - ((Fintype.card I : ℝ) - 2) / ((B.edgeFinset.card : ℝ) - 1)) *
-      ((B.girth : ℝ) - 2) / (2 * B.girth) :=
-  expo_girth_sub_two hB
 
 example {d : ℕ} (hH : InterpHyp B d) : expo B d ≤ expo B (B.girth - 2) :=
   expo_le_expo_girth hH

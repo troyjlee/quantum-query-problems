@@ -24,10 +24,12 @@ exponent. `LB.mono` lowers the exponent of an `LB` bound.
 * `two_connected_uniform_lower`: `LB B (uniformExp |I|)` for every `NoCut` pattern `B` on
   `|I| ≥ 3` vertices (A2's `two_connected_lower_cost` in `LB` form), and
   `min_degree_two_uniform_lower`, the same for every connected pattern of minimum degree two
-  (A2's `min_degree_two_lower`). The minimum-degree-two form does not go through the block
-  transfer: a block is `NoCut`, and a connected pattern of minimum degree two with a cut vertex
+  (A2's `min_degree_two_lower`). The minimum-degree-two form does not go through B5's block
+  hypothesis: a block is `NoCut`, and a connected pattern of minimum degree two with a cut vertex
   is not. It is kept for the pattern itself, and is also the case of `cyclic_lower_card` for such
-  patterns, which are not forests (checked in `Test/BlockCyclic.lean`).
+  patterns, which are not forests (checked in `Test/BlockCyclic.lean`). When such a pattern is an
+  entire component of a larger one, B4a's component simulation (`component_cost`) still carries
+  its bound over (two squares sharing a vertex beside an isolated vertex: `37/36`).
 * `block_uniform_lower` (the plan's direct form): `BlockIn B H → LB H (uniformExp |I|)` for
   finite `V` and `I`, with `c_H = c/(overhead |I| · (2|V|)^r)` and `N₀ = 2|V| max(1, n₀)` from the
   constants `c, n₀` of A2 (B5's `block_lower`).
@@ -215,7 +217,8 @@ theorem two_connected_uniform_lower [Fintype I] (hb : NoCut B) (h3 : 3 ≤ Finty
   exact ⟨c, hc, N₀, fun N t hN ht => h N t hN ht⟩
 
 /-- **The uniform bound for a connected pattern of minimum degree two, in `LB` form** (A2's
-`min_degree_two_lower`). It is not transferred through blocks: a block is `NoCut`. -/
+`min_degree_two_lower`). It does not go through B5's block hypothesis (a block is `NoCut`); it
+does go through B4a's component simulation when the pattern is a whole component. -/
 theorem min_degree_two_uniform_lower [Fintype V] [DecidableEq V] [DecidableRel H.Adj]
     (hc : H.Connected) (hd : ∀ u, 2 ≤ H.degree u) : LB H (uniformExp (Fintype.card V)) := by
   obtain ⟨c, hc', N₀, h⟩ := min_degree_two_lower H hc hd

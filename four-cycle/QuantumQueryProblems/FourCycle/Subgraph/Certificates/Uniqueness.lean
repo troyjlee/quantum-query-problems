@@ -37,11 +37,12 @@ input with probability at least `(9/4)·4^{−v}` after `96(v + 2)t` value queri
 with `192(v + 2)t` XOR queries (`QAlg.simToXor`), then makes `v²` reads along `Host.verQry`, as
 the verifier of `Subgraph.Verifier` does: the slots inside the output in a fixed enumeration,
 padded with an arbitrary slot once the enumeration is exhausted and cut off after `v²` reads (so on
-an output of more than `v` vertices some inner slots may go unread, and on a small output some
-reads fall outside it); every slot inside an output of at most `v` vertices is read
-(`Host.exists_verQry_eq`). It outputs a copy of `H` among the slots read as one whose vertices lie
-in the output (`readCopy`; on an input whose only copy is `C`, reading inside `V(C)`, which has at
-most `v` vertices, gives `C`, `readCopy_verts`). So on every input whose only copy is `C`
+an output of more than `v` vertices some inner slots may go unread, and on a small output the
+padding reads may fall outside it); every slot inside an output of at most `v` vertices is read
+(`Host.exists_verQry_eq`). It outputs a candidate if there is one, a copy of `H` whose vertices lie
+in the output and whose slots were all read present, and `∅` otherwise (`readCopy`; on an input
+whose only copy is `C`, reading inside `V(C)`, which has at most `v` vertices, gives `C`,
+`readCopy_verts`). So on every input whose only copy is `C`
 it outputs `C` with probability at least `(9/4)·4^{−v}` after
 `edgeQueries v t = 192(v + 2)t + v²` XOR queries (`edgeFinder_spec`). Every input is charged the
 same number of queries.

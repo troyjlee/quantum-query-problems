@@ -26,6 +26,17 @@ restated in full in [`Test/Endpoints.lean`](QuantumQueryProblems/FourCycle/Test/
 and [`Test/Axioms.lean`](QuantumQueryProblems/FourCycle/Test/Axioms.lean) audits the axioms of
 every declaration.
 
+The last two sections go beyond the four-cycle. [Subgraph detection: the working
+notes](#subgraph-detection-the-working-notes) maps the `Subgraph` part of the target (the plan
+[`SUBGRAPH_FORMALIZATION_PLAN.md`](SUBGRAPH_FORMALIZATION_PLAN.md)) to the working notes
+`subgraph-interpolation.tex` and `high-girth-certificates.tex`: lower bounds for `K₂,₃`, `K₃,₃`,
+`C₆` and the Heawood graph, the general interpolation theorem, and near-quadratic bounds for
+high-girth patterns. [Block transfer: the working notes](#block-transfer-the-working-notes) maps
+the `Subgraph.Blocks` part (the plan [`BLOCK_TRANSFER_PLAN.md`](BLOCK_TRANSFER_PLAN.md)) to
+`block-transfer.tex` and `cyclic-patterns.tex`: the transfer of lower bounds from a two-connected
+block to the whole pattern, and a superlinear lower bound for every pattern that is not a forest.
+The notes are not in this repository; each section gives their dates and SHA-256.
+
 ## The model
 
 - A **four-cycle** of a simple graph `G` is four pairwise distinct vertices `a, b, c, d` with the
@@ -314,11 +325,258 @@ constants: its promise `Subgraph.PromisedCopies (cycleGraph 4)` equals `Lower.Pr
 `Quadratic.unique_bipartite_detection_lower`, with no new proof, and `Subgraph.c4_bipLowerBound`
 gives its value-oracle, standard-model and all-graph forms. It is restated in full in
 [`Test/SubgraphStatements.lean`](QuantumQueryProblems/FourCycle/Test/SubgraphStatements.lean).
+The other subgraph endpoints are in the section [Subgraph detection: the working
+notes](#subgraph-detection-the-working-notes).
 
 Every step of [Ta] was checked while planning (plan, §3), and Route R at the level of the plan's
 Appendix B. Lemma 2 needs `α, β ≥ 0`, which the paper leaves implicit; apart from this, no
 mathematical error was found. The constants hidden in `≲` are not given in [Ta]; the
 formalization makes explicit those of the estimates it uses.
 
+## Subgraph detection: the working notes
+
+This section maps the `Subgraph` part of the `FourCycle` target to two working notes:
+`subgraph-interpolation.tex` (*Proposed proof*, 30 December 2026, 11 pages) and
+`high-girth-certificates.tex` (*Research draft*, 30 December 2026, 3 pages). The notes are not in
+this repository; they live in `output/pdf/` beside the checkout, and page and equation numbers
+refer to the versions with these SHA-256:
+
+```
+76a12c937703f368c0a3997f0710ee8712dfaa69f3a3ba1fc17f6706540af529  subgraph-interpolation.tex
+a338cc0db3c7f73a5375f8946c19c89bfb6dffc5a7d826f84cef9764cf4a7df7  high-girth-certificates.tex
+```
+
+The plan is [`SUBGRAPH_FORMALIZATION_PLAN.md`](SUBGRAPH_FORMALIZATION_PLAN.md); its milestones
+S0–S8 and its certificate track G1–G3 are all done, and each **Done** note there records what
+landed. `Subgraph.x` is `QuantumQueryProblems.FourCycle.Subgraph.x`, `Certificates.x` is
+`QuantumQueryProblems.FourCycle.Subgraph.Certificates.x`. The endpoints are restated in full in the
+drivers [`Test/SubgraphStatements.lean`](QuantumQueryProblems/FourCycle/Test/SubgraphStatements.lean)
+(S0), [`Test/SubgraphEndpoints.lean`](QuantumQueryProblems/FourCycle/Test/SubgraphEndpoints.lean)
+(S5), [`Test/SubgraphQueryBoundD.lean`](QuantumQueryProblems/FourCycle/Test/SubgraphQueryBoundD.lean)
+(S8), [`Test/CertificateGirth.lean`](QuantumQueryProblems/FourCycle/Test/CertificateGirth.lean) (G2)
+and [`Test/CertificatePattern.lean`](QuantumQueryProblems/FourCycle/Test/CertificatePattern.lean)
+(G3), with one driver per other milestone, and `Test/Axioms.lean` audits every declaration.
+
+**The model.** The notes write `Q(H; n)` for bounded-error detection of a fixed simple graph `H` as
+a subgraph of an `n`-vertex graph, extra edges allowed, under the promise of at most one copy
+counted as an edge set (p. 1). The formalization reads graphs as the four-cycle bounds do
+(`Lower.adjRead` on `Sym2 (Fin N)`, or `Plain.offRead` in the standard model, error at most `1/3`
+on every input of the domain). A graph is a yes input for `H` when it contains a copy
+(`Subgraph.answer`); the copies are the distinct image edge sets of the labellings of `H`
+(`Subgraph.copies`), and the promise allows at most one (`Subgraph.PromisedCopies`, on two public
+parts of sizes `⌊N/2⌋` and `⌈N/2⌉`). `Subgraph.BipLowerBound H N L` says that every XOR decider for
+the promised bipartite instance makes at least `L` queries; it gives the other forms (all graphs on
+`Fin N`, the value oracle with the bound halved, the standard model).
+
+**Changes of proof.** The statements are formalized as in the notes, with explicit constants for the
+named patterns. The proof departs from the notes in six places.
+
+1. *The final step* (plan, section 4 and Decision S-D1). The notes compare decision algorithms
+   through (3), `ε² = α + C(n, 2)β`, on p. 2. The formalization uses the library's comparison
+   theorem for finders (`theorem_4_1`, `theorem_4_1_std`, [CGZ, Theorem 4.1]) on the comparison
+   bound `CompBound` (the estimate in (3)), with a masked finder and a verifier:
+   `Subgraph.Host.maskedFinder_prob` turns a promised `t`-query decider into a value-oracle
+   algorithm with `96(v + 2)t` queries that outputs the vertex set of the only copy with probability
+   at least `(9/4)·4^{−v}`, and `Subgraph.promised_finding_bound` gives
+   `(3/2)·2^{−v} ≤ (192(v + 2)t + v²)√(sup α + ∑ β)`. The two-sided decision lemma is not formalized.
+   *The verifier as built* (`Subgraph.Host.copyVerifier`, `v²` reads) accepts an output `S` with
+   `|S| ≤ v` whose reads contain a copy with its vertices in `S`, where the plan's verifier accepts
+   only `|S| = v`. The two agree when `H` has no isolated vertices, which covers every named pattern
+   and every pattern of the general theorem; which form to keep has not been decided.
+2. *Hosts* (Decision S-D2). The analysis runs on an abstract host (`Subgraph.Host`): the square
+   bipartite host `Subgraph.Host.square` for the named patterns, with the all-graph forms by
+   restriction, and the complete host `Subgraph.Host.complete` for the general theorem.
+3. *The planting exponent* is a parameter (`Subgraph.OverlapHyp`, `Subgraph.OverlapGap`), so that
+   the block track can use the uniform density `(v − 2)/(v − 1)`; at `θ = (v − 2)/(m − 1)` it is the
+   notes' (1).
+4. *Explicit tails.* The notes' negligible errors (`n^{−ω(1)}`, the relation `≲*`) are explicit:
+   every bound has the homogeneous form `a‖f‖² + c‖f‖∞²`, with the degree tail and the moment
+   tail `n^{−A}` of S2 in `c`. S2 expands the moment of `Y_i` of order `(A + 3)⌈log₂ n⌉`
+   (`Subgraph.momentOrder`) where p. 3 uses `⌈(log n)²⌉`; at degree `d` the tails are at most
+   `n^{−(11d+8)}`.
+5. *The single-slot estimate (7)* (Decision S-D6) is CGZ (4.29) as the library states it, not the
+   notes' proof with the stronger event `Λᵢⱼ` and the occupied pivotal count. The comparison of
+   powers (9)–(11) is proved without half powers or the spectral Jensen step, with constants
+   depending on `k`.
+6. *Constants* (Decisions S-D3, S-D4). The named patterns have explicit numerals, fixed when each
+   endpoint landed; they are below the plan's proposals (table below). The general theorem has
+   existential constants.
+
+### `subgraph-interpolation.tex`
+
+| Notes | Lean | Class |
+| --- | --- | --- |
+| p. 1: `H` connected, minimum degree at least two, girth `g`, strictly 2-balanced; (1), `θ = (v − 2)/(m − 1)` and `v(J) − 2 > θ(\|J\| − 1)` for proper `J` with at least two edges; the degree `1 ≤ d ≤ g − 2` | `Subgraph.InterpHyp H d` (connected, every degree at least two, strict 2-balance as (1), `1 ≤ d`, and every set of at most `d + 1` edges spans a forest, which is `d + 2 ≤ g`: `Blocks.interpHyp_iff_girth`) | As in the notes |
+| p. 1, (2): `Q(H; n) = Ω_H(n^{1 + (1 − θ)d/(2(d + 2))})` | `Subgraph.expo H d`; `Subgraph.interpolation_lower` (graphs on `Fin N` with at most one copy, read through `Lower.adjRead`: `c N^{expo H d} ≤ t` for `N ≥ N₀`) and `Subgraph.interpolation_detection_lower` (all graphs) | As in the notes, with existential `c` and `N₀` (change 6); proved on the complete host |
+| p. 1, the patterns of the notes | `Subgraph.K23`, `Subgraph.K33`, `Subgraph.C6` (`cycleGraph 6`), `Subgraph.heawood`, with `InterpHyp` at `d = 2` (`K₂,₃`, `K₃,₃`) and `d = 4` (`C₆`, Heawood); strict 2-balance by kernel evaluation over bit masks (`Subgraph.Balance`, `Subgraph.heawood_gap_masks`) | As in the notes |
+| p. 2, the model; (3) | `Subgraph.answer`, `Subgraph.copies`, `Subgraph.PromisedCopies`, `Subgraph.BipLowerBound`; `CompBound` and the finder route: `Subgraph.walshCoeff_vertMask`, `Subgraph.Host.copyVerifier`, `Subgraph.Host.maskedFinder_prob`, `Subgraph.promised_finding_bound` | Change 1 |
+| p. 2, the proposed map `(P_C F_C^b)_C` with `b = ⌈d/2⌉`, and (4) | `Subgraph.localMap` (`P_C`), `Subgraph.upsilonS` (`d = 2`, `b = 1`) and `Subgraph.upsilonD` (`b = Subgraph.resPow d`); `Subgraph.compBound_upsilonS`, `Subgraph.queryBound_closing` (`R = D^{3/4}`: `sup α + ∑ β ≤ K_H n^{−2} D^{−1/2}`), `Subgraph.compBound_upsilonD`, `Subgraph.queryBoundD_closing` (`R = D^{(d+1)/(d+2)}`, `Subgraph.radiusD`: `sup α + ∑ β ≤ K_H n^{−2} D^{−d/(d+2)}`) | As in the notes, with explicit coefficients and tails (change 4) |
+| p. 3, planting: `μ`, `ν_C`, the good exterior, the cost of planting | `Subgraph.subCB`, `Subgraph.negDist`, `Subgraph.posDist`, `Subgraph.OverlapHyp`, `Subgraph.half_le_probOf_plantOK`, `Subgraph.rC_le_four` | Change 3 |
+| p. 3, (5) | `Subgraph.jNormSq_mixDiff_le` | As in the notes |
+| p. 3, a uniform bound on the interactions `Y_i` | `Subgraph.yCount`, `Subgraph.OverlapGap`, `Subgraph.prefixSum_le`, `Subgraph.prior_moment_le`, `Subgraph.negDist_probOf_yCount_gt`; the degree tail `Subgraph.negDist_probOf_degIn_gt`; `Subgraph.interactionBound_vertWeight`, `Subgraph.interactionBound_vertWeight_pow` (`Quadratic.InteractionBound` for the stars, failure probability `n^{−A}`) | Change 4 (moments of order `(A + 3)⌈log₂ n⌉`) |
+| p. 4, (6) | `Subgraph.energy_le_of_degreeBound`, `Subgraph.jNormSq_varOp_mul_le_of_degreeBound`, on the degree event `Subgraph.DegreeBound` | As in the notes |
+| p. 4, (7) | the library's CGZ (4.29), with the `X/Z` expansion `Subgraph.wA_le_wAX`, `Subgraph.wAX_le_wA` | Change 5 |
+| p. 5, (8), the scale | `Subgraph.radiusD`; the closing condition of `Subgraph.queryBoundD_closing` | As in the notes |
+| p. 5, (9), (10), (11) | (9): `Subgraph.re_jInner_resolvent_pow_le_partial`; (10): `Subgraph.jPow_succ_le`, `Subgraph.le_jPow_succ`; (11): `Subgraph.sPow_succ_le`, and at `k = 1` from `InteractionBound` alone `Subgraph.sum_re_jInner_condDiff_resolvent_le` | Change 5 (no half powers, constants depending on `k`) |
+| p. 6, the rooted-forest families, (12) and `W_A` | `Subgraph.ForestFamily`, `Subgraph.ForestFamily.sum_levSum_le`, `Subgraph.ForestFamily.sum_jNormSq_copyAvg_pow_le`; S4's admissible families as the case `r = 2` (`Subgraph.AdmFamily.toForest`) | As in the notes, with explicit constants |
+| p. 7, (13) | `Subgraph.jNormSq_varOp_comm_ordProd_le` (first bound), `Subgraph.sqrt_jNormSq_ordProd_recordComm_le` (second bound) | As in the notes |
+| p. 7, (14), (15) | (14): `Subgraph.ForestFamily.famLev_smooth_le`, `Subgraph.ForestFamily.sum_jNormSq_ordProd_smooth_le`; (15): `Subgraph.ForestFamily.famLev_queryErrPow_le`; at `d = 2` (S4, Propositions 16′ and 17′ of the plan) `Subgraph.famMixSq_smoothed_le`, `Subgraph.famMixSq_queryErr_le` | As in the notes |
+| p. 8, (16) | `Subgraph.phaseComm_localMap_mul_of_mem` | As in the notes |
+| p. 8, counting the forest families | `Subgraph.cover_forestA`, `Subgraph.cover_forestB` (copies through a slot and copies meeting an endpoint of it), `Subgraph.card_forestIdxA_le`, `Subgraph.card_forestIdxB_le`, `Subgraph.sum_coverForest_le`; at `d = 2`, `Subgraph.cover_classA`, `Subgraph.cover_classB` | As in the notes |
+| p. 8, the three costs before division by `M` | `Subgraph.alphaD_le_closing`, `Subgraph.sum_betaD_le_closing`, `Subgraph.queryBoundD_closing` | As in the notes, with explicit coefficients |
+| no counterpart: the parameters and the contract of the plan's section 4 | `Subgraph.QuadParams`, `Subgraph.quad_contract`, `Subgraph.finding_bound_quad`, `Subgraph.promised_square_bound_quad` (`d = 2`); `Subgraph.DegParams`, `Subgraph.deg_contract`, `Subgraph.finding_bound_deg`, `Subgraph.promised_bound_deg`, `Subgraph.promised_square_bound_deg` (degree `d`) | Change 1 |
+| pp. 9–11: the obstruction (17), optimality, the full interpolant, complete bipartite graphs and cliques, projective planes, the families approaching `3/2` | — | Not formalized (outside the Lean targets) |
+
+**The named endpoints.** Each is proved as `BipLowerBound` and in the four forms of the plan's
+section 2.3: the promised bipartite bound (`…_unique_bipartite_detection_lower`), all graphs on
+`Fin N` (`…_detection_lower`), the value oracle with the constant doubled (`…_detection_lower_std`)
+and the standard model on the pairs of distinct vertices (`…_detection_lower_plain`). The `C₄` row
+is Ta's bound restated (section "The `Ω(N^{13/12})` lower bound of [Ta]").
+
+| Pattern | Exponent | Lean names | `N₀` | `C` (XOR) | Value oracle | Plan's proposal |
+| --- | --- | --- | --- | --- | --- | --- |
+| `C₄` | `13/12` | `Subgraph.c4_unique_bipartite_detection_lower`, `Subgraph.c4_detection_lower`, `_std`, `_plain` | `10²⁰` | `10¹²` | `2·10¹²` | — |
+| `K₂,₃` | `11/10` | `Subgraph.k23_bipLowerBound`, `Subgraph.k23_unique_bipartite_detection_lower`, `Subgraph.k23_detection_lower`, `_std`, `_plain` | `10¹¹⁰` | `10¹⁹` | `2·10¹⁹` | `10³⁰⁰`, `10⁶⁰` |
+| `K₃,₃` | `9/8` | `Subgraph.k33_…` (the same five) | `10⁵⁰` | `10²¹` | `2·10²¹` | `10³⁰⁰`, `10⁶⁰` |
+| `C₆` | `16/15` | `Subgraph.c6_…` (the same five) | `10²²⁷` | `10⁵⁴` | `2·10⁵⁴` | `10⁴⁰⁰`, `10¹⁰⁰` |
+| Heawood | `17/15` | `Subgraph.heawood_…` (the same five) | `10²⁰⁹` | `10⁷⁴` | `2·10⁷⁴` | `10⁴⁰⁰`, `10¹⁰⁰` |
+
+Each form reads `N^r/C ≤ t` for `N ≥ N₀` (`N^r/(2C) ≤ t` for the value oracle). The parameters
+behind them (plan, S5 and S8 Done notes): `K₂,₃` at `κ = 1/100`, `θ = 3/5`, gap `γ = 1/5`,
+`n ≥ 2³⁶⁴`, `√K ≤ 3·10¹¹`; `K₃,₃` at `κ = 1/250`, `θ = 1/2`, `γ = 1/2`, `n ≥ 2¹⁶⁵`,
+`√K ≤ 10¹³`; `C₆` at `κ = 2⁻⁵`, `θ = 4/5`, `γ = 1/5`, `n ≥ 2⁷⁵⁰`, `√K ≤ 5·10⁴⁴`; Heawood at
+`κ = 2⁻¹⁵`, `θ = 3/5`, `γ = 2/5`, `n ≥ 2⁶⁹⁰`, `√K ≤ 10⁵⁶`. The plan's proposed numerals follow from
+the proved ones, and the S5 and S8 drivers check this in every form. The notes give no constants.
+No named pattern has separate numerals for the full adjacency oracle under the at-most-one-copy
+promise (plan, Decision S-D7); `Subgraph.interpolation_lower` covers that claim with existential
+constants.
+
+### `high-girth-certificates.tex`
+
+| Note | Lean | Class |
+| --- | --- | --- |
+| p. 1, what was known: GZ Theorem 5.4 for `K_{r,r}`, the exponent `65821/42800` at `r = 100`, `h = 7` | `Certificates.girthHyp_biclique` (`K_{r,s}` with `1 ≤ h < r ≤ s`), `Certificates.girthExpo_biclique_self` (GZ's exponent at `r = s`), `Certificates.girthExpo_K100_7`; `Certificates.biclique_bipLowerBound`, `Certificates.biclique_self_bipLowerBound`, `Certificates.biclique_K100_7_bipLowerBound` | As in GZ, at exponent `γ − ξ` (below) |
+| p. 1, the proposed consequence: for `g ≥ 4` and `ε > 0` a fixed connected, strictly 2-balanced bipartite `H` of girth at least `g` with `Ω_H(n^{2−ε})`, known bipartition, at most one copy | `Certificates.highGirth_bipLowerBound` (`BipLowerBound H N (c N^{2−ε})` for `N ≥ N₀`, with `H` chosen before `c`, `N₀` and `N`); `Certificates.exists_highGirth_pattern` | As in the note, for every `g` |
+| p. 1, the sufficient condition, (1) and (2) | `Certificates.GirthHyp H h Δ B` (bipartite, strictly balanced, `1 ≤ h`, every degree at most `Δ`, `(h − 1)Δ < m`, `0 < B ≤ v`, and (1) with `a = (v − B)/m`, `Certificates.hostExpo`); `Certificates.girthExpo` (`γ` of (2)), `Certificates.girthExpo_eq` | Weaker hypotheses: `h ≥ 1`, `B ≤ v` and any degree bound `Δ`, without connectedness or `2h ≤ v` |
+| p. 1, the input from Gilani and Zhou (Corollary 3.2) | `Certificates.certificate_search` (GZ Theorem 3.1), `Certificates.certificate_search_queries` (Corollary 3.2), and the note's form `Certificates.certificate_search_lower`, `Certificates.certificate_search_lower_std` | As in GZ, in the library's XOR model, without `h ≥ 2`, `δ ≥ 1` or `σ ≤ 1` |
+| p. 2, many copies with few extensions: `\|F\| = Θ(n^b)`, every `h`-matching in at most `δ = (log n)^{v+2}` copies | `Certificates.eventually_exists_goodHost` (`Certificates.prob_few_le`, `Certificates.prob_many_ext_le`, `Certificates.prob_overlap_le`) | `δ = n^{ξ₁}` with a fixed number of moments in place of `(log n)^{v+2}` with `⌈log n⌉` prefix moments, absorbed by the slack `n^{−ξ}` |
+| p. 2, retaining exactly one copy: masking with retention `2^{−1/m}`, `Pr[Z = 1] ≥ 1/4 − W` | `Certificates.exists_mask_unique` | As in the note |
+| p. 2, the finder: binary splitting with amplified tests | `Certificates.edgeFinder`, `Certificates.edgeFinder_spec` (the masked finder of S5 and `v²` reads: success `(9/4)·4^{−v}` after `192(v + 2)t + v²` XOR queries, all charged on every input) | A constant factor in place of a polylogarithmic one |
+| p. 2, applying the bound: low sets of matching number below `h`, König, crossings; (2) | `Certificates.lowSets`, `Certificates.exists_matching_cover`, `Certificates.card_le_of_forall_matching_lt`, `Certificates.card_crossing_le`, `Certificates.le_avgXorSuccessProb_edgeFinder`; `Certificates.girth_square_lower`, `Certificates.girth_bipLowerBound` (`BipLowerBound H N (c N^{γ−ξ})` for every `ξ > 0`) | Fixed slack: `c N^{γ−ξ}` for every fixed `ξ > 0` in place of `n^{γ−o(1)}` |
+| p. 3, a bipartite graph of girth at least `g` and large average degree, by deleting short cycles | `Certificates.exists_bipGraph_girth` (`Certificates.sum_bernMass_seqPresent_le`, `Certificates.sum_bernMass_shortCount_le`, `Certificates.card_seqSlots`) | The note's density with `g + 3` in place of `g`, and explicit sizes |
+| p. 3, the densest set: `λ = e(U)/(\|U\| − (2h − 1))`, (1) by maximality, strict balance, strict 2-balance, connectedness, the bound on `γ` | `Certificates.IsDensest`, `Certificates.exists_isDensest`, `Certificates.onFin`; for `λ ≥ 16h²`: `Certificates.girthHyp_onFin` (bipartite starting graph, `h ≥ 1`), `Certificates.strictTwoBal_onFin` (`h ≥ 2`), `Certificates.girthExpo_onFin_ge` (`γ ≥ (2h − 1)/(h + 1) − 4h/λ`), `Certificates.connected_of_strictBal`, `Certificates.le_egirth_onFin`, `Certificates.coloring_onFin` | `Δ = v` in place of the maximum degree (a weaker bound on `γ`); `λ ≥ 16h² + 8h/ε` is the explicit form of "`λ` sufficiently large" |
+| p. 3, the incidence graphs of `PG(2, q)` | — | Not formalized |
+
+## Block transfer: the working notes
+
+This section maps the `Subgraph.Blocks` part of the target to two working notes:
+`block-transfer.tex` (*Research note*, 31 December 2026, 4 pages) and `cyclic-patterns.tex`
+(*Proposed proof*, 31 December 2026, 9 pages), in `output/pdf/` beside the checkout:
+
+```
+629c61435efabe9fcceda14ec417db70b235081752a3f10f5a88c69dbe0b3ba3  block-transfer.tex
+1c0f9c2225f53901905ba783efb7fd89f28ceca06e975340dd12a00070591829  cyclic-patterns.tex
+```
+
+The plan is [`BLOCK_TRANSFER_PLAN.md`](BLOCK_TRANSFER_PLAN.md); its milestones B0, B1, B2 (with A1),
+B3, B4a, B4b, B5 and A2 are all done. `Blocks.x` is `QuantumQueryProblems.FourCycle.Subgraph.Blocks.x`.
+The drivers are `Test/BlockEndpoints.lean` (B0, B1, B3), `Test/BlockExistence.lean` (B2, A1),
+`Test/BlockComponents.lean` (B4a), `Test/BlockTransfer.lean` (B4b and B5), `Test/BlockGirth.lean` (the last
+rows of B5 and the girth bridge), `Test/BlockUniform.lean` (A2) and `Test/BlockCyclic.lean` (the
+end of A2).
+
+**The model.** `Blocks.Cost H N t` says that `t` XOR queries compute `Subgraph.answer H` on all
+graphs on `Fin N`, read through `Lower.adjRead`, with error at most `1/3`; `Blocks.LB H r` says
+that there are `c > 0` and `N₀` with `c N^r ≤ t` for every such `t` and `N ≥ N₀`. A block is
+`Blocks.NoCut` (the separation form of two-connectivity, `Blocks.noCut_iff_connected`) on at least
+three vertices and inclusion-maximal (`Blocks.IsBlock`, `Blocks.isBlock_iff_maximal`);
+`Blocks.BlockIn B H` says that `B` is a block of `H`, `Blocks.HasSize H b` that `H` has a block on
+`b` vertices.
+
+**Changes of proof.**
+
+1. *The two-connected bound is proved, not assumed.* `block-transfer.tex` takes Senge's
+   two-connected theorem as an external input (p. 1) and leaves the randomized amplification and the
+   final asymptotic deductions on paper (p. 4). The formalization proves the two-connected bound
+   from `cyclic-patterns.tex` (A2: `Blocks.two_connected_lower`), the amplification (B3) and the
+   deductions (B5); no axiom is added.
+2. *The randomized reduction* uses `k = 4b^b` trials, each amplified to error `1/(6k)` by
+   `s = ⌊log₂(6k)⌋ + 1` rounds (`Blocks.seeded_cost`, `688 s k t` queries), in place of
+   `k = ⌈b^b log 6⌉`; the overhead is `Blocks.overhead b = 688 · Blocks.rounds b · 4b^b`.
+3. *The host of the component* is padded with isolated vertices to any `n` with `n |V| ≤ N`, not
+   only `n = ⌊(N − |V(K)|)/|V(C)|⌋` (p. 4); the explicit corollaries take `n = ⌊N/|V|⌋`.
+4. *The affine estimate of `cyclic-patterns.tex`* is proved with the library's move estimate
+   (`CondBern.lemma_4_6`) and S2's interaction count at the uniform density
+   (`Blocks.uniform_interactionBound`, at the tail power `A = 8`), in place of the
+   occupied-pivotal-edge estimate (3) of p. 3; S2's moment of order `11⌈log₂ n⌉`
+   (`Subgraph.momentOrder 8 n`) replaces the moment of order `⌈(log n)²⌉` of p. 2. The final step
+   is the finder route of S5, as for the subgraph endpoints (change 1 above).
+5. *The minimum order of a block* replaces the size of the 2-core in the main claim of
+   `cyclic-patterns.tex` (p. 1). Every block survives leaf deletion (`block-transfer.tex`, p. 1), so
+   the block form is the stronger statement; the 2-core form itself is not stated in Lean.
+
+### `block-transfer.tex`
+
+| Note | Lean | Class |
+| --- | --- | --- |
+| p. 1, the theorem: `Q(H; N) = Ω_H(N^{1+1/(6(b−1))})` for every `H` with a cycle, `b` the least order of a block, disconnected patterns included | `Blocks.cyclic_lower` (a block on `Fin b` such that no block of `H` has fewer vertices, and `LB H (Blocks.uniformExp b)`, `uniformExp b = 1 + 1/(6(b − 1))`); the plan's `Blocks.Target H` for every finite `H` (`Blocks.target`); `Blocks.cyclic_lower_card` (`b` replaced by `\|V\|`), `Blocks.cyclic_superlinear_lower` (`¬ H.IsAcyclic → ∃ ε > 0, LB H (1 + ε)`) | Change 1; no hypothesis beyond the graph |
+| p. 1, the general transfer: `Q(B; n) = Ω(n^α)` implies `Q(H; N) = Ω(N^α)` | `Blocks.lower_of_block` (`BlockIn B H → LB B r → LB H r` for `r ≥ 0`), `Blocks.block_lower` (`c_H = c/(overhead \|I\| · (2\|V\|)^r)`, `N₀ = 2\|V\| max(1, n₀)`), `Blocks.lower_of_maximum_block` (no overhead) | As in the note |
+| p. 1, the two forms of the reduction for connected `H`: `Q(B; n) ≤ Q(H; hn)` for a block with the most edges, `Q(B; n) ≤ c_B Q(H; hn)` for any block | `Blocks.exact_cost` (with `Blocks.MostEdges B H`), `Blocks.maximum_block_detector`; `Blocks.connected_finite_transfer`, `Blocks.labelled_cost` | As in the note (change 2 for `c_B`) |
+| p. 1, the example with repeated blocks (28 vertices, `13/12`) | an instance of `Blocks.square_block_lower` with `h = 28` (plan, section 6) | The graph itself is not built in the drivers |
+| p. 2, the lemma (a copy cannot hide in a branch) and the invariant set | `Blocks.no_escape` (the metric argument), `Blocks.Layout`, `Blocks.layout_of_block` | As in the note |
+| p. 3, 1: the deterministic reduction, the farthest copy, `H ⊑ F ⟺ B ⊑ G`, finding | `Blocks.exposed_layout`, `Blocks.Layout.attach`, `Blocks.maximum_block_transfer`; `Blocks.maximum_block_finding` | As in the note, for `MostEdges B H` (no induced `NoCut` subgraph with more edges) |
+| p. 3, 2: the randomized reduction, labels, success `b^{−b}`, amplification | `Blocks.Layout.selectBranch`, `Blocks.arbitrary_block_transfer` (every labelling sound, at least a `1/\|I\|^{\|I\|}` fraction complete), `Blocks.seeded_cost`, `Blocks.labelled_cost` | Change 2 |
+| p. 3, the query cost: isolated padding, a target bit is a constant or one source bit | `Blocks.maximum_block_detector`, `Blocks.exact_cost` (one source query per simulated query) | As in the note |
+| p. 4, cancelling a common summand | `Blocks.disjoint_cancel` (`C ⊕g K ⊑ G ⊕g K ↔ C ⊑ G` for finite `K`) | As in the note |
+| p. 4, completing the lower bound: the component of the block, appending the other components | `Blocks.component_detector`, `Blocks.component_cost`, `Blocks.BlockIn.exists_component_cost`; `Blocks.any_block_cost` (`Cost H N t → Cost B n (overhead \|I\| · t)` for `1 ≤ n`, `n \|V\| ≤ N`), `Blocks.maximum_any_block_cost`, the plan's `Blocks.FiniteTransfer` as `Blocks.finiteTransfer` | Change 3 |
+| p. 4, what Lean checks: `⌊N/h⌋^{13/12}/10¹² ≤ t` for `N ≥ 10²⁰ h`, connected `H`, a square block with the most edges | `Blocks.square_block_lower`; for any square block `Blocks.square_any_block_lower`, `Blocks.square_any_block_lower_cost` (`⌊N/\|V\|⌋^{13/12}/10¹² ≤ overhead 4 · t`), `Blocks.square_maximum_block_lower` (without connectivity) | As in the note, and beyond it |
+
+**The rows of B5** combine the transfer with the subgraph endpoints, beyond the note. Each named row
+has three forms: `LB H r` for every finite `H` with `BlockIn B H` (`…_any_block_lower`),
+`⌊N/|V|⌋^r/C ≤ overhead |I| · t` for `N ≥ N₀ |V|` (`…_any_block_lower_cost`), and the same
+without the overhead for a block with the most edges (`…_maximum_block_lower`); the floor forms are
+`Blocks.block_floor_lower` and `Blocks.maximum_block_floor_lower`.
+
+| Block `B` | `r` | `C` | `N₀` | Overhead | Lean names |
+| --- | --- | --- | --- | --- | --- |
+| square | `13/12` | `10¹²` | `10²⁰` | `overhead 4` | `Blocks.square_any_block_lower`, `_cost`, `Blocks.square_maximum_block_lower` |
+| `K₂,₃` | `11/10` | `10¹⁹` | `10¹¹⁰` | `overhead 5` | `Blocks.k23_any_block_lower`, `_cost`, `Blocks.k23_maximum_block_lower` |
+| `K₃,₃` | `9/8` | `10²¹` | `10⁵⁰` | `overhead 6` | `Blocks.k33_…` (the same three) |
+| `C₆` | `16/15` | `10⁵⁴` | `10²²⁷` | `overhead 6` | `Blocks.c6_…` (the same three) |
+| Heawood | `17/15` | `10⁷⁴` | `10²⁰⁹` | `overhead 14` | `Blocks.heawood_…` (the same three) |
+| any `B` with `InterpHyp B d` | `expo B d` | — | — | — | `Blocks.interpolation_of_block` (`BlockIn B H → InterpHyp B d → LB H (expo B d)`), the plan's `Blocks.GirthTransfer` as `Blocks.girthTransfer` |
+
+The girth bridge: `Blocks.interpHyp_iff_girth` (`InterpHyp B d` iff `B` is connected, of minimum
+degree at least two and strictly 2-balanced, `1 ≤ d` and `d + 2 ≤ g(B)`), `Blocks.interpHyp_girth`
+(`InterpHyp B (g − 2)` for a strictly 2-balanced `NoCut` `B` on at least three vertices),
+`Blocks.expo_girth_sub_two` (the exponent `1 + (1 − θ_B)(g − 2)/(2g)` at `d = g − 2`),
+`Blocks.expo_le_expo_girth` (`d = g − 2` is the best degree) and `Blocks.girth_block_lower`. The
+blocks `K₂,₃`, `K₃,₃` and the Heawood graph are `NoCut` by `Blocks.noCut_completeBipartite` and
+`Blocks.noCut_heawood`.
+
+### `cyclic-patterns.tex`, pages 1–5
+
+| Note | Lean | Class |
+| --- | --- | --- |
+| p. 1, the main claim: `Q(H; n) = Ω_H(n^{1+1/(6(v−1))})`, `v` the order of the 2-core | `Blocks.cyclic_lower`, `Blocks.target`, `Blocks.cyclic_lower_card`, `Blocks.cyclic_superlinear_lower` (above) | Change 5 |
+| p. 1, the key observation: at least `r + 1` new edges for `r` missing vertices | `Blocks.card_add_le_of_connected`; `Blocks.room_uniform`, `Blocks.slack_uniform` | As in the note |
+| p. 1, the stronger target with `θ_P` | — (`Blocks.girth_block_lower` is a different statement: the exponent of a strictly 2-balanced block) | Not formalized |
+| p. 2, planting at `θ = (v − 2)/(v − 1)`, `p = c n^{−θ}`; (1) | `Blocks.uniformTheta`, `Blocks.overlapHyp_uniform`, `Blocks.overlapGap_uniform` (gap `1/(v − 1)`), `Blocks.cB` (`1/(10(m² + 1)2^{m+v+1}v^v)`), `Blocks.uniform_half_le_probOf_plantOK`, `Blocks.uniform_rC_le_four`; the complete host `Subgraph.Host.complete` (`Subgraph.Host.card_slotCopies_complete_bounds`, `Subgraph.Host.xorComputes_complete`) | As in the note, for every connected pattern of minimum degree at least two |
+| p. 2, the simultaneous good event: degrees `O(D)`, `Y_i = O(1/p)` | `Blocks.uniform_interactionBound` (S2's `InteractionBound` at `c_B`) | Change 4 |
+| p. 3, (2), the two slots and the commutator (3) | the move estimate `Blocks.jNormSq_condDiff_vertRes_le` (`CondBern.lemma_4_6` with the interaction bound of the stars, then `F_U² ⪯ F_U ⪯ F_w`) | Change 4 |
+| p. 4, (4) one common star; (5) a query through the average | (4): `Blocks.sum_star_jInner_le` (S3's (11) at `k = 1` for one star); (5): `Blocks.jNormSq_phase_vertRes_le`, `Blocks.jNormSq_condDiff_q_le`, `Blocks.jNormSq_phaseComm_affMap_of_not_mem`, `Blocks.jNormSq_phaseComm_affMap_of_mem` | As in the note, with explicit constants |
+| p. 5, the local map `Φ_C = P_C F_C`, (6) | `Blocks.affMap`, `Blocks.affUpsilon`, `Blocks.sum_jNormSq_phaseComm_affMap_le`, `Blocks.affine_compBound` (`κ = 2¹⁹(m + 1)²`, `Λ = (2v)^v n^v`), `Blocks.uniform_bracket_le` | As in the note, with explicit coefficients |
+| p. 5, comparison of computations | `Blocks.affine_promised_bound`, `Blocks.uniform_complete_lower`, `Blocks.eventually_uniform_thresholds`, `Blocks.min_degree_two_lower` (connected, minimum degree at least two), `Blocks.two_connected_lower`, `Blocks.two_connected_lower_cost` (`NoCut`, `v ≥ 3`); in `LB` form `Blocks.min_degree_two_uniform_lower`, `Blocks.two_connected_uniform_lower` | Change 4 (the finder route) |
+| p. 5, removing leaves and handling components | the block transfer: `Blocks.block_uniform_lower` (`BlockIn B H → LB H (uniformExp \|I\|)`), then `Blocks.cyclic_lower` at a block of minimum order | Change 5 |
+| pp. 6–9: the modified negative law, the cap, higher differences, (7)–(13), the predictions | — | Not formalized |
+
+The tests of `Test/BlockCyclic.lean` determine the minimum order `b` on the rows of the block plan's
+section 6: `C₄` (`b = 4`, `19/18`), two squares sharing an edge (`b = 6`, `31/30`), two squares
+sharing a vertex (`b = 4`), a square and `K₄` sharing a vertex (`b = 4`), the kite and two
+triangles with an isolated vertex (`b = 3`, `13/12`), and the Heawood graph and a square sharing a
+vertex (`b = 4`). For two squares sharing a vertex the note's 2-core has seven vertices; the
+minimum-order block gives `19/18` where the 2-core gives `37/36`.
+
 This correspondence was prepared with AI assistance and checked against [4C], [Ta] and the
-Lean statements; that review was AI-assisted, not independent.
+Lean statements; that review was AI-assisted, not independent. The two sections on the working
+notes were prepared and checked the same way, against the notes and the Lean statements.
