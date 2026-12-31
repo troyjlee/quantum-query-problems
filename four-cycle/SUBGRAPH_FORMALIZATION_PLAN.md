@@ -699,6 +699,41 @@ half powers and the spectral Jensen step. Test $d=3$ and $d=4$ before the induct
 **Stopping point:** if the general induction stalls, prove $k\le4$ only and restrict S7–S8 to
 $d\le4$, which covers $C_6$ and Heawood. About 1200 lines.
 
+**Done** (loop SUB-S6, 31 December 2026, track `subgraph-s6`). The module is `Subgraph/Powers`,
+the statement driver `Test/SubgraphPowers.lean`. The induction holds for every $k$, so the
+stopping point is not needed; the driver evaluates the constants at $k=3,4$. The hypotheses are
+S3's degree event `DegreeBound` (for (6)) and Q1's `InteractionBound` (for (15)), with
+$a=2\Lambda+2pw_{\max}$, $R\ge1$, a growth parameter $\nu\ge1+(a+1)/R$ (the notes' $U_0$) and
+the scale conditions $\nu^{k-1}\le R^2$ for (10) at $k$ and for $S_{k+1}$ in (11),
+$\nu^{k-2}\le R^2$ for (9) at $k$, which the notes' (8) gives up to constants. With
+$M=I+B/R$, $F=M^{-1}$, $J_k(h)=\langle h,M^kh\rangle$ (`jPow`) and
+$S_k(h)=\sum_iw_i\langle D_ih,F^kD_ih\rangle$ (`sPow`), and the tail constants $\tau$
+(`degTail`), $\Theta=\nu^2(2+8w_{\max}^2)$ (`powTheta`) and $Z$ (`powZ`):
+(11) is $S_{k+1}(h)\le(2^{\lfloor k/2\rfloor+2}-1)R\langle h,F^kh\rangle+2^k(k+1)\nu^k
+(32p^2w_{\max}^3b+2w_{\max}b')R^{-2}\Vert h\Vert_\infty^2$, with $b$ the failure bound
+of `InteractionBound` and $b'$ that of the degree event (`sPow_succ_le_of_degreeBound`;
+`sPow_succ_le` under any energy bound $\mathcal E\le a\Vert\cdot\Vert^2+
+c\Vert\cdot\Vert_\infty^2$, with $1+a/R$ for $\nu$ and $c$ for $2w_{\max}b'$); (10) is
+$J_{k+1}(h)\le2^{k+1}(J_k(h)+R^{-1}\sum_iw_iJ_k(D_ih))+\mathrm{tenTail}_k\Vert h\Vert_\infty^2$ and $J_k(h)+R^{-1}\sum_iw_iJ_k(D_ih)\le2^{k+2}
+J_{k+1}(h)+\mathrm{tenTail}_k\Vert h\Vert_\infty^2$ with $\mathrm{tenTail}_k=(k+1)^22^{k+1}
+Z\Theta^{k+1}$ (`jPow_succ_le`, `le_jPow_succ`); (9) is $\langle h,F_B^kh\rangle\le
+2^{k(k+2)}\langle h,F_L^kh\rangle+k^3Z\Theta^{2k}\Vert h\Vert_\infty^2$ for weights
+$0\le l\le w$ (`re_jInner_resolvent_pow_le_partial`, through `jPow_partial_le`); and on the law
+of copies (9) for $U'\subseteq U$ and (11) for the stars of $U$, $\lvert U\rvert\le v$
+(`re_jInner_resolvent_pow_vertWeight_le`, `sPow_succ_vertWeight_le`). Gap c: the weighted
+Cauchy–Schwarz inequality $2\,\mathrm{Re}\langle a,Tb\rangle\le\varepsilon\langle a,Ta\rangle+
+\varepsilon^{-1}\langle b,Tb\rangle$ for $T\ge0$ (`two_mul_re_jInner_mul_le`) and the
+parities $J_{2j+e}(h)=J_e(M^jh)$ (`jPow_two_mul_add`) replace the half powers. Gap d departs
+from the route above: in place of log-convexity, one power of $F$ costs at most the factor
+$1+a/R$, $\langle h,F^sh\rangle\le(1+a/R)\langle h,F^{s+1}h\rangle+(c/R)\Vert h\Vert_\infty^2$
+(`re_jInner_resolvent_pow_le_succ`, iterated in `re_jInner_resolvent_pow_le_add`), which needs
+only the energy bound. In (10) the notes bound the commutator error slot by slot by (7); here the
+star sum (15) bounds $\sum_iw_i\Vert A_ig\Vert^2\le\tfrac{12}{25}\mathcal E(g)+16p^2
+w_{\max}^3b\Vert g\Vert_\infty^2$ directly. The cases $k\le2$ are the earlier ones with
+other constants: (11) at $k=1$ is S3's, $S_2$ is Q2's, (9) at $k=2$ is Q2's Lemma 13′ (constant
+$5$, here $2^8$). `DegreeBound.mono` is a new helper about S3's `DegreeBound`, in `Powers`; no
+existing module changed.
+
 ### S7. Forests and smoothing for degree $d$ — `Forests`, `Mixed`, `SmoothingD` (Risk 3)
 
 Rooted-forest families (gap e), (12) by summing one star at a time with (6), (9) and (11);

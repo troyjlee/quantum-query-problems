@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the fifty proof modules of the `FourCycle` library
+Every declaration of the fifty-one proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-fourteen directly under `FourCycle/Subgraph/`, and the four under `FourCycle/Subgraph/Blocks/`)
+fifteen directly under `FourCycle/Subgraph/`, and the four under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -57,7 +57,13 @@ masked answer, the square host's promise, the Walsh transform and its coefficien
 `v²`-query verifier with its completeness and soundness, one mask sector of the finder, the
 finder's success `(9/4)·4^{−v}` at `96(v + 2)t` value queries, the stacked comparison map with
 constant preservation and the split of its query error, the planted finding bound in both oracle
-models, and the promised bound; and, for the block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the
+models, and the promised bound; and the statements of milestone S6: the weighted Cauchy–Schwarz
+inequality of a positive semidefinite form, the one-step and iterated replacements of the
+spectral Jensen step, the recursion of (11) and (11) for every power (also on a degree event),
+one factor `M` on the squared norm, the commutator error, the identity for `‖B g‖²` and the odd
+step, both halves of (10), the monotonicity of the degree event, the forms `J_k` of a partial sum
+and (9), and (9)
+and (11) on the law of copies; and, for the block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the
 graph statements of milestone B0: the metric argument, the arc bound for a full copy, the layouts
 from a block copy and from maximum edge count, the farthest copy, the disjoint branches, the
 deterministic transfer, the labelled transfer with its label count, and the cancellation of a
@@ -110,6 +116,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Tails,
     QuantumQueryProblems.FourCycle.Subgraph.Hypotheses,
     QuantumQueryProblems.FourCycle.Subgraph.TwoSlot,
+    QuantumQueryProblems.FourCycle.Subgraph.Powers,
     QuantumQueryProblems.FourCycle.Subgraph.Masks,
     QuantumQueryProblems.FourCycle.Subgraph.Verifier,
     QuantumQueryProblems.FourCycle.Subgraph.Finder,
@@ -568,6 +575,23 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.finding_bound_std,
     QuantumQueryProblems.FourCycle.Subgraph.promised_finding_bound,
     QuantumQueryProblems.FourCycle.Subgraph.promised_finding_bound_of_forall,
+    QuantumQueryProblems.FourCycle.Subgraph.two_mul_re_jInner_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.re_jInner_resolvent_pow_le_succ,
+    QuantumQueryProblems.FourCycle.Subgraph.re_jInner_resolvent_pow_le_add,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_add_two_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_mOp_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_jNormSq_commErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_mul_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_jPow_one_condDiff_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.jPow_succ_le,
+    QuantumQueryProblems.FourCycle.Subgraph.le_jPow_succ,
+    QuantumQueryProblems.FourCycle.Subgraph.DegreeBound.mono,
+    QuantumQueryProblems.FourCycle.Subgraph.jPow_partial_le,
+    QuantumQueryProblems.FourCycle.Subgraph.re_jInner_resolvent_pow_le_partial,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_le_of_degreeBound,
+    QuantumQueryProblems.FourCycle.Subgraph.re_jInner_resolvent_pow_vertWeight_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_vertWeight_le,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.no_escape,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.full_copy,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.layout_of_block,

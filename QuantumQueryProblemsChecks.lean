@@ -10,6 +10,7 @@ import QuantumQueryProblems.FourCycle.Test.SubgraphLaws
 import QuantumQueryProblems.FourCycle.Test.SubgraphTails
 import QuantumQueryProblems.FourCycle.Test.SubgraphTwoSlot
 import QuantumQueryProblems.FourCycle.Test.SubgraphFinder
+import QuantumQueryProblems.FourCycle.Test.SubgraphPowers
 import QuantumQueryProblems.FourCycle.Test.BlockEndpoints
 
 /-!

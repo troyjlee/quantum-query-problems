@@ -36,6 +36,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.Local
 import QuantumQueryProblems.FourCycle.Subgraph.Tails
 import QuantumQueryProblems.FourCycle.Subgraph.Hypotheses
 import QuantumQueryProblems.FourCycle.Subgraph.TwoSlot
+import QuantumQueryProblems.FourCycle.Subgraph.Powers
 import QuantumQueryProblems.FourCycle.Subgraph.Masks
 import QuantumQueryProblems.FourCycle.Subgraph.Verifier
 import QuantumQueryProblems.FourCycle.Subgraph.Finder
@@ -129,11 +130,11 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `R = n^{1/4}`, the degree tail `n^{-20}`, `α₁₃ + n²β₁₃ ≤ quadConst·n^{-13/6}`, and
   `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
-* **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0, S1, S2, S3
-  and the finder part of S5 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the
-  subgraph track and their checks, the laws and the local map, the tails and the interaction
-  hypotheses, the two-slot facts, and the masked finder with its verifier; no lower bound for a
-  new pattern is proved yet. A
+* **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0, S1, S2, S3,
+  S6 and the finder part of S5 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of
+  the subgraph track and their checks, the laws and the local map, the tails and the interaction
+  hypotheses, the two-slot facts, the comparison of powers, and the masked finder with its
+  verifier; no lower bound for a new pattern is proved yet. A
   graph `G` is a yes input for a pattern `H` when it contains a copy of `H` (`Subgraph.answer`);
   the copies are the distinct image edge sets of the labellings of `H` in `G`
   (`Subgraph.copies`), and the promise allows at most one (`Subgraph.PromisedCopies`).
@@ -177,7 +178,12 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   (`Subgraph.Host.maskedFinder_prob`), the stacked comparison map with constant preservation
   (`Subgraph.stackMap_localMap_mulVec_ket`), and the promised bound
   `(3/2)·2^{−v} ≤ (192(v + 2)t + v²)√(sup α + ∑ β)` for every comparison map satisfying the
-  library's `CompBound` (`Subgraph.promised_finding_bound`).
+  library's `CompBound` (`Subgraph.promised_finding_bound`). Milestone S6: `Subgraph.Powers`
+  (9), (10) and (11) of the notes for every power `k`, with constants depending on `k` and
+  explicit tails, on a degree event with `InteractionBound`
+  (`Subgraph.re_jInner_resolvent_pow_le_partial`, `Subgraph.jPow_succ_le`,
+  `Subgraph.le_jPow_succ`, `Subgraph.sPow_succ_le`), without half powers or the spectral Jensen
+  step, and (9) and (11) for the law of copies.
 
 * **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestone B0 of
   `four-cycle/BLOCK_TRANSFER_PLAN.md`, the graph proofs of the reductions from a two-connected
@@ -201,5 +207,6 @@ of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
 `FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
 `FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphFinder.lean`,
+`FourCycle/Test/SubgraphPowers.lean`,
 `FourCycle/Test/BlockEndpoints.lean` and `FourCycle/Test/Axioms.lean`.
 -/
