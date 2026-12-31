@@ -473,17 +473,21 @@ that point the other rows of the table waited for S5 and S8, and the girth bridg
 driver expands `LB` and `Cost` to `XorComputesWithErrorOn` on `SimpleGraph (Fin N)`, transfers
 exponents from the triangle to both disconnected B4b fixtures (also at $r=0$), and tests the row
 on the square with a pendant vertex, on the square with two isolated vertices, and on a square and
-$K_4$ meeting at one vertex, where the square is a block but not of maximum edge count, so only the
-labelled route applies.
+$K_4$ meeting at one vertex, where the square is a block but not of maximum edge count, so the
+maximum-edge corollary does not apply and the driver exercises the labelled reduction. (An exact
+reduction through an exposed layout that puts the whole $K_4$ in the branch of the shared vertex
+can also be composed from B1's `Layout.localConstruction_attach` and `Layout.answer_attach_map`;
+it is not stated.)
 
 **Done** for the $K_{2,3}$ and $K_{3,3}$ rows (loop BLOCKS-B5K, 1 January 2027, branch
 `blocks-b0`, after the S5 endpoints were merged), in `Applications`, with the same driver.
 `noCut_completeBipartite`: a complete bipartite graph with at least two vertices on each side is
 `NoCut`, so `K23` and `K33` can be blocks. The floor step of the explicit corollaries is now
-written once: `block_floor_lower` (a source bound $f(n)\le t$ for $n\ge n_0\ge1$ gives
-$f(\lfloor N/|V|\rfloor)\le$ `overhead |I|` $\cdot t$ for $N\ge n_0|V|$) and
-`maximum_block_floor_lower` (no overhead, under `MostEdges B H`); the square forms keep their
-inline proofs. The rows, in the five forms of the square row, from S5's
+written once: given `BlockIn B H`, `block_floor_lower` (a source bound $f(n)\le t$ for
+$n\ge n_0\ge1$ gives $f(\lfloor N/|V|\rfloor)\le$ `overhead |I|` $\cdot t$ for $N\ge n_0|V|$);
+given `BlockIn B H` and moreover `MostEdges B H`, `maximum_block_floor_lower` (no overhead;
+`MostEdges B H` alone does not suffice, as a single vertex satisfies it); the square forms keep
+their inline proofs. The rows, in the five forms of the square row, from S5's
 `k23_detection_lower` ($n^{11/10}/10^{19}\le t$ for $n\ge10^{110}$) and `k33_detection_lower`
 ($n^{9/8}/10^{21}\le t$ for $n\ge10^{50}$): `k23_cost_lower` and `k23_lower`
 (`LB K23 (11/10)`, $c=10^{-19}$, $N_0=10^{110}$); `k23_any_block_lower` (`LB H (11/10)` for every
@@ -495,9 +499,54 @@ $N_0=10^{50}$, with `overhead 6` $=688\cdot21\cdot186624$. The driver restates e
 `LB` forms to `XorComputesWithErrorOn`, and tests both rows on a pendant vertex ($K_{2,3}$ plus a
 pendant, $K_{3,3}$ plus a pendant: maximum-edge blocks of patterns with more edges), on two
 isolated vertices (disconnected; with and without overhead), and on $K_{2,3}$ or $K_{3,3}$ meeting
-$K_5$ at one vertex (a block that does not have the most edges, so only the labelled route
-applies), and checks that $K_{2,3}\sqsubseteq K_{3,3}$ although $K_{2,3}$ is not a block of
-$K_{3,3}$. The $C_6$, Heawood and interpolation rows and the girth bridge wait for S8.
+$K_5$ at one vertex (a block that does not have the most edges, so the maximum-edge corollary does
+not apply and the driver exercises the labelled reduction; an exact reduction through an exposed
+layout could also be composed, as for the square and $K_4$), and checks that
+$K_{2,3}\sqsubseteq K_{3,3}$ although $K_{2,3}$ is not a block of $K_{3,3}$. The $C_6$, Heawood
+and interpolation rows and the girth bridge waited for S8; they are done below.
+
+**Done** for the $C_6$, Heawood and general rows and the girth bridge (loop BLOCKS-B5G, 1 January
+2027, branch `blocks-b0`, after S8 was merged), in `Applications`, with a new driver
+`Test/BlockGirth.lean` (it imports `Test/BlockCyclic.lean` for the Heawood graph and a square at a
+vertex). `noCut_heawood`: the Heawood graph has no cut, as `heawoodHamiltonian` (the point $4j$ and
+the line $4j$ at the positions $2j$, $2j+1$) is a bijective homomorphism from `cycleGraph 14`; `C6`
+is B2's `noCut_cycleGraph 6`. The rows, in the five forms of the square row, from S8's
+`c6_detection_lower` ($n^{16/15}/10^{54}\le t$ for $n\ge10^{227}$) and `heawood_detection_lower`
+($n^{17/15}/10^{74}\le t$ for $n\ge10^{209}$): `c6_cost_lower`, `c6_lower` (`LB C6 (16/15)`,
+$c=10^{-54}$, $N_0=10^{227}$), `c6_any_block_lower`, `c6_any_block_lower_cost`
+($\lfloor N/h\rfloor^{16/15}/10^{54}\le$ `overhead 6` $\cdot t$ for $N\ge10^{227}h$) and
+`c6_maximum_block_lower` (no overhead, for $H$ with `C6 ⊑ H` and `MostEdges C6 H`); the same for
+`heawood_…` at $17/15$, $c=10^{-74}$, $N_0=10^{209}$, with `overhead 14` $=688\cdot58\cdot4\cdot14^{14}$.
+The general row: `interpHyp_lower` (S8's unrestricted `interpolation_detection_lower` as
+`LB B (expo B d)`), `interpolation_of_block` (`BlockIn B H → InterpHyp B d → LB H (expo B d)`,
+by `lower_of_block` at $r=$ `expo B d` $\ge1$), and section 3's `GirthTransfer`, defined here, as
+`girthTransfer`. The girth bridge, with Mathlib's `B.girth` ($0$ for a forest):
+`acyclic_of_card_lt_girth` (a set $J$ of edges with $|J|<g(B)$ spans a forest: a cycle in it has
+distinct edges, so length at most $|J|$, and is a cycle of $B$, so `Walk.IsCycle.girth_le_length`
+applies), `acyclic_of_add_two_le_girth` (the field `acyclic` of `InterpHyp B d` from
+$d+2\le g(B)$), the converse `add_two_le_girth_of_acyclic` (for $B$ with a cycle), hence
+`interpHyp_iff_girth` (`InterpHyp B d` iff connected, minimum degree two, strictly 2-balanced,
+$1\le d$ and $d+2\le g(B)$); `interpHyp_girth` (a strictly 2-balanced `NoCut` $B$ on at least three
+vertices satisfies `InterpHyp B (g − 2)`, with $g\ge3$ by `three_le_girth`); `expo_girth_sub_two`
+(at $d=g-2$ the exponent is section 1's $1+(1-\theta_B)(g-2)/(2g)$); `expo_le_expo_girth` ($d=g-2$
+is the best degree); and `girth_block_lower` (`BlockIn B H` and strict 2-balance of $B$ give
+`LB H` at that exponent). The driver restates each, expands the `LB` forms to
+`XorComputesWithErrorOn`, computes $g(C_6)=g(\text{Heawood})=6$ and
+$g(K_{2,3})=g(K_{3,3})=g(C_4)=4$ (lower bounds from S0's `InterpHyp` through the converse, upper
+bounds from a cycle), checks that the formula at $d=g-2$ gives $16/15$, $17/15$, $11/10$, $9/8$ and
+$13/12$, that `interpHyp_girth` gives back `InterpHyp C6 4` and `InterpHyp heawood 4`, and that
+$d=5$ fails. It tests both rows on a pendant vertex, on two isolated vertices (with and without
+overhead) and on a block that does not have the most edges ($C_6$ and $K_5$, the Heawood graph and
+$K_8$, each meeting at one vertex; the labelled reduction, also through the general row and the
+girth form), and section 6's row: in the Heawood graph and a square meeting at one vertex the
+pattern has girth four and no `InterpHyp` at $d\ge3$, yet the Heawood graph is a block of maximum
+edge count and $17/15$ transfers from it (by the Heawood row, the maximum-edge route, the general
+row and the girth form, explicitly with and without overhead); the minimum-order witness, checked
+separately, is the square ($b=4$, so `cyclic_lower` gives only $19/18$). The BLOCKS-B5K MINORs are
+folded in: the fixtures that are not of maximum edge count now say that the maximum-edge corollary
+does not apply (F1), the docstring of `mostEdges_of_pendant` no longer calls `p` a cut vertex of a
+possibly disconnected graph (F2), and the summaries of the floor forms start from `BlockIn B H`
+(F3).
 
 ## 5. Supplying the bound for every block
 

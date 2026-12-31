@@ -38,7 +38,8 @@ order `b` of `cyclic_lower` determined exactly in each case:
 * `C ⊔ C ⊔ K₁` with `C` a triangle: a disconnected pattern with a repeated component and an
   isolated vertex, `b = 3`;
 * the Heawood graph and a square meeting at a vertex: girth four, so `b = 4` at the square, the
-  minimum-order witness checked separately from the Heawood block (whose `17/15` waits for S8);
+  minimum-order witness checked separately from the Heawood block (whose `17/15`, after S8, is
+  checked in `Test/BlockGirth.lean`);
 * forests, a single vertex and the empty graph: no `HasSize` witness, so `Target H` holds only
   because its hypothesis fails, and no minimum over the empty family is taken; for the cyclic
   patterns the hypothesis holds, every size has a budget, and the complete and empty graphs are

@@ -354,8 +354,8 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   for every budget `t` on `N ≥ N₀` vertices) and transfers it from a block for every `r ≥ 0`
   (`Blocks.lower_of_block`: `BlockIn B H → LB B r → LB H r`, with
   `c_H = c/(overhead |I| · (2|V|)^r)` and `N₀ = 2|V| max(1, n₀)` in `Blocks.block_lower`;
-  `Blocks.lower_of_maximum_block` without the overhead); `Blocks.Applications` the rows of the
-  plan's table that are ready, Ta's `13/12` through any square block
+  `Blocks.lower_of_maximum_block` without the overhead); `Blocks.Applications` the six rows of the
+  plan's table, Ta's `13/12` through any square block
   (`Blocks.square_any_block_lower`: `LB H (13/12)` for every finite `H` with `BlockIn square H`;
   `Blocks.square_any_block_lower_cost`:
   `⌊N/|V|⌋^{13/12}/10¹² ≤ overhead 4 · t` for `N ≥ 10²⁰ |V|`; `Blocks.square_maximum_block_lower`:
@@ -365,7 +365,18 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `Blocks.k23_any_block_lower_cost`: `⌊N/|V|⌋^{11/10}/10¹⁹ ≤ overhead 5 · t` for
   `N ≥ 10¹¹⁰ |V|`; `Blocks.k23_maximum_block_lower` without the overhead; `Blocks.k33_…` with
   `⌊N/|V|⌋^{9/8}/10²¹`, `overhead 6` and `N ≥ 10⁵⁰ |V|`; the floor forms
-  `Blocks.block_floor_lower`, `Blocks.maximum_block_floor_lower`). Milestone A2:
+  `Blocks.block_floor_lower`, `Blocks.maximum_block_floor_lower`), S8's `16/15` and `17/15` through
+  any `C₆` or Heawood block in the same forms (`Blocks.noCut_heawood`; `Blocks.c6_any_block_lower`:
+  `LB H (16/15)` for every finite `H` with `BlockIn C6 H`; `Blocks.c6_any_block_lower_cost`:
+  `⌊N/|V|⌋^{16/15}/10⁵⁴ ≤ overhead 6 · t` for `N ≥ 10²²⁷ |V|`; `Blocks.c6_maximum_block_lower`
+  without the overhead; `Blocks.heawood_…` with `⌊N/|V|⌋^{17/15}/10⁷⁴`, `overhead 14` and
+  `N ≥ 10²⁰⁹ |V|`), and the general row from S8's general theorem
+  (`Blocks.interpolation_of_block`: `BlockIn B H → InterpHyp B d → LB H (expo B d)`, the exponent
+  computed in `B`; the plan's `Blocks.GirthTransfer` as `Blocks.girthTransfer`) with the girth
+  bridge (`Blocks.interpHyp_iff_girth`: the field `acyclic` of `InterpHyp B d` is
+  `d + 2 ≤ B.girth`; `Blocks.interpHyp_girth` at `d = B.girth − 2`; `Blocks.girth_block_lower`: a
+  strictly 2-balanced block `B` gives `LB H (1 + (1 − θ_B)(g − 2)/(2g))` with `g = B.girth`).
+  Milestone A2:
   `Subgraph.Complete` the complete host on `Fin n` (its copy count and the transport of a graph
   detector to a promised host detector, `Host.xorComputes_complete`); `Blocks.Affine` the affine
   comparison map `Φ_C = P_C F_C` (local map of degree one, resolvent of the stars of `V(C)`) on
@@ -400,6 +411,6 @@ of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/CertificatePattern.lean`, `FourCycle/Test/BlockEndpoints.lean`,
 `FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean`,
 `FourCycle/Test/BlockTransfer.lean`, `FourCycle/Test/BlockUniform.lean`,
-`FourCycle/Test/BlockCyclic.lean` and
+`FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean` and
 `FourCycle/Test/Axioms.lean`.
 -/
