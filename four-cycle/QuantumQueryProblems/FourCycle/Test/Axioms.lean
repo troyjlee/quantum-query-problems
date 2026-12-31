@@ -9,10 +9,11 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the fifty proof modules of the `FourCycle` library
+Every declaration of the fifty-three proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-fourteen directly under `FourCycle/Subgraph/`, and the four under `FourCycle/Subgraph/Blocks/`)
+fourteen directly under `FourCycle/Subgraph/`, the three under `FourCycle/Subgraph/Certificates/`
+and the four under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -57,11 +58,15 @@ masked answer, the square host's promise, the Walsh transform and its coefficien
 `v²`-query verifier with its completeness and soundness, one mask sector of the finder, the
 finder's success `(9/4)·4^{−v}` at `96(v + 2)t` value queries, the stacked comparison map with
 constant preservation and the split of its query error, the planted finding bound in both oracle
-models, and the promised bound; and, for the block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the
-graph statements of milestone B0: the metric argument, the arc bound for a full copy, the layouts
-from a block copy and from maximum edge count, the farthest copy, the disjoint branches, the
-deterministic transfer, the labelled transfer with its label count, and the cancellation of a
-common summand.
+models, and the promised bound; and the statements of G1 (section 7 of the plan, the certificate
+search theorem of Gilani and Zhou): Parseval in the database basis, the moments of the database
+size, the norm of the conditioning map, its normalization and the averaging identity, progress
+across a threshold (both parts), the conditioning norm below threshold, the boundary crossing
+bound, Theorem 3.1, Corollary 3.2, and the plan's form in both oracle models; and, for the
+block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the graph statements of milestone B0: the metric
+argument, the arc bound for a full copy, the layouts from a block copy and from maximum edge
+count, the farthest copy, the disjoint branches, the deterministic transfer, the labelled transfer
+with its label count, and the cancellation of a common summand.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -113,6 +118,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Masks,
     QuantumQueryProblems.FourCycle.Subgraph.Verifier,
     QuantumQueryProblems.FourCycle.Subgraph.Finder,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Database,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Conditioning,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Search,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels,
@@ -568,6 +576,19 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.finding_bound_std,
     QuantumQueryProblems.FourCycle.Subgraph.promised_finding_bound,
     QuantumQueryProblems.FourCycle.Subgraph.promised_finding_bound_of_forall,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_dbMat_mul,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.dbMoment_jointXorState_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_condMat_mul,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_condMat_mul_jointXorState,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.sum_jNormSq_outMask_condMat,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.sqrt_success_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.progress_succ_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_condMat_lowProj_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.sum_jNormSq_boundary_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_queries,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_lower_std,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.no_escape,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.full_copy,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.layout_of_block,
