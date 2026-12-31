@@ -9,6 +9,7 @@ import QuantumQueryProblems.FourCycle.Test.SubgraphStatements
 import QuantumQueryProblems.FourCycle.Test.SubgraphLaws
 import QuantumQueryProblems.FourCycle.Test.SubgraphTails
 import QuantumQueryProblems.FourCycle.Test.BlockEndpoints
+import QuantumQueryProblems.FourCycle.Test.BlockExistence
 
 /-!
 # Regression checks

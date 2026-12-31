@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the forty-six proof modules of the `FourCycle` library
+Every declaration of the forty-nine proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-ten directly under `FourCycle/Subgraph/`, and the four under `FourCycle/Subgraph/Blocks/`)
+ten directly under `FourCycle/Subgraph/`, and the seven under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -51,7 +51,13 @@ failure probability, and `InteractionBound` for the star sums with failure bound
 (`BLOCK_TRANSFER_PLAN.md`), the graph statements of milestone B0: the metric argument, the arc
 bound for a full copy, the layouts from a block copy and from maximum edge count, the farthest
 copy, the disjoint branches, the deterministic transfer, the labelled transfer with its label
-count, and the cancellation of a common summand.
+count, and the cancellation of a common summand; and the statements of milestone B2, with A1
+folded in: `NoCut` against connectivity after deleting a vertex, minimum degree two and no forest,
+`IsBlock` against inclusion maximality, cycles without a cut, the maximum-edge and minimum-order
+blocks of a graph that is not a forest, the component of a block, the edge count of a connected
+pattern of minimum degree two, the uniform density with its gap, strict 2-balance when `m = v`,
+the constant `c_B`, and planting, `r_C ≤ 4` and `InteractionBound` at `c_B` and at the uniform
+density.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -102,7 +108,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.DisjointSum]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.DisjointSum,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Existence,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Components,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Room]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -512,4 +521,27 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.label_backward,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.label_count,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.arbitrary_block_transfer,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.disjoint_cancel]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.disjoint_cancel,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.noCut_iff_connected,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.NoCut.two_le_degree,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.NoCut.not_isAcyclic,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.isBlock_iff_maximal,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.noCut_cycleGraph,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.exists_mostEdges_induce,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.exists_blockIn_mostEdges,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.exists_hasSize_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.exists_min_hasSize,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.exists_min_blockIn,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.IsBlock.exists_component,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.BlockIn.exists_component,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.card_add_le_of_connected,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.overlapHyp_uniform,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.overlapGap_uniform,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.NoCut.overlapHyp_uniform,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.strict2bal_of_card_edgeFinset_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.plant_cB,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.momentConst_cB_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.interactionBound_cB,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.uniform_half_le_probOf_plantOK,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.uniform_rC_le_four,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.uniform_interactionBound]

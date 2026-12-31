@@ -235,6 +235,29 @@ Create `Existence.lean` and `Components.lean`. These are new proof obligations.
 cyclic component beside a larger tree, and the block predicate excludes a square
 with a chord on its own four vertices.
 
+**Done** (loop BLOCKS-B2, 31 December 2026, branch `blocks-b2`, with A1 folded in). The modules
+are `Subgraph/Blocks/Existence` and `Components`, which import only Mathlib, and, for A1,
+`Subgraph/Blocks/Room`, which imports S2's `Subgraph.Hypotheses`. The statement driver is a new
+file, `Test/BlockExistence.lean`, kept apart from `Test/BlockEndpoints.lean` so that the parallel
+B1 track does not edit the same driver. `Existence` holds item 1 as `noCut_iff_connected` (for
+at least two vertices; `NoCut.connected`, `NoCut.connected_induce_compl`,
+`noCut_of_connected`), with `NoCut.two_le_degree` and `NoCut.not_isAcyclic` for at least three;
+item 2 as `isBlock_iff_maximal` (an induced copy whose image is a maximal `NoCut` vertex set),
+with transport under isomorphisms of the block and of the pattern (`noCut_congr`,
+`card_arcs_congr`, `mostEdges_congr`, `isBlock_comp_iso`, `isBlock_map_iso_iff`); item 3 as
+`noCut_cycleGraph`, `exists_mostEdges_induce`, and two new definitions, `BlockIn B H`
+(`3 ≤ |I|`, `NoCut B` and a block copy) and `HasSize H b` (a block on `Fin b`), with
+`exists_blockIn_mostEdges` (a maximum-edge block), `exists_min_hasSize` and
+`exists_min_blockIn` (a minimum-order block, by `Nat.find`), and `exists_hasSize_iff` (a block
+exists exactly when `H` is not a forest). `Components` holds item 4: `componentIso`
+(`H ≃g C ⊕g K`), the restricted copy `copyInduce`, `isBlock_induce_supp_iff`,
+`IsBlock.exists_component` and `BlockIn.exists_component`; no assumption that the component is
+the largest. The driver checks the three tests: the triangle with two isolated vertices (least
+block order three), a triangle beside a star with five vertices (the component of every block
+contains `0` and not `3`), and the diamond (no copy of `C₄` in it is a block, and none is
+induced); forests and graphs on two vertices have none. The integrator should check `BlockIn`
+and `HasSize` against any definitions of the same notions on other tracks.
+
 ### B3. Turn the label count into a quantum algorithm
 
 Create `Seeded.lean`, independent of graph theory, and `LabelledOracle.lean`. Use
@@ -393,6 +416,24 @@ tail budget, degree event and `InteractionBound` with $p d_{\rm int}\le2/5$.
 **Test** both choices on $C_4$ and $C_6$. Test the uniform choice on the graph
 of two squares sharing an edge, where $v=6,m=7$ and $\theta=4/5$. The square
 overlap has slack $(4/5)\cdot3-2=2/5$. The strict instance must fail on that graph.
+
+**Done** with B2 (loop BLOCKS-B2, 31 December 2026, branch `blocks-b2`), in
+`Subgraph/Blocks/Room`. `OverlapHyp` is S1's, unchanged, and `overlapHyp_iff_room` identifies it
+with the checked `Room` on every nonempty proper $J$; `room_strict` and `room_uniform` are the
+checked lemmas. The edge count is `card_add_le_of_connected` ($v+1+\ell\le m+a$, through the
+degree sum of $H-J$), and `overlapHyp_uniform` and `overlapGap_uniform` give the uniform density
+`uniformTheta v` $=(v-2)/(v-1)$ with the gap $1/(v-1)$ for every connected pattern of minimum
+degree two (`NoCut.overlapHyp_uniform` for blocks); `slack_uniform` is the slack
+$(a-2)/(v-1)$, and `strict2bal_of_card_edgeFinset_eq` gives strict 2-balance when $m=v$. The
+constant is `cB` $=1/(10(m^2+1)2^{m+v+1}v^v)$, with planting (`plant_cB`), the moment constant
+at most $1/10$ (`momentConst_cB_le`) and $p\,d_{\rm int}\le2/5$ (`p_mul_dInt_le`); S1's and
+S2's theorems are specialized, not changed (`half_le_probOf_plantOK_cB`, `rC_le_four_cB`,
+`interactionBound_cB`, and at the uniform density `uniform_half_le_probOf_plantOK`,
+`uniform_rC_le_four`, `uniform_interactionBound`). To avoid a clash with B5 no `uniformExp` is
+defined; `expo_uniform` states the exponent $1+1/(6(v-1))$ at $d=1$ explicitly. The tests are in
+`Test/BlockExistence.lean`: $C_4$ and $C_6$ at both densities, and the two squares sharing an
+edge, which have no cut, satisfy `OverlapHyp` at $4/5$ with gap $1/5$, have square slack $2/5$,
+and fail `OverlapHyp` at $(v-2)/(m-1)=2/3$ and `InterpHyp` at every degree.
 
 ### A2. Close the affine estimate without waiting for S6–S8
 
