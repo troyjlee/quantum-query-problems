@@ -48,6 +48,9 @@ import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.DisjointSum
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Oracle
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Square
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Existence
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Components
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Room
 
 /-!
 # Four-cycle detection
@@ -190,25 +193,32 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `Subgraph.Certificates.certificate_search_queries`) and the plan's form of it in both oracle
   models (`Subgraph.Certificates.certificate_search_lower`, `_lower_std`).
 
-* **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0 and B1
-  of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a two-connected block `B` of a
-  pattern `H` to `H` itself. The graph modules of B0 import only Mathlib. `Blocks.Structure`
-  holds the separation form `Blocks.NoCut` of two-connectivity, layouts of a copy
+* **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1 and B2
+  (with A1 folded in) of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a two-connected
+  block `B` of a pattern `H` to `H` itself. The graph modules of B0 and B2 import only Mathlib.
+  `Blocks.Structure` holds the separation form `Blocks.NoCut` of two-connectivity, layouts of a copy
   (`Blocks.Layout`), block copies (`Blocks.IsBlock`, `Blocks.MostEdges`), the metric argument
   `Blocks.no_escape`, `Blocks.layout_of_block` and the farthest copy `Blocks.exposed_layout`;
   `Blocks.Attachment` the gadget `Blocks.Layout.attach` and the deterministic transfer
-  `Blocks.maximum_block_transfer` (`H ⊑ L.attach b G ↔ B ⊑ G` for every input `G`);
-  `Blocks.Labels` the labelled gadget `Blocks.Layout.selectBranch` and
-  `Blocks.arbitrary_block_transfer` (every labelling sound, at least a `1/|I|^{|I|}` fraction
-  complete); `Blocks.DisjointSum` the cancellation `Blocks.disjoint_cancel`
-  (`C ⊕g K ⊑ G ⊕g K ↔ C ⊑ G` for finite `K`). Milestone B1: `Blocks.Oracle` turns the
-  deterministic transfer into a query reduction at the same query count
-  (`Blocks.maximum_block_detector`, `Blocks.exact_cost`: `Cost H N t → Cost B n t` for
-  `n |V| ≤ N`) through a known mask and local graph constructions, with the graph finding
-  corollary `Blocks.maximum_block_finding`; `Blocks.Square` gives the first end-to-end endpoint,
+  `Blocks.maximum_block_transfer` (`H ⊑ L.attach b G ↔ B ⊑ G` for every input `G`); `Blocks.Labels`
+  the labelled gadget `Blocks.Layout.selectBranch` and `Blocks.arbitrary_block_transfer` (every
+  labelling sound, at least a `1/|I|^{|I|}` fraction complete); `Blocks.DisjointSum` the
+  cancellation `Blocks.disjoint_cancel` (`C ⊕g K ⊑ G ⊕g K ↔ C ⊑ G` for finite `K`). Milestone B1:
+  `Blocks.Oracle` turns the deterministic transfer into a query reduction at the same query count
+  (`Blocks.maximum_block_detector`, `Blocks.exact_cost`: `Cost H N t → Cost B n t` for `n |V| ≤ N`)
+  through a known mask and local graph constructions, with the graph finding corollary
+  `Blocks.maximum_block_finding`; `Blocks.Square` gives the first end-to-end endpoint,
   `Blocks.square_block_lower`: for a connected `H` on `h` vertices with a four-cycle in which no
-  induced `NoCut` subgraph has more edges than a square, and `N ≥ 10²⁰ h`,
-  `⌊N/h⌋^{13/12}/10¹² ≤ t`.
+  induced `NoCut` subgraph has more edges than a square, and `N ≥ 10²⁰ h`, `⌊N/h⌋^{13/12}/10¹² ≤ t`.
+  Milestone B2, with A1 folded in: `Blocks.Existence` relates `NoCut` to connectivity after deleting
+  any vertex (`Blocks.noCut_iff_connected`) and to minimum degree two, `IsBlock` to inclusion
+  maximality (`Blocks.isBlock_iff_maximal`), and gives a maximum-edge block and, separately, a
+  minimum-order block of every finite graph that is not a forest (`Blocks.exists_blockIn_mostEdges`,
+  `Blocks.exists_min_blockIn`); `Blocks.Components` the component of a block, `H ≃ C ⊔ K` and the
+  block restricted to it (`Blocks.BlockIn.exists_component`); `Blocks.Room`, which also uses S1 and
+  S2, the uniform planting density `θ = (v − 2)/(v − 1)` for every connected pattern of minimum
+  degree two (`Blocks.overlapHyp_uniform`, with the gap `1/(v − 1)`), the constant `Blocks.cB`, and
+  planting and `InteractionBound` at `c_B` (`Blocks.uniform_interactionBound`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -219,6 +229,7 @@ of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
 `FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
 `FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphFinder.lean`,
-`FourCycle/Test/CertificateSearch.lean`, `FourCycle/Test/BlockEndpoints.lean` and
+`FourCycle/Test/CertificateSearch.lean`, `FourCycle/Test/BlockEndpoints.lean`,
+`FourCycle/Test/BlockExistence.lean` and
 `FourCycle/Test/Axioms.lean`.
 -/
