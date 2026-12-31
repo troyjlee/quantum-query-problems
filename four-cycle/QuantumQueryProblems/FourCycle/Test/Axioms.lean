@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the forty-seven proof modules of the `FourCycle` library
+Every declaration of the fifty proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-eleven directly under `FourCycle/Subgraph/`, and the four under `FourCycle/Subgraph/Blocks/`)
+fourteen directly under `FourCycle/Subgraph/`, and the four under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -52,9 +52,14 @@ failure probability, and `InteractionBound` for the star sums with failure bound
 of CGZ (4.29), the `X/Z` expansion of ordered products and its reverse, the sublist count and
 the comparability of `W_A` with its `X` form, the second bound of (13), (11) at `k = 1`, and
 their instances for the law of copies (the degree event alone and on the good event, (6) and
-(11) at `k = 1`); and, for the block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the graph
-statements of milestone B0: the metric argument, the arc bound for a full copy, the layouts from
-a block copy and from maximum edge count, the farthest copy, the disjoint branches, the
+(11) at `k = 1`); and the statements of the finder part of milestone S5: the masks and the
+masked answer, the square host's promise, the Walsh transform and its coefficient, the
+`v²`-query verifier with its completeness and soundness, one mask sector of the finder, the
+finder's success `(9/4)·4^{−v}` at `96(v + 2)t` value queries, the stacked comparison map with
+constant preservation and the split of its query error, the planted finding bound in both oracle
+models, and the promised bound; and, for the block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the
+graph statements of milestone B0: the metric argument, the arc bound for a full copy, the layouts
+from a block copy and from maximum edge count, the farthest copy, the disjoint branches, the
 deterministic transfer, the labelled transfer with its label count, and the cancellation of a
 common summand.
 -/
@@ -105,6 +110,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Tails,
     QuantumQueryProblems.FourCycle.Subgraph.Hypotheses,
     QuantumQueryProblems.FourCycle.Subgraph.TwoSlot,
+    QuantumQueryProblems.FourCycle.Subgraph.Masks,
+    QuantumQueryProblems.FourCycle.Subgraph.Verifier,
+    QuantumQueryProblems.FourCycle.Subgraph.Finder,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels,
@@ -526,6 +534,40 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.energy_vertWeight_le,
     QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_vertWeight_mul_le,
     QuantumQueryProblems.FourCycle.Subgraph.sum_re_jInner_condDiff_resolvent_vertWeight_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.exists_uniqueCopy_of_card_eq_one,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.padRead_maskIdx,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.present_maskIn_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.copies_maskIn_subset,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.card_copies_maskIn_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.answer_maskIn,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.xorComputes_square,
+    QuantumQueryProblems.FourCycle.Subgraph.maskSet_vertMask,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_walshSign_mul,
+    QuantumQueryProblems.FourCycle.Subgraph.walsh_mem_unitaryGroup,
+    QuantumQueryProblems.FourCycle.Subgraph.walshCoeff_vertMask,
+    QuantumQueryProblems.FourCycle.Subgraph.walshCoeff_vertMask_of_card_eq_four,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.vertsOut_iff_of_uniqueCopy,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.nonempty_slot,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.card_inner_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.exists_verQry_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.copyVerifier_accepts_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.copyVerifier_accepts_of_vertsOut,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.copyVerifier_rejects,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.copyVerifier_complete,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.copyVerifier_sound,
+    QuantumQueryProblems.FourCycle.Subgraph.maskWalsh_mem_unitaryGroup,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.signedRoutine_len,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.qNormSq_signedRun_sub_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.maskedFinder_prob,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.maskedFinder_successProbOn,
+    QuantumQueryProblems.FourCycle.Subgraph.stackMap_mulVec_ket,
+    QuantumQueryProblems.FourCycle.Subgraph.stackMap_localMap_mulVec_ket,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_phaseComm_stackMap,
+    QuantumQueryProblems.FourCycle.Subgraph.compBound_stackMap,
+    QuantumQueryProblems.FourCycle.Subgraph.finding_bound,
+    QuantumQueryProblems.FourCycle.Subgraph.finding_bound_std,
+    QuantumQueryProblems.FourCycle.Subgraph.promised_finding_bound,
+    QuantumQueryProblems.FourCycle.Subgraph.promised_finding_bound_of_forall,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.no_escape,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.full_copy,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.layout_of_block,
