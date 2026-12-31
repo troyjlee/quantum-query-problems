@@ -14,8 +14,10 @@ The driver of milestone B2 of `four-cycle/BLOCK_TRANSFER_PLAN.md`, with A1 folde
 parallel tracks do not edit the same driver. Each `example` restates a statement in full and
 proves it by the library theorem, so that a change of statement fails this file:
 
-* the definitions, pinned by `rfl`: `BlockIn`, `HasSize`, `Room`, `uniformTheta`, `cB`, the
-  restricted copy, and the action of the splitting `componentIso`;
+* the definitions, pinned by `rfl`: `BlockIn`, `HasSize`, `Room`, `uniformTheta`, `cB`; the
+  restricted copy and the action of the splitting `componentIso`, by their application lemmas
+  (`copyInduce_apply`, `componentIso_apply_of_mem`, `componentIso_apply_of_notMem`: the action of
+  `componentIso` on a general vertex does not reduce by `rfl`);
 * B2, item 1: `NoCut` against connectivity and connectivity after deleting a vertex, minimum degree
   two, no forest; item 2: `IsBlock` against inclusion maximality (an induced copy whose image is a
   maximal `NoCut` vertex set), and transport under isomorphisms; item 3: cycles have no cut, a
@@ -28,15 +30,18 @@ proves it by the library theorem, so that a change of statement fails this file:
 The tests are those of the plan:
 * B2 is done when the existence proof works for a triangle with isolated vertices (its least block
   order is three) and for a cyclic component beside a larger tree (a triangle beside a star with
-  five vertices: the component of every block is the triangle's, not the larger one), and the
-  block predicate excludes a square with a chord on its own four vertices (no copy of `C₄` in the
-  diamond is a block); forests, a single vertex and the empty graph have no block;
+  five vertices, the two components counted directly: the component of every block is the
+  triangle's, not the larger one), and the block predicate excludes a square with a chord on its
+  own four vertices (no copy of `C₄` in the diamond is a block); forests, a single vertex and the
+  empty graph have no block;
 * A1 tests both densities on `C₄` and `C₆` (for cycles they agree: `2/3` and `4/5`; the strict
   instance from `strict2bal_of_card_edgeFinset_eq` and, for `C₆`, from the mask check of S0), and
   the uniform density on two squares sharing an edge (`v = 6`, `m = 7`, `θ = 4/5`): the uniform
   instance holds, the square overlap has slack `2/5`, and the strict instance fails, as does
   strict 2-balance, so `InterpHyp` fails at every degree. The two squares sharing an edge have no
-  cut (checked through `noCut_iff_connected`).
+  cut, through a bijective homomorphism from the six-cycle onto them (`NoCut.of_bijective` and
+  `noCut_cycleGraph`); through `noCut_iff_connected`, they are connected and stay connected after
+  deleting any one vertex.
 -/
 
 open SimpleGraph Function
@@ -573,11 +578,50 @@ theorem triStar_not_reach : ¬ triStar.Reachable 0 3 := fun h =>
   absurd ((reach_closed (fun z : Fin 8 => z.val < 3) triStar_closed h).1 (by decide))
     (by decide)
 
-/-- The star component has five vertices, more than the triangle's three. -/
+/-- Label counts: five labels are at least `3`, three are below. These count labels only;
+`card_supp_triStar` below identifies them with the two components. -/
 theorem triStar_star_larger :
     (Finset.univ.filter fun x : Fin 8 => 3 ≤ x.val).card = 5 ∧
       (Finset.univ.filter fun x : Fin 8 => x.val < 3).card = 3 := by
   decide +kernel
+
+/-- Every vertex of the star is `3` or adjacent to `3`. -/
+theorem triStar_three : ∀ x : Fin 8, 3 ≤ x.val → x = 3 ∨ triStar.Adj x 3 := by
+  decide +kernel
+
+/-- **The star component has five vertices, more than the triangle's three**: the components of
+`3` and of `0` in `triStar`, counted directly. -/
+theorem card_supp_triStar : Nat.card (triStar.connectedComponentMk 3).supp = 5 ∧
+    Nat.card (triStar.connectedComponentMk 0).supp = 3 := by
+  have reach (x y : Fin 8) :
+      x ∈ (triStar.connectedComponentMk y).supp ↔ triStar.Reachable x y := by
+    rw [ConnectedComponent.mem_supp_iff, ConnectedComponent.eq]
+  have s3 : (triStar.connectedComponentMk 3).supp = {x : Fin 8 | 3 ≤ x.val} := by
+    ext x
+    rw [reach]
+    constructor
+    · exact fun h => le_of_not_gt fun hx =>
+        (by decide : ¬ (3 : Fin 8).val < 3)
+          ((reach_closed (fun z : Fin 8 => z.val < 3) triStar_closed h).mp hx)
+    · intro hx
+      rcases triStar_three x hx with rfl | h
+      · exact Reachable.refl _
+      · exact h.reachable
+  have s0 : (triStar.connectedComponentMk 0).supp = {x : Fin 8 | x.val < 3} := by
+    ext x
+    rw [reach]
+    constructor
+    · exact fun h => (reach_closed (fun z : Fin 8 => z.val < 3) triStar_closed h).mpr (by decide)
+    · intro hx
+      rcases triStar_zero x hx with rfl | h
+      · exact Reachable.refl _
+      · exact h.reachable
+  rw [s3, s0]
+  constructor
+  · rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    exact triStar_star_larger.1
+  · rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    exact triStar_star_larger.2
 
 /-- **The component of the chosen triangle block is the triangle's, not the larger star's.** -/
 example : ∃ (C : triStar.ConnectedComponent) (hC : ∀ i, triStarCopy i ∈ C.supp),
@@ -772,6 +816,10 @@ def twoSquaresCycle : SimpleGraph.cycleGraph 6 →g twoSquares :=
 /-- The two squares have no cut: they contain a spanning cycle. -/
 theorem noCut_twoSquares : NoCut twoSquares :=
   (noCut_cycleGraph 6).of_bijective twoSquaresCycle (by decide +kernel)
+
+/-- Through `noCut_iff_connected`: the two squares stay connected after deleting any vertex. -/
+example : twoSquares.Connected ∧ ∀ k, (twoSquares.induce {k}ᶜ).Connected :=
+  noCut_iff_connected.mp noCut_twoSquares
 
 /-- The square `0, 1, 2, 3`, as an edge set. -/
 def square : Finset (Sym2 (Fin 6)) := {s(0, 1), s(1, 2), s(2, 3), s(3, 0)}

@@ -339,6 +339,30 @@ and invoke `disjoint_cancel`. Every address in $K$ is known, every cross address
 is zero and the other addresses read $F$. This yields a $C$-detector at the same
 query count. No special treatment of repeated or nested isomorphism types is needed.
 
+**Done** (B4a; loop BLOCKS-B4A, 31 December 2026, branch `blocks-b2`). The module is
+`Subgraph/Blocks/ComponentOracle`, built on B1's `LocalConstruction` and B2's `componentIso` and
+`BlockIn.exists_component`; its statement driver is a new file, `Test/BlockComponents.lean`. The
+input beside the fixed graph is `appendGraph K e G = (G ⊕g K).map e` for a bijection
+`e : Fin N' ⊕ Y ≃ Fin N`, with the bijection `appendEquiv` for $N=N'+|Y|$ (input first, then
+$K$). The addresses are `adjRead_appendGraph_inl` (an address between input vertices reads the
+input), `adjRead_appendGraph_inr` (an address inside $K$ reads the adjacency of $K$, whatever the
+input) and `adjRead_appendGraph_cross` (a cross address reads `0`); hence
+`localConstruction_appendGraph`. `answer_appendGraph` combines S0's `answer_iso` for the
+relabelling, the pattern isomorphism $H\simeq C\sqcup K$ and `disjoint_cancel`; no hypothesis on
+isolated vertices is needed, since no vertex is added. The detector is `component_detector`
+(B1's success parameter $\sigma$, every $t$ including $0$), the budgets
+`component_mem_xorQueryCounts` (any error) and `component_cost` (`Cost H N t → Cost C N' t` for
+$N=N'+|V(K)|$), with `cost_congr` for isomorphisms of the pattern. For a component $C$ of a
+finite $H$, `component_cost_supp` gives `Cost (H.induce C.supp) (N - |Cᶜ|) t` for $|C^c|\le N$,
+and `BlockIn.exists_component_cost` packages it with the component of a block, which is
+connected, has the block as a block, and satisfies $|V|=|C|+|C^c|$. The driver tests $K$ empty
+(a direct sum with the empty graph, and the only component of the triangle), $K$ made of isolated
+vertices (the triangle with two isolated vertices, as a direct sum and on `Fin 5`, where the
+component found by `BlockIn.exists_component_cost` is the triangle's and its complement has two
+vertices), two disjoint triangles (repeated types) and a triangle beside $K_4$ (nested types, to
+either summand), and, as a negative control, that one extra isolated vertex in the host would
+change the answer for $K_1\sqcup K_3$.
+
 **B4b.** Padding order matters. Set $N'=N-|V(K)|$. For $n\ge1$ and $nh\le N$,
 $n|V(C)|\le N'$. Apply the connected reduction at size $N'$, padding the host of
 $C$ with isolates before appending $K$. The B1 padding lemma requires that the

@@ -51,6 +51,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Square
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Existence
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Components
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Room
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.ComponentOracle
 
 /-!
 # Four-cycle detection
@@ -193,9 +194,10 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `Subgraph.Certificates.certificate_search_queries`) and the plan's form of it in both oracle
   models (`Subgraph.Certificates.certificate_search_lower`, `_lower_std`).
 
-* **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1 and B2
-  (with A1 folded in) of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a two-connected
-  block `B` of a pattern `H` to `H` itself. The graph modules of B0 and B2 import only Mathlib.
+* **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1, B2
+  (with A1 folded in) and B4a of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a
+  two-connected block `B` of a pattern `H` to `H` itself. The graph modules of B0 and B2 import
+  only Mathlib.
   `Blocks.Structure` holds the separation form `Blocks.NoCut` of two-connectivity, layouts of a copy
   (`Blocks.Layout`), block copies (`Blocks.IsBlock`, `Blocks.MostEdges`), the metric argument
   `Blocks.no_escape`, `Blocks.layout_of_block` and the farthest copy `Blocks.exposed_layout`;
@@ -218,7 +220,11 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   block restricted to it (`Blocks.BlockIn.exists_component`); `Blocks.Room`, which also uses S1 and
   S2, the uniform planting density `θ = (v − 2)/(v − 1)` for every connected pattern of minimum
   degree two (`Blocks.overlapHyp_uniform`, with the gap `1/(v − 1)`), the constant `Blocks.cB`, and
-  planting and `InteractionBound` at `c_B` (`Blocks.uniform_interactionBound`).
+  planting and `InteractionBound` at `c_B` (`Blocks.uniform_interactionBound`). Milestone B4a:
+  `Blocks.ComponentOracle` reduces a pattern `H ≃ C ⊔ K` with `K` finite to `C` at the same query
+  count, by appending the fixed `K` to an input on `N' = N − |V(K)|` vertices
+  (`Blocks.component_detector`, `Blocks.component_cost`: `Cost H N t → Cost C N' t`), and hence a
+  pattern to the component of any of its blocks (`Blocks.BlockIn.exists_component_cost`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -230,6 +236,6 @@ of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
 `FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphFinder.lean`,
 `FourCycle/Test/CertificateSearch.lean`, `FourCycle/Test/BlockEndpoints.lean`,
-`FourCycle/Test/BlockExistence.lean` and
+`FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean` and
 `FourCycle/Test/Axioms.lean`.
 -/

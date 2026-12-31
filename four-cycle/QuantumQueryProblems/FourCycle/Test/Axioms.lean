@@ -9,11 +9,11 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the fifty-eight proof modules of the `FourCycle` library
+Every declaration of the fifty-nine proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
 fourteen directly under `FourCycle/Subgraph/`, the three under `FourCycle/Subgraph/Certificates/`
-and the nine under `FourCycle/Subgraph/Blocks/`)
+and the ten under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -75,7 +75,12 @@ folded in: `NoCut` against connectivity after deleting a vertex, minimum degree 
 `IsBlock` against inclusion maximality, cycles without a cut, the maximum-edge and minimum-order
 blocks of a graph that is not a forest, the component of a block, the edge count of a connected
 pattern of minimum degree two, the uniform density with its gap, strict 2-balance when `m = v`, the
-constant `c_B`, and planting, `r_C ≤ 4` and `InteractionBound` at `c_B` and at the uniform density.
+constant `c_B`, and planting, `r_C ≤ 4` and `InteractionBound` at `c_B` and at the uniform density;
+and the statements of milestone B4a: the addresses of the input beside a fixed graph `K` (the input,
+the known bits of `K`, and `0` across), the appended graph as a local construction and its answer,
+the exact component detector, the budgets for `H ≃ C ⊔ K` at `N = N' + |V(K)|` and `Cost`,
+invariance of `Cost` under isomorphisms of the pattern, and the forms for a component and for the
+component of a block.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -138,7 +143,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Square,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Existence,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Components,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Room]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Room,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.ComponentOracle]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -652,4 +658,15 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.interactionBound_cB,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.uniform_half_le_probOf_plantOK,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.uniform_rC_le_four,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.uniform_interactionBound]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.uniform_interactionBound,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.adjRead_appendGraph_inl,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.adjRead_appendGraph_inr,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.adjRead_appendGraph_cross,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.localConstruction_appendGraph,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.answer_appendGraph,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.component_detector,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.component_mem_xorQueryCounts,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.component_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.cost_congr,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.component_cost_supp,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.BlockIn.exists_component_cost]
