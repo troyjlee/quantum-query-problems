@@ -67,6 +67,16 @@ example {V U : Type} [Fintype V] [Fintype U] {H : SimpleGraph V} (G : SimpleGrap
     (labelings H G).card = (copies H G).card * autCard H :=
   card_labelings_eq hH
 
+example {V U : Type} [Fintype V] [Fintype U] {H : SimpleGraph V} (G : SimpleGraph U)
+    {M : Type} [AddCommMonoid M] (hH : ∀ u, ∃ w, H.Adj u w) (w : Finset (Sym2 U) → M) :
+    ∑ f ∈ labelings H G, w (copyOf H f) = autCard H • ∑ C ∈ copies H G, w C :=
+  sum_labelings_eq hH w
+
+example {V U : Type} [Fintype V] [Fintype U] (H : SimpleGraph V) (G : SimpleGraph U)
+    (w : Finset (Sym2 U) → ℝ) (hw : ∀ C ∈ copies H G, 0 ≤ w C) :
+    ∑ C ∈ copies H G, w C ≤ ∑ f ∈ labelings H G, w (copyOf H f) :=
+  sum_copies_le w hw
+
 /-! ## Four-cycles -/
 
 example {U : Type} [Fintype U] [DecidableEq U] (G : SimpleGraph U) [DecidableRel G.Adj] :
@@ -81,6 +91,15 @@ example (a b : ℕ) : PromisedCopies (SimpleGraph.cycleGraph 4) a b = PromisedBi
   promisedCopies_cycleGraph_four a b
 
 /-! ## Copies of `K₂,₃` -/
+
+example {α β γ δ : Type} [Fintype α] [Fintype β] [Fintype γ] [Fintype δ]
+    [Nonempty α] [Nonempty β] :
+    (labelings (completeBipartiteGraph α β) (completeBipartiteGraph γ δ)).card =
+      (Fintype.card γ).descFactorial (Fintype.card α) *
+        (Fintype.card δ).descFactorial (Fintype.card β) +
+      (Fintype.card δ).descFactorial (Fintype.card α) *
+        (Fintype.card γ).descFactorial (Fintype.card β) :=
+  card_labelings_completeBipartite
 
 example : autCard K23 = 12 := autCard_K23
 
@@ -248,6 +267,10 @@ example {N : ℕ} (hN : 10 ^ 20 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
     (N : ℝ) ^ ((13 : ℝ) / 12) / 10 ^ 12 ≤ t :=
   c4_unique_bipartite_detection_lower hN A t hA
 
+example {N : ℕ} (hN : 10 ^ 20 ≤ N) :
+    BipLowerBound (SimpleGraph.cycleGraph 4) N ((N : ℝ) ^ ((13 : ℝ) / 12) / 10 ^ 12) :=
+  c4_bipLowerBound hN
+
 /-- The derived form on all `N`-vertex graphs is the bound of `Quadratic.detection_lower`. -/
 example {N : ℕ} (hN : 10 ^ 20 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
     (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
@@ -257,6 +280,16 @@ example {N : ℕ} (hN : 10 ^ 20 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
   (c4_bipLowerBound hN).detection A t hA
 
 /-! ## Yes and no inputs above the proposed thresholds -/
+
+example {V : Type} [Fintype V] [Nonempty V] {H : SimpleGraph V} {N : ℕ}
+    (c : H.Coloring Bool) (hH : ∀ u, ∃ w, H.Adj u w) (hN : 2 * Fintype.card V ≤ N) :
+    (∃ x : PromisedCopies H (N / 2) (N - N / 2), answer H (bipGraph x.1) = true ∧
+      (copies H (bipGraph x.1)).card = 1) ∧
+    (∃ x : PromisedCopies H (N / 2) (N - N / 2), answer H (bipGraph x.1) = false ∧
+      (copies H (bipGraph x.1)).card = 0) ∧
+    (∃ G : SimpleGraph (Fin N), answer H G = true ∧ (copies H G).card = 1) ∧
+    (∃ G : SimpleGraph (Fin N), answer H G = false ∧ (copies H G).card = 0) :=
+  exists_yes_no c hH hN
 
 example {N : ℕ} (hN : 10 ^ 300 ≤ N) :
     (∃ x : PromisedCopies K23 (N / 2) (N - N / 2), answer K23 (bipGraph x.1) = true ∧

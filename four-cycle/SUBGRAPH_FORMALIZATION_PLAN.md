@@ -519,8 +519,11 @@ J\rvert$, even length for a bipartite pattern, and length four only through a fo
 The transport is stated once through `BipLowerBound H N L`, the promised public-bipartition form
 with parts $N/2$ and $N-N/2$. Its value-oracle form, its two standard-model forms and the three
 forms on all $N$-vertex graphs are derived from it, and `BipLowerBound.of_square` derives it from
-the square instance. Each endpoint of S5 and S8 therefore needs only this form. Yes and no inputs
-exist in every form for $N\ge2v$ (`exists_yes_no`). The $C_4$ restatement is
+the square instance. Each of the four named targets of S5 and S8, all bipartite, therefore needs
+only this form. `interpolation_lower` also covers patterns that are not bipartite, for which the
+public-bipartition form is trivial (no bipartite graph contains a triangle, for example); it needs
+the complete host of S-D2. For a nonempty, properly 2-coloured pattern without isolated vertices
+on $v$ vertices, yes and no inputs exist in every form for $N\ge2v$ (`exists_yes_no`). The $C_4$ restatement is
 `c4_unique_bipartite_detection_lower`, and `c4_bipLowerBound` gives its derived forms.
 
 ### S1. Laws, planting and the local map — `Host`, `Laws`, `Local`

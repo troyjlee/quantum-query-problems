@@ -4,9 +4,12 @@ import QuantumQueryProblems.FourCycle.Subgraph.Copies
 # Subgraph detection: the transport between input models
 
 Milestone S0 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`: the generalization of the transport
-of `Lower.Main` and `Quadratic.Main` to any pattern `H`, so that each endpoint of S5 and S8 needs
-only a bound for the promised public-bipartition form. Only the padding needs `H` without isolated
-vertices, since it adds vertices.
+of `Lower.Main` and `Quadratic.Main` to any pattern `H`, so that each of the four named targets of
+S5 and S8 (all bipartite) needs only a bound for the promised public-bipartition form. For a
+pattern that is not bipartite that form is trivial (no bipartite graph contains a triangle, for
+example), so the general `interpolation_lower` of S8 needs the complete host instead (sections 2.4
+and 9, S-D2, of the plan). Only the padding needs `H` without isolated vertices, since it adds
+vertices.
 
 * **Padding** (the generalization of `Lower.promised_of_bip`): the graph of the padded input
   `padRead padIdx y` on `Fin n ⊕ Fin m` is the image of `bipGraph y` on `Fin n ⊕ Fin n` under
@@ -17,8 +20,8 @@ vertices, since it adds vertices.
   `Fin n ⊕ Fin m ≃ Fin N`, so it is an isomorphism (`liftBipIso`) and keeps the copies and the
   answer for every pattern (`answer_liftBip`, `card_copies_liftBip`); with
   `Lower.adjRead_liftBip` and `Lower.crossIdx`, a decider for all graphs on `Fin N` restricts to a
-  decider for the public bipartition. Yes and no inputs exist in every form for `N ≥ 2v`
-  (`exists_yes_no`).
+  decider for the public bipartition. For a nonempty, properly 2-coloured `H` without isolated
+  vertices on `v` vertices, yes and no inputs exist in every form for `N ≥ 2v` (`exists_yes_no`).
 * **The derived forms**: `BipLowerBound H N L` says that every XOR decider for the promised
   public-bipartition form on `N` vertices (parts `Fin (N / 2)` and `Fin (N - N / 2)`, at most one
   copy, error `1/3`) makes at least `L` queries. From it: the value-oracle form (`L / 2`, through

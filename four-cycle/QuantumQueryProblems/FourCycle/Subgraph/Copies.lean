@@ -120,8 +120,10 @@ theorem completeBipartite_adj_iff {v w : γ ⊕ δ} :
     (completeBipartiteGraph γ δ).Adj v w ↔ v.isLeft ≠ w.isLeft := by
   rcases v with c | d <;> rcases w with c' | d' <;> simp
 
-/-- **The two orientations**: a labelling of `K_{α,β}` in `K_{γ,δ}` sends all of one side of
-`K_{α,β}` to one side of `K_{γ,δ}` and the other side to the other. -/
+/-- **The two orientations**: when both sides of `K_{α,β}` are nonempty, a labelling of `K_{α,β}`
+in `K_{γ,δ}` sends all of one side of `K_{α,β}` to one side of `K_{γ,δ}` and the other side to the
+other. The conclusion is stated for pairs `a`, `b`, so it says nothing when `β` is empty (and then
+the side `α` may be split). -/
 theorem labeling_sides [Nonempty α] {f : α ⊕ β ↪ γ ⊕ δ}
     (hf : ∀ u w, (completeBipartiteGraph α β).Adj u w →
       (completeBipartiteGraph γ δ).Adj (f u) (f w)) :
