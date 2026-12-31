@@ -502,6 +502,42 @@ Then $pD^{v-2}=c_B^{v-1}$. Choosing $c_B$ small supplies the required interactio
 constant. This alternative still needs planting, the degree tail and the affine
 operator proof. It only replaces the moment argument for this branch.
 
+**Done** steps 1–3 and step 4 up to `two_connected_lower` (loop BLOCKS-A2, 31 December 2026,
+branch `blocks-a2`), in `Subgraph/Complete`, `Subgraph/Blocks/Affine` and
+`Subgraph/Blocks/Uniform`; `cyclic_lower` waits for B5. No existing declaration changed. The
+complete-host instance is factored into the shared module `Subgraph/Complete` for S8:
+`Host.complete n` on the pairs `Plain.OffDiag n`, `complete_top`, the copy count
+`card_slotCopies_complete_bounds` ($n^v\le2^vv!\,M_{\rm host}\le2^vv!\,n^v$ for $n\ge2v$ and no
+isolated vertex) and `xorComputes_complete`, which turns a graph decider read through
+`Lower.adjRead` into a promised host decider at the same query count. `Affine` works on every
+host: one resolvent per copy, $\Phi_C=P_CF_{V(C)}$ with the degree-one local map and
+$F_U=(I+B_U/R)^{-1}$ for the stars of the vertex set $U$ (`affMap`, `affUpsilon`,
+`affUpsilon_mulVec_ket`); the per-copy bounds for $e\in C$ and $e\notin C$, which vanish when no
+endpoint of $e$ lies in $V(C)$ (`jNormSq_phaseComm_affMap_of_mem`, `_of_not_mem`,
+`phaseComm_affMap_eq_zero`; both endpoints are counted through `vertWeight`); move and order
+(`jNormSq_condDiff_vertRes_le`, Lemma 4.6 then $F_U^2\preceq F_U\preceq F_w$) and block from
+S3's $k=1$ estimate at $U=\{w\}$ (`sum_star_jInner_le`). The family sums of step 1 are taken in
+the charged form: the move term of a slot $i$ is put at the star of an `anchor`, a vertex of $i$
+shared with $e$ when there is one, so the slots meeting $e$ go to the two stars of $e$ and every
+slot to one star; the copies through a vertex set $X$ number at most $(2v)^vn^{v-|X|}$
+(`card_copies_superset_mul_le`). The sum is `sum_jNormSq_phaseComm_affMap_le`, and `CompBound`
+(`affine_compBound`) has $\alpha_e=M_{\rm host}^{-1}\kappa\Lambda\,(R/(pn^3)+1/(Rn^2)+p/(R^2n))$ and
+$\beta_e=M_{\rm host}^{-1}\kappa\Lambda\,w_{\max}^3b$ with $\kappa=2^{19}(m+1)^2$ (`affConst`) and
+$\Lambda=(2v)^vn^v$ (`copyBound`), on every workspace; `affine_promised_bound` feeds it to the S5
+finder. The fixed-query term is $1/(Rn^2)$, not the $1/(R^2n^2)$ of step 2 (the move error
+$(p/R)\|f\|^2$ is divided by $p$ there); it is still at most $n^{-2}D^{-1/3}$. `Uniform` fixes
+$p=(c_B/2)N^{-\theta}$ at the uniform $\theta$ (`uniformP`; the factor $1/2$ keeps $p\le1/2$),
+$D=Np=(c_B/2)N^{1/(v-1)}$, $R=(D^{1/3})^2$, $w_{\max}=vN$ and the S2 tail power $A=8$, so
+$b=N^{-8}$ and $N^2w_{\max}^3b=v^3/N^3$; then
+$\sup_e\alpha_e+\sum_e\beta_e\le\kappa(2v)^v2^vv!\,(3+v^3)N^{-2}D^{-1/3}$ (`uniform_bracket_le`).
+`uniform_complete_lower` is the bound at one $N$ under explicit thresholds,
+`eventually_uniform_thresholds` shows they hold for large $N$, and `min_degree_two_lower`
+(connected, minimum degree two: the stronger intermediate statement), `two_connected_lower`
+(`NoCut H` and $3\le v$ only) and `two_connected_lower_cost` (the `Cost` form of B1) give
+$c\,N^{1+1/(6(v-1))}\le t$ for $N\ge N_0$, the exponent of `expo_uniform`. The moments of S2
+sufficed; the spanning-tree alternative is not used. The tests are in `Test/BlockUniform.lean`:
+$C_4$ gives $19/18$ (section 6) and $C_6$ gives $31/30$.
+
 ## 6. Regression cases and acceptance
 
 | Input or pattern | What to check |

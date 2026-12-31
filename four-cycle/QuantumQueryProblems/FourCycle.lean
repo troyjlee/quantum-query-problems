@@ -51,6 +51,9 @@ import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Square
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Existence
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Components
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Room
+import QuantumQueryProblems.FourCycle.Subgraph.Complete
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Affine
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Uniform
 
 /-!
 # Four-cycle detection
@@ -193,9 +196,10 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `Subgraph.Certificates.certificate_search_queries`) and the plan's form of it in both oracle
   models (`Subgraph.Certificates.certificate_search_lower`, `_lower_std`).
 
-* **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1 and B2
-  (with A1 folded in) of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a two-connected
-  block `B` of a pattern `H` to `H` itself. The graph modules of B0 and B2 import only Mathlib.
+* **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1, B2
+  (with A1 folded in) and A2 of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a
+  two-connected block `B` of a pattern `H` to `H` itself. The graph modules of B0 and B2 import
+  only Mathlib.
   `Blocks.Structure` holds the separation form `Blocks.NoCut` of two-connectivity, layouts of a copy
   (`Blocks.Layout`), block copies (`Blocks.IsBlock`, `Blocks.MostEdges`), the metric argument
   `Blocks.no_escape`, `Blocks.layout_of_block` and the farthest copy `Blocks.exposed_layout`;
@@ -218,7 +222,16 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   block restricted to it (`Blocks.BlockIn.exists_component`); `Blocks.Room`, which also uses S1 and
   S2, the uniform planting density `θ = (v − 2)/(v − 1)` for every connected pattern of minimum
   degree two (`Blocks.overlapHyp_uniform`, with the gap `1/(v − 1)`), the constant `Blocks.cB`, and
-  planting and `InteractionBound` at `c_B` (`Blocks.uniform_interactionBound`).
+  planting and `InteractionBound` at `c_B` (`Blocks.uniform_interactionBound`). Milestone A2:
+  `Subgraph.Complete` the complete host on `Fin n` (its copy count and the transport of a graph
+  detector to a promised host detector, `Host.xorComputes_complete`); `Blocks.Affine` the affine
+  comparison map `Φ_C = P_C F_C` (local map of degree one, resolvent of the stars of `V(C)`) on
+  every host, its per-copy bounds, and `CompBound` with the closing condition
+  (`Blocks.affine_compBound`, `Blocks.affine_promised_bound`); `Blocks.Uniform` the uniform
+  parameters on the complete host and the lower bound `c N^{1 + 1/(6(v − 1))} ≤ t` for every
+  connected pattern of minimum degree two (`Blocks.min_degree_two_lower`) and every two-connected
+  pattern on `v ≥ 3` vertices (`Blocks.two_connected_lower`, `Blocks.two_connected_lower_cost`),
+  the exponent of A1's `Blocks.expo_uniform`.
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -230,6 +243,6 @@ of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
 `FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphFinder.lean`,
 `FourCycle/Test/CertificateSearch.lean`, `FourCycle/Test/BlockEndpoints.lean`,
-`FourCycle/Test/BlockExistence.lean` and
+`FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockUniform.lean` and
 `FourCycle/Test/Axioms.lean`.
 -/
