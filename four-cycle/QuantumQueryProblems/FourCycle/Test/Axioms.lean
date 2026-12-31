@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the forty-two proof modules of the `FourCycle` library
+Every declaration of the forty-three proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, and
-the ten under `FourCycle/Subgraph/`)
+the eleven under `FourCycle/Subgraph/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -47,7 +47,12 @@ the degree tail on a general host with the square-host regression, the interacti
 the interactions, the overlap gap, the prefix sums, the moment recursion, the moment bound and
 the interaction tails, the star weights with the square-host regression, the good event and its
 failure probability, and `InteractionBound` for the star sums with failure bounds
-`n²/2^k + 2n e^{−c₀ np}` and `n^{−A}`.
+`n²/2^k + 2n e^{−c₀ np}` and `n^{−A}`; and the statements of milestone S3: (6) on a degree event
+(the occupancy, the energy bound, the sup norm of `H h` and `‖H h‖² ≲ D² ‖h‖²`), (7) in the form
+of CGZ (4.29), the `X/Z` expansion of ordered products and its reverse, the sublist count and
+the comparability of `W_A` with its `X` form, the second bound of (13), (11) at `k = 1`, and
+their instances for the law of copies (the degree event alone and on the good event, (6) and
+(11) at `k = 1`).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -94,7 +99,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Laws,
     QuantumQueryProblems.FourCycle.Subgraph.Local,
     QuantumQueryProblems.FourCycle.Subgraph.Tails,
-    QuantumQueryProblems.FourCycle.Subgraph.Hypotheses]
+    QuantumQueryProblems.FourCycle.Subgraph.Hypotheses,
+    QuantumQueryProblems.FourCycle.Subgraph.TwoSlot]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -490,4 +496,25 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight,
     QuantumQueryProblems.FourCycle.Subgraph.sq_div_two_pow_momentOrder_le,
     QuantumQueryProblems.FourCycle.Subgraph.two_mul_exp_le_of_log_le,
-    QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight_pow]
+    QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_jNormSq_xOp_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.energy_le_of_degreeBound,
+    QuantumQueryProblems.FourCycle.Subgraph.infNormSq_varOp_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_mul_le_of_degreeBound,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_comm_condDiff_le_of_degreeBound,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_jNormSq_ordProd_condDiff_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_jNormSq_ordProd_xOp_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_sublists_sublists_le,
+    QuantumQueryProblems.FourCycle.Subgraph.wA_le_wAX,
+    QuantumQueryProblems.FourCycle.Subgraph.wAX_le_wA,
+    QuantumQueryProblems.FourCycle.Subgraph.commute_xOp_recordComm,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_jNormSq_ordProd_recordComm_le_wAX,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_jNormSq_ordProd_recordComm_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_re_jInner_condDiff_resolvent_le,
+    QuantumQueryProblems.FourCycle.Subgraph.condDiffs_eq_ordProd,
+    QuantumQueryProblems.FourCycle.Subgraph.vertWeight_singleton,
+    QuantumQueryProblems.FourCycle.Subgraph.degreeBound_vertWeight,
+    QuantumQueryProblems.FourCycle.Subgraph.degreeBound_vertWeight_good,
+    QuantumQueryProblems.FourCycle.Subgraph.energy_vertWeight_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_vertWeight_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_re_jInner_condDiff_resolvent_vertWeight_le]
