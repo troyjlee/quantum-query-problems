@@ -330,6 +330,31 @@ inputs. Test the abstract lemma for one seed, for positive inputs with different
 good seeds, and for a constant-false predicate. Then prove the connected case of
 `FiniteTransfer`. Keep the exact deterministic theorem separate from this overhead.
 
+**Done** (loop BLOCKS-B3, 31 December 2026, branch `blocks-b0`). The modules are
+`Subgraph/Blocks/Seeded`, which imports only the query library, and `LabelledOracle`. The
+abstract lemma is `seeded_cost`: for a nonempty finite `Ω`, predicates `f` and `g ω` on one read,
+`t ∈ XorQueryCounts read (g ω) (1/3)` for every seed, `f x = false → g ω x = false` and
+`f x = true → Nat.card Ω ≤ Nat.card {ω // g ω x = true} * M` give
+`seedOverhead M * t ∈ XorQueryCounts read f (1/3)`, with `seedTrials M = 4M`,
+`seedRounds M = Nat.log2 (6 · seedTrials M) + 1` and `seedOverhead M = 688 · seedRounds M ·
+seedTrials M`. The steps are `amplified_trial` and `seedRounds_bound` (step 1), `uniformMix` with
+`le_uniformMix_prob` and `div_le_uniformMix_prob` (step 2), `acceptTrial`, `repeatAlg` and the
+two readout identities `repeatAlg_prob_false` and `repeatAlg_prob_true` (step 3), and
+`miss_bound` (step 4); the amplified algorithms are chosen for all seeds before any input. Section
+3's `trials`, `rounds` and `overhead` are defined in `LabelledOracle` as written there, and
+`overhead b = seedOverhead (b^b)` holds by `rfl`. `Layout.localConstruction_selectBranch` is
+B1's address proof for the labelled gadget (two root tags read the input through `root_on`; the
+other addresses are constants). `labelled_cost` instantiates the lemma with `Ω = (Fin n → I)` and
+`M = |I|^{|I|}` through `arbitrary_block_transfer`: for connected `H`, nontrivial `NoCut` `B`, a
+block copy `e` and `n |V| ≤ N`, `Cost H N t → Cost B n (overhead |I| · t)`. The connected case of
+`FiniteTransfer` is `connected_finite_transfer`, stated with `BlockIn` written out as
+`3 ≤ Nat.card I ∧ NoCut B ∧ ∃ e, IsBlock e`, because `BlockIn` is defined on the B2 track; after
+both merges it is `H.Connected → FiniteTransfer B H` by unfolding. `exact_cost` is unchanged. The
+driver tests `seeded_cost` for one seed, for the OR of two bits (whose good seed depends on the
+positive input) and for a constant-false predicate. For nonvacuity it uses the kite, a `K₄` with
+a triangle glued at one vertex. The triangle is a block there but not of maximum edge count, and
+`labelled_cost` applies to it.
+
 ### B4. Disconnected patterns and arbitrary input sizes
 
 **B4a.** Create `ComponentOracle.lean`. First prove the following exact reduction for
