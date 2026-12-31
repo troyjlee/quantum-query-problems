@@ -34,10 +34,14 @@ XOR decider `A` for the promised inputs (`T.Promised H`, at most one copy) with 
 error `1/3`, `T.maskedFinder A t (2v + 4)` outputs the vertex set `V(C)` of the only copy `C` of an
 input with probability at least `(9/4)·4^{−v}` after `96(v + 2)t` value queries
 (`maskedFinder_prob`). The edge set is then read off: `edgeFinder T H A t` simulates the finder
-with `192(v + 2)t` XOR queries (`QAlg.simToXor`), reads the at most `v²` slots inside the output
-(`Host.verQry`, as the verifier of `Subgraph.Verifier` does) and outputs the copy of `H` among
-the slots read as one whose vertices lie in the output (`readCopy`; on an input whose only copy is
-`C`, reading inside `V(C)` gives `C`, `readCopy_verts`). So on every input whose only copy is `C`
+with `192(v + 2)t` XOR queries (`QAlg.simToXor`), then makes `v²` reads along `Host.verQry`, as
+the verifier of `Subgraph.Verifier` does: the slots inside the output in a fixed enumeration,
+padded with an arbitrary slot once the enumeration is exhausted and cut off after `v²` reads (so on
+an output of more than `v` vertices some inner slots may go unread, and on a small output some
+reads fall outside it); every slot inside an output of at most `v` vertices is read
+(`Host.exists_verQry_eq`). It outputs a copy of `H` among the slots read as one whose vertices lie
+in the output (`readCopy`; on an input whose only copy is `C`, reading inside `V(C)`, which has at
+most `v` vertices, gives `C`, `readCopy_verts`). So on every input whose only copy is `C`
 it outputs `C` with probability at least `(9/4)·4^{−v}` after
 `edgeQueries v t = 192(v + 2)t + v²` XOR queries (`edgeFinder_spec`). Every input is charged the
 same number of queries.
@@ -47,9 +51,10 @@ same number of queries.
 `slotMask s` sends a slot `i` with `s i = true` to itself and the others to `none`, so the
 restricted algorithm `A.restrictIdx (slotMask s)` reads the input `x` masked by `s`
 (`padRead_slotMask`: `x i && s i`). For a family `F` containing every copy kept by `s`, the masked
-edge finder finds a certificate of `F` that is one on `x` whenever exactly one copy is one on `x`
-and kept by `s`, so its average success under the product law is at least `(9/4)·4^{−v}` times
-the probability of that event (`le_avgXorSuccessProb_edgeFinder`).
+edge finder finds, with probability at least `(9/4)·4^{−v}`, a certificate of `F` that is one on
+`x` whenever exactly one copy is one on `x` and kept by `s`, so its average success under the
+product law is at least `(9/4)·4^{−v}` times the probability of that event
+(`le_avgXorSuccessProb_edgeFinder`).
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph.Certificates
@@ -136,9 +141,10 @@ private lemma swap_sum {α : Type} (s : Finset α) (w u : (ι → Bool) → ℝ)
   calc _ = ∑ y, ∑ a ∈ s, ∑ x, w y * (u x * f a x y) := sum_congr rfl fun y _ => sum_comm
     _ = _ := sum_comm
 
-/-- **Some fixed thinning retains exactly one certificate with probability `1/4 − W`**: for a
-family `F` of `m`-sets with `|F| p^m = 1`, `0 ≤ p ≤ 1`, there is a set `y` of kept coordinates
-with `Pr_x[exactly one C ∈ F is one on x and kept by y] ≥ 1/4 − W`, `W = overlapSum F p`. -/
+/-- **Some fixed thinning retains exactly one certificate with probability at least `1/4 − W`**:
+for a family `F` of `m`-sets with `|F| p^m = 1`, `0 ≤ p ≤ 1`, there is a set `y` of kept
+coordinates with `Pr_x[exactly one C ∈ F is one on x and kept by y] ≥ 1/4 − W`,
+`W = overlapSum F p`. -/
 theorem exists_mask_unique {F : Finset (Finset ι)} {m : ℕ} (hm : m ≠ 0)
     (hF : ∀ C ∈ F, C.card = m) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hFp : (F.card : ℝ) * p ^ m = 1) :
@@ -305,7 +311,9 @@ variable (T H)
 def edgeQueries (v t : ℕ) : ℕ := 2 * (96 * (v + 2) * t) + v ^ 2
 
 /-- **The edge finder**: the masked finder at `k = 2v + 4`, simulated with XOR queries, followed
-by the `v²` reads inside its output and `readCopy`. -/
+by `v²` reads along `Host.verQry` (the slots inside its output in a fixed enumeration, padded with
+an arbitrary slot and cut off after `v²` reads, so they cover the inside of every output of at most
+`v` vertices) and `readCopy`. -/
 noncomputable def edgeFinder (A : QAlg ι Bool Bool X) (t : ℕ) :=
   appendRead (((T.maskedFinder A t (2 * Fintype.card V + 4)).simToXor
       (96 * (Fintype.card V + 2) * t)))

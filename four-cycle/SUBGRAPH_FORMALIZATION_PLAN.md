@@ -480,7 +480,7 @@ S4 + S5      → K₂,₃ 11/10, K₃,₃ 9/8 (end of S5)
 S2 + S3 + Q2 → S6  powers (9)–(11) for k ≤ d
 S4 + S6      → S7  forests and smoothing for r ≤ d
 S5 + S7      → S8  degree-d query bound → C₆ 16/15, Heawood 17/15, interpolation_lower
-S0 → G1 (search theorem) → G2 (host, uniqueness) → G3 (pattern); the G-track uses only S0
+S0 → G1 (search theorem) → G2 (host, uniqueness; also the S5 finder and verifier, so S1) → G3 (pattern)
 ```
 
 Line counts are rough guides from the comparable `Quadratic/` and `Lower/` modules.
@@ -759,8 +759,9 @@ always below $3/2$.
 
 **G1. Search theorem.** Formalize GZ Corollary 3.2 for $m$-edge certificates with product bias
 $p=\lvert\mathcal F\rvert^{-1/m}$, in the form the note uses (lines 82–90, with $d<m$ from line
-67). *Hypotheses:* $h\ge2$ (as G2 takes it), $0<\sigma\le1$ and $d_0<m$; the low subsets
-of each certificate form a **nonempty** downward-closed family (so the empty set is low) of
+67). *Hypotheses:* $h\ge2$ (as G2 was originally proposed to take it), $0<\sigma\le1$ and
+$d_0<m$; the low subsets of each certificate form a **nonempty** downward-closed family (so the
+empty set is low) of
 sets with at most $d_0$ edges, so the certificate itself is high; and for every edge $j$ and
 set $S$ avoiding $j$ at most $\delta\binom{\lvert S\rvert}{h-1}$ certificates switch from low
 to high when $j$ is added to $S$, for some $\delta\ge1$ (the note's $\delta$, unrelated to the
@@ -768,10 +769,11 @@ failure probability of S2).
 *Conclusion:* there are $c>0$ and $p_0>0$, depending only on $m$, $d_0$, $h$ and the success
 probability $\sigma$, such that for $p\le p_0$ every algorithm with average success at least
 $\sigma$ makes at least $c\,(\delta p^{m-d_0+(h-1)/2})^{-1/(h+1)}$ queries. The constants must
-not depend on $\delta$ or on the family, because G2 takes $\delta=(\log n)^{v+2}$, which grows
-with $n$. The range $\delta\ge1$ costs only a constant factor: under $d_0<m$ a maximal low
-subset $S$ of a certificate becomes high when one more of its edges is added, so the hypotheses
-force $\delta\ge1/\binom{d_0}{h-1}$. The audit's two counterexamples show what the
+not depend on $\delta$ or on the family, because G2 as originally proposed takes
+$\delta=(\log n)^{v+2}$, which grows with $n$ (the formalized G2 takes $\delta=n^{\xi_1}$, which
+grows as well; see its **Done** note). The range $\delta\ge1$ costs only a constant factor: under
+$d_0<m$ a maximal low subset $S$ of a certificate becomes high when one more of its edges is
+added, so the hypotheses force $\delta\ge1/\binom{d_0}{h-1}$. The audit's two counterexamples show what the
 qualifications exclude. Without nonemptiness nothing crosses when there are no low sets, yet
 reading all $L$ bits of the family of all four-sets ($m=4$, $h=2$) succeeds with probability
 tending to $e^{-24^{1/4}}>0$. With $d_0=m$ and $\delta$ unrestricted, every subset may be low,
@@ -810,7 +812,8 @@ neither the progress nor the moments. The hypotheses hold for every family with 
 $\delta=\lvert\mathcal F\rvert$ and the sets of at most $d_0$ elements as the low sets
 (`lowFamilies_card_le`, `crossing_card_le_card`).
 
-**G2. Random host and uniqueness.** For a connected, strictly balanced bipartite pattern of
+**G2. Random host and uniqueness.** (The original proposal; the **Done** note below records the
+choices actually made.) For a connected, strictly balanced bipartite pattern of
 maximum degree $\Delta$, take $h\ge2$, $2h\le v$, $d_0=(h-1)\Delta<m$, $0<B<v$ and
 $\alpha=(v-B)/m$ (the note's $b$ and $a$). Check ordinary strict balance $v\,e(U)<m\lvert
 U\rvert$ on nonempty proper vertex sets separately from $\lvert U\rvert-\alpha e(U)\ge B$ for
@@ -872,6 +875,41 @@ $2h\le v$, $B<v$, connectedness or $\Delta$ the maximum degree.
 bipartite graph of girth at least $g$ and large average degree (delete short cycles), and a
 maximizer of $e(U)/(\lvert U\rvert-B)$. Fix $H$ before quantifying over $N$. Target:
 $\Omega_H(N^{2-\varepsilon})$ with a public bipartition and at most one copy.
+
+**Done** (loop CERT-G3, 1 January 2027, branch `certificates-g1`). The modules are
+`Subgraph/Certificates/Deletion`, `Densest` and `HighGirth` (namespace `Subgraph.Certificates`), the
+statement driver `Test/CertificatePattern.lean`. The result is `highGirth_bipLowerBound`: for every
+$g$ and $\varepsilon>0$ there is a fixed pattern $H$ on `Fin v`, bipartite, connected, strictly
+2-balanced (`StrictTwoBal`, the form of S0's `InterpHyp.strict2bal`) and of girth at least $g$
+(`g ≤ H.egirth`), and there are $c>0$ and $N_0$ with `BipLowerBound H N (c * N ^ (2 - ε))` for all
+$N\ge N_0$ (public bipartition, at most one copy, error $1/3$; the value-oracle and plain forms
+follow from the `BipLowerBound` API). $H$ is chosen before $c$, $N_0$ and $N$.
+`exists_highGirth_pattern` gives the pattern with $h\ge2$, `GirthHyp H h v (2h - 1)` and
+$\gamma>2-\varepsilon$, and G2's `girth_bipLowerBound` at $\xi=\gamma-(2-\varepsilon)$ gives the bound.
+1. `exists_bipGraph_girth` (the deletion method): for every $g$ and $L$ some `bipGraph x` on
+   $2s$ vertices has girth at least $g$ and at least $2Ls$ edges. In the product law of bias
+   $\rho=k/s$ on the $s^2$ slots, $s=k^{2(g+3)}$, $k=2L+g\,2^{g+3}+1$ (the note's density
+   $s^{-1+1/(2g)}$ with $g+3$ for $g$), the expected edge count is $sk$; an injective closed
+   sequence of $\ell+3$ vertices is present with probability at most $\rho^{\ell+3}$
+   (`sum_bernMass_seqPresent_le`), so at most $\sum_{\ell<g}(2k)^{\ell+3}\le(k-2L)s$ short ones are
+   present on average (`sum_bernMass_shortCount_le`). `delete` removes the slot of the first pair
+   of each present short sequence (`card_filter_le_delete`), and no cycle shorter than $g+3$
+   survives (`le_length_of_isCycle`, through `Walk.getVert`); some input does as well as the
+   average.
+2. `IsDensest B h U`: $U$ maximizes $\lambda=e(U)/(\lvert U\rvert-(2h-1))$ over
+   $\lvert U\rvert\ge2h$ (`exists_isDensest`); `onFin B U` is $B[U]$ on `Fin |U|`. For
+   $\lambda\ge16h^2$: `girthHyp_onFin` (`GirthHyp` with $\Delta=v$, (1) with $\alpha=1/\lambda$ by
+   maximality; $e(U)\le\lvert U\rvert^2$ forces $v\ge2B$ and $m\ge\lambda v/2$),
+   `girthExpo_onFin_ge` ($\gamma\ge(2h-1)/(h+1)-4h/\lambda$), `strictTwoBal_onFin` ($h\ge2$),
+   `connected_of_strictBal`, `le_egirth_onFin` and `coloring_onFin`.
+3. `exists_highGirth_pattern` takes $h\ge2$ with $6/\varepsilon<h$, then an integer
+   $L\ge16h^2+8h/\varepsilon$, the graph of 1 and a densest set of it: $\lambda\ge e/(2s)\ge L$, as
+   the whole vertex set competes.
+
+Departures: $\Delta=v$ instead of the maximum degree (any degree bound is allowed by `GirthHyp`;
+the cost is the constant in $4h/\lambda$); $\lambda\ge L\ge16h^2+8h/\varepsilon$ is the explicit form of
+"$\lambda$ sufficiently large"; strict 2-balance is shown in S0's form over sets of at least
+two edges; the statement holds for every $g$ ($g\ge4$ is not needed).
 
 ## 8. Acceptance checks
 
