@@ -33,6 +33,8 @@ import QuantumQueryProblems.FourCycle.Subgraph.Transport
 import QuantumQueryProblems.FourCycle.Subgraph.Host
 import QuantumQueryProblems.FourCycle.Subgraph.Laws
 import QuantumQueryProblems.FourCycle.Subgraph.Local
+import QuantumQueryProblems.FourCycle.Subgraph.Tails
+import QuantumQueryProblems.FourCycle.Subgraph.Hypotheses
 
 /-!
 # Four-cycle detection
@@ -119,9 +121,10 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `R = n^{1/4}`, the degree tail `n^{-20}`, `α₁₃ + n²β₁₃ ≤ quadConst·n^{-13/6}`, and
   `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
-* **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0 and S1 of
-  `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the subgraph track and their
-  checks, and the laws and the local map; no lower bound for a new pattern is proved yet. A
+* **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0, S1 and S2
+  of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the subgraph track and their
+  checks, the laws and the local map, and the tails and the interaction hypotheses; no lower
+  bound for a new pattern is proved yet. A
   graph `G` is a yes input for a pattern `H` when it contains a copy of `H` (`Subgraph.answer`);
   the copies are the distinct image edge sets of the labellings of `H` in `G`
   (`Subgraph.copies`), and the promise allows at most one (`Subgraph.PromisedCopies`).
@@ -142,7 +145,14 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   (`Subgraph.OverlapHyp`, `Subgraph.half_le_probOf_plantOK`, `Subgraph.rC_le_four`);
   `Subgraph.Local` the local map `P_C = ∑_{|S| ≤ d} ∂_S` (`Subgraph.localMap`), constant
   preservation, the query commutator (16) of the notes (`Subgraph.phaseComm_localMap_mul_of_mem`)
-  and the bound (5) (`Subgraph.jNormSq_mixDiff_le`).
+  and the bound (5) (`Subgraph.jNormSq_mixDiff_le`). Milestone S2: `Subgraph.Tails` the degree
+  tail on a general host (`Subgraph.negDist_probOf_degIn_gt`), the interaction count `Y_i`
+  (`Subgraph.yCount`) against the interactions, the overlap gap (`Subgraph.OverlapGap`), the
+  prefix sums and the moments (`Subgraph.prefixSum_le`, `Subgraph.prior_moment_le`) and the
+  interaction tail (`Subgraph.negDist_probOf_yCount_gt`); `Subgraph.Hypotheses` the star weights
+  (`Subgraph.Host.vertWeight`), the good event (`Subgraph.Good`) and `Quadratic.InteractionBound`
+  for the stars of at most `v` vertices (`Subgraph.interactionBound_vertWeight`, and with failure
+  probability `n^{−A}`, `Subgraph.interactionBound_vertWeight_pow`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -151,5 +161,6 @@ themselves (`x.1`), or, in the `_offDiag` forms, `Plain.offRead` of the graph th
 `Lower.liftBip` places on `Fin N`. All decide `Lower.fourCycleAnswer` (`FourCycle/Basic.lean`)
 of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
-`FourCycle/Test/SubgraphLaws.lean` and `FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean` and
+`FourCycle/Test/Axioms.lean`.
 -/

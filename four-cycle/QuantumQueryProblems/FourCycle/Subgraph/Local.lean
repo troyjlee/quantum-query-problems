@@ -116,7 +116,10 @@ noncomputable def condDiffs (L : List ι) :
   (L.map (negDist T H hE q).condDiff).prod
 
 /-- The coefficient of `f_J`, `|J| = j`, in `P_C f` for a copy with `m` slots at degree `d`:
-`∑_{k ≤ d − j} (−1)^k C(m − j, k)`, the signed count of the sets `S ⊇ J` with `|S| ≤ d`. -/
+`∑_{k ≤ d − j} (−1)^k C(m − j, k)`, the signed count of the sets `S ⊇ J` with `|S| ≤ d`. This
+reading needs `j ≤ d`: for `j > d` no such `S` exists, but the natural subtraction `d − j = 0`
+leaves the term `k = 0` (for instance `localCoef 4 1 2 = 1`). The expansion
+`wvec_localMap_mul_eq_coef` uses it only for `|J| ≤ d`. -/
 def localCoef (m d j : ℕ) : ℤ := ∑ k ∈ range (d - j + 1), (-1) ^ k * ((m - j).choose k : ℤ)
 
 theorem mixDiff_empty (C : T.Copy H) (f : JVec (negDist T H hE q).Supp A) :

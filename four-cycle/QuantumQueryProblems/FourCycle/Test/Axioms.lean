@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the forty proof modules of the `FourCycle` library
+Every declaration of the forty-two proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, and
-the eight under `FourCycle/Subgraph/`)
+the ten under `FourCycle/Subgraph/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -42,7 +42,12 @@ Ta's bound, and the yes and no inputs; and the statements of milestone S1: the h
 between its slot copies and the copies, the square host, the laws and their supports, the mass
 identities, planting at a planting exponent and the mass ratio, the `C₄` regression of the law,
 and the local map (its expansion and coefficients, constant preservation, the query commutator
-(16), the fibre formula, (5) and the Cauchy–Schwarz forms).
+(16), the fibre formula, (5) and the Cauchy–Schwarz forms); and the statements of milestone S2:
+the degree tail on a general host with the square-host regression, the interaction count against
+the interactions, the overlap gap, the prefix sums, the moment recursion, the moment bound and
+the interaction tails, the star weights with the square-host regression, the good event and its
+failure probability, and `InteractionBound` for the star sums with failure bounds
+`n²/2^k + 2n e^{−c₀ np}` and `n^{−A}`.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -87,7 +92,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Transport,
     QuantumQueryProblems.FourCycle.Subgraph.Host,
     QuantumQueryProblems.FourCycle.Subgraph.Laws,
-    QuantumQueryProblems.FourCycle.Subgraph.Local]
+    QuantumQueryProblems.FourCycle.Subgraph.Local,
+    QuantumQueryProblems.FourCycle.Subgraph.Tails,
+    QuantumQueryProblems.FourCycle.Subgraph.Hypotheses]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -461,4 +468,26 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.wvecAt_condDiffs_setC,
     QuantumQueryProblems.FourCycle.Subgraph.jNormSq_mixDiff_le,
     QuantumQueryProblems.FourCycle.Subgraph.jNormSq_localMap_mul_le,
-    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_phaseComm_localMap_mul_le]
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_phaseComm_localMap_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.square_degIn,
+    QuantumQueryProblems.FourCycle.Subgraph.prior_probOf_degIn_ge,
+    QuantumQueryProblems.FourCycle.Subgraph.negDist_probOf_degIn_gt,
+    QuantumQueryProblems.FourCycle.Subgraph.card_interact_le_yCount,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_weight_interact_le,
+    QuantumQueryProblems.FourCycle.Subgraph.OverlapHyp.exists_overlapGap,
+    QuantumQueryProblems.FourCycle.Subgraph.InterpHyp.exists_overlapGap,
+    QuantumQueryProblems.FourCycle.Subgraph.prefixSum_le,
+    QuantumQueryProblems.FourCycle.Subgraph.moment_le_of_prefixSum_le,
+    QuantumQueryProblems.FourCycle.Subgraph.prior_moment_le,
+    QuantumQueryProblems.FourCycle.Subgraph.prior_probOf_yCount_gt,
+    QuantumQueryProblems.FourCycle.Subgraph.negDist_probOf_yCount_gt,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.vertWeight_le_two,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.square_vertWeight,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.sum_vertWeight_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.sum_vertWeight_mul_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.negDist_probOf_not_good_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_vertWeight_mul_le_of_good,
+    QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight,
+    QuantumQueryProblems.FourCycle.Subgraph.sq_div_two_pow_momentOrder_le,
+    QuantumQueryProblems.FourCycle.Subgraph.two_mul_exp_le_of_log_le,
+    QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight_pow]

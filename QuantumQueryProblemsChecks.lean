@@ -7,6 +7,7 @@ import QuantumQueryProblems.FourCycle.Test.Endpoints
 import QuantumQueryProblems.FourCycle.Test.QuadraticEndpoints
 import QuantumQueryProblems.FourCycle.Test.SubgraphStatements
 import QuantumQueryProblems.FourCycle.Test.SubgraphLaws
+import QuantumQueryProblems.FourCycle.Test.SubgraphTails
 
 /-!
 # Regression checks

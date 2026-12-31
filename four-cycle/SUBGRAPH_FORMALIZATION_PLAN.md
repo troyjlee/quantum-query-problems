@@ -547,11 +547,12 @@ present slot copies (`copies_graph`), which ties the laws to the frozen `copies`
 Planting is stated at a planting exponent $\theta$ passed as a parameter, through
 `OverlapHyp H θ` of `BLOCK_TRANSFER_PLAN.md`: $\mu(G_C)\ge1-\sum_J v^{a_J}\lvert W\rvert^{v-a_J}
 p^{m-\lvert J\rvert}$ over the overlap types $J$ (`one_sub_plantErr_le`), at most
-$2^mv^v2^vc$ for $p\le cn^{-\theta}$ (`plantErr_le`), hence $\mu(G_C)\ge1/2$ for
-$2^{m+v+1}v^vc\le1$ and $r_C\le4$ when also $mp\le1/2$; strict 2-balance is the case
+$2^mv^v2^vc$ for $n\ge1$, $0\le c\le1$ and $0\le p\le cn^{-\theta}$ (`plantErr_le`), hence
+$\mu(G_C)\ge1/2$ for $2^{m+v+1}v^vc\le1$ and $r_C\le4$ when also $mp\le1/2$; strict 2-balance is the case
 $\theta=(v-2)/(m-1)$ (`InterpHyp.overlapHyp`). The law of $C_4$ on the square host is `negCB`
-(`subCB_square_C4`). The local map is stated for every degree $d$; its coefficient on $f_J$ is
-$\sum_{k\le d-\lvert J\rvert}(-1)^k\binom{m-\lvert J\rvert}{k}$ (`wvec_localMap_mul_eq_coef`).
+(`subCB_square_C4`). The local map is stated for every degree $d$; its coefficient on $f_J$,
+$\lvert J\rvert\le d$, is $\sum_{k\le d-\lvert J\rvert}(-1)^k\binom{m-\lvert J\rvert}{k}$
+(`wvec_localMap_mul_eq_coef`; the sets $J$ with $\lvert J\rvert>d$ do not occur).
 (5) is proved for every ordering at once by computing the iterated differences on the fibre
 with the two-point formula `CondBern.wvec_condDiff_mul` (`wvecAt_condDiffs_setC`, an induction on
 the list), rather than by iterating `CondBern.jNormSq_condDiff_mul_eq`; its constant is $r_C$.
@@ -570,6 +571,31 @@ where the moment constant satisfies $K\le1/10$ for small $c_H$, so $pd_{\rm int}
 failure probability is $\delta\le n^{-A}$ for every requested $A$, split between the $Y_i$ and
 the degrees as in gap a. Built on S1's host and law. About 1500 lines. **Fallback:** state the
 tail as a hypothesis of S4 and S8, and prove it last.
+
+**Done** (loop SUB-S2, 31 December 2026). The modules are `Subgraph/Tails` and `Hypotheses`, the
+statement driver `Test/SubgraphTails.lean`. The degree tail holds on every host, with the threshold
+$D=\lceil4np\rceil$ of the rectangle and the bound $2ne^{-c_0np}$ (`negDist_probOf_degIn_gt`); on
+the square host the degrees are those of `Lower.Interactions` (`Host.square_degIn`). The moment is
+stated at the planting exponent $\theta$ of S1 with an explicit gap: `OverlapGap H θ γ` asks
+$(v-a_J)+\gamma\le\theta(m-\lvert J\rvert)$ for the proper $J$ with $\lvert J\rvert\ge2$, and
+`OverlapHyp H θ` gives some $\gamma>0$ (`OverlapHyp.exists_overlapGap`; at $\theta=(v-2)/(m-1)$
+under `InterpHyp` the largest is $\gamma_H$). The prefix sums are bounded for every slot set $U$
+such that $\{i\}\cup U$ spans at most $L$ vertices with $L^v\le n^\gamma$: $\Phi_i(U)\le K/p$ with
+the moment constant $K=m^22^{m+v}c$, for $n\ge1$, $0\le c\le1$ and $0<p\le cn^{-\theta}$
+(`prefixSum_le`), by grouping the labelled pairs by the pattern edge $e$ sent to $i$ and their type
+$J\ni e$; $J=\{e\}$ uses `OverlapHyp`, $\lvert J\rvert\ge2$ the gap. The moment threshold is
+$(vq)^v\le n^\gamma$ (so $K_\circ=v^v$); then $\mathbb E_\pi Y_i^q\le(K/p)^q$ (`prior_moment_le`)
+and $\mu(\exists i,\ Y_i>2K/p)\le n^2/2^q$ (`negDist_probOf_yCount_gt`). For $K\le1/10$ the stars of
+any $U$ with $\lvert U\rvert\le v$ satisfy `InteractionBound` with $w_{\max}=vn$, failure bound
+$n^2/2^q+2ne^{-c_0np}$ and $d=\min(4K/p,vn)$ (`interactionBound_vertWeight`): the minimum makes the
+field $d\le w_{\max}$ hold without a threshold, and $d\le d_{\rm int}=4K/p$. With
+$q=(A+3)\lceil\log_2n\rceil$ moments (`momentOrder`), $n\ge2$ and the degree threshold $(A+1)\log
+n+\log4\le np$, the failure bound is $n^{-A}$ (`interactionBound_vertWeight_pow`). The two
+thresholds on $n$ stay hypotheses until the parameters are fixed (S4, S5, S8). The S1 MINORs are
+folded in (the readings of `UniqueCopy`, `PlantOK` and `localCoef`, the qualified point-mass
+formulas of `Laws`, and the parameters of `plantErr_le` in the S1 note), and `Laws` now exports the
+overlap type of a labelling (`overlapType`, `card_pull_inter_eq_card_overlapType`,
+`map_mem_verts_of_mem_support_overlapType`), which the prefix count reuses.
 
 ### S3. Two-slot facts — `TwoSlot`
 

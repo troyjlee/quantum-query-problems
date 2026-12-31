@@ -26,12 +26,16 @@ pp. 2–3): `π` the product law, `μ` its conditioning on no copy, `ν_C` the p
   `posMix` draws `C` uniformly among the copies and keeps it as a hidden label.
 * `G_C` (`PlantOK T H C`) says that filling in `C` gives an input whose only copy is `C`; it
   depends on the slots outside `C` only. `Z = π(no copy)`, `Z_C = π(G_C)`,
-  `r_C = Z / ((1 − p)^m Z_C)`. Then `ν_C(z, C) = (∏_{i ∉ C} π_i(z_i)) / Z_C` (`posDist_mass`),
-  `μ(G_C) = (1 − p^m) Z_C / Z` (`probOf_plantOK_eq`), `r_C = (1 − p^m)/((1 − p)^m μ(G_C))`
-  (`rC_eq`), every proper `U ⊊ C` gives a negative input `(z, U)` (`mass_pos_negDist_setC`)
-  with mass `μ(z, U) = (∏_{i∈C} p^{[i∈U]}(1 − p)^{[i∉U]}) (∏_{i∉C} π_i(z_i)) / Z`
-  (`negDist_mass_setC`), and the **mass identity** `ν_C(z, C) = r_C μ(z, ∅)` holds
-  (`posDist_mass_eq`).
+  `r_C = Z / ((1 − p)^m Z_C)`. Then `μ(G_C) = (1 − p^m) Z_C / Z` (`probOf_plantOK_eq`) and
+  `r_C = (1 − p^m)/((1 − p)^m μ(G_C))` (`rC_eq`). The point masses below are those of an input
+  `(z, C)` in which `C` is the only copy (`UniqueCopy`; equivalently, the exterior `z` satisfies
+  `G_C`), and only those: `ν_C(z, C) = (∏_{i ∉ C} π_i(z_i)) / Z_C` (`posDist_mass`, which gives
+  `0` off that event); every proper `U ⊊ C` gives a negative input `(z, U)`
+  (`mass_pos_negDist_setC`) with mass `μ(z, U) = (∏_{i∈C} p^{[i∈U]}(1 − p)^{[i∉U]})
+  (∏_{i∉C} π_i(z_i)) / Z` (`negDist_mass_setC`); and the **mass identity**
+  `ν_C(z, C) = r_C μ(z, ∅)` holds (`posDist_mass_eq`). For an exterior that fails `G_C` it fails:
+  filling `C` then creates a further copy, so `ν_C(z, C) = 0`, while emptying `C` may still give a
+  negative input of positive mass.
 
 **Planting.** `one_sub_plantErr_le`: for every copy `C`,
 `μ(G_C) ≥ 1 − ∑_J v^{a_J} |W|^{v − a_J} p^{m − ℓ_J}` (`plantErr`), the sum over the nonempty
@@ -142,14 +146,18 @@ noncomputable def prior : FinDist (ι → Bool) := (subCB T H hE q).prior
 /-- **The negative law** `μ = π( · | no copy of H)`. -/
 noncomputable def negDist : FinDist (ι → Bool) := (subCB T H hE q).dist
 
-/-- `C` is **the only copy present** in `y`. -/
+/-- `C` is **the only copy present** in `y`: the slot copies present in `y` are exactly `C`. This
+reading needs `C` to be a slot copy (`C ∈ T.slotCopies H`, as for the `C : T.Copy H` of the laws
+below); for a slot set `C` that is not a copy, `UniqueCopy T H C y` says that no copy is present. -/
 def UniqueCopy (C : Finset ι) (y : ι → Bool) : Prop :=
   ∀ C' ∈ T.slotCopies H, Present C' y ↔ C' = C
 
 noncomputable instance (C : Finset ι) : DecidablePred (UniqueCopy T H C) := fun _ => by
   unfold UniqueCopy; infer_instance
 
-/-- **The event `G_C`**: filling in the slots of `C` gives an input whose only copy is `C`. -/
+/-- **The event `G_C`**: filling in the slots of `C` gives an input whose only copy is `C`. As for
+`UniqueCopy`, this reading needs `C ∈ T.slotCopies H`; for a slot set `C` that is not a copy,
+`PlantOK T H C x` says that filling in `C` creates no copy. -/
 def PlantOK (C : Finset ι) (x : ι → Bool) : Prop := UniqueCopy T H C (setC C C x)
 
 noncomputable instance (C : Finset ι) : DecidablePred (PlantOK T H C) := fun _ => by
@@ -438,9 +446,9 @@ noncomputable def plantErr (N : ℕ) (p : ℝ) : ℝ :=
     (Fintype.card V : ℝ) ^ (support J).card * (N : ℝ) ^ (Fintype.card V - (support J).card)
       * p ^ (H.edgeFinset.card - J.card)
 
-/-- The overlap type of a labelling `f` against a copy `C`: the pattern edges that `f` sends to
-slots of `C`. -/
-private noncomputable def typeOf (C : Finset ι) (f : V ↪ W) : Finset (Sym2 V) :=
+/-- **The overlap type** of a labelling `f` against a set `C` of slots: the pattern edges that
+`f` sends to slots of `C`. -/
+noncomputable def overlapType (C : Finset ι) (f : V ↪ W) : Finset (Sym2 V) :=
   H.edgeFinset.filter fun e => Sym2.map f e ∈ C.image T.ends
 
 omit [DecidableEq V] in
@@ -449,11 +457,12 @@ private lemma mem_copyOf_iff {f : V ↪ W} {s : Sym2 W} :
   rw [copyOf_eq, mem_image]
 
 /-- The slots of a copy that lie in `C` correspond to its overlap type. -/
-private lemma card_inter_eq_card_typeOf (C : Finset ι) (f : V ↪ W) :
-    (T.pull (copyOf H f) ∩ C).card = (typeOf T H C f).card := by
-  have himg : (T.pull (copyOf H f) ∩ C).image T.ends = (typeOf T H C f).image (Sym2.map f) := by
+theorem card_pull_inter_eq_card_overlapType (C : Finset ι) (f : V ↪ W) :
+    (T.pull (copyOf H f) ∩ C).card = (overlapType T H C f).card := by
+  have himg : (T.pull (copyOf H f) ∩ C).image T.ends
+      = (overlapType T H C f).image (Sym2.map f) := by
     ext s
-    simp only [mem_image, mem_inter, mem_pull, typeOf, mem_filter]
+    simp only [mem_image, mem_inter, mem_pull, overlapType, mem_filter]
     constructor
     · rintro ⟨i, ⟨hi, hiC⟩, rfl⟩
       obtain ⟨e, he, hes⟩ := (mem_copyOf_iff H).1 hi
@@ -461,8 +470,17 @@ private lemma card_inter_eq_card_typeOf (C : Finset ι) (f : V ↪ W) :
     · rintro ⟨e, ⟨he, i, hiC, hie⟩, rfl⟩
       exact ⟨i, ⟨by rw [hie]; exact (mem_copyOf_iff H).2 ⟨e, he, rfl⟩, hiC⟩, hie⟩
   have h1 := card_image_of_injective (T.pull (copyOf H f) ∩ C) T.ends_injective
-  have h2 := card_image_of_injective (typeOf T H C f) (Sym2.map.injective f.injective)
+  have h2 := card_image_of_injective (overlapType T H C f) (Sym2.map.injective f.injective)
   rw [← h1, ← h2, himg]
+
+/-- The endpoints of an overlap type go to vertices of `C`. -/
+theorem map_mem_verts_of_mem_support_overlapType {C : Finset ι} {f : V ↪ W} {u : V}
+    (hu : u ∈ support (overlapType T H C f)) : f u ∈ T.verts C := by
+  simp only [support, mem_filter, mem_univ, true_and] at hu
+  obtain ⟨e, he, hue⟩ := hu
+  obtain ⟨-, hmap⟩ := mem_filter.1 he
+  obtain ⟨i, hiC, hie⟩ := mem_image.1 hmap
+  exact T.mem_verts.2 ⟨i, hiC, hie ▸ Sym2.mem_map.2 ⟨u, hue, rfl⟩⟩
 
 /-- **The overlap count.** For a copy `C`, the sum of `p^{|C' ∖ C|}` over the copies `C' ≠ C`
 that meet `C` is at most the planting error. -/
@@ -482,15 +500,16 @@ private lemma sum_overlap_le {C : Finset ι} (hC : C ∈ T.slotCopies H) {p : �
     rw [hg, card_pull (mem_copies.2 ⟨f, hf, rfl⟩), card_copyOf]
   have hmC : C.card = H.edgeFinset.card := card_of_mem_slotCopies hC
   -- the three facts about the overlap type of a labelling whose copy meets `C`
-  have hdiff : ∀ f ∈ L, (g f \ C).card = H.edgeFinset.card - (typeOf T H C f).card := by
+  have hdiff : ∀ f ∈ L, (g f \ C).card = H.edgeFinset.card - (overlapType T H C f).card := by
     intro f hf
     have h := card_sdiff_add_card_inter (g f) C
-    rw [card_inter_eq_card_typeOf T H C f, hm f hf] at h
+    rw [card_pull_inter_eq_card_overlapType T H C f, hm f hf] at h
     omega
-  have htype : ∀ f ∈ L.filter (fun f => P (g f)), typeOf T H C f ∈ S := by
+  have htype : ∀ f ∈ L.filter (fun f => P (g f)), overlapType T H C f ∈ S := by
     intro f hf
     obtain ⟨hfL, hne, hmeet⟩ := mem_filter.1 hf
-    have hc : (g f ∩ C).card = (typeOf T H C f).card := card_inter_eq_card_typeOf T H C f
+    have hc : (g f ∩ C).card = (overlapType T H C f).card :=
+      card_pull_inter_eq_card_overlapType T H C f
     rw [hS, mem_filter, mem_ssubsets]
     refine ⟨Finset.ssubset_iff_subset_ne.2 ⟨filter_subset _ _, fun heq => hne ?_⟩, ?_⟩
     · have h1 : g f ∩ C = g f := by
@@ -499,19 +518,14 @@ private lemma sum_overlap_le {C : Finset ι} (hC : C ∈ T.slotCopies H) {p : �
       have hsub : g f ⊆ C := by rw [← h1]; exact inter_subset_right
       exact eq_of_subset_of_card_le hsub (by rw [hmC, hm f hfL])
     · exact card_pos.1 (hc ▸ card_pos.2 hmeet)
-  have hverts : ∀ f, ∀ u ∈ support (typeOf T H C f), f u ∈ T.verts C := by
-    intro f u hu
-    simp only [support, mem_filter, mem_univ, true_and] at hu
-    obtain ⟨e, he, hue⟩ := hu
-    obtain ⟨-, hmap⟩ := mem_filter.1 he
-    obtain ⟨i, hiC, hie⟩ := mem_image.1 hmap
-    exact T.mem_verts.2 ⟨i, hiC, hie ▸ Sym2.mem_map.2 ⟨u, hue, rfl⟩⟩
+  have hverts : ∀ f, ∀ u ∈ support (overlapType T H C f), f u ∈ T.verts C :=
+    fun f u hu => map_mem_verts_of_mem_support_overlapType T H hu
   -- the count of the labellings of one type
-  have hfib : ∀ J ∈ S, (((L.filter fun f => P (g f)).filter fun f => typeOf T H C f = J).card
+  have hfib : ∀ J ∈ S, (((L.filter fun f => P (g f)).filter fun f => overlapType T H C f = J).card
       : ℝ) ≤ (Fintype.card V : ℝ) ^ (support J).card
         * (Fintype.card W : ℝ) ^ (Fintype.card V - (support J).card) := by
     intro J _
-    have hinj : (((L.filter fun f => P (g f)).filter fun f => typeOf T H C f = J).card)
+    have hinj : (((L.filter fun f => P (g f)).filter fun f => overlapType T H C f = J).card)
         ≤ (Fintype.piFinset fun u => if u ∈ support J then T.verts C else univ).card := by
       refine card_le_card_of_injOn (fun f => ⇑f) (fun f hf => ?_)
         fun f _ f' _ h => DFunLike.coe_injective h
@@ -539,7 +553,7 @@ private lemma sum_overlap_le {C : Finset ι} (hC : C ∈ T.slotCopies H) {p : �
     have hle : (T.verts C).card ^ (support J).card
         ≤ Fintype.card V ^ (support J).card :=
       Nat.pow_le_pow_left (card_verts_le hC) _
-    calc ((((L.filter fun f => P (g f)).filter fun f => typeOf T H C f = J).card : ℕ) : ℝ)
+    calc ((((L.filter fun f => P (g f)).filter fun f => overlapType T H C f = J).card : ℕ) : ℝ)
         ≤ ((Fintype.card V ^ (support J).card
             * Fintype.card W ^ (Fintype.card V - (support J).card) : ℕ) : ℝ) := by
           exact_mod_cast (hinj.trans (hprod.le.trans (Nat.mul_le_mul_right _ hle)))
@@ -555,12 +569,12 @@ private lemma sum_overlap_le {C : Finset ι} (hC : C ∈ T.slotCopies H) {p : �
     _ ≤ ∑ f ∈ L.filter (fun f => P (g f)), p ^ (g f \ C).card :=
         sum_image_le_of_nonneg hw
     _ = ∑ f ∈ L.filter (fun f => P (g f)),
-          p ^ (H.edgeFinset.card - (typeOf T H C f).card) :=
+          p ^ (H.edgeFinset.card - (overlapType T H C f).card) :=
         sum_congr rfl fun f hf => by rw [hdiff f (mem_filter.1 hf).1]
-    _ = ∑ J ∈ S, ∑ f ∈ (L.filter fun f => P (g f)).filter (fun f => typeOf T H C f = J),
-          p ^ (H.edgeFinset.card - (typeOf T H C f).card) :=
+    _ = ∑ J ∈ S, ∑ f ∈ (L.filter fun f => P (g f)).filter (fun f => overlapType T H C f = J),
+          p ^ (H.edgeFinset.card - (overlapType T H C f).card) :=
         (sum_fiberwise_of_maps_to htype _).symm
-    _ = ∑ J ∈ S, (((L.filter fun f => P (g f)).filter fun f => typeOf T H C f = J).card : ℝ)
+    _ = ∑ J ∈ S, (((L.filter fun f => P (g f)).filter fun f => overlapType T H C f = J).card : ℝ)
           * p ^ (H.edgeFinset.card - J.card) := by
         refine sum_congr rfl fun J _ => ?_
         rw [sum_congr rfl fun f hf => by rw [(mem_filter.1 hf).2], sum_const, nsmul_eq_mul]
