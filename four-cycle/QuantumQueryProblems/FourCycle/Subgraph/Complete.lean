@@ -17,10 +17,13 @@ The second instance of the abstract host of `Subgraph.Host` (Decision S-D2 of
 `four-cycle/BLOCK_TRANSFER_PLAN.md` uses it now, and S8 is to reuse it for
 `interpolation_lower`.
 
-* `complete_top`: the full host graph is `⊤` on `Fin n`, so the copies of a pattern in the host
-  are its labellings into `Fin n` up to automorphism, and `card_slotCopies_complete_bounds`
-  gives `n^v ≤ 2^v v! M` and `M ≤ n^v` for a pattern without isolated vertices and `n ≥ 2v`
-  (from S0's `copies_top_bounds`); in particular there is a copy (`nonempty_copy_complete`).
+* `complete_top`: the full host graph is `⊤` on `Fin n`, so the copies of a pattern **without
+  isolated vertices** in the host are its labellings into `Fin n` up to automorphism (a copy is
+  counted by its image edge set, which for such a pattern determines the image vertex set; with
+  an isolated vertex, two labellings can have the same image edges and different image vertices
+  without an automorphism relating them), and `card_slotCopies_complete_bounds` gives
+  `n^v ≤ 2^v v! M` and `M ≤ n^v` for a pattern without isolated vertices and `n ≥ 2v` (from S0's
+  `copies_top_bounds`); in particular there is a copy (`nonempty_copy_complete`).
 * `adjRead_complete_graph`: the graph of an input `x` is read by the library's adjacency read on
   `Sym2 (Fin n)` as `x` padded with zeros on the diagonal (`Plain.offIdx`).
 * `xorComputes_complete`: a decider for `answer H` on **all** graphs on `Fin n`, read through

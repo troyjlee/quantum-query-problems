@@ -9,11 +9,11 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the eighty-two proof modules of the `FourCycle` library
+Every declaration of the eighty-three proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
 twenty directly under `FourCycle/Subgraph/`, the thirteen under
-`FourCycle/Subgraph/Certificates/` and the seventeen under `FourCycle/Subgraph/Blocks/`)
+`FourCycle/Subgraph/Certificates/` and the eighteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -121,7 +121,13 @@ the complete host (its full graph, its copy count and the transport of a graph d
 through a vertex set, constant preservation of the affine map, its per-copy bounds for `e ∈ C` and
 `e ∉ C` and their vanishing away from `C`, move and order, block, the summed estimate, `CompBound`
 and the promised bound, the uniform bound at each size and its thresholds, and the lower bounds for
-minimum degree two, for two-connected patterns and in the `Cost` form.
+minimum degree two, for two-connected patterns and in the `Cost` form; and the statements of the end
+of A2: the uniform exponent, `LB` at a smaller exponent, a budget on every size and the bound on the
+query complexity, the yes and no instances, the order of a block (at most `|V|`, all of a
+two-connected pattern, a triangle on three vertices), the uniform bound in `LB` form for
+two-connected patterns and for minimum degree two, the direct form for every block, `cyclic_lower`
+at the minimum order of a block, the plan's `Target` for every finite pattern, the bound at the
+order of the pattern and the `1 + ε` corollary.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -208,7 +214,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Applications,
     QuantumQueryProblems.FourCycle.Subgraph.Complete,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Affine,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Uniform]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Uniform,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -880,4 +887,26 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.eventually_uniform_thresholds,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.min_degree_two_lower,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.two_connected_lower,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.two_connected_lower_cost]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.two_connected_lower_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.uniformExp_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.one_lt_uniformExp,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.uniformExp_le_uniformExp,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.LB.mono,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.exists_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.LB.le_xorQQueryOn,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.answer_top,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.answer_bot,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.BlockIn.card_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.HasSize.le_card,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.NoCut.blockIn_self,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.NoCut.card_eq_of_blockIn,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.NoCut.hasSize_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.noCut_fin_three,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.hasSize_three_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.two_connected_uniform_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.min_degree_two_uniform_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.block_uniform_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.cyclic_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.target,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.cyclic_lower_card,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.cyclic_superlinear_lower]

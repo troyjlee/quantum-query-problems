@@ -778,10 +778,6 @@ theorem verts_pair (e i : ι) : T.verts {e, i} = T.verts {e} ∪ T.verts {i} := 
   ext w
   simp only [T.mem_verts, mem_union, mem_insert, mem_singleton, exists_eq_or_imp, exists_eq_left]
 
-theorem verts_mono {C C' : Finset ι} (h : C ⊆ C') : T.verts C ⊆ T.verts C' := fun w hw => by
-  obtain ⟨i, hi, hwi⟩ := T.mem_verts.1 hw
-  exact T.mem_verts.2 ⟨i, h hi, hwi⟩
-
 /-- Two distinct slots span at least three vertices. -/
 theorem three_le_card_verts_union {e i : ι} (h : i ≠ e) :
     3 ≤ (T.verts {e} ∪ T.verts {i}).card := by
@@ -837,7 +833,7 @@ theorem anchor_mem_of_not_disjoint {e i : ι} (h : ¬ Disjoint (T.verts {e}) (T.
   exact h'.choose_spec.1
 
 theorem anchor_mem_verts {C : Finset ι} {e i : ι} (hi : i ∈ C) : anchor T e i ∈ T.verts C :=
-  verts_mono T (singleton_subset_iff.2 hi) (anchor_mem T e i)
+  T.verts_mono (singleton_subset_iff.2 hi) (anchor_mem T e i)
 
 /-- **Charging to anchors**: a nonnegative sum over slots whose anchors lie in `E` is at most the
 sum over `w ∈ E` of the star sums at `w`. -/
@@ -1223,8 +1219,9 @@ with `κ = affConst H = 2^{19}(m + 1)²` and `Λ = copyBound V n = (2v)^v n^v`.
 
 The copies through `e` (family A) are charged by `jNormSq_phaseComm_affMap_le_of_mem`, those
 off `e` with a vertex of `e` (family B) by `jNormSq_phaseComm_affMap_le_of_not_mem`, and the rest
-vanish (`phaseComm_affMap_eq_zero`). Swapping the sums (`sum_ite_sum_eq`), a slot `i` lies in at
-most `Λ/n³` copies of A (`Λ/n⁴` if it has no vertex of `e`) and in at most `2Λ/n²` copies of B
+vanish (`phaseComm_affMap_eq_zero`). Swapping the sums (`sum_ite_sum_eq`), a slot `i ≠ e` lies
+in at most `Λ/n³` copies of A (`Λ/n⁴` if it has no vertex of `e`; the sum over a copy of A runs
+over `C ∖ {e}`, and `e` itself lies in every copy of A) and in at most `2Λ/n²` copies of B
 (`2Λ/n³`), `|A| ≤ Λ/n²`, `|B| ≤ 2Λ/n` (`card_copies_superset_le_copyBound`), and the anchored star
 forms are charged to the two stars of `e` and to all `≤ 2n` stars (`sum_mul_anchor_le`), each
 star sum being at most `3R ‖f‖² + 16 p w³_max b ‖f‖∞²` (`sum_star_jInner_le`); `affine_arith`
@@ -1332,7 +1329,7 @@ theorem sum_jNormSq_phaseComm_affMap_le (hm : 2 ≤ H.edgeFinset.card) (hn : 1 �
       obtain ⟨heC, hiC⟩ := (mem_filter.1 hC).2
       refine mem_filter.2 ⟨mem_univ _, ?_⟩
       rw [← verts_pair]
-      exact verts_mono T (insert_subset heC (singleton_subset_iff.2 (mem_of_mem_erase hiC)))
+      exact T.verts_mono (insert_subset heC (singleton_subset_iff.2 (mem_of_mem_erase hiC)))
   have hA2 : ∀ i, Disjoint (T.verts {e}) (T.verts {i}) →
       ((univ.filter fun C : T.Copy H => e ∈ C.1 ∧ i ∈ C.1.erase e).card : ℝ)
         ≤ copyBound V n / (n : ℝ) ^ 4 := by
@@ -1342,7 +1339,7 @@ theorem sum_jNormSq_phaseComm_affMap_le (hm : 2 ≤ H.edgeFinset.card) (hn : 1 �
     obtain ⟨heC, hiC⟩ := (mem_filter.1 hC).2
     refine mem_filter.2 ⟨mem_univ _, ?_⟩
     rw [← verts_pair]
-    exact verts_mono T (insert_subset heC (singleton_subset_iff.2 (mem_of_mem_erase hiC)))
+    exact T.verts_mono (insert_subset heC (singleton_subset_iff.2 (mem_of_mem_erase hiC)))
   have hZA := sum_mul_anchor_le T e _ (fun i => Nat.cast_nonneg _) hA1 hA2 (by positivity) hB0
     (fun w j => starForm T H hE q R f w j) (fun w j => starForm_nonneg hR0 f w j) hS
   -- family B
@@ -1359,7 +1356,7 @@ theorem sum_jNormSq_phaseComm_affMap_le (hm : 2 ≤ H.edgeFinset.card) (hn : 1 �
       intro C hC
       obtain ⟨⟨-, w, hw, hwC⟩, hiC⟩ := (mem_filter.1 hC).2
       exact mem_biUnion.2 ⟨w, hw, mem_filter.2 ⟨mem_univ _,
-        insert_subset hwC (verts_mono T (singleton_subset_iff.2 hiC))⟩⟩
+        insert_subset hwC (T.verts_mono (singleton_subset_iff.2 hiC))⟩⟩
     calc ((univ.filter fun C : T.Copy H =>
           (e ∉ C.1 ∧ ∃ w ∈ T.verts {e}, w ∈ T.verts C.1) ∧ i ∈ C.1).card : ℝ)
         ≤ (((T.verts {e}).biUnion fun w =>
@@ -1385,7 +1382,7 @@ theorem sum_jNormSq_phaseComm_affMap_le (hm : 2 ≤ H.edgeFinset.card) (hn : 1 �
     refine le_trans (Nat.cast_le.2 (card_le_card fun C hC => ?_))
       (card_copies_superset_le_copyBound hn (T.verts {e}) (card_verts_singleton T e).symm.le)
     exact mem_filter.2 ⟨mem_univ _,
-      verts_mono T (singleton_subset_iff.2 (mem_filter.1 hC).2)⟩
+      T.verts_mono (singleton_subset_iff.2 (mem_filter.1 hC).2)⟩
   have hnB : ((univ.filter fun C : T.Copy H =>
         e ∉ C.1 ∧ ∃ w ∈ T.verts {e}, w ∈ T.verts C.1).card : ℝ)
       ≤ 2 * copyBound V n / n := by

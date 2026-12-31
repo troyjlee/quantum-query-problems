@@ -20,7 +20,8 @@ exponent is A1's `expo_uniform` at `d = 1`.
 
 **Parameters** (for `N ≥ 1`): the uniform density `θ = uniformTheta v = (v − 2)/(v − 1)`,
 `p = (c_B/2) N^{−θ}` (`uniformP`, with A1's constant `c_B = cB H`; the factor `1/2` makes
-`p ≤ 1/2` for every `N`), the mean degree `D = N p = (c_B/2) N^{1/(v − 1)}` (`uniformD`), one
+`p ≤ 1/2` for every `N`), the degree scale `D = N p = (c_B/2) N^{1/(v − 1)}` (`uniformD`; the
+prior mean degree on the complete host is `(N − 1) p ≤ D`, since a vertex has `N − 1` slots), one
 resolvent at `R = D^{2/3} = (D^{1/3})²` (`uniformR`), the weight bound `w_max = vN` and the tail
 `b = N^{−8}` of S2's interaction bound at `A = 8` (`uniform_interactionBound`).
 
@@ -142,7 +143,8 @@ theorem card_mul_uniformP_le (N : ℕ) : (H.edgeFinset.card : ℝ) * uniformP H 
     mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg _)
   linarith
 
-/-- **The mean degree** `D = N p`. -/
+/-- **The degree scale** `D = N p`: an upper bound on the prior mean degree `(N − 1) p` of the
+complete host, whose vertices have `N − 1` slots each. -/
 noncomputable def uniformD (N : ℕ) : ℝ := N * uniformP H N
 
 theorem uniformD_eq (hv : 2 ≤ Fintype.card V) {N : ℕ} (hN : 1 ≤ N) :
