@@ -633,6 +633,36 @@ $n=\lfloor N/2\rfloor$, $N\le3n$). Parameters for $d=2$ and the numerals of $K_{
 $K_{3,3}$ (S-D3). Endpoints `k23_…`, `k33_…` and `c4_unique_bipartite_detection_lower`; tests
 and axiom pins. The finder part can start right after S1. About 1600 lines.
 
+**Done, the finder part** (loop SUB-S5F, 31 December 2026, track `subgraph-s5-finder`). The
+modules are `Subgraph/Masks`, `Verifier` and `Finder`, the statement driver
+`Test/SubgraphFinder.lean`; everything is stated for any host `T : Host ι W n` and any pattern
+with an edge. A mask keeps a slot when it keeps both endpoints; masking keeps the promise, and on
+an input whose only copy is $C$ the masked answer is $\prod_{w\in V(C)}s_w$ with $V(C)$ the
+endpoints of the slots of $C$ (`Host.answer_maskIn`). The Walsh coefficient at $1_S$ is
+$-2(-1)^{\lvert S\rvert}2^{-\lvert S\rvert}$ for every nonempty $S$ (`walshCoeff_vertMask`,
+$-1/8$ at $\lvert S\rvert=4$). The finder with $12k$ copies costs $48kt$ value queries; at
+$k=2v+4$, $96(v+2)t$ queries, and it outputs $V(C)$ with probability at least $\tfrac94 4^{-v}$
+(`Host.maskedFinder_prob`, `Host.maskedFinder_successProbOn`); only $\lvert V(C)\rvert\le v$ is
+used, so no hypothesis on isolated vertices is needed. The output is the measured mask read as a
+vertex set (`Finset W`), and the valid outputs are the vertex sets of present copies
+(`Host.VertsOut`). The verifier `Host.copyVerifier` makes $v^2$ queries: it reads the slots with
+both endpoints in the output set $S$, at most $\lvert S\rvert^2$ of them, and accepts iff
+$\lvert S\rvert\le v$ and they contain a copy of $H$ with its vertices in $S$; the test
+$\lvert S\rvert\le v$ in place of the $\lvert S\rvert=v$ of section 4 agrees with it for $H$
+without isolated vertices and keeps completeness for every $H$. The stacked map `stackMap` of a
+family $\Phi_C$ (the generalization of `Quadratic.upsilonOf`) maps $\lvert\mu\rangle$ to
+$\lvert\nu\rangle$ when each $\Phi_C$ maps $\lvert\mu\rangle$ to $\lvert\nu_C\rangle$, in
+particular for $\Phi_C=P_CF_C^b$ with $d<m$ and $F_C\lvert\mu\rangle=\lvert\mu\rangle$
+(`stackMap_localMap_mulVec_ket`), and its query error splits over the copies
+(`jNormSq_phaseComm_stackMap`, `compBound_stackMap`). The planted finding bound holds for every
+$\Upsilon$ with $\Upsilon\lvert\mu\rangle=\lvert\nu\rangle$ and `CompBound` (`finding_bound`,
+`finding_bound_std`), and the promised bound is
+$\tfrac32 2^{-v}\le(192(v+2)t+v^2)\sqrt{\sup_e\alpha_e+\sum_e\beta_e}$
+(`promised_finding_bound`, and `promised_finding_bound_of_forall` for a workspace-uniform
+`CompBound`). For the square host, `Host.xorComputes_square` turns a decider for the frozen
+`PromisedCopies H n n` into one for the host's promised inputs. `Parameters`, `Main` and the
+endpoints remain: they need S4's `CompBound` for $\Upsilon=(P_CF_C)_C$.
+
 ### S6. Powers — `Powers` (Risk 2)
 
 For $1\le k\le d$, with constants depending on $k$ and explicit tail terms: (10) for $k<d$, (9)
