@@ -599,8 +599,9 @@ operator proof. It only replaces the moment argument for this branch.
 
 **Done** steps 1–3 and step 4 up to `two_connected_lower` (loop BLOCKS-A2, 31 December 2026,
 branch `blocks-a2`), in `Subgraph/Complete`, `Subgraph/Blocks/Affine` and
-`Subgraph/Blocks/Uniform`; `cyclic_lower` waits for B5. No existing declaration changed. The
-complete-host instance is factored into the shared module `Subgraph/Complete` for S8:
+`Subgraph/Blocks/Uniform`; `cyclic_lower` waited for B5 and is done below. No existing
+declaration changed. The complete-host instance is factored into the shared module
+`Subgraph/Complete` for S8:
 `Host.complete n` on the pairs `Plain.OffDiag n`, `complete_top`, the copy count
 `card_slotCopies_complete_bounds` ($n^v\le2^vv!\,M_{\rm host}\le2^vv!\,n^v$ for $n\ge2v$ and no
 isolated vertex) and `xorComputes_complete`, which turns a graph decider read through
@@ -619,8 +620,15 @@ slot to one star; the copies through a vertex set $X$ number at most $(2v)^vn^{v
 (`affine_compBound`) has $\alpha_e=M_{\rm host}^{-1}\kappa\Lambda\,(R/(pn^3)+1/(Rn^2)+p/(R^2n))$ and
 $\beta_e=M_{\rm host}^{-1}\kappa\Lambda\,w_{\max}^3b$ with $\kappa=2^{19}(m+1)^2$ (`affConst`) and
 $\Lambda=(2v)^vn^v$ (`copyBound`), on every workspace; `affine_promised_bound` feeds it to the S5
-finder. The fixed-query term is $1/(Rn^2)$, not the $1/(R^2n^2)$ of step 2 (the move error
-$(p/R)\|f\|^2$ is divided by $p$ there); it is still at most $n^{-2}D^{-1/3}$. `Uniform` fixes
+finder. The fixed-query cost of step 2, the query through the average for $e\in C$, is
+$O(1/(R^2n^2))$ as planned: per copy it is the term $128(m+1)^2\|f\|^2/R^2$ of
+`jNormSq_phaseComm_affMap_of_mem`. The coefficient $1/(Rn^2)$ of $\alpha_e$ is coarser and has
+another source: the other slots $i\in C\setminus\{e\}$ of the local commutator of a copy through
+$e$, whose move error $(p/R)\|f\|^2$ (`jNormSq_condDiff_vertRes_le`) is multiplied by the factor
+$32m/p$ of that term, giving $32m^2\|f\|^2/R$ per copy. The grouped estimate bounds the two
+together by $160(m+1)^2\|f\|^2/R$ per copy, using $R\ge1$; summed over the at most $\Lambda/n^2$
+copies through $e$ and divided by $M_{\rm host}$ this is $O(1/(Rn^2))$, which is still at most
+$n^{-2}D^{-1/3}$ up to the constant since $R=D^{2/3}\ge D^{1/3}$. `Uniform` fixes
 $p=(c_B/2)N^{-\theta}$ at the uniform $\theta$ (`uniformP`; the factor $1/2$ keeps $p\le1/2$),
 $D=Np=(c_B/2)N^{1/(v-1)}$, $R=(D^{1/3})^2$, $w_{\max}=vN$ and the S2 tail power $A=8$, so
 $b=N^{-8}$ and $N^2w_{\max}^3b=v^3/N^3$; then
@@ -632,6 +640,35 @@ $\sup_e\alpha_e+\sum_e\beta_e\le\kappa(2v)^v2^vv!\,(3+v^3)N^{-2}D^{-1/3}$ (`unif
 $c\,N^{1+1/(6(v-1))}\le t$ for $N\ge N_0$, the exponent of `expo_uniform`. The moments of S2
 sufficed; the spanning-tree alternative is not used. The tests are in `Test/BlockUniform.lean`:
 $C_4$ gives $19/18$ (section 6) and $C_6$ gives $31/30$.
+
+**Done** the end of step 4 and the targets of section 3 (loop BLOCKS-CYCLIC, 1 January 2027,
+branch `blocks-a2`, after B5), in `Subgraph/Blocks/Cyclic`, with the driver
+`Test/BlockCyclic.lean`. It defines section 3's `uniformExp` and `Target`. A2's bound in `LB` form
+is `two_connected_uniform_lower` (`NoCut B`, $|I|\ge3$) and `min_degree_two_uniform_lower`; the
+minimum-degree-two form does not transfer, since a block is `NoCut` and a connected graph of
+minimum degree two with a cut vertex is not, so it is kept for the pattern itself. The direct form
+is `block_uniform_lower` (`BlockIn B H → LB H (uniformExp (Fintype.card I))`, by B5's
+`lower_of_block`). `cyclic_lower` takes B2's `exists_min_blockIn`: for every finite `H` that is not
+a forest, a block on `Fin b` such that no block of `H` on any vertex type has fewer vertices, and
+`LB H (uniformExp b)`; `target` is `Target H` for every finite `H`; `cyclic_lower_card` gives
+`LB H (uniformExp |V|)` (`BlockIn.card_le`, `uniformExp` decreasing); and
+`cyclic_superlinear_lower` is the corollary `¬ H.IsAcyclic → ∃ ε > 0, LB H (1 + ε)`. None has a
+hypothesis beyond the graph. For the tests: a two-connected pattern has the single block order
+$|V|$ (`NoCut.hasSize_iff`), a block on three vertices is a triangle (`hasSize_three_iff`), every
+size has a budget (`exists_cost`, so `LB.le_xorQQueryOn` bounds `xorQQueryOn` itself), and the
+complete and empty graphs are yes and no instances (`answer_top`, `answer_bot`). The driver
+determines $b$ exactly on the rows of section 6 that these statements cover: $C_4$ ($b=4$,
+$19/18$), two squares sharing an edge ($b=6$, $31/30$, no square is a block), two squares sharing a
+vertex (both squares are blocks, $b=4$), a square and $K_4$ at a vertex ($b=4$: the triangles of
+the $K_4$ are not blocks), the kite of B1 ($b=3$ at the triangle, not the maximum-edge block),
+$C\sqcup C\sqcup K_1$ with $C$ a triangle ($b=3$, $13/12$), and the Heawood graph with a square at
+a vertex (girth four, $b=4$ at the square; the $17/15$ of the Heawood block waits for S8). Forests,
+a single vertex and the empty graph have no `HasSize` witness, so `Target` holds there only because
+its hypothesis fails. The BLOCKS-A2 MINORs are folded in: the multiplicity claim of
+`sum_jNormSq_phaseComm_affMap_le` now says $i\ne e$; the note above separates the fixed-query cost
+from the move error; $D$ is called the degree scale (`uniformD`); `Subgraph.Complete` qualifies the
+identification of copies with labellings by the absence of isolated vertices; and the duplicate
+`Blocks.verts_mono`, which no protected statement names, is removed in favour of `Host.verts_mono`.
 
 ## 6. Regression cases and acceptance
 

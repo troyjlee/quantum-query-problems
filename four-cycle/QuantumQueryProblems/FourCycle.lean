@@ -68,6 +68,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Applications
 import QuantumQueryProblems.FourCycle.Subgraph.Complete
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Affine
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Uniform
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic
 
 /-!
 # Four-cycle detection
@@ -228,8 +229,9 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
 
 * **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1, B2 (with
   A1 folded in), B3, B4a, B4b, B5 and A2 of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from
-  a two-connected block `B` of a pattern `H` to `H` itself, the transfer of lower bounds, and a
-  lower bound for every two-connected pattern. The graph modules of B0 and B2 import only Mathlib.
+  a two-connected block `B` of a pattern `H` to `H` itself, the transfer of lower bounds, a lower
+  bound for every two-connected pattern, and through it one for every pattern that is not a forest.
+  The graph modules of B0 and B2 import only Mathlib.
   `Blocks.Structure` holds the separation form `Blocks.NoCut` of two-connectivity, layouts of a copy
   (`Blocks.Layout`), block copies (`Blocks.IsBlock`, `Blocks.MostEdges`), the metric argument
   `Blocks.no_escape`, `Blocks.layout_of_block` and the farthest copy `Blocks.exposed_layout`;
@@ -292,7 +294,15 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   parameters on the complete host and the lower bound `c N^{1 + 1/(6(v − 1))} ≤ t` for every
   connected pattern of minimum degree two (`Blocks.min_degree_two_lower`) and every two-connected
   pattern on `v ≥ 3` vertices (`Blocks.two_connected_lower`, `Blocks.two_connected_lower_cost`), the
-  exponent of A1's `Blocks.expo_uniform`.
+  exponent of A1's `Blocks.expo_uniform`. The end of A2: `Blocks.Cyclic` puts it in `LB` form with
+  `Blocks.uniformExp b = 1 + 1/(6(b − 1))` (`Blocks.two_connected_uniform_lower`,
+  `Blocks.min_degree_two_uniform_lower`), transfers it through any block by B5
+  (`Blocks.block_uniform_lower`: `BlockIn B H → LB H (uniformExp |I|)`), and applies it at a block
+  of minimum order: `Blocks.cyclic_lower` (every finite `H` that is not a forest has a block on
+  `Fin b` with no block of `H` on fewer vertices, and `LB H (uniformExp b)`), the plan's
+  `Blocks.Target H` for every finite `H` (`Blocks.target`), `Blocks.cyclic_lower_card`
+  (`LB H (uniformExp |V|)`) and the corollary `Blocks.cyclic_superlinear_lower`
+  (`¬ H.IsAcyclic → ∃ ε > 0, LB H (1 + ε)`), with no hypothesis beyond the graph.
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
