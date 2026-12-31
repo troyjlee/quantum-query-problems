@@ -11,6 +11,7 @@ import QuantumQueryProblems.FourCycle.Test.SubgraphTails
 import QuantumQueryProblems.FourCycle.Test.SubgraphTwoSlot
 import QuantumQueryProblems.FourCycle.Test.SubgraphQueryBound
 import QuantumQueryProblems.FourCycle.Test.SubgraphFinder
+import QuantumQueryProblems.FourCycle.Test.SubgraphEndpoints
 import QuantumQueryProblems.FourCycle.Test.SubgraphPowers
 import QuantumQueryProblems.FourCycle.Test.CertificateSearch
 import QuantumQueryProblems.FourCycle.Test.CertificateGirth

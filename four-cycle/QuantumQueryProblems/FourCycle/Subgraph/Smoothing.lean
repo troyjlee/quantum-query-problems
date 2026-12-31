@@ -24,17 +24,19 @@ are `P₀(y)²` (`famNormSq`), `P₁(y)²` (`famDiffSq`), `P₂(y)²` (`famMixSq
 `E₀(y)` (`famEnergy`) and `E₁(y)` (`famDiffEnergy`), exactly as in Q5. `N = ‖f‖²`, `I = ‖f‖∞²`.
 
 **Hypotheses.** `StarHyp T hE q w G b d`: for every set `U` of at most `v = |V(H)|` host
-vertices, the star weights `vertWeight U` satisfy `InteractionBound` with total weight `w`,
-event `G`, failure bound `b` and interaction bound `d` (S2 gives it with `w = v n`, `b = n^{−A}`:
-`starHyp_of_pow`). Where used: `1 ≤ n ≤ w`, `R ≥ 1`, `R² ≥ 12` and `(np)² ≤ R³` (so `np ≤ R²`).
-The exceptional terms are `c w⁴ b X` with `X` a bound on `‖z_C‖∞²` (`X = I` for the smoothed
+vertices, the star weights `vertWeight U` satisfy `InteractionBound` with total weight at most
+`w` (one bound for all `U`, not the total itself), event `G`, failure bound `b` and interaction
+bound `d` (S2 gives it with `w = v n`, `b = n^{−A}`: `starHyp_of_pow`). Where used:
+`1 ≤ n ≤ w`, `R ≥ 1`, `R² ≥ 12` and `(np)² ≤ R³` (so `np ≤ R²`).
+The exceptional terms are `c w⁴ b X` with `X ≥ 0` a bound on `‖z_C‖∞²` (`X = I` for the smoothed
 state); `w = v n` makes them `c v⁴ n⁴ b X`, the `c n⁴ b X` of Q5 at `v = 4` up to the constant.
 
 ## Main results
 
 * **Partial sums of stars.** `vertAvg_anti`: `F_{U'} ⪯ F_U` for `U ⊆ U'`, so `F_C ⪯ F_U` for every
   `U ⊆ V(C)`; `StarHyp.copy`: the hypotheses for the weights `h_C` of a copy.
-* **The summed moving rule** (inputs `z_C`, `y_C = F_C z_C`, `B₁` and `B₂` as in Q5):
+* **The summed moving rule** (inputs `z_C` with `‖z_C‖∞² ≤ X` for a bound `X ≥ 0`,
+  `y_C = F_C z_C`, `B₁` and `B₂` as in Q5):
   `famNormSq_copyAvg_le`, `famEnergy_copyAvg_le`, `famDiffSq_copyAvg_le`
   (`P₁(y)² ≤ 4B₁ + (2p/R) P₀(z)² + 32 w⁴ b X`), `famDiffEnergy_copyAvg_le`
   (`E₁(y) ≤ 2R B₁ + (1/(2R))(P₁(y)²/4 + 2p E₀(y)) + 4 w⁴ b X`) and `famMixSq_copyAvg_le`
@@ -97,8 +99,8 @@ noncomputable def copyAvg (R : ℝ) (C : T.Copy H) :
   vertAvg T hE q R (T.verts C.1)
 
 /-- **The star hypotheses**: for every set `U` of at most `v` host vertices, the star weights
-`vertWeight U` satisfy `InteractionBound` with total weight `wmax`, event `G`, failure bound `b`
-and interaction bound `d`. -/
+`vertWeight U` satisfy `InteractionBound` with total weight at most `wmax` (a uniform bound, not
+the total itself), event `G`, failure bound `b` and interaction bound `d`. -/
 def StarHyp (wmax : ℝ) (G : (ι → Bool) → Prop) [DecidablePred G] (b d : ℝ) : Prop :=
   ∀ U : Finset W, U.card ≤ Fintype.card V →
     InteractionBound (subCB T H hE q) (T.vertWeight U) wmax G b d
@@ -386,7 +388,7 @@ theorem famEnergy_copyAvg_le (hR : 0 < R) (J : AdmFamily T H)
   exact sum_le_sum fun t _ => energy_resolvent_le (T.vertWeight_nonneg _) hR (z t.1)
 
 /-- **The moving rule, first differences.** Under `StarHyp` with `n ≤ w`, for `R ≥ 1`, inputs
-`z_C` with `‖z_C‖∞² ≤ X` and `y_C = F_C z_C`,
+`z_C` with `‖z_C‖∞² ≤ X` for a bound `X ≥ 0`, and `y_C = F_C z_C`,
 `P₁(y)² ≤ 4 ∑_𝒥 (⟨Dᵢz_C, F_C Dᵢz_C⟩ + ⟨Dⱼz_C, F_C Dⱼz_C⟩) + (2p/R) P₀(z)² + 32 w⁴ b X`. -/
 theorem famDiffSq_copyAvg_le (hS : StarHyp T hE q wmax G b d) (hnw : (n : ℝ) ≤ wmax)
     (hR : 1 ≤ R) (J : AdmFamily T H) (z : T.Copy H → JVec (negDist T H hE q).Supp A) {X : ℝ}
@@ -434,7 +436,7 @@ theorem famDiffSq_copyAvg_le (hS : StarHyp T hE q wmax G b d) (hnw : (n : ℝ) �
   nlinarith
 
 /-- **The moving rule, energy of first differences.** Under `StarHyp` with `n ≤ w`, for `R ≥ 1`,
-inputs `z_C` with `‖z_C‖∞² ≤ X` and `y_C = F_C z_C`,
+inputs `z_C` with `‖z_C‖∞² ≤ X` for a bound `X ≥ 0`, and `y_C = F_C z_C`,
 `E₁(y) ≤ 2R ∑_𝒥 (⟨Dᵢz_C, F_C Dᵢz_C⟩ + ⟨Dⱼz_C, F_C Dⱼz_C⟩) + (1/(2R)) (P₁(y)²/4 + 2p E₀(y))
 + 4 w⁴ b X`. -/
 theorem famDiffEnergy_copyAvg_le (hS : StarHyp T hE q wmax G b d) (hnw : (n : ℝ) ≤ wmax)
@@ -497,7 +499,7 @@ theorem famDiffEnergy_copyAvg_le (hS : StarHyp T hE q wmax G b d) (hnw : (n : �
   nlinarith
 
 /-- **The moving rule, mixed differences.** Under `StarHyp` with `1 ≤ n ≤ w`, for `R ≥ 1`,
-`R² ≥ 12`, inputs `z_C` with `‖z_C‖∞² ≤ X` and `y_C = F_C z_C`,
+`R² ≥ 12`, inputs `z_C` with `‖z_C‖∞² ≤ X` for a bound `X ≥ 0`, and `y_C = F_C z_C`,
 `P₂(y)² ≤ 4 ∑_𝒥 ‖F_C DⱼDᵢ z_C‖² + (4/R²) (3p E₁(y) + 9p P₁(y)² + 36p² E₀(y) + 140p² P₀(z)²)
 + 9600 w⁴ b X`. -/
 theorem famMixSq_copyAvg_le (hS : StarHyp T hE q wmax G b d) (hn : 1 ≤ (n : ℝ))

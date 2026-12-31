@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the eighty-three proof modules of the `FourCycle` library
+Every declaration of the eighty-five proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-twenty directly under `FourCycle/Subgraph/`, the thirteen under
+twenty-two directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the eighteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -68,7 +68,14 @@ masked answer, the square host's promise, the Walsh transform and its coefficien
 `v²`-query verifier with its completeness and soundness, one mask sector of the finder, the
 finder's success `(9/4)·4^{−v}` at `96(v + 2)t` value queries, the stacked comparison map with
 constant preservation and the split of its query error, the planted finding bound in both oracle
-models, and the promised bound; and the statements of milestone S6: the weighted Cauchy–Schwarz
+models, and the promised bound; and the statements of the endpoints of milestone S5: the
+parameters at `d = 2` (the exponent identity, the constant `K_H` on the square host, the density
+`p = κ⁴n^{−θ}`, `D`, `R` and `D^{−1/2}` in the scale `u = κ n^{(1−θ)/4}`, the square root of the
+closing bound, and the moment and degree thresholds with their helpers), the contract of section 4
+at the parameters, the planted finding bound in both oracle models and the promised square bound,
+the arithmetic of the endpoints, the parameters, overlap gaps and constants of `K₂,₃` and `K₃,₃`,
+their endpoints as `BipLowerBound` and in the four forms of section 2.3, and the three derived
+forms of the `C₄` bound; and the statements of milestone S6: the weighted Cauchy–Schwarz
 inequality of a positive semidefinite form, the one-step and iterated replacements of the spectral
 Jensen step, the recursion of (11) and (11) for every power (also on a degree event), one factor `M`
 on the squared norm, the commutator error, the identity for `‖B g‖²` and the odd step, both halves
@@ -184,6 +191,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Smoothing,
     QuantumQueryProblems.FourCycle.Subgraph.QueryError,
     QuantumQueryProblems.FourCycle.Subgraph.QueryBound,
+    QuantumQueryProblems.FourCycle.Subgraph.Parameters,
+    QuantumQueryProblems.FourCycle.Subgraph.Main,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Database,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Conditioning,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Search,
@@ -909,4 +918,47 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.cyclic_lower,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.target,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.cyclic_lower_card,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.cyclic_superlinear_lower]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.cyclic_superlinear_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.expo_two_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.squareConst_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.squareConst_nonneg,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaS_nonneg,
+    QuantumQueryProblems.FourCycle.Subgraph.exists_density,
+    QuantumQueryProblems.FourCycle.Subgraph.n_mul_p_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.radiusS_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.n_mul_p_rpow_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.mul_scale_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_closing_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.succ_pow_le_two_mul_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.pow_mul_clog_le,
+    QuantumQueryProblems.FourCycle.Subgraph.le_rpow_of_pow_le,
+    QuantumQueryProblems.FourCycle.Subgraph.moment_threshold,
+    QuantumQueryProblems.FourCycle.Subgraph.degree_threshold,
+    QuantumQueryProblems.FourCycle.Subgraph.quad_contract,
+    QuantumQueryProblems.FourCycle.Subgraph.finding_bound_quad,
+    QuantumQueryProblems.FourCycle.Subgraph.finding_bound_quad_std,
+    QuantumQueryProblems.FourCycle.Subgraph.promised_square_bound_quad,
+    QuantumQueryProblems.FourCycle.Subgraph.three_rpow_le,
+    QuantumQueryProblems.FourCycle.Subgraph.endpoint_arith,
+    QuantumQueryProblems.FourCycle.Subgraph.rpow_le_half,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaS_K23,
+    QuantumQueryProblems.FourCycle.Subgraph.overlapGap_K23,
+    QuantumQueryProblems.FourCycle.Subgraph.quadParams_K23,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_squareConst_K23_le,
+    QuantumQueryProblems.FourCycle.Subgraph.k23_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.k23_unique_bipartite_detection_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.k23_detection_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.k23_detection_lower_std,
+    QuantumQueryProblems.FourCycle.Subgraph.k23_detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaS_K33,
+    QuantumQueryProblems.FourCycle.Subgraph.overlapGap_K33,
+    QuantumQueryProblems.FourCycle.Subgraph.quadParams_K33,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_squareConst_K33_le,
+    QuantumQueryProblems.FourCycle.Subgraph.k33_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.k33_unique_bipartite_detection_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.k33_detection_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.k33_detection_lower_std,
+    QuantumQueryProblems.FourCycle.Subgraph.k33_detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower_std,
+    QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower_plain]

@@ -657,8 +657,10 @@ $H=C_4$ the monomials agree with `queryBound13` up to constants. About 3000 line
 triples $(C,i,j)$ of a copy and two distinct slots of it with (a) every first slot at a vertex
 $u$, (b) every second slot at a vertex $v(i)$ and (c) $(C,i,j)\mapsto(i,j)$ injective, so at most
 $n^2$ triples (`AdmFamily.card_le`). The families of a queried slot $e$ are labelled by a role
-(a root edge or vertex and two children) and an assignment $V(H)\to W$ pinning the children and a
-pin set to endpoints of $e$ (`labFamily`, `famIdx`); neither slot is $e$ (`labFamily_ne`). The
+(two distinct oriented edges $s(p_a,c_a)$, $s(p_b,c_b)$ of $H$, with roots $p_a,p_b$ and children
+$c_a,c_b$), a pin set supplied separately (an edge of $H$ for the first kind, a vertex for the
+second) and an assignment $V(H)\to W$ sending the children and the pin set to endpoints of $e$
+(`labFamily`, `famIdx`); neither slot is $e$ (`labFamily_ne`). The
 first kind (pin sets the edges of $H$) covers every pair of slots other than $e$ of every copy
 through $e$ (`cover_classA`, for $H$ triangle-free, which `InterpHyp H d`, $d\ge2$, gives:
 `InterpHyp.cliqueFree_three`); the second kind (singleton pin sets) every pair of slots of every
@@ -669,8 +671,10 @@ $v\ge4$ for a triangle-free pattern with $m\ge3$ edges (`four_le_card_of_cliqueF
 **Smoothing** and **QueryError**: $F_C=(I+B_{V(C)}/R)^{-1}$ (`copyAvg`), and Propositions 16′
 and 17′ for copies with the constants of Q5 and Q6 and $n^4$ replaced by $w^4$, under
 `StarHyp T hE q w G b d` (`InteractionBound` for the stars of every $U$ with $\lvert U\rvert\le v$;
-S2 gives it with $w=vn$, $b=n^{-A}$: `starHyp_of_pow`), $n\le w$, $R\ge1$, $R^2\ge12$ and
-$(np)^2\le R^3$; no bound $R\le n$ is needed. (11) at $k=1$ of S3 replaces `starAvg_block` in
+S2 gives it with $w=vn$, $b=n^{-A}$: `starHyp_of_pow`), $n\le w$ ($1\le n\le w$ for the mixed
+estimates), $R\ge1$, $R^2\ge12$ and $(np)^2\le R^3$; no bound $R\le n$ is needed. The
+positive-order estimates of 17′ also need $i,j\ne e$ for every triple $(C,i,j)$ of the family,
+which admissibility alone does not give; `labFamily_ne` gives it for the labelled families. (11) at $k=1$ of S3 replaces `starAvg_block` in
 (27′) and (26′). **QueryBound**: $\Upsilon$ is `upsilonS` $=$ `stackMap` of
 $P_CF_C$ at $d=2$, with constant preservation for $m\ge3$; the split (45) (`copyErr_eq`) and its
 vanishing for copies away from $e$ (`copyErr_eq_zero`); the per-copy bounds from (16) and (5) with
@@ -683,15 +687,15 @@ $\alpha=10^7\,2^m2^vv^6n^{v-4}M^{-1}(R^2/p^2+n^2/R+n^3p/R^2)$ (`alphaS`) and
 $\beta=10^9\,2^m2^vv^6n^{v-1}w^4b/M$ (`betaS`), both nonnegative and independent of the address and
 the workspace. At $v=4$ the bracket of $\alpha$ is that of `alpha13` (`alphaS_card_four`). With
 $w=vn$, $\beta=K_2'n^u b/M$ with $u=v+3$ and $K_2'=10^9\,2^m2^vv^{10}$. **The closing condition**
-(`closing_le`): for $M\ge c_Mn^v$, $D=np\ge1$, $R^4=D^3$, $w=vn$ and $b\le n^{-A}$ with
-$A\ge u+5-v=8$, $\sup_e\alpha_e+\sum_e\beta_e\le K_Hn^{-2}D/R^2$ with
+(`closing_le`): for a triangle-free $H$ with $m\ge3$ edges (so $v\ge4$), $M\ge c_Mn^v$ with
+$c_M>0$, $D=np\ge1$, $R>0$ with $R^4=D^3$, $w=vn$ and $0\le b\le n^{-A}$ with $A\ge u+5-v=8$, $\sup_e\alpha_e+\sum_e\beta_e\le K_Hn^{-2}D/R^2$ with
 $K_H=(3\cdot10^7+10^9v^4)2^m2^vv^6/c_M$ (`closingConst`), from $\alpha\le K_1'n^{-2}D/R^2$,
 $K_1'=3\cdot10^7\,2^m2^vv^6/c_M$ (`alphaS_le_closing`), and the sum over at most $n^2$ slots
 with $n^{-1}\le D/R^2$ (`sum_betaS_le_closing`). At $R=D^{3/4}$ (`radiusS`), $R^4=D^3$ and
 $D/R^2=D^{-1/2}$ (`radiusS_pow_four`, `div_radiusS_sq`). `queryBound_closing` fixes $A=8$ by gap
 a: from the hypotheses of S2 at $A=8$ (`starHyp_of_pow`, with the degree threshold
 $9\log n+\log4\le np$, which gives $np\ge1$) and those of `rC_le_four_of`, at $R=D^{3/4}$ with
-$R^2\ge12$ and $M\ge c_Mn^v$, it returns the comparison bound with $w=vn$, $b=n^{-8}$ together
+$R^2\ge12$ and $M\ge c_Mn^v$ with $c_M>0$, it returns the comparison bound with $w=vn$, $b=n^{-8}$ together
 with $\sup_e\alpha_e+\sum_e\beta_e\le K_Hn^{-2}D^{-1/2}$. The five documentation MINORs of SUB-S3
 are folded in: the exceptional $\Vert h\Vert_\infty^2$ term of $\Vert Hh\Vert^2$ in the summaries
 of (6) (the S3 driver and the axiom audit), the unsquared form of the ordered-product estimates
@@ -738,6 +742,46 @@ $\tfrac32 2^{-v}\le(192(v+2)t+v^2)\sqrt{\sup_e\alpha_e+\sum_e\beta_e}$
 `CompBound`). For the square host, `Host.xorComputes_square` turns a decider for the frozen
 `PromisedCopies H n n` into one for the host's promised inputs. `Parameters`, `Main` and the
 endpoints remain: they need S4's `CompBound` for $\Upsilon=(P_CF_C)_C$.
+
+**Done, the endpoints** (loop SUB-S5, 1 January 2027, track `subgraph-s5-finder`). The modules
+are `Subgraph/Parameters` and `Subgraph/Main`, the statement driver
+`Test/SubgraphEndpoints.lean`. **Parameters** ($d=2$, square host $T=$ `Host.square n`): the
+planting exponent $\theta=(v-2)/(m-1)$ (`thetaS`, so that $r(H,2)=1+(1-\theta)/4$:
+`expo_two_eq`), the density $p=\kappa^4n^{-\theta}$ (`exists_density`), so that with the scale
+$u=\kappa n^{(1-\theta)/4}$ one has $D=np=u^4$, $R=D^{3/4}=u^3$ and $D^{-1/2}=u^{-2}$
+(`n_mul_p_eq`, `radiusS_eq`, `n_mul_p_rpow_eq`), and the closing bound becomes
+$\sqrt{K_Hn^{-2}D^{-1/2}}=\sqrt{K_H}/(\kappa n^{r(H,2)})$ (`sqrt_closing_eq`). On the square host
+$M\ge c_Mn^v$ with $c_M=(2^vv!)^{-1}$ (`card_slotCopies_square_bounds`), so
+$K_H=$ `squareConst H` $=(3\cdot10^7+10^9v^4)2^m2^vv^6\cdot2^vv!$ (`squareConst_eq`). The
+hypotheses at one $n$ are the structure `QuadParams H κ γ n`: $m\ge3$, gap a
+(`OverlapGap H θ γ`), $\kappa>0$, planting $2^{m+v+1}v^v\kappa^4\le1$, the moment constant
+$K(\kappa^4)\le1/10$, $n\ge2v$, the moment threshold $(v\,q_8)^v\le n^\gamma$ and the degree
+threshold $9\log n+\log4\le u^4$. The thresholds for all large $n$ follow from one value:
+`pow_mul_clog_le` ($(a\lceil\log_2n\rceil)^e\le n$ for $n\ge2^{k_0}$ from the case $k_0$, by
+$(k+1)^e\le2k^e$ for $k\ge2e$), `moment_threshold` and `degree_threshold` (from
+$\log n\le n^\rho/\rho$). `quad_contract` gives the contract of section 4 at the parameters
+(constant preservation from S1, $\alpha,\beta\ge0$, `CompBound` on every finite workspace, and
+$\sqrt{\sup_e\alpha_e+\sum_e\beta_e}\le\sqrt{K_H}/(\kappa n^r)$) from `queryBound_closing`;
+the planted finding bound in both oracle models (`finding_bound_quad`, `finding_bound_quad_std`)
+and the promised square bound $\tfrac32 2^{-v}\le(192(v+2)t+v^2)\sqrt{K_H}/(\kappa n^r)$
+(`promised_square_bound_quad`) follow through S5F. **Main**: at $n=\lfloor N/2\rfloor$,
+$N^r\le\tfrac72n^r$ ($3^r\le7/2$, `rpow_le_half`), and $t\ge1$ absorbs the verifier's $v^2$
+(`endpoint_arith`). The numerals are fixed here (Decision S-D3), smaller than the proposals of
+2.3, which follow from them (checked in the driver):
+
+| Pattern | $\kappa$ | $\theta$ | $\gamma$ | $n\ge$ | $\sqrt{K_H}\le$ | $N_0$ | $C$ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| $K_{2,3}$ | $1/100$ | $3/5$ | $1/5$ | $2^{364}$ | $3\cdot10^{11}$ | $10^{110}$ | $10^{19}$ |
+| $K_{3,3}$ | $1/250$ | $1/2$ | $1/2$ | $2^{165}$ | $10^{13}$ | $10^{50}$ | $10^{21}$ |
+
+The endpoints are `k23_bipLowerBound` and `k33_bipLowerBound` (S0's `BipLowerBound` at
+$N^{11/10}/10^{19}$ and $N^{9/8}/10^{21}$) and the four forms of 2.3 for each pattern
+(`k23_unique_bipartite_detection_lower`, `k23_detection_lower`, `k23_detection_lower_std` with
+$2C$, `k23_detection_lower_plain`, and the same for `k33`). `c4_unique_bipartite_detection_lower`
+was S0's restatement of Ta's bound; its other three forms are `c4_detection_lower`, `_std` and
+`_plain`, derived from `c4_bipLowerBound`. The verifier keeps its test $\lvert S\rvert\le v$.
+The SUB-S5F and SUB-S4 documentation MINORs are folded in (docstrings and driver descriptions
+only, plus the two energy identities pinned in `Test/SubgraphQueryBound.lean`).
 
 ### S6. Powers — `Powers` (Risk 2)
 
