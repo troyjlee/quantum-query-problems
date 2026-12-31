@@ -43,6 +43,13 @@ import QuantumQueryProblems.FourCycle.Subgraph.Finder
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Database
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Conditioning
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Search
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Pattern
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Konig
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Readout
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Uniqueness
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.RandomHost
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Bicliques
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Girth
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels
@@ -199,7 +206,19 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   identity, and `Subgraph.Certificates.Search` the certificate search theorem of Gilani and Zhou
   (arXiv 2609.40263v2, Theorem 3.1 and Corollary 3.2: `Subgraph.Certificates.certificate_search`,
   `Subgraph.Certificates.certificate_search_queries`) and the plan's form of it in both oracle
-  models (`Subgraph.Certificates.certificate_search_lower`, `_lower_std`).
+  models (`Subgraph.Certificates.certificate_search_lower`, `_lower_std`). G2:
+  `Subgraph.Certificates.Pattern` the hypotheses on a high-girth pattern (`GirthHyp`: bipartite,
+  strictly balanced, degrees at most `Δ`, `(h − 1)Δ < m`, `0 < B ≤ v` and the extension
+  condition (1)) and the exponent `γ = girthExpo` of (2), `Subgraph.Certificates.Konig` König's
+  theorem for finite bipartite relations, `Subgraph.Certificates.Readout` the post-processed
+  verifier read, `Subgraph.Certificates.Uniqueness` the thinning that keeps exactly one
+  certificate with probability `1/4 − W` and the masked edge finder from a promised decider,
+  `Subgraph.Certificates.RandomHost` the random host at density `n^{−α}` and a good host
+  (`Subgraph.Certificates.eventually_exists_goodHost`), `Subgraph.Certificates.Bicliques` the
+  bicliques `K_{r,s}`, and `Subgraph.Certificates.Girth` the bound `c N^{γ − ξ}` for every
+  `ξ > 0` (`Subgraph.Certificates.girth_bipLowerBound`, on the square instance
+  `girth_square_lower`) and its biclique cases (`biclique_bipLowerBound`,
+  `biclique_self_bipLowerBound`, `biclique_K100_7_bipLowerBound`, exponent `65821/42800 − ξ`).
 
 * **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1, B2 (with
   A1 folded in), B3 and B4a of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a
@@ -255,7 +274,7 @@ of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
 `FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphFinder.lean`,
 `FourCycle/Test/SubgraphPowers.lean`, `FourCycle/Test/CertificateSearch.lean`,
-`FourCycle/Test/BlockEndpoints.lean`, `FourCycle/Test/BlockExistence.lean`,
-`FourCycle/Test/BlockComponents.lean` and
+`FourCycle/Test/CertificateGirth.lean`, `FourCycle/Test/BlockEndpoints.lean`,
+`FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean` and
 `FourCycle/Test/Axioms.lean`.
 -/

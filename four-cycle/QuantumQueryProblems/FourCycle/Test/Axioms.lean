@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the sixty-two proof modules of the `FourCycle` library
+Every declaration of the sixty-nine proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-fifteen directly under `FourCycle/Subgraph/`, the three under `FourCycle/Subgraph/Certificates/`
+fifteen directly under `FourCycle/Subgraph/`, the ten under `FourCycle/Subgraph/Certificates/`
 and the twelve under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -67,27 +67,32 @@ of (10), the monotonicity of the degree event, the forms `J_k` of a partial sum 
 theorem of Gilani and Zhou): Parseval in the database basis, the moments of the database size, the
 norm of the conditioning map, its normalization and the averaging identity, progress across a
 threshold (both parts), the conditioning norm below threshold, the boundary crossing bound, Theorem
-3.1, Corollary 3.2, and the plan's form in both oracle models; and, for the block-transfer track
-(`BLOCK_TRANSFER_PLAN.md`), the graph statements of milestone B0: the metric argument, the arc bound
-for a full copy, the layouts from a block copy and from maximum edge count, the farthest copy, the
-disjoint branches, the deterministic transfer, the labelled transfer with its label count, and the
-cancellation of a common summand; and the query statements of milestone B1: the masked success, the
-exact simulation of a local construction and its budgets, the placed gadget as a local construction
-and its answer, the exact block detector and `exact_cost`, the graph finding corollaries, the square
-and its link to four-cycles, and the endpoint `square_block_lower` with its `Cost` form; and the
-statements of milestone B2, with A1 folded in: `NoCut` against connectivity after deleting a vertex,
-minimum degree two and no forest, `IsBlock` against inclusion maximality, cycles without a cut, the
-maximum-edge and minimum-order blocks of a graph that is not a forest, the component of a block, the
-edge count of a connected pattern of minimum degree two, the uniform density with its gap, strict
-2-balance when `m = v`, the constant `c_B`, and planting, `r_C ≤ 4` and `InteractionBound` at `c_B`
-and at the uniform density; and the statements of milestone B3: the amplification rounds, one
-amplified trial, the miss bound, the compiled budget of seeded deciders, the placed labelled gadget
-as a local construction, the labelled transfer of budgets and the connected case of
-`FiniteTransfer`; and the statements of milestone B4a: the addresses of the input beside a fixed
-graph `K` (the input, the known bits of `K`, and `0` across), the appended graph as a local
-construction and its answer, the exact component detector, the budgets for `H ≃ C ⊔ K` at
-`N = N' + |V(K)|` and `Cost`, invariance of `Cost` under isomorphisms of the pattern, and the forms
-for a component and for the component of a block.
+3.1, Corollary 3.2, and the plan's form in both oracle models; and the statements of G2 (the random
+host and uniqueness): the exponent identity, König's theorem and its bound on sets without large
+matchings, the post-processed verifier read, the thinning that keeps exactly one certificate, the
+edge finder and its masked average success, the counting lemma, the moment recursion, the three
+failure bounds of the random host and the good host, the low families and the crossing bound, the
+bound on the square instance and with a public bipartition, and the bicliques' hypotheses, exponents
+and bounds; and, for the block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the graph statements of
+milestone B0: the metric argument, the arc bound for a full copy, the layouts from a block copy and
+from maximum edge count, the farthest copy, the disjoint branches, the deterministic transfer, the
+labelled transfer with its label count, and the cancellation of a common summand; and the query
+statements of milestone B1: the masked success, the exact simulation of a local construction and its
+budgets, the placed gadget as a local construction and its answer, the exact block detector and
+`exact_cost`, the graph finding corollaries, the square and its link to four-cycles, and the
+endpoint `square_block_lower` with its `Cost` form; and the statements of milestone B2, with A1
+folded in: `NoCut` against connectivity after deleting a vertex, minimum degree two and no forest,
+`IsBlock` against inclusion maximality, cycles without a cut, the maximum-edge and minimum-order
+blocks of a graph that is not a forest, the component of a block, the edge count of a connected
+pattern of minimum degree two, the uniform density with its gap, strict 2-balance when `m = v`, the
+constant `c_B`, and planting, `r_C ≤ 4` and `InteractionBound` at `c_B` and at the uniform density;
+and the statements of milestone B3: the amplification rounds, one amplified trial, the miss bound,
+the compiled budget of seeded deciders, the placed labelled gadget as a local construction, the
+labelled transfer of budgets and the connected case of `FiniteTransfer`; and the statements of
+milestone B4a: the addresses of the input beside a fixed graph `K` (the input, the known bits of
+`K`, and `0` across), the appended graph as a local construction and its answer, the exact component
+detector, the budgets for `H ≃ C ⊔ K` at `N = N' + |V(K)|` and `Cost`, invariance of `Cost` under
+isomorphisms of the pattern, and the forms for a component and for the component of a block.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -143,6 +148,13 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Database,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Conditioning,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Search,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Pattern,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Konig,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Readout,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Uniqueness,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.RandomHost,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Bicliques,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Girth,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels,
@@ -636,6 +648,29 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_queries,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_lower,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_lower_std,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girthExpo_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.exists_matching_cover,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.card_le_of_forall_matching_lt,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.xorSuccessProbOn_appendRead,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.exists_mask_unique,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.edgeFinder_spec,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.le_avgXorSuccessProb_edgeFinder,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.sum_pow_sdiff_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.moment_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.prob_few_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.prob_many_ext_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.prob_overlap_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.eventually_exists_goodHost,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.lowFamilies_lowSets,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.card_crossing_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girth_square_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girth_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girthHyp_biclique,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girthExpo_biclique_self,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girthExpo_K100_7,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.biclique_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.biclique_self_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.biclique_K100_7_bipLowerBound,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.no_escape,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.full_copy,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.layout_of_block,

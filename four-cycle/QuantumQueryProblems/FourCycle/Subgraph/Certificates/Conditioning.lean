@@ -11,23 +11,25 @@ set_option linter.unusedFintypeInType false
 The conditioning part of the certificate search argument of Gilani and Zhou [GZ, Section 3.2]
 (arXiv 2609.40263v2), for a certificate `C` of `q` coordinates and Bernoulli(`p`) bits.
 
-**The conditioning map** [GZ, (3.3) and Lemma 3.5]. GZ condition on the event `x_C = 1` and
+**The conditioning map** [GZ, (27) and Lemma 3.5]. GZ condition on the event `x_C = 1` and
 remove the coordinates of `C`: their `T_C : 𝒟 → 𝒟_{C̄}` maps the database `S` to
 `(−η)^{|S∩C|}|S ∖ C⟩`, `η = √((1−p)/p)`. Here the map is kept on the full input register, where
 it is the diagonal operator `condMat ρ p C = p^{−|C|/2} 1[x_C = 1]` (in the library's square-root
 weighted coordinates, the row of `x` becomes `√(ρ(x)/p^{|C|}) 1[x_C = 1] φˣ`, the joint state of
-the conditional law). Its action on database coefficients is GZ's formula (3.3), the matrix
+the conditional law). Its action on database coefficients is GZ's formula (27), the matrix
 `condDb p C`; the two have the same norms:
 `‖condMat ρ p C f‖ = ‖condDb p C (dbMat ρ p f)‖` (`jNormSq_condMat_mul`). The image of
 `condMat` is the input register on `x_C = 1`, a copy of GZ's `𝒟_{C̄}`. Since `condMat` is
-diagonal in the input it commutes with every query and every workspace operator, which is GZ's
-intertwining (3.4) (`condMat_mul_jOracle`, `mul_wsOp`).
+diagonal in the input it commutes with every query and every workspace operator
+(`condMat_mul_jOracle`, `mul_wsOp`). This full-register commutation stands in for GZ's
+intertwining identities (28) and (29), in which the compressed `T_C` takes the query `R` to the
+conditional oracle `R_C` rather than commuting with it.
 
 **Normalization and the averaging identity.** The conditioned joint state has norm one
 (`jNormSq_condMat_mul_jointXorState`, the last claim of [GZ, Lemma 3.5]), and the output
 projectors `outMask` of the certificates of `F` turn success into the planted experiment:
 `∑_{C∈F} ‖Π_C^{out} T_C ψ‖² = σ/p^q` for every joint vector (`sum_jNormSq_outMask_condMat`, the
-identity behind [GZ, (3.4) and (3.8)]).
+identity behind [GZ, (25) and (35)]).
 
 **Below threshold** [GZ, Lemma 3.7]. For a low family `L C`, `loDiag L C` keeps the databases
 `S` with `S ∩ C ∈ L C`. Then `‖T_C Π_lo‖² ≤ ∑_{A⊆C, A∈L C} ((1−p)/p)^{|A|}`
@@ -119,7 +121,7 @@ noncomputable def condEta (p : ℝ) : ℝ := Real.sqrt (1 - p) / Real.sqrt p
 lemma condEta_sq (hp0 : 0 < p) (hp1 : p < 1) : condEta p ^ 2 = (1 - p) / p := by
   rw [condEta, div_pow, Real.sq_sqrt (by linarith), Real.sq_sqrt hp0.le]
 
-/-- **The conditioning map on database coefficients** [GZ, (3.3)]:
+/-- **The conditioning map on database coefficients** [GZ, (27)]:
 `T_C |S⟩ = (−η)^{|S∩C|} |S ∖ C⟩`. -/
 noncomputable def condDb (p : ℝ) (C : Finset ι) : Matrix (Finset ι) (Finset ι) ℂ :=
   fun U S => if S \ C = U then (((-condEta p) ^ (S ∩ C).card : ℝ) : ℂ) else 0
@@ -262,14 +264,14 @@ theorem jNormSq_condMat_mul_conjTranspose (hρ : IsBern ρ p) (C : Finset ι) {B
   exact jNormSq_condIso_mul hρ C _ hDk
 
 /-- **The norm of the conditioned vector** is the norm of GZ's conditioned database vector
-`T_C (Φ f)` [GZ, (3.3)]. -/
+`T_C (Φ f)` [GZ, (27)]. -/
 theorem jNormSq_condMat_mul (hρ : IsBern ρ p) (C : Finset ι) {B : Type} [Fintype B]
     [DecidableEq B] (f : JVec ρ.Supp B) :
     jNormSq (condMat ρ p C * f) = jNormSq (condDb p C * (dbMat ρ p * f)) := by
   rw [← jNormSq_condMat_mul_conjTranspose hρ, conjTranspose_dbMat_mul_dbMat_mul hρ]
 
 /-- The conditioning map commutes with every joint oracle, as both are diagonal in the input
-[GZ, (3.4)]. -/
+(the full-register form of GZ's intertwining (28)). -/
 theorem condMat_mul_jOracle {A : Type} [Fintype A] (C : Finset ι) (O : (ι → Bool) → Matrix A A ℂ)
     (f : JVec ρ.Supp A) :
     condMat ρ p C * jOracle O (fun x : ρ.Supp => x.1) f
@@ -284,33 +286,8 @@ theorem condMat_mul_jOracle {A : Type} [Fintype A] (C : Finset ι) (O : (ι → 
 
 /-- `∑_x 1[x_C = 1] μ_p(x) = p^{|C|}`. -/
 lemma sum_allOne_bernMass (C : Finset ι) :
-    ∑ x : ι → Bool, (if AllOne C x then bernMass p x else 0) = p ^ C.card := by
-  have h : ∀ x : ι → Bool, (if AllOne C x then bernMass p x else 0)
-      = ∏ i, (if i ∈ C then (if x i then p else 0) else (if x i then p else 1 - p)) := by
-    intro x
-    unfold bernMass
-    by_cases hx : AllOne C x
-    · rw [ite_eq_left_of_eq_true _ _ (eq_true hx)]
-      refine Finset.prod_congr rfl fun i _ => ?_
-      by_cases hiC : i ∈ C
-      · simp [hiC, hx i hiC]
-      · simp [hiC]
-    · rw [ite_eq_right_of_eq_false _ _ (eq_false hx)]
-      obtain ⟨i, hiC, hxi⟩ : ∃ i ∈ C, x i ≠ true := by
-        unfold AllOne at hx
-        push Not at hx
-        exact hx
-      exact (Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hiC, hxi])).symm
-  simp only [h]
-  have hps := (Fintype.prod_sum (fun i (a : Bool) =>
-    if i ∈ C then (if a then p else 0) else (if a then p else 1 - p))).symm
-  rw [hps]
-  have h2 : ∀ i, ∑ a : Bool, (if i ∈ C then (if a then p else 0) else (if a then p else 1 - p))
-      = if i ∈ C then p else 1 := by
-    intro i
-    by_cases hiC : i ∈ C <;> simp [hiC]
-  simp only [h2]
-  rw [Finset.prod_ite_mem, Finset.univ_inter, Finset.prod_const]
+    ∑ x : ι → Bool, (if AllOne C x then bernMass p x else 0) = p ^ C.card :=
+  sum_bernMass_eq_pow_card p C (AllOne C) (fun _ => Iff.rfl)
 
 /-- **The conditioned joint state is normalized** [GZ, Lemma 3.5]: `‖T_C ψ_t‖ = 1`. -/
 theorem jNormSq_condMat_mul_jointXorState (hρ : IsBern ρ p) (C : Finset ι) {O W : Type}
@@ -389,7 +366,7 @@ def Found (F : Finset (Finset ι)) (x : ι → Bool) (C : Finset ι) : Prop := C
 instance (F : Finset (Finset ι)) (x : ι → Bool) : DecidablePred (Found F x) :=
   fun _ => inferInstanceAs (Decidable (_ ∧ _))
 
-/-- **The averaging identity** [GZ, (3.4) with Lemma 3.5]: for every joint vector `f`,
+/-- **The averaging identity** [GZ, (35), from (25) and Lemma 3.5]: for every joint vector `f`,
 `∑_{C∈F} ‖Π_C^{out} T_C f‖² = ‖Π_{success} f‖²/p^q`. For the algorithm's state the right side
 is `σ/p^q` (`avgXorSuccessProb_eq_jNormSq_goodMask`). -/
 theorem sum_jNormSq_outMask_condMat (hρ : IsBern ρ p) {q : ℕ} (F : Finset (Finset ι))
