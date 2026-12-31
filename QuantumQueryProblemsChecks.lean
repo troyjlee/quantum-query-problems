@@ -5,6 +5,7 @@ import QuantumQueryProblems.Test.TriangleEndpoints
 import QuantumQueryProblems.FourCycle.Test.Axioms
 import QuantumQueryProblems.FourCycle.Test.Endpoints
 import QuantumQueryProblems.FourCycle.Test.QuadraticEndpoints
+import QuantumQueryProblems.FourCycle.Test.SubgraphStatements
 
 /-!
 # Regression checks

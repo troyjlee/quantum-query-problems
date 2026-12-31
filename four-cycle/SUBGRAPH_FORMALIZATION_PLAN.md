@@ -280,7 +280,7 @@ copy their proofs with copies of $H$ in place of rectangles. No existing stateme
 | Existing | Specific to rectangles through | New file |
 | --- | --- | --- |
 | `Lower/Distributions`: `negCB`, `posDist`, `posMix`, `posDist_mass_eq`, `rC_le` | the forbidden family and the overlap count of planting | `Laws` |
-| `Lower/Interactions`: `maxDegIn`, `dThr`, `negDist_probOf_maxDegIn_gt`, `card_interact_le`, `hC`, `sum_hC_interact_le`; `Quadratic/RectHypotheses`: `interactionBound_hC` | the bound $6D^2$ on the interaction count. It holds for bicliques: any two edges of a copy of $K_{a,b}$, $a,b\ge2$, lie in a four-cycle of that copy, so `card_interact_le` applies. A quadratic degree bound fails in general: for $C_6$ up to $D(D-1)^3$ slots interact with one slot ($320>150=6\cdot5^2$ at $D=5$). Where it holds, $pD^2=c^3n^{2-3\theta}$ still grows for $K_{2,3}$ and $K_{3,3}$ ($\theta<2/3$), so $pd_{\rm int}\le2/5$ fails. S2 bounds the count through the $Y_i$ moments for every pattern | `Tails`, `Hypotheses` |
+| `Lower/Interactions`: `maxDegIn`, `dThr`, `negDist_probOf_maxDegIn_gt`, `card_interact_le`, `hC`, `sum_hC_interact_le`; `Quadratic/RectHypotheses`: `interactionBound_hC` | the bound $6D^2$ on the interaction count. It holds for bicliques: any two edges of a copy of $K_{a,b}$, $a,b\ge2$, lie in a four-cycle of that copy, so `card_interact_le` applies. A quadratic degree bound fails in general: for $C_6$ there are inputs of maximum degree $D$ in which at least $D(D-1)^3$ slots interact with one slot ($320>150=6\cdot5^2$ at $D=5$); two disjoint depth-four trees hanging from the two ends of the slot, with $D$ children at each root and $D-1$ below, give $2D(D-1)^3$, since joining either root to a depth-four leaf of the other tree closes a six-cycle through the slot. Where it holds, $pD^2=c^3n^{2-3\theta}$ still grows for $K_{2,3}$ and $K_{3,3}$ ($\theta<2/3$), so $pd_{\rm int}\le2/5$ fails. S2 bounds the count through the $Y_i$ moments for every pattern | `Tails`, `Hypotheses` |
 | `Quadratic/Interpolation` (Q3): `elevenMap`, `mixDiff`, `jNormSq_mixDiff_le`, `phaseComm_elevenMap_mul_of_mem` | $m=4$, $d=2$ | `Local` |
 | `Quadratic/Families` (Q4): `AdmFamily`, `AdmFamily.sum_le_sum_star`, the classes of Lemma 18 | two slots of a rectangle | `Families`, then `Forests` |
 | `Quadratic/Smoothing` (Q5): `vertWeight`, `varOp_vertWeight`, `vertAvg`, `vertAvg_le_starAvg`, `interactionBound_vertWeight` ($\lvert V\rvert\le4$), `famMixSq_smoothed_le` | `negCB n q` and four vertices | `Smoothing` |
@@ -482,7 +482,7 @@ S0 → G1 (search theorem) → G2 (host, uniqueness) → G3 (pattern); the G-tra
 
 Line counts are rough guides from the comparable `Quadratic/` and `Lower/` modules.
 
-### S0. Statements, copies, patterns and transport — `Basic`, `Copies`, `Patterns`, `Transport`
+### S0. Statements, copies, patterns and transport — `Basic`, `Balance`, `Patterns`, `Copies`, `Transport`
 
 The block of 2.2; labelings and copies (each copy has exactly $\lvert\mathrm{Aut}H\rvert$
 labelings; $\sum_C\le\sum_\lambda$ for nonnegative sums); the number $M$ of copies in each host
@@ -505,6 +505,23 @@ the public parts and relabelling to arbitrary graphs (the generalization of `pro
 with `padIdx`, `liftBip` and `adjRead_liftBip` reused as they are), and the value-oracle and
 standard-model forms. It depends on S0's definitions only, so the G-track can use it. About
 1200 lines.
+
+**Done** (loop SUB-S0, 31 December 2026). The modules are `Subgraph/Basic`, `Balance`,
+`Patterns`, `Copies` and `Transport`, the statement driver `Test/SubgraphStatements.lean`. The
+strict 2-balance of all four patterns is checked by kernel evaluation (`decide +kernel`, no
+`native_decide`) over the vertex sets as bit masks below $2^v$, in `Subgraph/Balance`, a module
+that imports no graph theory; the Heawood graph's $2^{14}$ masks take about a minute. The
+reduction to vertex sets is proved: $\lvert J\rvert\le e(\operatorname{supp}J)$, and when
+$\operatorname{supp}J$ is all of $V$, $\lvert J\rvert\le m-1$ suffices. This replaces the hand
+arguments above for $K_{a,b}$ and the Heawood graph, which remain as the explanation. The forest
+field follows from cycle lengths: a cycle in the graph of $J$ has length at most $\lvert
+J\rvert$, even length for a bipartite pattern, and length four only through a four-cycle of $H$.
+The transport is stated once through `BipLowerBound H N L`, the promised public-bipartition form
+with parts $N/2$ and $N-N/2$. Its value-oracle form, its two standard-model forms and the three
+forms on all $N$-vertex graphs are derived from it, and `BipLowerBound.of_square` derives it from
+the square instance. Each endpoint of S5 and S8 therefore needs only this form. Yes and no inputs
+exist in every form for $N\ge2v$ (`exists_yes_no`). The $C_4$ restatement is
+`c4_unique_bipartite_detection_lower`, and `c4_bipLowerBound` gives its derived forms.
 
 ### S1. Laws, planting and the local map — `Host`, `Laws`, `Local`
 
@@ -601,11 +618,12 @@ always below $3/2$.
 
 **G1. Search theorem.** Formalize GZ Corollary 3.2 for $m$-edge certificates with product bias
 $p=\lvert\mathcal F\rvert^{-1/m}$, in the form the note uses (lines 82–90, with $d<m$ from line
-67). *Hypotheses:* $d_0<m$; the low subsets of each certificate form a **nonempty**
-downward-closed family (so the empty set is low) of sets with at most $d_0$ edges, so the
-certificate itself is high; and for every edge $j$ and set $S$ avoiding $j$ at most
-$\delta\binom{\lvert S\rvert}{h-1}$ certificates switch from low to high when $j$ is added to
-$S$, for some $\delta\ge1$ (the note's $\delta$, unrelated to the failure probability of S2).
+67). *Hypotheses:* $h\ge2$ (as G2 takes it), $0<\sigma\le1$ and $d_0<m$; the low subsets
+of each certificate form a **nonempty** downward-closed family (so the empty set is low) of
+sets with at most $d_0$ edges, so the certificate itself is high; and for every edge $j$ and
+set $S$ avoiding $j$ at most $\delta\binom{\lvert S\rvert}{h-1}$ certificates switch from low
+to high when $j$ is added to $S$, for some $\delta\ge1$ (the note's $\delta$, unrelated to the
+failure probability of S2).
 *Conclusion:* there are $c>0$ and $p_0>0$, depending only on $m$, $d_0$, $h$ and the success
 probability $\sigma$, such that for $p\le p_0$ every algorithm with average success at least
 $\sigma$ makes at least $c\,(\delta p^{m-d_0+(h-1)/2})^{-1/(h+1)}$ queries. The constants must
@@ -618,11 +636,14 @@ reading all $L$ bits of the family of all four-sets ($m=4$, $h=2$) succeeds with
 tending to $e^{-24^{1/4}}>0$. With $d_0=m$ and $\delta$ unrestricted, every subset may be low,
 so nothing crosses and every $\delta>0$ is allowed: for four blocks of $L$ slots with the
 transversals as certificates ($m=d_0=4$, $h=2$, $p=1/L$), reading all $4L$ slots succeeds with
-probability at least $1/16$, while $\delta=p^3$ would give the bound $L^{7/6}$. QQC has
-compressed-oracle results for Search (`Records/CompressedSearch`, [Ham25, Proposition 42]) and
-biased records (`Records/BiasedBudget`), but not this theorem; check its hypotheses against the
-library model first. A result taking the search theorem as a hypothesis is an intermediate step
-only.
+probability at least $1/16$, while $\delta=p^3$ would give the bound $L^{7/6}$. A third shows
+why $\sigma>0$: with all pairs of $L$ slots as certificates ($m=2$, $d_0=1$, $h=2$,
+$\delta=1$, the sets of at most one edge low) the crossing bound holds and
+$p=\binom L2^{-1/2}\to0$, yet a zero-query algorithm meets the threshold $\sigma=0$ while the
+bound is positive. QQC has compressed-oracle results for Search
+(`Records/CompressedSearch`, [Ham25, Proposition 42]) and biased records
+(`Records/BiasedBudget`), but not this theorem; check its hypotheses against the library model
+first. A result taking the search theorem as a hypothesis is an intermediate step only.
 
 **G2. Random host and uniqueness.** For a connected, strictly balanced bipartite pattern of
 maximum degree $\Delta$, take $h\ge2$, $2h\le v$, $d_0=(h-1)\Delta<m$, $0<B<v$ and
@@ -673,6 +694,13 @@ each endpoint has a closed proof of the stated exponent, yes and no inputs exist
 and no hypothesis on comparison maps, tails, search success or the choice of a host remains.
 
 ## 9. Decisions for the user
+
+**Decided** by the user on 2026-12-31: S-D1–S-D7 as recommended (the finder route; the abstract
+host, instantiated by the square bipartite host and then by the complete host; the proposed
+numerals of 2.3 as working values, fixed when each endpoint lands; existential constants for
+`interpolation_lower`, with explicit numerals for the four named targets; S4 along Q4–Q7;
+CGZ (4.29) as the library states it; the four forms of 2.3 per target, with G1–G3 a separate
+project after S8).
 
 - **S-D1, final step.** *Recommended:* the finder route of section 4 (as D5 of the $13/12$
   plan): it needs neither a supremum-norm bound on the comparison map nor a two-sided transfer

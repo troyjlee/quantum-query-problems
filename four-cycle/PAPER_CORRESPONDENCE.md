@@ -305,6 +305,16 @@ forces `t ≥ 2·10⁸`, which absorbs the verifier cost `4`. So `N^{13/12}/10¹
 The plan proposed `N ≥ 10³⁰` and `N^{13/12}/10²⁴ ≤ t`; the user chose the smaller numerals
 (plan, Decision D3).
 
+**In the vocabulary of subgraph detection.** Milestone S0 of
+[`SUBGRAPH_FORMALIZATION_PLAN.md`](SUBGRAPH_FORMALIZATION_PLAN.md) restates the second claim for
+the pattern `C₄ = cycleGraph 4` as `Subgraph.c4_unique_bipartite_detection_lower`, with the same
+constants: its promise `Subgraph.PromisedCopies (cycleGraph 4)` equals `Lower.PromisedBip`
+(`Subgraph.promisedCopies_cycleGraph_four`) and its answer `Subgraph.answer (cycleGraph 4)` equals
+`Lower.fourCycleAnswer` (`Subgraph.answer_cycleGraph_four`). It follows from
+`Quadratic.unique_bipartite_detection_lower`, with no new proof, and `Subgraph.c4_bipLowerBound`
+gives its value-oracle, standard-model and all-graph forms. It is restated in full in
+[`Test/SubgraphStatements.lean`](QuantumQueryProblems/FourCycle/Test/SubgraphStatements.lean).
+
 Every step of [Ta] was checked while planning (plan, §3), and Route R at the level of the plan's
 Appendix B. Lemma 2 needs `α, β ≥ 0`, which the paper leaves implicit; apart from this, no
 mathematical error was found. The constants hidden in `≲` are not given in [Ta]; the

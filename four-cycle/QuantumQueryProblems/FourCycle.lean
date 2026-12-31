@@ -25,6 +25,11 @@ import QuantumQueryProblems.FourCycle.Quadratic.QueryError
 import QuantumQueryProblems.FourCycle.Quadratic.QueryBound
 import QuantumQueryProblems.FourCycle.Quadratic.Parameters
 import QuantumQueryProblems.FourCycle.Quadratic.Main
+import QuantumQueryProblems.FourCycle.Subgraph.Basic
+import QuantumQueryProblems.FourCycle.Subgraph.Balance
+import QuantumQueryProblems.FourCycle.Subgraph.Patterns
+import QuantumQueryProblems.FourCycle.Subgraph.Copies
+import QuantumQueryProblems.FourCycle.Subgraph.Transport
 
 /-!
 # Four-cycle detection
@@ -111,11 +116,28 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `R = n^{1/4}`, the degree tail `n^{-20}`, `α₁₃ + n²β₁₃ ≤ quadConst·n^{-13/6}`, and
   `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
-The bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
+* **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestone S0 of
+  `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the subgraph track and their
+  checks; no lower bound for a new pattern is proved yet. A graph `G` is a yes input for a pattern
+  `H` when it contains a copy of `H` (`Subgraph.answer`); the copies are the distinct image edge
+  sets of the labellings of `H` in `G` (`Subgraph.copies`), and the promise allows at most one
+  (`Subgraph.PromisedCopies`). `Subgraph.Basic` holds these frozen definitions, with the
+  hypotheses `InterpHyp` and the exponent `expo` of the interpolation theorem, the labelling
+  count and the invariance of copies under isomorphisms and injective vertex maps;
+  `Subgraph.Patterns` the patterns `K23`, `K33`, `C6` and `heawood`, their exponents `11/10`,
+  `9/8`, `16/15` and `17/15`, and `InterpHyp` for each, with strict 2-balance checked by kernel
+  evaluation over the vertex sets as bit masks (`Subgraph.Balance`); `Subgraph.Copies` the copies of
+  `C₄ = cycleGraph 4` as the four-cycles of this library, the copies of `K₂,₃`, the copies in the
+  complete and square bipartite hosts, and yes and no promised inputs; `Subgraph.Transport` the
+  transport between the input models (`Subgraph.BipLowerBound` and its derived forms) and Ta's
+  bound for `C₄` in this vocabulary (`Subgraph.c4_unique_bipartite_detection_lower`).
+
+The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
 of distinct vertices `Plain.OffDiag N`. The bipartite lower bounds read the cross-edge bits
 themselves (`x.1`), or, in the `_offDiag` forms, `Plain.offRead` of the graph that
 `Lower.liftBip` places on `Fin N`. All decide `Lower.fourCycleAnswer` (`FourCycle/Basic.lean`)
 of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
-`FourCycle/Test/QuadraticEndpoints.lean` and `FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean` and
+`FourCycle/Test/Axioms.lean`.
 -/

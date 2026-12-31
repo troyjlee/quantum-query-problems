@@ -9,9 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the thirty-two proof modules of the `FourCycle` library
+Every declaration of the thirty-seven proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
-`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, and the ten under `FourCycle/Quadratic/`)
+`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, and
+the five under `FourCycle/Subgraph/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -32,7 +33,12 @@ milestone Q2, the quadratic interpolation of milestone Q3, the admissible famili
 milestone Q4, the smoothed state of milestone Q5, the query error of milestone Q6, the query
 bound of milestone Q7, the parameters and the planted finding bound of milestone Q8, and the
 endpoints of milestone Q9 (Theorem 1 of The-Anh Ta's paper) in both oracle models, in the
-standard XOR model and in the paper's existential form.
+standard XOR model and in the paper's existential form; and, for subgraph detection
+(`SUBGRAPH_FORMALIZATION_PLAN.md`), the statements of milestone S0: the answer and the copies,
+their invariance under isomorphisms and injective vertex maps and the labelling count, `C₄`
+against the four-cycle library, the copies of `K₂,₃` and in the two hosts, the exponents,
+`InterpHyp` for the four patterns, the transport with its derived forms, the `C₄` restatement of
+Ta's bound, and the yes and no inputs.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -69,7 +75,12 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Quadratic.QueryError,
     QuantumQueryProblems.FourCycle.Quadratic.QueryBound,
     QuantumQueryProblems.FourCycle.Quadratic.Parameters,
-    QuantumQueryProblems.FourCycle.Quadratic.Main]
+    QuantumQueryProblems.FourCycle.Quadratic.Main,
+    QuantumQueryProblems.FourCycle.Subgraph.Basic,
+    QuantumQueryProblems.FourCycle.Subgraph.Balance,
+    QuantumQueryProblems.FourCycle.Subgraph.Patterns,
+    QuantumQueryProblems.FourCycle.Subgraph.Copies,
+    QuantumQueryProblems.FourCycle.Subgraph.Transport]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -348,4 +359,59 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Quadratic.unique_bipartite_detection_lower_plain,
     QuantumQueryProblems.FourCycle.Quadratic.unique_bipartite_detection_lower_plain_offDiag,
     QuantumQueryProblems.FourCycle.Quadratic.theorem_1,
-    QuantumQueryProblems.FourCycle.Quadratic.theorem_1_bipartite]
+    QuantumQueryProblems.FourCycle.Quadratic.theorem_1_bipartite,
+    QuantumQueryProblems.FourCycle.Subgraph.answer_eq_true_iff_nonempty,
+    QuantumQueryProblems.FourCycle.Subgraph.answer_eq_false_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.card_labelings_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_labelings_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_copies_le,
+    QuantumQueryProblems.FourCycle.Subgraph.answer_map,
+    QuantumQueryProblems.FourCycle.Subgraph.copies_map,
+    QuantumQueryProblems.FourCycle.Subgraph.card_copies_map,
+    QuantumQueryProblems.FourCycle.Subgraph.card_copies_iso,
+    QuantumQueryProblems.FourCycle.Subgraph.answer_iso,
+    QuantumQueryProblems.FourCycle.Subgraph.Balance.k23_masks,
+    QuantumQueryProblems.FourCycle.Subgraph.Balance.k33_masks,
+    QuantumQueryProblems.FourCycle.Subgraph.Balance.c6_masks,
+    QuantumQueryProblems.FourCycle.Subgraph.Balance.heawood_masks,
+    QuantumQueryProblems.FourCycle.Subgraph.expo_K23,
+    QuantumQueryProblems.FourCycle.Subgraph.expo_K33,
+    QuantumQueryProblems.FourCycle.Subgraph.expo_C6,
+    QuantumQueryProblems.FourCycle.Subgraph.expo_heawood,
+    QuantumQueryProblems.FourCycle.Subgraph.expo_C4_one,
+    QuantumQueryProblems.FourCycle.Subgraph.expo_C4_two,
+    QuantumQueryProblems.FourCycle.Subgraph.expo_C6_two,
+    QuantumQueryProblems.FourCycle.Subgraph.expo_C6_three,
+    QuantumQueryProblems.FourCycle.Subgraph.Balance.strict2bal_of_masks,
+    QuantumQueryProblems.FourCycle.Subgraph.interpHyp_K23,
+    QuantumQueryProblems.FourCycle.Subgraph.interpHyp_K33,
+    QuantumQueryProblems.FourCycle.Subgraph.interpHyp_C6,
+    QuantumQueryProblems.FourCycle.Subgraph.interpHyp_heawood,
+    QuantumQueryProblems.FourCycle.Subgraph.InterpHyp.noIsolated,
+    QuantumQueryProblems.FourCycle.Subgraph.copies_cycleGraph_four,
+    QuantumQueryProblems.FourCycle.Subgraph.answer_cycleGraph_four,
+    QuantumQueryProblems.FourCycle.Subgraph.promisedCopies_cycleGraph_four,
+    QuantumQueryProblems.FourCycle.Subgraph.card_labelings_completeBipartite,
+    QuantumQueryProblems.FourCycle.Subgraph.autCard_K23,
+    QuantumQueryProblems.FourCycle.Subgraph.card_copies_K23_K23,
+    QuantumQueryProblems.FourCycle.Subgraph.card_copies_K23_K33,
+    QuantumQueryProblems.FourCycle.Subgraph.card_copies_K23_square,
+    QuantumQueryProblems.FourCycle.Subgraph.copies_K23_bot,
+    QuantumQueryProblems.FourCycle.Subgraph.copies_top_bounds,
+    QuantumQueryProblems.FourCycle.Subgraph.copies_square_bounds,
+    QuantumQueryProblems.FourCycle.Subgraph.exists_promised_yes,
+    QuantumQueryProblems.FourCycle.Subgraph.exists_promised_no,
+    QuantumQueryProblems.FourCycle.Subgraph.bipGraph_padRead,
+    QuantumQueryProblems.FourCycle.Subgraph.promisedCopies_of_bip,
+    QuantumQueryProblems.FourCycle.Subgraph.answer_liftBip,
+    QuantumQueryProblems.FourCycle.Subgraph.card_copies_liftBip,
+    QuantumQueryProblems.FourCycle.Subgraph.exists_yes_no,
+    QuantumQueryProblems.FourCycle.Subgraph.BipLowerBound.of_square,
+    QuantumQueryProblems.FourCycle.Subgraph.BipLowerBound.std,
+    QuantumQueryProblems.FourCycle.Subgraph.BipLowerBound.plain,
+    QuantumQueryProblems.FourCycle.Subgraph.BipLowerBound.plain_offDiag,
+    QuantumQueryProblems.FourCycle.Subgraph.BipLowerBound.detection,
+    QuantumQueryProblems.FourCycle.Subgraph.BipLowerBound.detection_std,
+    QuantumQueryProblems.FourCycle.Subgraph.BipLowerBound.detection_plain,
+    QuantumQueryProblems.FourCycle.Subgraph.c4_unique_bipartite_detection_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.c4_bipLowerBound]
