@@ -9,11 +9,11 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the seventy-two proof modules of the `FourCycle` library
+Every declaration of the seventy-five proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-fifteen directly under `FourCycle/Subgraph/`, the ten under `FourCycle/Subgraph/Certificates/`
-and the fifteen under `FourCycle/Subgraph/Blocks/`)
+sixteen directly under `FourCycle/Subgraph/`, the ten under `FourCycle/Subgraph/Certificates/`
+and the seventeen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -99,7 +99,12 @@ finite pattern (`any_block_cost`) and for a maximum-edge block at the same count
 B5: the exponent transfer with the plan's constants and in `LB` form, for an abstract reduction, for
 any block and for a maximum-edge block, Ta's bound for the square as a budget bound and as
 `LB square (13/12)`, and the `13/12` row for every pattern with a square block, in `LB` form and
-explicitly, and for a maximum-edge square without connectivity.
+explicitly, and for a maximum-edge square without connectivity; and the statements of milestone A2:
+the complete host (its full graph, its copy count and the transport of a graph detector), the copies
+through a vertex set, constant preservation of the affine map, its per-copy bounds for `e ∈ C` and
+`e ∉ C` and their vanishing away from `C`, move and order, block, the summed estimate, `CompBound`
+and the promised bound, the uniform bound at each size and its thresholds, and the lower bounds for
+minimum degree two, for two-connected patterns and in the `Cost` form.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -176,7 +181,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.ComponentOracle,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.AnyBlock,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Transfer,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Applications]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Applications,
+    QuantumQueryProblems.FourCycle.Subgraph.Complete,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Affine,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Uniform]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -764,4 +772,24 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_lower,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_any_block_lower,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_any_block_lower_cost,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_maximum_block_lower]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_maximum_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.complete_top,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.card_slotCopies_complete_bounds,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.nonempty_copy_complete,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.adjRead_complete_graph,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.xorComputes_complete,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.card_copies_superset_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.affUpsilon_mulVec_ket,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.jNormSq_phaseComm_affMap_of_mem,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.jNormSq_phaseComm_affMap_of_not_mem,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.phaseComm_affMap_eq_zero,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.jNormSq_condDiff_vertRes_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.sum_star_jInner_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.sum_jNormSq_phaseComm_affMap_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.affine_compBound,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.affine_promised_bound,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.uniform_complete_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.eventually_uniform_thresholds,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.min_degree_two_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.two_connected_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.two_connected_lower_cost]
