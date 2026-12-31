@@ -1,4 +1,5 @@
 import QuantumQueryProblems.FourCycle
+import QuantumQueryProblems.FourCycle.Test.BlockExistence
 
 /-!
 # Statement checks: from a pattern to one of its components
@@ -10,9 +11,10 @@ directly on every CI run:
 
 The driver of milestone B4a of `four-cycle/BLOCK_TRANSFER_PLAN.md`
 (`Subgraph.Blocks.ComponentOracle`). It is kept apart from `Test/BlockEndpoints.lean` and
-`Test/BlockExistence.lean` so that the parallel tracks do not edit the same driver. Each `example`
-restates a statement in full and proves it by the library theorem, so that a change of statement
-fails this file:
+`Test/BlockExistence.lean` so that the parallel tracks do not edit the same driver; it imports
+`Test/BlockExistence.lean` for the fixture `triIso` and its block `blockIn_triIso`, so that both
+drivers test the same graph. Each `example` restates a statement in full and proves it by the
+library theorem, so that a change of statement fails this file:
 
 * the definitions, pinned by `rfl`: the appended graph `appendGraph` and the bijection
   `appendEquiv`, with the positions of the input vertices and of the vertices of `K`;
@@ -172,6 +174,10 @@ example {V I : Type} {H : SimpleGraph V} {B : SimpleGraph I} [Finite V] (h : Blo
 
 namespace BlockComponentsTest
 
+/- The fixture `triIso` (the triangle `0, 1, 2` with the isolated vertices `3, 4`), the block
+`blockIn_triIso` and `reach_closed` are those of `Test/BlockExistence.lean`. -/
+open BlockExistenceTest (triIso reach_closed blockIn_triIso)
+
 /-! ### `K` empty -/
 
 /-- A graph is its disjoint sum with the empty graph. -/
@@ -209,13 +215,6 @@ example {N' t : ℕ}
     Cost (⊤ : SimpleGraph (Fin 3)) N' t :=
   component_cost Iso.refl (by simp) ht
 
-/-- The triangle `0, 1, 2` with the isolated vertices `3, 4`. -/
-def triIso : SimpleGraph (Fin 5) :=
-  SimpleGraph.fromRel fun i j => (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) ∨ (i = 0 ∧ j = 2)
-
-instance : DecidableRel triIso.Adj := fun i j => by
-  unfold triIso; infer_instance
-
 /-- Only the triangle's vertices have neighbours. -/
 theorem triIso_low : ∀ x y : Fin 5, triIso.Adj x y → x.val < 3 := by
   decide +kernel
@@ -223,14 +222,6 @@ theorem triIso_low : ∀ x y : Fin 5, triIso.Adj x y → x.val < 3 := by
 /-- Every vertex of the triangle is `0` or adjacent to `0`. -/
 theorem triIso_zero : ∀ x : Fin 5, x.val < 3 → x = 0 ∨ triIso.Adj x 0 := by
   decide +kernel
-
-/-- Membership in a set closed under adjacency is preserved by reachability. -/
-theorem reach_closed {V : Type} {G : SimpleGraph V} (P : V → Prop)
-    (hP : ∀ x y, G.Adj x y → (P x ↔ P y)) {x y : V} (h : G.Reachable x y) : P x ↔ P y := by
-  obtain ⟨p⟩ := h
-  induction p with
-  | nil => exact Iff.rfl
-  | cons hadj _ ih => exact (hP _ _ hadj).trans ih
 
 /-- The component of `0` is the triangle. -/
 theorem supp_triIso : (triIso.connectedComponentMk 0).supp = {x | x.val < 3} := by
@@ -273,23 +264,6 @@ example {N t : ℕ} (hN : 2 ≤ N) (ht : Cost triIso N t) :
     (by rw [card_compl_supp_triIso]; exact hN) ht
   rw [card_compl_supp_triIso, supp_triIso] at h
   exact (cost_congr triIsoLowIso).1 h
-
-/-- The triangle of `triIso`. -/
-def triIsoCopy : (⊤ : SimpleGraph (Fin 3)).Copy triIso :=
-  ⟨⟨Fin.castLE (by norm_num), fun {i j} h => by revert i j; decide⟩,
-    Fin.castLE_injective (by norm_num)⟩
-
-theorem card_arcs_top_three : Nat.card (Arcs (⊤ : SimpleGraph (Fin 3))) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  decide
-
-theorem card_arcs_triIso : Nat.card (Arcs triIso) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  decide
-
-theorem blockIn_triIso : BlockIn (⊤ : SimpleGraph (Fin 3)) triIso :=
-  blockIn_of_mostEdges (by simp) noCut_top ⟨triIsoCopy⟩
-    (mostEdges_of_card_arcs_le (by rw [card_arcs_triIso, card_arcs_top_three]))
 
 /-- **The component of the block found by `BlockIn.exists_component_cost` is the triangle's**,
 its complement has two vertices, and the reduction gives budgets on `N − 2` vertices. -/

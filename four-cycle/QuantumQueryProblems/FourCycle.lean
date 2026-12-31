@@ -55,6 +55,9 @@ import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Room
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Seeded
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.LabelledOracle
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.ComponentOracle
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.AnyBlock
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Transfer
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Applications
 
 /-!
 # Four-cycle detection
@@ -202,9 +205,9 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   models (`Subgraph.Certificates.certificate_search_lower`, `_lower_std`).
 
 * **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1, B2 (with
-  A1 folded in), B3 and B4a of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a
-  two-connected block `B` of a pattern `H` to `H` itself. The graph modules of B0 and B2 import only
-  Mathlib.
+  A1 folded in), B3, B4a, B4b and B5 of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a
+  two-connected block `B` of a pattern `H` to `H` itself, and the transfer of lower bounds. The
+  graph modules of B0 and B2 import only Mathlib.
   `Blocks.Structure` holds the separation form `Blocks.NoCut` of two-connectivity, layouts of a copy
   (`Blocks.Layout`), block copies (`Blocks.IsBlock`, `Blocks.MostEdges`), the metric argument
   `Blocks.no_escape`, `Blocks.layout_of_block` and the farthest copy `Blocks.exposed_layout`;
@@ -232,8 +235,9 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   S2, the uniform planting density `θ = (v − 2)/(v − 1)` for every connected pattern of minimum
   degree two (`Blocks.overlapHyp_uniform`, with the gap `1/(v − 1)`), the constant `Blocks.cB`, and
   planting and `InteractionBound` at `c_B` (`Blocks.uniform_interactionBound`). Milestone B3, for
-  any block: `Blocks.Seeded` compiles seeded deciders, sound on every negative input and complete
-  for at least a `1/M` fraction of the seeds on every positive input, into one decider with
+  any block: `Blocks.Seeded` compiles bounded-error deciders for seed predicates `g ω` on a finite
+  input type, where every seed predicate is false on each negative input of `f` and at least a
+  `1/M` fraction of them is true on each positive input, into one decider for `f` with
   `688 s k t` XOR queries, `k = 4M`, `s = ⌊log₂(6k)⌋ + 1` (`Blocks.seeded_cost`), by amplification,
   a uniform mixture and `k` fresh trials; `Blocks.LabelledOracle` applies it to the labelled gadget
   (`Blocks.labelled_cost`, and the connected case of the plan's `FiniteTransfer`,
@@ -241,9 +245,23 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `NoCut` `B` on `|I| ≥ 3` vertices, `Cost H N t → Cost B n (overhead |I| · t)` for `n |V| ≤ N`,
   `overhead b = 688 · rounds b · 4 b^b`). Milestone B4a: `Blocks.ComponentOracle` reduces a pattern
   `H ≃ C ⊔ K` with `K` finite to `C` at the same query count, by appending the fixed `K` to an input
-  on `N' = N − |V(K)|` vertices (`Blocks.component_detector`, `Blocks.component_cost`:
+  on `N'` vertices, where `N = N' + |V(K)|` (`Blocks.component_detector`, `Blocks.component_cost`:
   `Cost H N t → Cost C N' t`), and hence a pattern to the component of any of its blocks
-  (`Blocks.BlockIn.exists_component_cost`).
+  (`Blocks.BlockIn.exists_component_cost`). Milestone B4b: `Blocks.AnyBlock` composes the two, with
+  the host of the component padded by isolated vertices before the rest of the pattern is
+  appended: for every finite `H` on `|V|` vertices, connected or not, every block `B` of `H`
+  (`Blocks.BlockIn B H`), `1 ≤ n` and `n |V| ≤ N`, `Cost H N t → Cost B n (overhead |I| · t)`
+  (`Blocks.any_block_cost`, the plan's `Blocks.FiniteTransfer` as `Blocks.finiteTransfer`), and
+  `Cost H N t → Cost B n t` for a block of maximum edge count (`Blocks.maximum_any_block_cost`).
+  Milestone B5: `Blocks.Transfer` defines `Blocks.LB H r` (some `c > 0` and `N₀` with `c N^r ≤ t`
+  for every budget `t` on `N ≥ N₀` vertices) and transfers it from a block for every `r ≥ 0`
+  (`Blocks.lower_of_block`: `BlockIn B H → LB B r → LB H r`, with `c_H = c/(overhead |I| ·
+  (2|V|)^r)` and `N₀ = 2|V| max(1, n₀)` in `Blocks.block_lower`; `Blocks.lower_of_maximum_block`
+  without the overhead); `Blocks.Applications` the row of the plan's table that is ready, Ta's
+  `13/12` through any square block (`Blocks.square_any_block_lower`: `LB H (13/12)` for every finite
+  `H` with `BlockIn square H`; `Blocks.square_any_block_lower_cost`:
+  `⌊N/|V|⌋^{13/12}/10¹² ≤ overhead 4 · t` for `N ≥ 10²⁰ |V|`; `Blocks.square_maximum_block_lower`:
+  `⌊N/|V|⌋^{13/12}/10¹² ≤ t` for a maximum-edge square, without connectivity).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -256,6 +274,6 @@ of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphFinder.lean`,
 `FourCycle/Test/SubgraphPowers.lean`, `FourCycle/Test/CertificateSearch.lean`,
 `FourCycle/Test/BlockEndpoints.lean`, `FourCycle/Test/BlockExistence.lean`,
-`FourCycle/Test/BlockComponents.lean` and
+`FourCycle/Test/BlockComponents.lean`, `FourCycle/Test/BlockTransfer.lean` and
 `FourCycle/Test/Axioms.lean`.
 -/

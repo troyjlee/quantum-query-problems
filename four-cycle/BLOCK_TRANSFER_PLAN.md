@@ -332,9 +332,10 @@ good seeds, and for a constant-false predicate. Then prove the connected case of
 
 **Done** (loop BLOCKS-B3, 31 December 2026, branch `blocks-b0`). The modules are
 `Subgraph/Blocks/Seeded`, which imports only the query library, and `LabelledOracle`. The
-abstract lemma is `seeded_cost`: for a nonempty finite `Ω`, predicates `f` and `g ω` on one read,
-`t ∈ XorQueryCounts read (g ω) (1/3)` for every seed, `f x = false → g ω x = false` and
-`f x = true → Nat.card Ω ≤ Nat.card {ω // g ω x = true} * M` give
+abstract lemma is `seeded_cost`: for a nonempty finite `Ω`, a finite input type `X`, `M ≥ 1`,
+predicates `f` and `g ω` on `X` with one read, `t ∈ XorQueryCounts read (g ω) (1/3)` for every
+seed, `f x = false → g ω x = false` and `f x = true → Nat.card Ω ≤ Nat.card {ω // g ω x = true} * M`
+(conditions on the seed predicates; their deciders may err either way) give
 `seedOverhead M * t ∈ XorQueryCounts read f (1/3)`, with `seedTrials M = 4M`,
 `seedRounds M = Nat.log2 (6 · seedTrials M) + 1` and `seedOverhead M = 688 · seedRounds M ·
 seedTrials M`. The steps are `amplified_trial` and `seedRounds_bound` (step 1), `uniformMix` with
@@ -398,6 +399,25 @@ Transport both ways along an isomorphism with `Iso.isContained`,
 **Done when** `any_block_cost` holds at every permitted $n,N$, including $N=nh$,
 both for $K$ empty and for $K$ containing isolated vertices.
 
+**Done** (B4b; loop BLOCKS-B4B5, 31 December 2026, branch `blocks-b0`). The module is
+`Subgraph/Blocks/AnyBlock`; its statement driver is a new file, `Test/BlockTransfer.lean`, shared
+with B5. `any_block_cost`: for finite `V` and `I`, `BlockIn B H`, $1\le n$ and $n|V|\le N$,
+`Cost H N t → Cost B n (overhead |I| * t)`, with no connectivity of $H$ and no maximum edge
+count. The proof takes B4a's `BlockIn.exists_component_cost` (a component $C$, connected, with
+`BlockIn B (H.induce C.supp)` and $|V|=|C|+k$, $k=|C^c|$) at $N'=N-k$, where $k\le nk\le N$ and
+$n|C|\le N'$ (the private `sizes`; both use $n\ge1$), and composes with B3's `labelled_cost` for
+the connected $C$. The padding order is the plan's by construction: B3 places the gadget of $C$ in
+`Fin N'` along an embedding, the other vertices isolated (S0's `answer_map`, applied to $C$, which
+has no isolated vertex), and B4a then appends $K$ without adding a vertex. The plan's section 3
+`FiniteTransfer` is defined here with `BlockIn`; `finiteTransfer` is `FiniteTransfer B H` for
+every finite pattern and `finiteTransfer_of_connected` is B3's `connected_finite_transfer` read
+through the definition (B3's statement is unchanged). With B1 in place of B3,
+`maximum_any_block_cost` gives `Cost H N t → Cost B n t` when moreover `MostEdges B H`; the helper
+`MostEdges.induce` passes that hypothesis to the component. The driver tests $K$ empty (the
+triangle at exactly $N=3n$, by both routes), $K$ made of isolated vertices (the triangle with two
+isolated vertices at exactly $N=5n$, at $n=1$, $N=5$, and at $N=5n+3$; both routes), and $K$ with
+edges (the triangle beside a star with five vertices; both routes).
+
 ### B5. Transfer exponents and instantiate the paper
 
 Create `Transfer.lean` and `Applications.lean`. Prove once that for any $r\ge0$,
@@ -428,6 +448,32 @@ also be a cycle in $B$ of length at most $d+1$, using distinctness of its edges.
 Use `Walk.IsCycle.girth_le_length` and `three_le_girth`. Test that setting $d=g-2$
 simplifies to the claimed formula. If `BlockIn` is supplied explicitly, the transfer
 does not require a separate lemma that strict 2-balance implies two-connectivity.
+
+**Done** for the transfer and the first row (loop BLOCKS-B4B5, 31 December 2026, branch
+`blocks-b0`). The modules are `Subgraph/Blocks/Transfer` and `Applications`, with the driver
+`Test/BlockTransfer.lean`. `Transfer` defines section 3's `LB` and proves the transfer once, for
+an abstract reduction: `transfer_lower` takes $h>0$, $L>0$, a reduction
+`1 ≤ n → n * h ≤ N → Cost H N t → Cost B n (L * t)`, $r\ge0$ and a source bound
+$c\,n^r\le t$ for $n\ge n_0$, and gives $c/(L(2h)^r)\cdot N^r\le t$ for
+$N\ge 2h\max(1,n_0)$, with $n=\lfloor N/h\rfloor$ inside the proof and the checks $1\le n$,
+$n_0\le n$, $nh\le N$ and $N\le 2hn$ over the reals (no sign condition on $c$);
+`lower_of_transfer` is its `LB` form. For blocks, `block_lower` and `lower_of_block`
+(`BlockIn B H → LB B r → LB H r` for $r\ge0$) use `any_block_cost` with $h=|V|$ and
+$L_b=$ `overhead |I|`; `maximum_block_lower` and `lower_of_maximum_block` use
+`maximum_any_block_cost` with $L_b=1$, for a block with `MostEdges B H`. `Applications` holds the
+row that is ready: `square_cost_lower` (Ta's `Quadratic.detection_lower` as a `Cost` bound for
+`square`) and `square_lower` (`LB square (13/12)`, $c=10^{-12}$, $N_0=10^{20}$);
+`square_any_block_lower` (`LB H (13/12)` for every finite $H$ with `BlockIn square H`);
+`square_any_block_lower_cost`, keeping the floor and the denominator,
+$\lfloor N/h\rfloor^{13/12}/10^{12}\le$ `overhead 4` $\cdot t$ for $N\ge10^{20}h$, with
+`overhead 4` $=688\cdot13\cdot1024$; and `square_maximum_block_lower`, B1's `square_block_lower`
+without connectivity ($\lfloor N/h\rfloor^{13/12}/10^{12}\le t$ for a maximum-edge square). The
+other rows of the table wait for S5 and S8; the girth bridge waits for S8. The driver expands `LB`
+and `Cost` to `XorComputesWithErrorOn` on `SimpleGraph (Fin N)`, transfers exponents from the
+triangle to both disconnected B4b fixtures (also at $r=0$), and tests the row on the square with a
+pendant vertex, on the square with two isolated vertices, and on a square and $K_4$ meeting at one
+vertex, where the square is a block but not of maximum edge count, so only the labelled route
+applies.
 
 ## 5. Supplying the bound for every block
 
