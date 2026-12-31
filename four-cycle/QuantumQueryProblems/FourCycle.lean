@@ -66,16 +66,17 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   the extraction of the algorithm (`Upper.Main`).
 
 * **The standard oracle** (`QuantumQueryProblems.FourCycle.Plain`). The endpoints above use the
-  library's oracle model, whose XOR oracle has an idle query index and a blank answer, and read
-  graphs through `Sym2 (Fin N)`, diagonal pairs included. The library's standard XOR model
-  (`QuantumQueryComplexity.Quantum.PlainOracle`), with basis `ι × Bool × W` and oracle
-  `|i, b, w⟩ ↦ |i, b ⊕ a i, w⟩`, has exactly the same query counts as its XOR model whenever the
-  index type is nonempty (`QuantumQueryComplexity.Plain.plainQueryCounts_eq`). `PlainEndpoints`
-  restates both bounds in the standard model with
-  the pairs of distinct vertices as indices, with the same constants: `Plain.detection_lower_plain`
-  and `Plain.unique_bipartite_detection_lower_plain` (`N^{19/18}/10⁴⁸ ≤ t` for `N ≥ 10⁴⁵`),
-  `Plain.detection_upper_plain` (`2K·2^{1/4}·N^{5/4}` for `N ≥ 2`) and
-  `Plain.detection_upper_rms_plain` (`2K·N·√D`). The `Ω(N^{13/12})` bound is restated in the
+  library's oracle model, whose XOR oracle has an idle query index and a blank answer; the
+  bounds on all graphs read them through `Sym2 (Fin N)`, diagonal pairs included. The library's
+  standard XOR model (`QuantumQueryComplexity.Quantum.PlainOracle`), with basis `ι × Bool × W`
+  and oracle `|i, b, w⟩ ↦ |i, b ⊕ a i, w⟩`, has exactly the same query counts as its XOR model
+  whenever the index type is nonempty (`QuantumQueryComplexity.Plain.plainQueryCounts_eq`).
+  `PlainEndpoints` restates both bounds in the standard model, with the same constants: with the
+  pairs of distinct vertices as indices, `Plain.detection_lower_plain` and
+  `Plain.unique_bipartite_detection_lower_plain_offDiag` (`N^{19/18}/10⁴⁸ ≤ t` for
+  `N ≥ 10⁴⁵`), `Plain.detection_upper_plain` (`2K·2^{1/4}·N^{5/4}` for `N ≥ 2`) and
+  `Plain.detection_upper_rms_plain` (`2K·N·√D`); with the cross-edge bits as indices,
+  `Plain.unique_bipartite_detection_lower_plain`. The `Ω(N^{13/12})` bound is restated in the
   standard model in `Quadratic.Main`.
 
 * **Lower bound `Ω(N^{13/12})`** (`QuantumQueryProblems.FourCycle.Quadratic`, endpoints in
@@ -110,7 +111,11 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `R = n^{1/4}`, the degree tail `n^{-20}`, `α₁₃ + n²β₁₃ ≤ quadConst·n^{-13/6}`, and
   `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
-All bounds read the graph through `Lower.adjRead` and decide `Lower.fourCycleAnswer`
-(`FourCycle/Basic.lean`). The tests are `FourCycle/Test/Endpoints.lean`,
+The bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
+`Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
+of distinct vertices `Plain.OffDiag N`. The bipartite lower bounds read the cross-edge bits
+themselves (`x.1`), or, in the `_offDiag` forms, `Plain.offRead` of the graph that
+`Lower.liftBip` places on `Fin N`. All decide `Lower.fourCycleAnswer` (`FourCycle/Basic.lean`)
+of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/QuadraticEndpoints.lean` and `FourCycle/Test/Axioms.lean`.
 -/

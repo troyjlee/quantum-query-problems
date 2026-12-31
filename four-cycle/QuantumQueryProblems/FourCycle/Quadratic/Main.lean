@@ -29,11 +29,12 @@ the value oracle, at error `1/3`), on any finite workspace.
   `⌊N/2⌋` and `⌈N/2⌉` (the graph `bipGraph x`), promised to contain at most one four-cycle
   (`PromisedBip`). Every XOR decider makes `t ≥ N^{13/12}/10¹²` queries for `N ≥ 10²⁰`.
 * The value-oracle versions (`_std`) give `N^{13/12}/(2·10¹²) ≤ t`, via `QAlg.simToXor`.
-* The standard XOR model of [Ta, §3], `|e, b, w⟩ ↦ |e, b ⊕ x_e, w⟩` with the query register on
-  the pairs of distinct vertices and a one-bit answer register (`detection_lower_plain`,
-  `unique_bipartite_detection_lower_plain`, and `unique_bipartite_detection_lower_plain_offDiag`
-  with the full adjacency oracle on the promised graphs): the same bounds, by the reductions of
-  `PlainEndpoints`.
+* The standard XOR model of [Ta, §3], `|e, b, w⟩ ↦ |e, b ⊕ x_e, w⟩` with a one-bit answer
+  register: the same bounds, by the reductions of `PlainEndpoints`. `detection_lower_plain`
+  queries the pairs of distinct vertices (`OffDiag N`, read by `offRead`);
+  `unique_bipartite_detection_lower_plain` queries the cross-edge bits themselves (`x.1`); and
+  `unique_bipartite_detection_lower_plain_offDiag` is the full adjacency oracle on the promised
+  graphs: it queries the pairs of distinct vertices of the graph `liftBip` places on `Fin N`.
 * `theorem_1` and `theorem_1_bipartite`: the two claims in the words of [Ta]: there are `a > 0`
   and `N₀` such that for every `N ≥ N₀` every decider makes at least `a·N^{13/12}` queries.
 
@@ -235,12 +236,17 @@ theorem detection_lower_std {N : ℕ} (hN : 10 ^ 20 ≤ N) {W : Type} [Fintype W
 /-! ## The standard XOR model
 
 The bounds above use the library's oracle model, whose XOR oracle has an idle query index and a
-blank answer, and read graphs through `Sym2 (Fin N)`, diagonal pairs included. The model of
-[Ta, §3] is the standard XOR oracle `|e, b, w⟩ ↦ |e, b ⊕ x_e, w⟩` on the entries of the
-adjacency matrix. The library's standard model (`QuantumQueryComplexity.Quantum.PlainOracle`),
-with the pairs of distinct vertices `OffDiag N` as indices and the read `offRead`, is that
-oracle; as in `PlainEndpoints`, a standard-model decider is a library decider with the same
-query count (`xorComputes_toXor`), and the bounds carry over with the same constants. -/
+blank answer. `detection_lower` and `detection_lower_std` read graphs through `adjRead` on
+`Sym2 (Fin N)`, diagonal pairs included; the bipartite bounds read the cross-edge bits
+themselves (`x.1` on `Fin (N / 2) × Fin (N - N / 2)`). The model of [Ta, §3] is the standard
+XOR oracle `|e, b, w⟩ ↦ |e, b ⊕ x_e, w⟩` on the entries of the adjacency matrix. The library's
+standard model (`QuantumQueryComplexity.Quantum.PlainOracle`), with the pairs of distinct
+vertices `OffDiag N` as indices and the read `offRead`, is that oracle
+(`detection_lower_plain`, and `unique_bipartite_detection_lower_plain_offDiag` on the promised
+graphs placed on `Fin N` by `liftBip`); `unique_bipartite_detection_lower_plain` keeps the
+cross-edge bits as indices. As in `PlainEndpoints`, a standard-model decider is a library
+decider with the same query count (`xorComputes_toXor`), and the bounds carry over with the
+same constants. -/
 
 /-- The library read, restricted along the inclusion of the distinct pairs, is the standard read
 (`PlainEndpoints`' private helper, reproduced). -/

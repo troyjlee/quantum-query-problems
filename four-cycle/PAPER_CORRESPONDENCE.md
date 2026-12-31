@@ -6,17 +6,20 @@ its December 2026 version. Its Theorem 1, an
 `Ω(N^{19/18})` decision lower bound for adjacency queries, is formalized as
 `Lower.detection_lower` (every graph on `Fin N`) and `Lower.unique_bipartite_detection_lower`
 (public bipartition, at most one four-cycle), each with a value-oracle version, for `N ≥ 10⁴⁵`
-with `C = 10⁴⁸`. Its Theorem 2, the upper bound, is in the last two sections. The plan for the
-lower bound is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md); all seven milestones are done:
-the rectangle combinatorics of Lemma 11 (milestone 1); the distributions, Lemmas 13 and 14, and
-the local map of Lemma 15 (milestone 2); the estimates of §5, that is the degree tail, the
+with `C = 10⁴⁸`. Its Theorem 2, the upper bound, is in the section "The log-free upper bound",
+and the section "The standard XOR model" restates both theorems in [4C]'s query model. The plan
+for the lower bound is [`FORMALIZATION_PLAN.md`](FORMALIZATION_PLAN.md); all seven milestones are
+done: the rectangle combinatorics of Lemma 11 (milestone 1); the distributions, Lemmas 13 and 14,
+and the local map of Lemma 15 (milestone 2); the estimates of §5, that is the degree tail, the
 interaction counts and the star estimates (order), (block) and (move), Lemmas 16 to 19
 (milestone 3); the rectangle sums of Lemma 20 and the query bound of §6 (milestone 4); the
 parameters of Lemma 25, the verifier and the planted finding bound of Theorem 26 (milestone 5);
 the masked finder of Lemma 27, a promised decider gives a finder at constant query cost
 (milestone 6); and the transport to all graph sizes in the proof of Theorem 1 (milestone 7).
-The last section maps the improved `Ω(N^{13/12})` lower bound of The-Anh Ta ([Ta]), which reuses
-the model, the laws and the final step of [4C], to the `Quadratic` part of the target.
+The last section maps the improved `Ω(N^{13/12})` lower bound of The-Anh Ta ([Ta]) to the
+`Quadratic` part of the target. [Ta] uses the rectangle distributions of [4C] and proves its
+final step by its own Lemma 2; the formalization reuses the model and the laws of [4C] and, in
+place of that lemma, the final step of [4C] (its verifier and masked finder).
 Unqualified Lean names are in the namespace `QuantumQueryProblems.FourCycle`; `Lower.x` is
 `QuantumQueryProblems.FourCycle.Lower.x` (the endpoint module `Lower/Main.lean`). The endpoints are
 restated in full in [`Test/Endpoints.lean`](QuantumQueryProblems/FourCycle/Test/Endpoints.lean),
@@ -178,13 +181,14 @@ constant `K = Upper.upperConst = 8192(1 + √55)`; `Upper.x` is
 ## The standard XOR model
 
 [4C] counts queries (§3.1) to the standard XOR oracle `|e, b⟩ ↦ |e, b ⊕ x_e⟩` on the pairs of
-distinct vertices. The endpoints above use the library's oracle model instead: its XOR oracle has
-an idle query index and a blank answer, on which it acts as the identity, and graphs are read
-through `Sym2 (Fin N)`, which contains the diagonal pairs (they read `0`). Two pieces close this
-gap. The library defines the standard model and proves it equivalent to its own XOR model, in
-`Quantum/PlainOracle.lean` and `Quantum/PlainSimulation.lean`; in the first four rows `Plain.x` is
-`QuantumQueryComplexity.Plain.x`. `FourCycle/PlainEndpoints.lean` applies the equivalence to both
-endpoints; in the last two rows `Plain.x` is `QuantumQueryProblems.FourCycle.Plain.x`.
+distinct vertices. The endpoints above use the library's oracle model instead: its XOR oracle has an
+idle query index and a blank answer, on which it acts as the identity, and the bounds on all graphs
+read them through `Sym2 (Fin N)`, which contains the diagonal pairs (they read `0`). Two pieces
+close this gap. The library defines the standard model and proves it equivalent to its own XOR
+model, in `Quantum/PlainOracle.lean` and `Quantum/PlainSimulation.lean`; in the first four rows
+`Plain.x` is `QuantumQueryComplexity.Plain.x`. `FourCycle/PlainEndpoints.lean` applies the
+equivalence to both endpoints; in the last two rows `Plain.x` is
+`QuantumQueryProblems.FourCycle.Plain.x`.
 
 | Statement | Lean | Class |
 | --- | --- | --- |
@@ -217,8 +221,9 @@ large `N` the new bound is the stronger one: `Test/QuadraticEndpoints.lean` chec
 `Lower.fourCycleAnswer`, the promise `Lower.PromisedBip`, error at most `1/3` on every input of the
 domain, on any finite workspace. [Ta, §3] counts queries to the standard XOR oracle; the `_plain`
 restatements use the library's standard model (section "The standard XOR model" above). [Ta]
-keeps the laws and the density of [4C], which are reused: `negDist` (`µ`), `posDist` (`ν_C`),
-`posMix` (`µ⁺`) and `qOf n` (`p = n^{-2/3}/100`).
+keeps the laws and the density of [4C], which are reused: `negDist` (`µ`), `posDist` (`ν_C`,
+written `µ_C` in [4C]), `posMix` (`ν`, with `ν(C, y) = ν_C(y)/M` for the number `M` of
+rectangles, written `µ⁺` in [4C] and in the Lean docstrings) and `qOf n` (`p = n^{-2/3}/100`).
 
 **Changes of proof.** The statement is formalized as in [Ta], with explicit constants. The proof
 departs from [Ta] in four places (plan, §4).
@@ -231,8 +236,9 @@ departs from [Ta] in four places (plan, §4).
    with algebraic proofs: the exact identity `[B, F] = R⁻¹F[H, B]F` with an absorption at
    `R² ≥ 12` in place of (32)–(34); the exact query error `[Qₑ, F_C] = (w_C(e)/R)F_C Kₑ F_C` in
    place of the equation (39); and the first-difference energy at the final time in place of the
-   time integral (38). The comparison map is `(Υf)_C = T_C F_C f` (`Quadratic.upsilon13`). Each
-   estimate of Sections 6–8 keeps its power of `n` at the final time.
+   time integral (38). The comparison map is `(Υf)_C = T_C F_C f` (`Quadratic.upsilon13`). At the
+   final time and the parameters (7), the main coefficient of each estimate used has the power of
+   `n` of [Ta]'s estimate at `t = T`.
 2. *The final step* (plan §4.2). [Ta, §8.3] applies Lemma 2 (the comparison of decision algorithms,
    with the absolute row bound `17` of `U`) after majority amplification to error `10⁻⁴`. The
    formalization uses the library's comparison theorem for finders (`theorem_4_1` and
@@ -250,14 +256,16 @@ departs from [Ta] in four places (plan, §4).
    nor (28) is formed: every bound is homogeneous, `a‖f‖² + c‖f‖∞²` with an explicit exceptional
    coefficient `c`, a polynomial in `n` times `b`, and the tail `b ≤ n^{-20}` for `n ≥ 10¹⁹`
    (`Quadratic.tail_le13`) takes the place of [Ta]'s `ξ = n^{-20}`.
-4. *Explicit constants* (plan §4.4). Every `≲` of [Ta] is a stated numeral. The comparison
-   criterion has `K₁ = 2·10⁹` and `K₂ = 10¹¹`, and the endpoints `N₀ = 10²⁰` and `a = 10⁻¹²`.
+4. *Explicit constants* (plan §4.4). Every `≲` of the estimates of [Ta] that Route R uses is a
+   stated numeral; the estimates it replaces, such as the time integrals of Section 7 (in (36),
+   (37) and (38)), are not formalized. The comparison criterion has `K₁ = 2·10⁹` and
+   `K₂ = 10¹¹`, and the endpoints `N₀ = 10²⁰` and `a = 10⁻¹²`.
 
 | [Ta] | Lean | Class |
 | --- | --- | --- |
 | §3, the model: the XOR oracle `O_x\|e, b, w⟩ = \|e, b ⊕ x_e, w⟩` on the entries of the adjacency matrix, an unrestricted workspace, an output bit | the library's algorithms `QAlg` with the XOR oracle on `Sym2 (Fin N)` (an idle query index and a blank answer) and its standard model `PAlg` on `Plain.OffDiag N` (section "The standard XOR model"); every finite workspace | As in the paper (the two models have the same query counts) |
 | Lemma 2 (Decision comparison), its conclusion (6) with the absolute row bound `17`, and the majority amplification of §8.3 | — (its hypothesis (5) is the library's `CompBound`, below) | Not formalized, not used (change 2) |
-| §4.1, the laws `π`, `µ`, `ν_C`, `µ⁺`; Lemma 3 (Domination) | `prior`, `negCB`, `negDist`, `posDist`, `posMix` (of [4C]); the library's `CondBern.probOf_le_prior` | As in [4C] (reused) |
+| §4.1, the laws `π`, `µ`, `ν_C` and `ν(C, y) = ν_C(y)/M` (`µ_C` and `µ⁺` in [4C]); Lemma 3 (Domination) | `prior`, `negCB`, `negDist`, `posDist`, `posMix` (of [4C]); the library's `CondBern.probOf_le_prior` | As in [4C] (reused) |
 | Lemma 4 (Mass on a planted exterior): `(z, J)` is negative for `J ⊊ C`; `µ(G_C) ≥ 1 − 4(n − 2)²p³ − 4(n − 2)p²`; `ν_C(z, C) = r_C µ(z, ∅)` with `r_C = (1 − p⁴)/((1 − p)⁴µ(G_C)) = O(1)` | `mass_pos_negDist_setC`, `one_sub_le_probOf_plantOK`, `posDist_mass_eq`, `rC_eq`, `rC_le` (`r_C ≤ 17` when `np ≥ 1` and `1000n²p³ ≤ 1`) (of [4C]) | As in [4C] (reused): the planting bound is stated with `n − 1` in place of `n − 2`, which suffices, and `O(1)` is `17` |
 | (7): `p = n^{-2/3}/100` and `T = n^{-1/4}` | `pOf`, `qOf` (of [4C]) and `Quadratic.R₁₃` (`R = 1/T = n^{1/4}`); the hypotheses of the query bound at these parameters: `one_le_n_mul_p`, `thousand_mul_le` (`n ≥ 10⁶`), `Quadratic.one_le_R₁₃`, `Quadratic.R₁₃_le`, `Quadratic.twelve_le_R₁₃_sq` (`R² ≥ 12` for `n ≥ 144`), `Quadratic.n_mul_p_sq_le_R₁₃_cube` (`(np)² ≤ R³`) | As in the paper (with `R = 1/T`, change 1) |
 | (2): `T_C`, with the coefficients `3`, `−2`, `1` on `∅`, the four slots and the six pairs of `C`; `∂ᵢⱼ` | `Quadratic.fSet`, `Quadratic.mixDiff`, `Quadratic.mixDiff_pair`, `Quadratic.elevenMap`, `Quadratic.wvec_elevenMap_mul`, `Quadratic.elevenMap_mul_eq` | As in the paper |
@@ -274,14 +282,14 @@ departs from [Ta] in four places (plan, §4).
 | §6.2, Definition 14 (Admissible family) | `Quadratic.AdmFamily`, `Quadratic.AdmFamily.sum_le_sum_star`, `Quadratic.AdmFamily.sum_fst_le`, `Quadratic.AdmFamily.card_le` (`\|J\| ≤ n²`) | As in the paper |
 | Lemma 15 (Joint smoothing before commuting): (26), (27) | (26): `Quadratic.sum_jNormSq_rectAvg_condDiff_condDiff_le` (`∑_J ‖F_C DⱼDᵢf‖² ≤ 45R²‖f‖² + 11000n⁴b‖f‖∞²`); (27): `Quadratic.sum_re_jInner_rectAvg_condDiff_le`, `Quadratic.sum_jNormSq_rectAvg_condDiff_le` | Change of proof 1 (for `F_C` at the final time) |
 | §7.1, `P_r`, `E_r`, the normalization (28), and (29)–(34) | `Quadratic.famNormSq` (`P₀²`), `Quadratic.famDiffSq` (`P₁²`), `Quadratic.famMixSq` (`P₂²`), `Quadratic.famEnergy` (`E₀`), `Quadratic.famDiffEnergy` (`E₁`), each summed over the triples of an admissible family; in place of (29)–(34), the moving rule `Quadratic.famNormSq_rectAvg_le`, `Quadratic.famEnergy_rectAvg_le`, `Quadratic.famDiffSq_rectAvg_le`, `Quadratic.famDiffEnergy_rectAvg_le`, `Quadratic.famMixSq_rectAvg_le` (the families `y_C = F_C z_C` in terms of `z`, from `[B, F] = R⁻¹F[H, B]F` and Lemmas 9 and 10) | Change of proof 1 (algebraic, at the final time); (28) is not formed (change 3) |
-| Proposition 16 (35), (36), with (37) and (38) | `Quadratic.famNormSq_smoothed_le` ((37): `P₀(h)² ≤ n²‖f‖²`), `Quadratic.famEnergy_smoothed_le` (`E₀(h) ≤ (R/4)n²‖f‖²`, in place of the time integral in (37)), `Quadratic.famDiffSq_smoothed_le` ((35) at `t = T`: `P₁(h)² ≤ 26nR‖f‖² + 520n⁴b‖f‖∞²`), `Quadratic.famDiffEnergy_smoothed_le` (`E₁(h) ≤ 16nR²‖f‖² + 200n⁴b‖f‖∞²`, in place of (38)), `Quadratic.famMixSq_smoothed_le` ((36) at `t = T`: `P₂(h)² ≤ 2000R²‖f‖² + 120000n⁴b‖f‖∞²`), for `h_C = F_C f` | Change of proof 1: the bounds at `t = T` (`P₂(h(T))² = O(n^{1/2})`), without the time integrals |
+| Proposition 16 (35), (36), with (37) and (38) | `Quadratic.famNormSq_smoothed_le` ((37): `P₀(h)² ≤ n²‖f‖²`), `Quadratic.famEnergy_smoothed_le` (`E₀(h) ≤ (R/4)n²‖f‖²`, in place of the time integral in (37)), `Quadratic.famDiffSq_smoothed_le` ((35) at `t = T`: `P₁(h)² ≤ 26nR‖f‖² + 520n⁴b‖f‖∞²`), `Quadratic.famDiffEnergy_smoothed_le` (`E₁(h) ≤ 16nR²‖f‖² + 200n⁴b‖f‖∞²`, in place of (38)), `Quadratic.famMixSq_smoothed_le` ((36) at `t = T`: `P₂(h)² ≤ 2000R²‖f‖² + 120000n⁴b‖f‖∞²`), for `h_C = F_C f` | Change of proof 1: the bounds at `t = T`, without the time integrals. The Lean bounds are homogeneous; their main coefficients have [Ta]'s orders at (7) (`26nR = 26n^{5/4}` for `P₁²`, `2000R² = 2000n^{1/2}` for `P₂²`), and under the normalization (28) and `b ≤ n^{-20}` they give `P₂(h(T))² ≤ 122000n^{1/2}` |
 | §7.3, (39), (41) and Proposition 17 (40) | `Quadratic.queryErr`, `Quadratic.queryErr_eq` (`q_C = [Qₑ, F_C]f = (w_C(e)/R) F_C Kₑ F_C f`, where `w_C(e)` is `hC C e`); (41): `Quadratic.famNormSq_recordComm_le`, `Quadratic.famDiffSq_recordComm_le`, `Quadratic.famMixSq_recordComm_le`; (40): `Quadratic.famNormSq_queryErr_le`, `Quadratic.famDiffSq_queryErr_le`, `Quadratic.famMixSq_queryErr_le` | Change of proof 1 (the exact commutator in place of (39); the powers of (40) at the final time) |
 | §8.1, `𝒜`, `𝓑_u`, `𝓑_v`; Lemma 18 (Families for a fixed query) and Table 2 | `rectThrough`, `oneEndRow`, `oneEndCol` (of [4C]); `Quadratic.throughFamily`, `Quadratic.oneEndRowFamily`, `Quadratic.oneEndColFamily` (three families for `𝒜`, `6n` for each of `𝓑_u`, `𝓑_v`), `Quadratic.throughFamily_mem`, `Quadratic.oneEndRowFamily_mem`, `Quadratic.oneEndColFamily_mem` (no pair contains `e`); the orders `Quadratic.throughOrder`, `Quadratic.rowOrder`, `Quadratic.colOrder` and the identities `Quadratic.sum_throughFamily_pairs`, `Quadratic.sum_oneEndRowFamily_pairs` | As in the paper |
 | §8.2, the map `U` and the split (45) | `Quadratic.upsilonOf`, `Quadratic.upsilon13` (`(Υf)_C = T_C F_C f`), `Quadratic.upsilon13_mulVec_ket`, `Quadratic.jNormSq_phaseComm_upsilonOf`; `Quadratic.phaseComm_elevenMap_rectAvg`, `Quadratic.phaseComm_elevenMap_rectAvg_mul`, `Quadratic.phaseComm_elevenMap_rectAvg_eq_zero` | Change of proof 1 (`F_C` in place of `S_C(T)`) |
 | (47), (48), (49) and Table 3 | `Quadratic.sum_rectThrough_phaseComm_le` (`𝒜`: (47) and (48)), `Quadratic.sum_oneEndRow_phaseComm_le` and `Quadratic.sum_oneEndCol_phaseComm_le` (`𝓑_u`, `𝓑_v`: (49)) | As in the paper, with explicit coefficients (module docstring of `Quadratic/QueryBound.lean`) |
 | Proposition 19 (Simultaneous query estimate), (46) | `Quadratic.queryBound13`: the library's `CompBound` ([CGZ, (4.1)], the hypothesis (5) of Lemma 2) for `upsilon13`, for every finite workspace, with `α = alpha13 qb13K₁ n q R = (K₁/M)(R²/p² + n³p/R² + n²/R)` and `β = beta13 qb13K₂ n b = K₂n⁷b/M`, `K₁ = 2·10⁹`, `K₂ = 10¹¹` | As in the paper, in the homogeneous form of change 3 |
 | §7.1 and §8.3: the tail `ξ = n^{-20}` from (12); `α = Kn^{-13/6}`, `β = n^{-10}α` | `Quadratic.tail_le13` (`b ≤ n^{-20}` for `n ≥ 10¹⁹`), `Quadratic.alpha13_add_beta13_le` (`α₁₃ + n²β₁₃ ≤ (16(10⁴ + 2)K₁ + 16K₂)n^{-13/6}` for `K₁, K₂ ≥ 0`), `Quadratic.quadConst` (`3.21664·10¹⁴`), `Quadratic.sqrt_alpha13_add_beta13_le`, `Quadratic.sqrt_quadConst_le` (`√quadConst ≤ 2·10⁷`) | Change of proof 3 (here `n²β₁₃ ≤ 16K₂n^{-15}`) |
-| §8.3, the finding bound behind Lemma 2 | `Quadratic.finding_bound13`, `Quadratic.finding_bound13_std` (`√σ ≤ (t + 4)√(α₁₃ + n²β₁₃)`, resp. `(2t + 4)`), `Quadratic.finding_bound13_params`, `Quadratic.finding_bound13_params_std` (`√σ ≤ (t + 4)√quadConst·n^{-13/12}`, resp. `(2t + 4)`, for `n ≥ 10¹⁹`) | Change of proof 2 |
+| §8.3, no counterpart in [Ta]: the planted finding bound, the formalization's replacement for Lemma 2 | `Quadratic.finding_bound13`, `Quadratic.finding_bound13_std` (`√σ ≤ (t + 4)√(α₁₃ + n²β₁₃)`, resp. `(2t + 4)`), `Quadratic.finding_bound13_params`, `Quadratic.finding_bound13_params_std` (`√σ ≤ (t + 4)√quadConst·n^{-13/12}`, resp. `(2t + 4)`, for `n ≥ 10¹⁹`) | Change of proof 2 |
 | §8.3, proof of Theorem 1: Lemma 2 at `ε = 10⁻⁴`, so `q = Ω(n^{13/12})` | `Quadratic.promised_square_bound` (a `t`-query XOR decider on `Promised n` gives `7/64 ≤ (1344t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`) | Change of proof 2 (the masked finder and the finding bound in place of Lemma 2 and amplification) |
 | §8.3: `n = ⌊N/2⌋`, an isolated vertex in the larger part for odd `N`, queries inside a part read known zeros, and an algorithm correct on all graphs is correct on the promised subclass | `Lower.padIdx`, `Lower.promised_of_bip`, `Lower.liftBip`, `Lower.crossIdx`, `Lower.adjRead_liftBip`, `Lower.hasFourCycle_map_iff` (of [4C]) | As in the paper (the transport of [4C], reused) |
 | Theorem 1, second claim: a known bipartition of sizes `⌊N/2⌋`, `⌈N/2⌉` and at most one four-cycle | `Lower.PromisedBip`; `Quadratic.unique_bipartite_detection_lower` (`N^{13/12}/10¹² ≤ t` for `N ≥ 10²⁰`, XOR oracle on the cross-edge bits), `Quadratic.unique_bipartite_detection_lower_std` (value oracle, `N^{13/12}/(2·10¹²) ≤ t`), `Quadratic.unique_bipartite_detection_lower_plain`, `Quadratic.unique_bipartite_detection_lower_plain_offDiag` (the full adjacency oracle on the pairs of distinct vertices of `Fin N`), `Quadratic.theorem_1_bipartite` (some `a > 0` and `N₀`) | As in the paper, with explicit constants; the main forms query the cross-edge bits, the adjacency queries that are not known zeros for a public bipartition |
@@ -300,7 +308,7 @@ The plan proposed `N ≥ 10³⁰` and `N^{13/12}/10²⁴ ≤ t`; the user chose 
 Every step of [Ta] was checked while planning (plan, §3), and Route R at the level of the plan's
 Appendix B. Lemma 2 needs `α, β ≥ 0`, which the paper leaves implicit; apart from this, no
 mathematical error was found. The constants hidden in `≲` are not given in [Ta]; the
-formalization makes all of them explicit.
+formalization makes explicit those of the estimates it uses.
 
 This correspondence was prepared with AI assistance and checked against [4C], [Ta] and the
 Lean statements; that review was AI-assisted, not independent.

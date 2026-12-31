@@ -133,8 +133,10 @@ Every step of [Ta] was checked while planning. The checks of note:
   Ta's application has positive coefficients, and the library's `theorem_4_1` assumes
   `0 ≤ αₑ`, `0 ≤ βₑ`.
 
-Apart from this implicit sign convention, no mathematical error was found. The constants hidden in `≲` are not given in the paper. The
-formalization makes all of them explicit, as the existing development does.
+Apart from this implicit sign convention, no mathematical error was found. The constants hidden
+in `≲` are not given in the paper. The formalization makes explicit those of the estimates
+Route R uses, as the existing development does; the estimates it replaces (Section 7's time
+integrals) are not formalized.
 
 ## 4. Route: what is formalized and where it departs from the paper
 
@@ -231,8 +233,9 @@ not needed. The remainder terms reach `β` as `poly(n)·b/M`, and a tail bound `
 
 The existing development states every estimate as an explicit inequality (for example
 `rectangle_sums_through`, `sum_rectThrough_le`, `queryBound` with `K₁ = K₂ = 10¹²`). The new one
-does the same. Each `≲` of [Ta] becomes a stated numeral, and the endpoints carry explicit
-`N₁₃ = 10²⁰`, `c₁₃ = 10¹²`. Generous round constants are fine, as in the existing modules.
+does the same. Each `≲` of an estimate of [Ta] that Route R uses becomes a stated numeral, and
+the endpoints carry explicit `N₁₃ = 10²⁰`, `c₁₃ = 10¹²`. Generous round constants are fine, as
+in the existing modules.
 
 ## 5. What exists and what is new
 
