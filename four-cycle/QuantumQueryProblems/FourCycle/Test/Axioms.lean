@@ -145,7 +145,13 @@ any block and for a maximum-edge block, Ta's bound for the square as a budget bo
 `LB square (13/12)`, and the `13/12` row for every pattern with a square block, in `LB` form and
 explicitly, and for a maximum-edge square without connectivity; and the floor forms of the
 transfer, `NoCut` for complete bipartite graphs, and the `11/10` and `9/8` rows for `K₂,₃` and
-`K₃,₃` in the same five forms; and the statements of milestone A2:
+`K₃,₃` in the same five forms; and `NoCut` for the Heawood graph through its Hamiltonian cycle, the
+`16/15` and `17/15` rows for `C₆` and the Heawood graph in the same five forms, the general row
+(S8's general theorem as `LB`, its transfer through any block, `GirthTransfer`), and the girth
+bridge (fewer edges than the girth span a forest, the field `acyclic` of `InterpHyp` from the girth
+and conversely, `InterpHyp` through the girth, at `d = g − 2` for a strictly 2-balanced block, the
+exponent there, `d = g − 2` as the best degree, and the girth form through any block); and the
+statements of milestone A2:
 the complete host (its full graph, its copy count and the transport of a graph detector), the copies
 through a vertex set, constant preservation of the affine map, its per-copy bounds for `e ∈ C` and
 `e ∉ C` and their vanishing away from `C`, move and order, block, the summed estimate, `CompBound`
@@ -996,6 +1002,29 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.k33_any_block_lower,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.k33_any_block_lower_cost,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.k33_maximum_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.heawoodHamiltonian_bijective,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.noCut_heawood,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.c6_cost_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.c6_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.c6_any_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.c6_any_block_lower_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.c6_maximum_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.heawood_cost_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.heawood_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.heawood_any_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.heawood_any_block_lower_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.heawood_maximum_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.interpHyp_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.interpolation_of_block,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.girthTransfer,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.acyclic_of_card_lt_girth,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.acyclic_of_add_two_le_girth,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.add_two_le_girth_of_acyclic,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.interpHyp_iff_girth,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.interpHyp_girth,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.expo_girth_sub_two,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.expo_le_expo_girth,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.girth_block_lower,
     QuantumQueryProblems.FourCycle.Subgraph.Host.complete_top,
     QuantumQueryProblems.FourCycle.Subgraph.Host.card_slotCopies_complete_bounds,
     QuantumQueryProblems.FourCycle.Subgraph.Host.nonempty_copy_complete,

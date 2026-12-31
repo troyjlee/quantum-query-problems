@@ -56,8 +56,12 @@ And for B5 and the `13/12` row:
 * the square with two isolated vertices (disconnected, a maximum-edge square): `LB` at `13/12`, the
   explicit bound with overhead and the one without;
 * a square and `K₄` meeting at one vertex: the square is a block but not of maximum edge count (the
-  `K₄` has twelve arcs), so only the labelled route applies; it gives `LB` at `13/12` and
-  `⌊N/7⌋^{13/12}/10¹² ≤ 9158656 t` for `N ≥ 7 · 10²⁰`, expanded to one algorithm.
+  `K₄` has twelve arcs), so the maximum-edge corollary does not apply, and the driver exercises the
+  labelled reduction (an exact reduction, with no overhead, through an exposed layout that puts the
+  whole `K₄` in the branch of the shared vertex can also be composed from B1's
+  `Layout.localConstruction_attach` and `Layout.answer_attach_map`; this driver does not state
+  it); the labelled route gives `LB` at `13/12` and `⌊N/7⌋^{13/12}/10¹² ≤ 9158656 t` for
+  `N ≥ 7 · 10²⁰`, expanded to one algorithm.
 
 And for the `11/10` and `9/8` rows, the same three kinds of pattern for each of `K₂,₃` and `K₃,₃`
 (three general test lemmas carry the common arguments: `mostEdges_of_pendant`, `isBlock_of_side`,
@@ -69,8 +73,10 @@ And for the `11/10` and `9/8` rows, the same three kinds of pattern for each of 
   both disconnected: `LB`, the explicit bound with overhead and the one without;
 * `K₂,₃` and `K₅` meeting at one vertex (`h = 9`), and `K₃,₃` and `K₅` meeting at one vertex
   (`h = 10`): the bipartite graph is a block but not of maximum edge count (the `K₅` has twenty
-  arcs, `K₂,₃` twelve and `K₃,₃` eighteen), so only the labelled route applies; `LB` and the
-  explicit bound with overhead, expanded to one algorithm;
+  arcs, `K₂,₃` twelve and `K₃,₃` eighteen), so the maximum-edge corollaries do not apply, and the
+  driver exercises the labelled reduction (as for the square and `K₄`, an exact reduction through
+  an exposed layout with the `K₅` in the branch of the shared vertex can also be composed, but is
+  not stated here); `LB` and the explicit bound with overhead, expanded to one algorithm;
 * and a negative check: `K₂,₃ ⊑ K₃,₃`, but `K₂,₃` is not a block of `K₃,₃`, which is itself
   `NoCut` with eighteen arcs.
 -/
@@ -598,8 +604,11 @@ theorem card_arcs_top5 : Nat.card (Arcs (⊤ : SimpleGraph (Fin 5))) = 20 := by
 
 /-- **A pendant vertex `q` at `p`.** If every edge leaving `{p, q}` starts at `p`, some vertex `r`
 lies outside `{p, q}`, and deleting any one vertex leaves at most as many arcs as `B`, then no
-induced `NoCut` subgraph has more arcs than `B`: the whole graph has the cut vertex `p`, and every
-other induced subgraph misses a vertex. -/
+induced `NoCut` subgraph has more arcs than `B`. The whole graph is not `NoCut`: the set `{p, q}`,
+whose only exit is `p`, contains `q ≠ p` but not `r`, which is the separation that `NoCut` forbids
+(when the graph is connected, `p` is a cut vertex; the hypotheses also allow disconnected graphs,
+where the same separation witnesses the failure of `NoCut`). Every other induced subgraph misses a
+vertex. -/
 theorem mostEdges_of_pendant {N : ℕ} {I : Type} {B : SimpleGraph I} {G : SimpleGraph (Fin N)}
     [DecidableRel G.Adj] {p q r : Fin N} (hqp : q ≠ p) (hrp : r ≠ p) (hrq : r ≠ q)
     (hcut : ∀ a b : Fin N, G.Adj a b → (a = p ∨ a = q) → ¬(b = p ∨ b = q) → a = p)
