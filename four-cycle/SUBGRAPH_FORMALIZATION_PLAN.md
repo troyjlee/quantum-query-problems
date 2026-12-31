@@ -829,24 +829,34 @@ R^2$ (the notes' $\sqrt D/R\le1$); the step is the identity $D_JF=FD_J+R^{-1}F[B
 \mathrm{smoothConst}\Vert f\Vert^2+\mathrm{smoothTailB}\Vert f\Vert_\infty^2$, with
 $\mathrm{smoothConst}=2\cdot2^{r(r+1)(r+2)}R^r+6c^2r^216^r(1+r\,\mathrm{mixConst}(a,r))
 \mathrm{smoothY}_r^{\,c+r}a^r/R^2$, which is $O(R^r)$ when $\mathrm{mixConst}(a,r)\,a^r\lesssim
-R^{r+2}$ (the notes' $R^{d+2}=D^{d+1}$). It is stated for the full list of a family, which is how the notes use it
-(the local discrepancy takes the $s=d$ selected edges as the children); a sublist is the full
-list of the family obtained by fixing the other children, as in the notes' reduction of (12). (15) (`ForestFamily.famLev_queryErrPow_le`): for
+R^{r+2}$ (the notes' $R^{d+2}=D^{d+1}$, with $a=O(np)$). It is stated for the full list of a
+family, which is how the notes use it (the local discrepancy takes the $s=d$ selected edges as
+the children); a sublist is the full list of the family obtained by fixing the other children,
+as in the notes' reduction of (12). (15) (`ForestFamily.famLev_queryErrPow_le`): for
 $q_l=[Q_e,F_C^l]f$ (`queryErrPow`, with $q_1$ S4's `queryErr` and the recursion
 $q_{l+1}=F_C(q_l+(h_C(e)/R)K_eh_{l+1})$, `queryErrPow_succ`) and lists avoiding $e$,
 $\mathrm{famLev}(q_l,t)\le\mathrm{queryY}_r^{\,l+t}(p\cdot128(r+1)16^r\mathrm{smoothY}_r\,
 \Phi_t+48r^28^rn^r\tau\Vert f\Vert_\infty^2)/R^2$, $\Phi_t$ the bracket of the first bound of
 (14) and $\mathrm{queryY}_r=16+24r^316^r$; the second bound of (13) enters squared
 (`jNormSq_ordProd_recordComm_le`). Tests: S4's admissible families are forest families with
-$r=2$ (`AdmFamily.toForest`, lists $[j,i]$); the driver checks the two shapes of S4's labelled
-families (the two-edge path, `pb = ca`, and two disjoint edges, `pb ≠ ca`), (12) at levels 1
-and 2 on S4's `famDiffSq` and `famMixSq`, the second estimate of (12) at $r=2$ ($2^{24}R^2$)
-beside S4's (26′) ($45R^2$), the second bound of (14) at $r=2$, $c=1$ beside S4's smoothed
-`famMixSq` bound ($(2^{25}+6144\cdot24581^3)R^2$ against $2000R^2$), (15) on a labelled family,
-and the constants and the second estimate of (12) at $r=3,4$. No existing declaration changed:
-`Powers.lean` has documentation changes only (the SUB-S6 MINORs F1–F5), and the helpers about
-existing definitions (`DegreeBound.mono_occ`, `sum_sublists_cons_eq`, a public copy of a private
-helper of `TwoSlot`) are in this track's modules.
+$r=2$ (`AdmFamily.toForest`, lists $[j,i]$); the driver checks the two kinds of second parent
+of S4's labelled families (dependent, `pb = ca`: a two-edge path rooted at an end; fixed,
+`pb ≠ ca`: two disjoint edges, or two edges with a shared root), with concrete members of each
+in the square host with $H=K_{2,2}$; (12) at levels 1 and 2 on S4's `famDiffSq` and `famMixSq`;
+the second estimate of (12) at $r=2$ ($2^{24}R^2$) beside S4's (26′) ($45R^2$); the second
+bound of (14) at $r=2$, $c=1$ beside S4's smoothed `famMixSq` bound at S4's radius
+$R=D^{3/4}$: there the size condition $a^2(1+2\,\mathrm{mixConst}(a,2))\le R^4$ fails
+(`sizeCond_fails`: $a\ge2D$ gives $a^2(259+4a)>32D^3$), and for $a\le MD$, $D\ge1$ the
+constant is at most $(2^{25}+6144\cdot24581^3M^2(259+4M))R^2$ against S4's $2000R^2$ (pattern
+dependent: $M=12v$ at the copy parameters of S2 and S3); (15) applied to every labelled family
+beside S4's `famMixSq_queryErr_le` (main coefficients of order $p^3n^2/R^2$ for $a=O(np)$); and
+the constants and the second estimate of (12) at $r=3,4$. Where the docstrings quote the notes'
+rates for the normalized norms, these are the rates of the coefficient of $\Vert f\Vert^2$
+divided by $n^r$ when $a=O(np)$ (for a unit vector, with the $\Vert f\Vert_\infty^2$ terms
+separate). No existing declaration changed: `Powers.lean` has documentation changes only (the
+SUB-S6 MINORs F1–F5), and the helpers about existing definitions (`DegreeBound.mono_occ`,
+`sum_sublists_cons_eq`, a public copy of a private helper of `TwoSlot`) are in this track's
+modules.
 
 ### S8. The degree-$d$ bound, $C_6$, Heawood and the general theorem
 

@@ -44,14 +44,18 @@ occupancy bound `Λ` for all `U`; `forestHyp_of_pow` supplies both from S2 and S
 * **(12), first estimate** (`sum_admLists_levSum_le`, `ForestFamily.sum_levSum_le`): for every
   level `s ≤ r`,
   `∑_λ ∑_{J ⊑ L, |J| = s} ‖D_J f‖² ≤ C(r, s) n^{r−s} aˢ ‖f‖² + levTail W b' n a r ‖f‖∞²`, with
-  `levTail W b' n a r = 2Wb' · r 8^r (n + a)^r`. Normalized by `n^r` this is the notes'
-  `‖𝒟_A f‖_av² ≲ pˢ` (`a = O(D) = O(np)`). The proof sums the last difference over its parent's
+  `levTail W b' n a r = 2Wb' · r 8^r (n + a)^r`. Divided by `n^r`, the coefficient of `‖f‖²` is
+  `C(r, s) (a/n)ˢ`, which is `O(pˢ)` when `a = O(np)` (at the copy parameters of S2 and S3,
+  `a ≤ 12v · np` once `np ≥ 1`); for a unit vector `f` whose `‖f‖∞²` term is within the tail
+  budget this is the notes' `‖𝒟_A f‖_av² ≲ pˢ`. The proof sums the last difference over its parent's
   star by (6) (`sum_star_jNormSq_condDiff_le`) and keeps or drops the newest slot of a sublist
   (`levSum_succ_cons`).
 * **(12), second estimate** (`ForestFamily.sum_jNormSq_copyAvg_pow_le`): for `r ≤ v`, `r ≤ 2c`,
   `R ≥ 1`, `ν ≥ 1 + (a + 1)/R` and the scale condition `ν^{r−2} ≤ R²` of (9),
   `∑_λ ‖F_C^c D_L f‖² ≤ forestConst r · R^r ‖f‖² + forestTail … ‖f‖∞²`, with
-  `forestConst r = 2^{r(r+1)(r+2)}`. Normalized by `n^r` this is `‖F_C^c 𝒟_{[r]} f‖_av² ≲ (R/n)^r`.
+  `forestConst r = 2^{r(r+1)(r+2)}`. Divided by `n^r`, the coefficient of `‖f‖²` is
+  `forestConst r · (R/n)^r`: for a unit vector `f`, with the `‖f‖∞²` term separate, the notes'
+  `‖F_C^c 𝒟_{[r]} f‖_av² ≲ (R/n)^r`.
   The proof is the notes': `‖F_C^c x‖² ≤ ⟨x, F_C^r x⟩` (`2c ≥ r`), (9) from `V(C)` to the parents
   `parSet L`, then `Y(k) = ∑_{L ∈ adm k} ⟨D_L f, F_{par L}^k D_L f⟩` satisfies
   `Y(k+1) ≤ 2^{r(r+1)} R Y(k) + …` (`sum_admLists_re_jInner_le`): enlarge the sum over the last
@@ -59,8 +63,9 @@ occupancy bound `Λ` for all `U`; `forestHyp_of_pow` supplies both from S2 and S
   to the old parents.
 * **The S4 families at `r = 2`** (`AdmFamily.toForest`): an admissible family of S4 (a vertex `u`
   for the first slot, `v(i)` for the second) is a forest family with `r = 2`, the list `[j, i]` and
-  `par [] = u`, `par [i] = v(i)`; `D_{[j,i]} = Dⱼ Dᵢ` (`AdmFamily.sum_toForest`). A two-edge path
-  (`v(i)` the other end of `i`) and two disjoint edges (`v(i)` fixed) are both of this form; the
+  `par [] = u`, `par [i] = v(i)`; `D_{[j,i]} = Dⱼ Dᵢ` (`AdmFamily.sum_toForest`). The second
+  parent is either dependent (`v(i)` the other end of `i`: a two-edge path rooted at an end) or
+  fixed (`v(i)` one vertex: two disjoint edges, or two edges with a shared root); the
   driver `Test/SubgraphForests.lean` compares (12) at `r = 2` with S4's (26′).
 -/
 
@@ -525,7 +530,8 @@ theorem sum_admLists_levSum_le
 
 /-- **(12), first estimate, on a forest family**: for `1 ≤ n` and every level `s`,
 `∑_{(C, L)} ∑_{J ⊑ L, |J| = s} ‖D_J f‖² ≤ C(r, s) n^{r−s} aˢ ‖f‖² + levTail W b' n a r ‖f‖∞²`.
-Normalized by `n^r`: `‖𝒟_A f‖_av² ≲ (a/n)ˢ = O(pˢ)`. -/
+Divided by `n^r`, the coefficient of `‖f‖²` is `C(r, s) (a/n)ˢ`, which is `O(pˢ)` when
+`a = O(np)`; the `‖f‖∞²` term is separate. -/
 theorem ForestFamily.sum_levSum_le {r : ℕ} (F : ForestFamily T H r)
     (hD : ∀ w : W, DegreeBound (subCB T H hE q) (T.vertWeight {w}) wmax G' b' Λ)
     (hn : 1 ≤ (n : ℝ)) (f : JVec (negDist T H hE q).Supp A) (s : ℕ) :
@@ -842,7 +848,8 @@ theorem sum_admLists_re_jInner_le (hF : ForestHyp T hE q wmax G G' b b' d Λ) (h
 /-- **(12), second estimate** ([notes, p. 6]): for a forest family with `r ≤ v`, `r ≤ 2c`,
 `1 ≤ n`, `R ≥ 1`, `ν ≥ 1 + (a + 1)/R` and `ν^{r−2} ≤ R²`,
 `∑_{(C, L)} ‖F_C^c D_L f‖² ≤ forestConst r · R^r ‖f‖² + forestTail … ‖f‖∞²`.
-Normalized by `n^r`: `‖F_C^c 𝒟_{[r]} f‖_av² ≲ (R/n)^r`. -/
+Divided by `n^r`, the coefficient of `‖f‖²` is `forestConst r · (R/n)^r`; the `‖f‖∞²` term is
+separate. -/
 theorem ForestFamily.sum_jNormSq_copyAvg_pow_le {r : ℕ} (F : ForestFamily T H r)
     (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hR : 1 ≤ R)
     (hν : 1 + (2 * Λ + 2 * q.p * wmax + 1) / R ≤ ν) (hn : 1 ≤ (n : ℝ))
@@ -969,8 +976,8 @@ of `u`) and `par (i :: _) = v(i)` (the second slot is in the star of `v(i)`). -/
 def AdmFamily.forestPar (J : AdmFamily T H) (L : List ι) : W := L.head?.elim J.u J.v
 
 /-- **An admissible family of S4 is a forest family with `r = 2`**: the member `(C, [j, i])` for
-the triple `(C, i, j)`, with `D_{[j, i]} = Dⱼ Dᵢ` (`i` first). A two-edge path (`v(i)` the other
-end of `i`) and two disjoint edges (`v(i)` a fixed vertex) are both of this form. -/
+the triple `(C, i, j)`, with `D_{[j, i]} = Dⱼ Dᵢ` (`i` first), whether the second parent `v(i)`
+is dependent (the other end of `i`) or fixed (two disjoint edges, or a shared root). -/
 def AdmFamily.toForest (J : AdmFamily T H) : ForestFamily T H 2 where
   mem := J.triples.image fun t => (t.1, [t.2.2, t.2.1])
   par := J.forestPar

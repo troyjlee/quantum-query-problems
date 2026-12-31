@@ -34,7 +34,9 @@ Both hold for large `N` in the regime of the notes (`R = D^{(d+1)/(d+2)}`, `D �
   + 12 t² 4ᵗ (τ/R²) ‖F u‖∞²`.
 * **(14), first bound** (`ForestFamily.famLev_smooth_le`): for every `l` and every level `t ≤ r`,
   `famLev(h_l, t) ≤ smoothY r^{l+t} (2^r n^{r−t} aᵗ ‖f‖² + smoothTail ‖f‖∞²)`, with
-  `smoothY r = 5 + 12 r³ 16^r`. Normalized by `n^r`: `‖𝒟_A h_l‖_av² ≲ (a/n)ᵗ = O(pᵗ)`. Induction
+  `smoothY r = 5 + 12 r³ 16^r`. Divided by `n^r`, the coefficient of `‖f‖²` is
+  `smoothY r^{l+t} 2^r (a/n)ᵗ`, which is `O(pᵗ)` when `a = O(np)`; for a unit vector `f` with the
+  `‖f‖∞²` term separate this is the notes' `‖𝒟_A h_l‖_av² ≲ pᵗ`. Induction
   on `l`, then on `t`, from (12) at `l = 0` (`choose r t ≤ 2^r`); one step is
   `famLev_copyAvg_step_le`, the proper sublists of `J` are regrouped by level
   (`sum_levSum_cutSum_le`, at most `2^r` lists per sublist), and
@@ -44,17 +46,21 @@ Both hold for large `N` in the regime of the notes (`R = D^{(d+1)/(d+2)}`, `D �
   `smoothConst = 2 forestConst r · R^r
   + 6 c² r² 16^r (1 + r · mixConst a r) smoothY r^{c+r} a^r/R²`:
   iterate the identity down to `F^c D_L f` (`(12)`) and pay for each `[B, D_L] h_l` by (13) and
-  the first bound. The notes' `‖𝒟_A h_b‖_av² ≲ (R/n)^s` is this with `mixConst a r · a^r ≲ R^{r+2}`
-  (from `R^{d+2} = D^{d+1}`). The notes state this bound for every `A ⊆ [r]`; it is used for the
-  full list of a family (the local discrepancy takes the `s = d` selected edges as the
-  children), and a sublist `A` is the full list of the family with `|A|` children obtained by
-  fixing the other children, as the notes reduce (12) to `A = [r]`.
+  the first bound. Divided by `n^r`, the coefficient of `‖f‖²` is `O((R/n)^r)` when
+  `mixConst a r · a^r ≲ R^{r+2}` (from `R^{d+2} = D^{d+1}` and `a = O(np)`); for a unit vector `f`
+  with the `‖f‖∞²` term separate this is the notes' `‖𝒟_A h_b‖_av² ≲ (R/n)^s`. The notes state
+  this bound for every `A ⊆ [r]`; it is used for the full list of a family (the local
+  discrepancy takes the `s = d` selected edges as the children), and a sublist `A` is the full
+  list of the family with `|A|` children obtained by fixing the other children, as the notes
+  reduce (12) to `A = [r]`.
 * **(15)** (`ForestFamily.famLev_queryErrPow_le`): for a family whose lists avoid `e`, every `l`
   and every level `t ≤ r`,
   `famLev(q_l, t) ≤ queryY r^{l+t} (p · 128 (r+1) 16^r smoothY r · Φ_t
   + 48 r² 8^r n^r τ ‖f‖∞²)/R²`, where `Φ_t` is the right side of the first bound of (14)
-  without the power of `smoothY` and `queryY r = 16 + 24 r³ 16^r`. Normalized:
-  `‖𝒟_A q_l‖_av² ≲ R⁻² p^{t+1}`. The recursion is the notes':
+  without the power of `smoothY` and `queryY r = 16 + 24 r³ 16^r`. Divided by `n^r`, the
+  coefficient of `‖f‖²` is `queryY r^{l+t} p · 128 (r+1) 16^r smoothY r · 2^r (a/n)ᵗ / R²`, which
+  is `O(R⁻² p^{t+1})` when `a = O(np)`; for a unit vector `f` with the `‖f‖∞²` terms separate
+  this is the notes' `‖𝒟_A q_b‖_av² ≲ R⁻² p^{s+1}`. The recursion is the notes':
   `q_{l+1} = F (q_l + (h_C(e)/R) Kₑ h_{l+1})` (`queryErrPow_succ`, S4's `copyAvg_phase_comm`),
   the second bound of (13) for `D_J Kₑ` (`jNormSq_ordProd_recordComm_le`, from S3's
   `sqrt_jNormSq_ordProd_recordComm_le_wAX`, `e ∉ J`), and the first bound of (14).
@@ -624,7 +630,8 @@ theorem levelBound_mono {p a N X E : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) (hpn : 
 
 /-- **(14), first bound** ([notes, p. 7]): for a forest family, every power `l` and every level
 `t ≤ r`, `famLev(h_l, t) ≤ smoothY r^{l+t} (2^r n^{r−t} aᵗ ‖f‖² + smoothTail ‖f‖∞²)` with
-`h_l = F_C^l f`. Normalized by `n^r`: `‖𝒟_A h_l‖_av² ≲ pᵗ`. -/
+`h_l = F_C^l f`. Divided by `n^r`, the coefficient of `‖f‖²` is `O(pᵗ)` when `a = O(np)`; the
+`‖f‖∞²` term is separate. -/
 theorem ForestFamily.famLev_smooth_le {r : ℕ} (Fm : ForestFamily T H r)
     (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hn : 1 ≤ (n : ℝ)) (hnw : (n : ℝ) ≤ wmax)
     (hR : 1 ≤ R) (hRabs : 12 * (r : ℝ) ^ 2 * 8 ^ r ≤ R ^ 2)
@@ -788,8 +795,11 @@ theorem famLev_full {r : ℕ} (Fm : ForestFamily T H r)
 /-- **(14), second bound** ([notes, p. 7]): for a forest family with `r ≤ v`, `r ≤ 2c`, under the
 hypotheses of the first bound and of the second estimate of (12),
 `∑_𝔉 ‖D_L F_C^c f‖² ≤ smoothConst a R r c · ‖f‖² + smoothTailB … ‖f‖∞²`. With
-`mixConst a r · a^r ≲ R^{r+2}` (the notes' `R^{d+2} = D^{d+1}`) this is
-`‖𝒟_{[r]} h_c‖_av² ≲ (R/n)^r`. -/
+`mixConst a r · a^r ≲ R^{r+2}` (the notes' `R^{d+2} = D^{d+1}`), the coefficient of `‖f‖²`
+divided by `n^r` is `O((R/n)^r)`; the `‖f‖∞²` term is separate. The constant is
+pattern-dependent: at `r = 2` and S4's radius `R⁴ = (np)³` it is at most
+`(2^25 + 6144 · 24581³ M² (259 + 4M)) R²` when `a ≤ M np` (the driver, with `M = 12v` at the
+copy parameters of S2 and S3). -/
 theorem ForestFamily.sum_jNormSq_ordProd_smooth_le {r : ℕ} (Fm : ForestFamily T H r)
     (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hn : 1 ≤ (n : ℝ)) (hnw : (n : ℝ) ≤ wmax)
     (hR : 1 ≤ R) (hRabs : 12 * (r : ℝ) ^ 2 * 8 ^ r ≤ R ^ 2)
@@ -1303,7 +1313,8 @@ theorem ForestFamily.sum_levSum_properSum_le {r : ℕ} (Fm : ForestFamily T H r)
 /-- **(15)** ([notes, p. 7]): for a forest family whose lists avoid `e`, every power `l` and every
 level `t ≤ r`, `famLev(q_l, t) ≤ queryY r^{l+t} (p · 128 (r+1) 16^r smoothY r · Φ_t
 + 48 r² 8^r n^r τ ‖f‖∞²)/R²`, with `q_l = [Qₑ, F_C^l] f` and `Φ_t` the right side of the first
-bound of (14) without its power of `smoothY`. Normalized by `n^r`: `‖𝒟_A q_l‖_av² ≲ R⁻² p^{t+1}`. -/
+bound of (14) without its power of `smoothY`. Divided by `n^r`, the coefficient of `‖f‖²` is
+`O(R⁻² p^{t+1})` when `a = O(np)`; the `‖f‖∞²` terms are separate. -/
 theorem ForestFamily.famLev_queryErrPow_le {r : ℕ} (Fm : ForestFamily T H r)
     (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hn : 1 ≤ (n : ℝ)) (hnw : (n : ℝ) ≤ wmax)
     (hR : 1 ≤ R) (hRabs : 12 * (r : ℝ) ^ 2 * 8 ^ r ≤ R ^ 2)

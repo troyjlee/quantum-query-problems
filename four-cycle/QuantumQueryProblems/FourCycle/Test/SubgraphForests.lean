@@ -21,17 +21,24 @@ this file; the first section pins the new definitions with every constant writte
 * the first bound of (13): the sublist identities, `W_A² ≤ 2^|L| ∑ p^{|L|−|J|} ‖D_J g‖²`, the
   bound for one `Aᵢ` behind a product of differences (Lemma T′), and (13) for `[B, D_L]`;
 * (12): the count of admissible lists and of members, the forest hypothesis from the powers of
-  S2 and S3, the first estimate of (12) at every level, the induction over the generations of
-  the forest, and the second estimate of (12);
-* (14): the resolvent identity, one smoothing step for a list and for a family, the first bound
-  of (14) at every power and level, the iteration of the identity, and the second bound of (14);
+  S2 and S3, the first estimate of (12) over the admissible lists and at every level of a family,
+  one generation step and the induction over the generations of the forest, and the second
+  estimate of (12);
+* (14): the resolvent identity, one smoothing step for a list (`D_J F`, and summed by level) and
+  for a family, the regrouping of the cut sums, the first bound of (14) at every power and level,
+  the iteration of the identity (with square roots and squared), and the second bound of (14);
 * (15): the query error of a power (`q₀ = 0`, `q₁` = S4's query error, the recursion, the sup
-  norm), the second bound of (13) squared, and (15);
-* the tests at `r = 2` against S4: the two shapes of S4's labelled families (a two-edge path,
-  `pb = ca`, and two disjoint edges, `pb ≠ ca`) as forest families, (12) at levels `1` and `2`
-  on S4's `famDiffSq` and `famMixSq`, the second estimate of (12) beside S4's (26′), the second
-  bound of (14) beside S4's smoothed `famMixSq` bound with the constant evaluated, and (15) on a
-  labelled family;
+  norm), the second bound of (13) squared, one step of the query error, and (15);
+* the tests at `r = 2` against S4: sums over `toForest`; the two kinds of second parent of S4's
+  labelled families (dependent, `pb = ca`: a two-edge path rooted at an end; fixed, `pb ≠ ca`:
+  two disjoint edges, or two edges with a shared root) as forest families; (12) at levels `1`
+  and `2` on S4's `famDiffSq` and `famMixSq`; the second estimate of (12) beside S4's (26′); the
+  size condition at S4's radius (it fails as `a² (1 + 2 mixConst a 2) ≤ R⁴`, and is replaced by
+  `a ≤ M np`), the constant of the second bound of (14) at S4's radius, and that bound beside
+  S4's smoothed `famMixSq` bound at `R = radiusS n q`; (15) applied to every labelled family
+  beside S4's `famMixSq_queryErr_le`;
+* concrete fixtures at `r = 2`: in the square host with `H = K_{2,2}`, a two-edge path, two
+  disjoint edges and two edges with a shared root, each a member of a labelled family's forest;
 * the tests at `r = 3, 4`: the constants evaluated and the second estimate of (12) at `c = 2`.
 -/
 
@@ -264,6 +271,28 @@ example {r : ℕ} (F : ForestFamily T H r)
         + levTail wmax b' n (2 * Λ + 2 * q.p * wmax) r * (negDist T H hE q).infNormSq f :=
   F.sum_levSum_le hD hn f s
 
+example (hD : ∀ w : W, DegreeBound (subCB T H hE q) (T.vertWeight {w}) wmax G' b' Λ)
+    (hn : 1 ≤ (n : ℝ)) (par : List ι → W) (f : JVec (negDist T H hE q).Supp A) (k t : ℕ) :
+    ∑ L ∈ admLists T par k,
+        levSum (fun J => jNormSq (ordProd (negDist T H hE q).condDiff J * f)) L t
+      ≤ k.choose t * (n : ℝ) ^ (k - t) * (2 * Λ + 2 * q.p * wmax) ^ t * jNormSq f
+        + levTail wmax b' n (2 * Λ + 2 * q.p * wmax) k * (negDist T H hE q).infNormSq f :=
+  sum_admLists_levSum_le hD hn par f k t
+
+example (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hR : 1 ≤ R)
+    (hν : 1 + (2 * Λ + 2 * q.p * wmax + 1) / R ≤ ν) {r : ℕ} (hr : r ≤ Fintype.card V)
+    (hsc : ν ^ (r - 2) ≤ R ^ 2) (par : List ι → W) (f : JVec (negDist T H hE q).Supp A) {k : ℕ}
+    (hk : k + 1 ≤ r) :
+    ∑ L ∈ admLists T par (k + 1), (jInner (ordProd (negDist T H hE q).condDiff L * f)
+        (vertAvg T hE q R (parSet par L) ^ (k + 1)
+          * (ordProd (negDist T H hE q).condDiff L * f))).re
+      ≤ 2 ^ (r * (r + 1)) * R * ∑ L ∈ admLists T par k,
+          (jInner (ordProd (negDist T H hE q).condDiff L * f)
+            (vertAvg T hE q R (parSet par L) ^ k * (ordProd (negDist T H hE q).condDiff L * f))).re
+        + 2 ^ (r + 1) * R * forestKernel q.p wmax b' Λ b ν r * (4 * (n : ℝ)) ^ k
+          * (negDist T H hE q).infNormSq f :=
+  sum_admLists_re_jInner_succ_le hF hR hν hr hsc par f hk
+
 example (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hR : 1 ≤ R)
     (hν : 1 + (2 * Λ + 2 * q.p * wmax + 1) / R ≤ ν) (hn : 1 ≤ (n : ℝ)) {r : ℕ}
     (hr : r ≤ Fintype.card V) (hsc : ν ^ (r - 2) ≤ R ^ 2) (par : List ι → W)
@@ -325,6 +354,14 @@ example (hR : 0 < R) (hw : ∀ i, 0 ≤ w i) (L : List ι) (u : JVec μ.dist.Sup
             * (resolvent R (μ.dist.varOp w) ^ (j + 1) * u)) :=
   jNormSq_ordProd_resolvent_pow_le hR hw L u c
 
+example (hR : 0 < R) (hw : ∀ i, 0 ≤ w i) (L : List ι) (u : JVec μ.dist.Supp A) (c : ℕ) :
+    √(jNormSq (ordProd μ.dist.condDiff L * (resolvent R (μ.dist.varOp w) ^ c * u)
+        - resolvent R (μ.dist.varOp w) ^ c * (ordProd μ.dist.condDiff L * u)))
+      ≤ ∑ j ∈ Finset.range c, R⁻¹ * √(jNormSq ((μ.dist.varOp w * ordProd μ.dist.condDiff L
+          - ordProd μ.dist.condDiff L * μ.dist.varOp w)
+          * (resolvent R (μ.dist.varOp w) ^ (j + 1) * u))) :=
+  sqrt_jNormSq_ordProd_resolvent_pow_sub_le hR hw L u c
+
 end Fourteen
 
 section FourteenFamilies
@@ -334,6 +371,27 @@ variable {ι W V A : Type} [Fintype ι] [DecidableEq ι] [Fintype W] [DecidableE
   {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty}
   {q : Density} {wmax : ℝ} {G G' : (ι → Bool) → Prop} [DecidablePred G] [DecidablePred G']
   {b b' d Λ R ν : ℝ}
+
+example {r : ℕ} (F : ForestFamily T H r) (y : T.Copy H → JVec (negDist T H hE q).Supp A)
+    (s t : ℕ) :
+    ∑ m ∈ F.mem, levSum (fun J => (J.sublists.map (cutSum (subCB T H hE q) s t (y m.1))).sum)
+        m.2 t
+      ≤ 2 ^ r * ∑ t' ∈ Finset.range s, q.p ^ (t - t') * famLev hE q F y t' :=
+  sum_levSum_cutSum_le F y s t
+
+example (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hR : 1 ≤ R)
+    {r : ℕ} (hRabs : 12 * (r : ℝ) ^ 2 * 8 ^ r ≤ R ^ 2)
+    (hmix : mixConst (2 * Λ + 2 * q.p * wmax) r ≤ R ^ 2) (Fm : ForestFamily T H r)
+    {m : T.Copy H × List ι} (hm : m ∈ Fm.mem) (y : JVec (negDist T H hE q).Supp A) {t : ℕ}
+    (ht : t ≤ r) :
+    levSum (fun J => jNormSq (ordProd (negDist T H hE q).condDiff J
+        * (copyAvg T hE q R m.1 * y))) m.2 t
+      ≤ 4 * levSum (fun J => jNormSq (ordProd (negDist T H hE q).condDiff J * y)) m.2 t
+        + 12 * (r : ℝ) ^ 2 * 8 ^ r
+          * levSum (fun J => properSum (subCB T H hE q) J (copyAvg T hE q R m.1 * y)) m.2 t
+        + 2 ^ r * (12 * (r : ℝ) ^ 2 * 4 ^ r * mixTail q.p wmax b' b d
+          * (negDist T H hE q).infNormSq (copyAvg T hE q R m.1 * y)) :=
+  levSum_copyAvg_step_le hF hR hRabs hmix Fm hm y ht
 
 example (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hR : 1 ≤ R) {r : ℕ}
     (hRabs : 12 * (r : ℝ) ^ 2 * 8 ^ r ≤ R ^ 2)
@@ -397,6 +455,23 @@ example (μ : CondBern ι) {L : List ι} (hL : L.Nodup) {e : ι} (he : e ∉ L)
           * jNormSq (ordProd μ.dist.condDiff J * h)).sum :=
   jNormSq_ordProd_recordComm_le μ hL he h
 
+example (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hR : 1 ≤ R)
+    {r : ℕ} (hRabs : 12 * (r : ℝ) ^ 2 * 8 ^ r ≤ R ^ 2)
+    (hmix : mixConst (2 * Λ + 2 * q.p * wmax) r ≤ R ^ 2) (Fm : ForestFamily T H r)
+    {m : T.Copy H × List ι} (hm : m ∈ Fm.mem) {e : ι} (he : e ∉ m.2)
+    (f : JVec (negDist T H hE q).Supp A) (l : ℕ) {t : ℕ} (ht : t ≤ r) :
+    levSum (fun J => jNormSq (ordProd (negDist T H hE q).condDiff J
+        * queryErrPow T hE q R e (l + 1) f m.1)) m.2 t
+      ≤ 8 * levSum (fun J => jNormSq (ordProd (negDist T H hE q).condDiff J
+          * queryErrPow T hE q R e l f m.1)) m.2 t
+        + 128 * q.p * 8 ^ r / R ^ 2 * levSum (fun J => (J.sublists.map
+            (cutSum (subCB T H hE q) (t + 1) t (copyAvg T hE q R m.1 ^ (l + 1) * f))).sum) m.2 t
+        + 12 * (r : ℝ) ^ 2 * 8 ^ r * levSum (fun J => properSum (subCB T H hE q) J
+            (queryErrPow T hE q R e (l + 1) f m.1)) m.2 t
+        + 2 ^ r * (48 * (r : ℝ) ^ 2 * 4 ^ r * mixTail q.p wmax b' b d / R ^ 2
+          * (negDist T H hE q).infNormSq f) :=
+  levSum_queryErrPow_step_le hF hR hRabs hmix Fm hm he f l ht
+
 example {r : ℕ} (Fm : ForestFamily T H r) (hF : ForestHyp T hE q wmax G G' b b' d Λ)
     (hn : 1 ≤ (n : ℝ)) (hnw : (n : ℝ) ≤ wmax) (hR : 1 ≤ R)
     (hRabs : 12 * (r : ℝ) ^ 2 * 8 ^ r ≤ R ^ 2)
@@ -413,11 +488,19 @@ example {r : ℕ} (Fm : ForestFamily T H r) (hF : ForestHyp T hE q wmax G G' b b
 
 /-! ## The tests at `r = 2` against S4
 
-S4's labelled families have two shapes: a two-edge path (`pb = ca`: the second slot is at the
-other end of the first) and two disjoint edges (`pb ≠ ca`: the second slot is at a fixed vertex).
-Both are forest families with `r = 2` (`AdmFamily.toForest`), with the lists `[j, i]`. -/
+The second parent of S4's labelled family with role `(pa, ca, pb, cb)` is of one of two kinds:
+dependent (`pb = ca`: the second slot is at the other end of the first, a two-edge path rooted
+at an end) or fixed (`pb ≠ ca`: the second slot is in the star of the vertex `σ(pb)`; this covers
+two disjoint edges, `pb ∉ {pa, ca}` with four distinct endpoints, and two edges with a shared
+root, `pb = pa`). Both kinds are forest families with `r = 2` (`AdmFamily.toForest`), with the
+lists `[j, i]`; concrete members of each are at the end of this file. -/
 
-/-- The two-edge path: the parent of `[i]` is the other end of `i`. -/
+example (J : AdmFamily T H) (φ : T.Copy H × List ι → ℝ) :
+    ∑ m ∈ J.toForest.mem, φ m = ∑ t ∈ J.triples, φ (t.1, [t.2.2, t.2.1]) :=
+  J.sum_toForest φ
+
+/-- The dependent second parent (`pb = ca`, a two-edge path): the parent of `[i]` is the other end
+of `i`. -/
 example (e : ι) (r : Role V) (σ : V → W) (hpath : r.2.2.1 = r.2.1) (i : ι) :
     (labFamily T H e r σ).toForest.par [] = σ r.1
       ∧ (labFamily T H e r σ).toForest.par [i] = T.otherEnd (σ r.1) i := by
@@ -425,7 +508,8 @@ example (e : ι) (r : Role V) (σ : V → W) (hpath : r.2.2.1 = r.2.1) (i : ι) 
   change (if r.2.2.1 = r.2.1 then T.otherEnd (σ r.1) i else σ r.2.2.1) = _
   simp [hpath]
 
-/-- Two disjoint edges: the parent of `[i]` is the fixed vertex `σ(pb)`. -/
+/-- The fixed second parent (`pb ≠ ca`: two disjoint edges, or a shared root): the parent of
+`[i]` is the vertex `σ(pb)`. -/
 example (e : ι) (r : Role V) (σ : V → W) (hdisj : r.2.2.1 ≠ r.2.1) (i : ι) :
     (labFamily T H e r σ).toForest.par [] = σ r.1
       ∧ (labFamily T H e r σ).toForest.par [i] = σ r.2.2.1 := by
@@ -492,60 +576,130 @@ example (J : AdmFamily T H) (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hR : 1 
   have e : forestConst 2 = 2 ^ 24 := by norm_num [forestConst]
   rwa [e] at h
 
-/-- The constant of the second bound of (14) at `r = 2`, `c = 1`: under the notes' size condition
-`a² (1 + 2 mixConst a 2) ≤ R⁴` (at `d = 2`, `R = D^{3/4}` and `a, mixConst a 2 = O(D)`), it is
-`O(R²)`, the shape of S4's smoothed `famMixSq` bound. -/
-theorem smoothConst_two_le {a R : ℝ} (hR : 0 < R) (ha : a ^ 2 * (1 + 2 * mixConst a 2) ≤ R ^ 4) :
-    smoothConst a R 2 1 ≤ (2 ^ 25 + 6144 * 24581 ^ 3) * R ^ 2 := by
-  have hY : smoothY 2 = 24581 := by norm_num [smoothY]
-  have hc : forestConst 2 = 2 ^ 24 := by norm_num [forestConst]
-  have hR2 : 0 < R ^ 2 := by positivity
-  have hq : (1 + 2 * mixConst a 2) * (a ^ 2 / R ^ 2) ≤ R ^ 2 := by
-    rw [mul_div_assoc', div_le_iff₀ hR2]
-    nlinarith
-  unfold smoothConst
-  rw [hY, hc]
-  norm_num
-  nlinarith
+/-- **The size condition at S4's radius.** At `R⁴ = D³` (`D = np`, S4's `radiusS_pow_four`) the
+condition `a² (1 + 2 mixConst a 2) ≤ R⁴` fails for every `a ≥ 2D`, and `a = 2Λ + 2pW ≥ 2D`
+whenever `Λ ≥ 0` and `W ≥ n`. The constant of the second bound of (14) is therefore compared with
+S4's through `a ≤ M D` (below). -/
+theorem sizeCond_fails {D a R : ℝ} (hD : 0 < D) (ha : 2 * D ≤ a) (hscale : R ^ 4 = D ^ 3) :
+    ¬ a ^ 2 * (1 + 2 * mixConst a 2) ≤ R ^ 4 := by
+  have ha0 : 0 < a := by linarith
+  have hc := pow_le_pow_left₀ (show 0 ≤ 2 * D by positivity) ha 3
+  have hgap : 32 * D ^ 3 < a ^ 2 * (1 + 2 * mixConst a 2) := by
+    unfold mixConst
+    norm_num
+    nlinarith [sq_pos_of_pos ha0]
+  rw [hscale]
+  intro h
+  linarith [pow_pos hD 3]
 
-/-- **(14), second bound, at `r = 2`, `c = 1`, beside S4's smoothed `famMixSq` bound**: on every
-admissible family of S4, `P₂(F_C f)² ≤ smoothConst a R 2 1 · ‖f‖² + …` (S7) and
-`≤ 2000 R² ‖f‖² + 120000 W⁴ b ‖f‖∞²` (S4), and under `a² (1 + 2 mixConst a 2) ≤ R⁴`,
-`smoothConst a R 2 1 ≤ (2^25 + 6144 · 24581³) R²`. -/
+/-- **The constant of the second bound of (14) at `r = 2`, `c = 1`, at S4's radius**: for
+`R⁴ = D³`, `D ≥ 1` and `0 ≤ a ≤ M D`,
+`smoothConst a R 2 1 ≤ (2^25 + 6144 · 24581³ · M² (259 + 4M)) R²`: the shape `O(R²)` of S4's
+smoothed `famMixSq` bound, with a pattern-dependent constant. -/
+theorem smoothConst_two_le {D a M R : ℝ} (hD : 1 ≤ D) (ha0 : 0 ≤ a) (ha : a ≤ M * D)
+    (hR : 0 < R) (hscale : R ^ 4 = D ^ 3) :
+    smoothConst a R 2 1 ≤ (2 ^ 25 + 6144 * 24581 ^ 3 * (M ^ 2 * (259 + 4 * M))) * R ^ 2 := by
+  have h1 : 1 + 2 * mixConst a 2 ≤ (259 + 4 * M) * D := by
+    norm_num [mixConst]
+    linarith
+  have ha1 : 0 ≤ 1 + 2 * mixConst a 2 := by unfold mixConst; positivity
+  have h2 : a ^ 2 * (1 + 2 * mixConst a 2) ≤ M ^ 2 * (259 + 4 * M) * R ^ 4 := by
+    calc _ ≤ (M * D) ^ 2 * ((259 + 4 * M) * D) :=
+          mul_le_mul (pow_le_pow_left₀ ha0 ha 2) h1 ha1 (sq_nonneg _)
+      _ = _ := by rw [hscale]; ring
+  have h3 : (1 + 2 * mixConst a 2) * (a ^ 2 / R ^ 2) ≤ M ^ 2 * (259 + 4 * M) * R ^ 2 := by
+    rw [← mul_div_assoc, div_le_iff₀ (by positivity : 0 < R ^ 2)]
+    linarith
+  norm_num [smoothConst, forestConst, smoothY]
+  linarith
+
+/-- At the copy parameters of S2 and S3 (`W = vn`, `Λ = v ⌈4np⌉ ≤ 5v np`, `forestHyp_of_pow`),
+`a ≤ 12v · np`, so `M = 12v`. -/
+example {n : ℕ} (v : ℕ) (q : Density) (hD : 1 ≤ (n : ℝ) * q.p) :
+    smoothConst (2 * ((v : ℝ) * dThr n q) + 2 * q.p * (v * (n : ℝ))) (radiusS n q) 2 1
+      ≤ (2 ^ 25 + 6144 * 24581 ^ 3 * ((12 * (v : ℝ)) ^ 2 * (259 + 4 * (12 * v))))
+        * radiusS n q ^ 2 := by
+  have hp := q.pos
+  have hR : 0 < radiusS n q := by
+    unfold radiusS
+    exact Real.rpow_pos_of_pos (by linarith) _
+  refine smoothConst_two_le hD (by positivity) ?_ hR (radiusS_pow_four n q)
+  linarith [mul_le_mul_of_nonneg_left (QuantumQueryProblems.FourCycle.dThr_le hD)
+    (Nat.cast_nonneg v : 0 ≤ (v : ℝ))]
+
+/-- **(14), second bound, at `r = 2`, `c = 1`, beside S4's smoothed `famMixSq` bound, at S4's
+radius `R = radiusS n q`**: on every admissible family of S4, with `a = 2Λ + 2pW ≤ M np`,
+`P₂(F_C f)² ≤ (2^25 + 6144 · 24581³ · M² (259 + 4M)) R² ‖f‖² + smoothTailB ‖f‖∞²` (S7) and
+`≤ 2000 R² ‖f‖² + 120000 W⁴ b ‖f‖∞²` (S4). -/
 example (J : AdmFamily T H) (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hn : 1 ≤ (n : ℝ))
-    (hnw : (n : ℝ) ≤ wmax) (hR : 1 ≤ R) (hR12 : 3072 ≤ R ^ 2)
-    (hmix : mixConst (2 * Λ + 2 * q.p * wmax) 2 ≤ R ^ 2)
-    (hν : 1 + (2 * Λ + 2 * q.p * wmax + 1) / R ≤ ν) (hV : 2 ≤ Fintype.card V)
-    (hnp : ((n : ℝ) * q.p) ^ 2 ≤ R ^ 3)
-    (ha : (2 * Λ + 2 * q.p * wmax) ^ 2 * (1 + 2 * mixConst (2 * Λ + 2 * q.p * wmax) 2) ≤ R ^ 4)
-    (f : JVec (negDist T H hE q).Supp A) :
+    (hnw : (n : ℝ) ≤ wmax) (hD : 1 ≤ (n : ℝ) * q.p) (hscale : R = radiusS n q)
+    (hR12 : 3072 ≤ R ^ 2) (hmix : mixConst (2 * Λ + 2 * q.p * wmax) 2 ≤ R ^ 2)
+    (hν : 1 + (2 * Λ + 2 * q.p * wmax + 1) / R ≤ ν) (M : ℝ)
+    (hM : 2 * Λ + 2 * q.p * wmax ≤ M * ((n : ℝ) * q.p)) (f : JVec (negDist T H hE q).Supp A) :
     famMixSq hE q J (fun C => copyAvg T hE q R C * f)
-        ≤ (2 ^ 25 + 6144 * 24581 ^ 3) * R ^ 2 * jNormSq f
+        ≤ (2 ^ 25 + 6144 * 24581 ^ 3 * (M ^ 2 * (259 + 4 * M))) * R ^ 2 * jNormSq f
           + smoothTailB q.p wmax b' Λ b d ν R n 2 1 * (negDist T H hE q).infNormSq f
       ∧ famMixSq hE q J (fun C => copyAvg T hE q R C * f)
         ≤ 2000 * R ^ 2 * jNormSq f + 120000 * wmax ^ 4 * b * (negDist T H hE q).infNormSq f := by
+  have hR : 1 ≤ R := by rw [hscale]; exact Real.one_le_rpow hD (by norm_num)
+  have hR4 : R ^ 4 = ((n : ℝ) * q.p) ^ 3 := by rw [hscale, radiusS_pow_four]
+  have hnp : ((n : ℝ) * q.p) ^ 2 ≤ R ^ 3 := by
+    refine le_of_pow_le_pow_left₀ (n := 4) (by norm_num) (by positivity) ?_
+    calc _ = ((n : ℝ) * q.p) ^ 8 := by ring
+      _ ≤ ((n : ℝ) * q.p) ^ 9 := pow_le_pow_right₀ hD (by norm_num)
+      _ = (R ^ 3) ^ 4 := by rw [show (R ^ 3) ^ 4 = (R ^ 4) ^ 3 by ring, hR4]; ring
   refine ⟨?_, famMixSq_smoothed_le hF.star hn hnw hR (by linarith) hnp J f⟩
   have hRabs : 12 * ((2 : ℕ) : ℝ) ^ 2 * 8 ^ 2 ≤ R ^ 2 := by norm_num; linarith
   have hsc : ν ^ (2 - 2) ≤ R ^ 2 := by rw [Nat.sub_self, pow_zero]; exact one_le_pow₀ hR
-  have h := J.toForest.sum_jNormSq_ordProd_smooth_le hF hn hnw hR hRabs hmix hν hV hsc
-    (c := 1) (by norm_num) f
+  have h := J.toForest.sum_jNormSq_ordProd_smooth_le hF hn hnw hR hRabs hmix hν
+    (two_le_card_of_edge hE) hsc (c := 1) (by norm_num) f
   rw [AdmFamily.sum_toForest] at h
   simp only [pow_one, ordProd_pair] at h
-  have hK := smoothConst_two_le (by linarith : (0 : ℝ) < R) ha
+  have hΛ := (hF.degree ∅ (by simp)).occ_nonneg
+  have hw : 0 ≤ wmax := by linarith
+  have hp := q.pos
+  have hK := smoothConst_two_le hD (by positivity) hM (by linarith : (0 : ℝ) < R) hR4
   have hN := jNormSq_nonneg f
   unfold famMixSq
   calc _ ≤ _ := h
     _ ≤ _ := by gcongr
 
-/-- **(15) on a labelled family of S4**: its lists avoid the queried slot `e`, so (15) applies to
-`toForest`. -/
-example (e : ι) (r : Role V) (σ : V → W) :
-    ∀ m ∈ (labFamily T H e r σ).toForest.mem, e ∉ m.2 := by
-  intro m hm
-  obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hm
-  have h := labFamily_ne ht
-  simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
-  exact ⟨fun h' => h.2 h'.symm, fun h' => h.1 h'.symm⟩
+/-- **(15) applied to every labelled family of S4, beside S4's query-error bound**: the lists of
+`labFamily T H e r σ` avoid the queried slot `e`, so (15) at `r = 2`, `t = 2` and `l = 1` (`q₁`
+is S4's `queryErr`) bounds `P₂(q₁)²`, as does S4's `famMixSq_queryErr_le`. With `a = O(np)` both
+main coefficients have the order `p³n²/R²` (S4's also has the terms `p` and `p²n/R`). -/
+example (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hn : 1 ≤ (n : ℝ)) (hnw : (n : ℝ) ≤ wmax)
+    (hR : 1 ≤ R) (hR12 : 3072 ≤ R ^ 2) (hmix : mixConst (2 * Λ + 2 * q.p * wmax) 2 ≤ R ^ 2)
+    (hnp : ((n : ℝ) * q.p) ^ 2 ≤ R ^ 3) (e : ι) (r : Role V) (σ : V → W)
+    (f : JVec (negDist T H hE q).Supp A) :
+    famMixSq hE q (labFamily T H e r σ) (queryErr T hE q R e f)
+      ≤ queryY 2 ^ 3 * ((q.p * (128 * 3 * 16 ^ 2 * smoothY 2)
+          * (2 ^ 2 * (2 * Λ + 2 * q.p * wmax) ^ 2 * jNormSq f
+            + smoothTail q.p wmax b' b d n (2 * Λ + 2 * q.p * wmax) 2
+              * (negDist T H hE q).infNormSq f)
+          + 48 * 2 ^ 2 * 8 ^ 2 * (n : ℝ) ^ 2 * mixTail q.p wmax b' b d
+            * (negDist T H hE q).infNormSq f) / R ^ 2)
+    ∧ famMixSq hE q (labFamily T H e r σ) (queryErr T hE q R e f)
+      ≤ (520000 * q.p + 160000 * q.p ^ 2 * n / R + 24000 * q.p ^ 3 * n ^ 2 / R ^ 2) * jNormSq f
+        + 20000000 * wmax ^ 4 * b * (negDist T H hE q).infNormSq f := by
+  have havoid : ∀ t ∈ (labFamily T H e r σ).triples, t.2.1 ≠ e ∧ t.2.2 ≠ e :=
+    fun _ h => labFamily_ne h
+  refine ⟨?_, famMixSq_queryErr_le hF.star hn hnw hR (by linarith) hnp _ havoid f⟩
+  have he : ∀ m ∈ (labFamily T H e r σ).toForest.mem, e ∉ m.2 := by
+    intro m hm
+    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.1 hm
+    have h := havoid t ht
+    simp [Ne.symm h.1, Ne.symm h.2]
+  have h := (labFamily T H e r σ).toForest.famLev_queryErrPow_le hF hn hnw hR
+    (by norm_num; exact hR12) hmix he f 1 (le_refl 2)
+  rw [famLev_full, AdmFamily.sum_toForest] at h
+  simp only [ordProd_pair, queryErrPow_one, Nat.sub_self, pow_zero, mul_one,
+    Nat.cast_ofNat] at h
+  unfold famMixSq
+  norm_num only [Nat.cast_ofNat, Nat.cast_add, Nat.cast_one, Nat.reduceAdd, Nat.reduceSub,
+    pow_zero, mul_one] at h
+  convert h using 1
+  ring
 
 /-! ## The tests at `r = 3, 4` -/
 
@@ -596,3 +750,71 @@ example (F₃ : ForestFamily T H 3) (F₄ : ForestFamily T H 4)
   exact ⟨h3, h4⟩
 
 end FourteenFamilies
+
+/-! ## Concrete fixtures at `r = 2`
+
+In the square host `Host.square 2` (the slot `(i, j)` has ends `inl i` and `inr j`) with the
+pattern `H = K_{2,2}` (`Host.square_top`), its identity copy `C₀` and the queried slot
+`e = (1, 1)`: a two-edge path rooted at an end (dependent second parent, `pb = ca`), two disjoint
+edges with four distinct endpoints (fixed second parent) and two edges with a shared root (fixed
+second parent, `pb = pa`), each a member of `toForest` of a labelled family. -/
+
+namespace SquareFixture
+
+open Host
+
+abbrev Vx := Fin 2 ⊕ Fin 2
+abbrev Slot := Fin 2 × Fin 2
+abbrev Sq := square 2
+abbrev K := completeBipartiteGraph (Fin 2) (Fin 2)
+
+local instance : DecidableRel K.Adj := fun a b =>
+  inferInstanceAs (Decidable ((a.isLeft ∧ b.isRight) ∨ (a.isRight ∧ b.isLeft)))
+
+abbrev u : Vx := Sum.inl 0
+abbrev v : Vx := Sum.inl 1
+abbrev x : Vx := Sum.inr 0
+abbrev y : Vx := Sum.inr 1
+abbrev e : Slot := (1, 1)
+
+theorem id_mem_labelings : Function.Embedding.refl Vx ∈ labelings K Sq.top := by
+  rw [square_top]; exact mem_labelings.2 (fun _ _ h => h)
+
+/-- The identity copy of `K_{2,2}` in the square host. -/
+noncomputable def C₀ : Sq.Copy K :=
+  ⟨Sq.pull (copyOf K (Function.Embedding.refl Vx)), mem_slotCopies.2 ⟨_, id_mem_labelings, rfl⟩⟩
+
+theorem mem_toForest {r : Role Vx} {i j : Slot} (hi : i ≠ e) (hj : j ≠ e) (hr : RoleOK K r)
+    (hai : Sq.ends i = s(r.1, r.2.1)) (hbj : Sq.ends j = s(r.2.2.1, r.2.2.2)) :
+    (C₀, [j, i]) ∈ (labFamily Sq K e r id).toForest.mem := by
+  have h : (C₀, i, j) ∈ (labFamily Sq K e r id).triples := by
+    rw [mem_labFamily, mem_labTriples]
+    exact ⟨hi, hj, hr, Function.Embedding.refl Vx, id_mem_labelings, fun _ _ _ => rfl, rfl, hai,
+      hbj⟩
+  exact Finset.mem_image_of_mem (fun t : Sq.Copy K × Slot × Slot => (t.1, [t.2.2, t.2.1])) h
+
+/-- A two-edge path `u – x – v` rooted at the end `u`: the second parent is the other end `x` of
+the first slot `(0, 0)` (`pb = ca`). -/
+example :
+    let r : Role Vx := (u, x, x, v)
+    r.2.2.1 = r.2.1 ∧ (C₀, [(1, 0), (0, 0)]) ∈ (labFamily Sq K e r id).toForest.mem :=
+  ⟨rfl, mem_toForest (by decide) (by decide) (by decide) rfl Sym2.eq_swap⟩
+
+/-- Two disjoint edges `u – y` and `v – x`, four distinct endpoints: the second parent `v` is
+fixed (`pb ≠ ca`). -/
+example :
+    let r : Role Vx := (u, y, v, x)
+    r.2.2.1 ≠ r.2.1 ∧ (∀ z, z ∈ Sq.ends (0, 1) → z ∉ Sq.ends (1, 0))
+      ∧ (C₀, [(1, 0), (0, 1)]) ∈ (labFamily Sq K e r id).toForest.mem :=
+  ⟨by decide, by decide, mem_toForest (by decide) (by decide) (by decide) rfl rfl⟩
+
+/-- Two edges `u – x` and `u – y` with the shared root `u`: the second parent `u` is fixed
+(`pb = pa ≠ ca`), with distinct children. -/
+example :
+    let r : Role Vx := (u, x, u, y)
+    r.2.2.1 ≠ r.2.1 ∧ r.2.1 ≠ r.2.2.2 ∧ u ∈ Sq.ends (0, 1) ∧ u ∈ Sq.ends (0, 0)
+      ∧ (C₀, [(0, 1), (0, 0)]) ∈ (labFamily Sq K e r id).toForest.mem :=
+  ⟨by decide, by decide, by decide, by decide,
+    mem_toForest (by decide) (by decide) (by decide) rfl rfl⟩
+
+end SquareFixture
