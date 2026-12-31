@@ -322,11 +322,18 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   for every budget `t` on `N ≥ N₀` vertices) and transfers it from a block for every `r ≥ 0`
   (`Blocks.lower_of_block`: `BlockIn B H → LB B r → LB H r`, with
   `c_H = c/(overhead |I| · (2|V|)^r)` and `N₀ = 2|V| max(1, n₀)` in `Blocks.block_lower`;
-  `Blocks.lower_of_maximum_block` without the overhead); `Blocks.Applications` the row of the plan's
-  table that is ready, Ta's `13/12` through any square block (`Blocks.square_any_block_lower`:
-  `LB H (13/12)` for every finite `H` with `BlockIn square H`; `Blocks.square_any_block_lower_cost`:
+  `Blocks.lower_of_maximum_block` without the overhead); `Blocks.Applications` the rows of the
+  plan's table that are ready, Ta's `13/12` through any square block
+  (`Blocks.square_any_block_lower`: `LB H (13/12)` for every finite `H` with `BlockIn square H`;
+  `Blocks.square_any_block_lower_cost`:
   `⌊N/|V|⌋^{13/12}/10¹² ≤ overhead 4 · t` for `N ≥ 10²⁰ |V|`; `Blocks.square_maximum_block_lower`:
-  `⌊N/|V|⌋^{13/12}/10¹² ≤ t` for a maximum-edge square, without connectivity). Milestone A2:
+  `⌊N/|V|⌋^{13/12}/10¹² ≤ t` for a maximum-edge square, without connectivity), and S5's `11/10` and
+  `9/8` through any `K₂,₃` or `K₃,₃` block in the same forms (`Blocks.noCut_completeBipartite`;
+  `Blocks.k23_any_block_lower`: `LB H (11/10)` for every finite `H` with `BlockIn K23 H`;
+  `Blocks.k23_any_block_lower_cost`: `⌊N/|V|⌋^{11/10}/10¹⁹ ≤ overhead 5 · t` for
+  `N ≥ 10¹¹⁰ |V|`; `Blocks.k23_maximum_block_lower` without the overhead; `Blocks.k33_…` with
+  `⌊N/|V|⌋^{9/8}/10²¹`, `overhead 6` and `N ≥ 10⁵⁰ |V|`; the floor forms
+  `Blocks.block_floor_lower`, `Blocks.maximum_block_floor_lower`). Milestone A2:
   `Subgraph.Complete` the complete host on `Fin n` (its copy count and the transport of a graph
   detector to a promised host detector, `Host.xorComputes_complete`); `Blocks.Affine` the affine
   comparison map `Φ_C = P_C F_C` (local map of degree one, resolvent of the stars of `V(C)`) on

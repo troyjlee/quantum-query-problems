@@ -123,7 +123,9 @@ finite pattern (`any_block_cost`) and for a maximum-edge block at the same count
 B5: the exponent transfer with the plan's constants and in `LB` form, for an abstract reduction, for
 any block and for a maximum-edge block, Ta's bound for the square as a budget bound and as
 `LB square (13/12)`, and the `13/12` row for every pattern with a square block, in `LB` form and
-explicitly, and for a maximum-edge square without connectivity; and the statements of milestone A2:
+explicitly, and for a maximum-edge square without connectivity; and the floor forms of the
+transfer, `NoCut` for complete bipartite graphs, and the `11/10` and `9/8` rows for `K₂,₃` and
+`K₃,₃` in the same five forms; and the statements of milestone A2:
 the complete host (its full graph, its copy count and the transport of a graph detector), the copies
 through a vertex set, constant preservation of the affine map, its per-copy bounds for `e ∈ C` and
 `e ∉ C` and their vanishing away from `C`, move and order, block, the summed estimate, `CompBound`
@@ -877,6 +879,19 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_any_block_lower,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_any_block_lower_cost,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_maximum_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.block_floor_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.maximum_block_floor_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.noCut_completeBipartite,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.k23_cost_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.k23_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.k23_any_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.k23_any_block_lower_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.k23_maximum_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.k33_cost_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.k33_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.k33_any_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.k33_any_block_lower_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.k33_maximum_block_lower,
     QuantumQueryProblems.FourCycle.Subgraph.Host.complete_top,
     QuantumQueryProblems.FourCycle.Subgraph.Host.card_slotCopies_complete_bounds,
     QuantumQueryProblems.FourCycle.Subgraph.Host.nonempty_copy_complete,

@@ -45,9 +45,12 @@ keeps the query count without this overhead.
 **The connected case of `FiniteTransfer`** (`connected_finite_transfer`). The plan's
 `FiniteTransfer B H` reads `BlockIn B H → ∀ n N t, 1 ≤ n → n |V| ≤ N → Cost H N t →
 Cost B n (overhead |I| · t)`, with `BlockIn B H = 3 ≤ Nat.card I ∧ NoCut B ∧ ∃ e, IsBlock e`.
-`BlockIn` is defined on the parallel B2 track, which this branch does not contain, so the theorem
-states `H.Connected → FiniteTransfer B H` with `BlockIn` written out; once both are merged it is
-`FiniteTransfer B H` by definitional unfolding. The hypothesis `1 ≤ n` is not used.
+The theorem writes `BlockIn` out for a historical reason: B3 was done before the parallel B2
+track, which defines `BlockIn` (in `Blocks.Existence`), was merged into this branch. B2 has since
+been merged, and B4b reads the theorem through the definition: `finiteTransfer_of_connected` in
+`Blocks.AnyBlock` is `H.Connected → FiniteTransfer B H`, proved by this theorem, and
+`finiteTransfer` there is `FiniteTransfer B H` for every finite `H`, connected or not. The
+hypothesis `1 ≤ n` is not used here.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph.Blocks
@@ -160,7 +163,8 @@ theorem labelled_cost [Fintype V] [Fintype I] [Nontrivial I] {t : ℕ}
 
 /-- **The connected case of `FiniteTransfer`**, with `BlockIn B H` written out as
 `3 ≤ Nat.card I ∧ NoCut B ∧ ∃ e : B.Copy H, IsBlock e` (the definition of the plan's section 3,
-which lives on the B2 track). -/
+from the B2 track, merged after B3; `finiteTransfer_of_connected` in `Blocks.AnyBlock` is this
+theorem in `FiniteTransfer` form). -/
 theorem connected_finite_transfer [Fintype V] [Fintype I] (hc : H.Connected) :
     (3 ≤ Nat.card I ∧ NoCut B ∧ ∃ e : B.Copy H, IsBlock e) →
       ∀ ⦃n N t : ℕ⦄, 1 ≤ n → n * Fintype.card V ≤ N →

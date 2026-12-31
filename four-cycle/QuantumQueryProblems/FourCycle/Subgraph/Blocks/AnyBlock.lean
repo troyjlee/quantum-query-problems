@@ -27,8 +27,10 @@ for `K`.
 the gadget of `C` on `Fin n × C`, embeds that gadget in `Fin N'` with the remaining `N' − n|C|`
 vertices **isolated** (B1's and B3's placement along `f : Fin n × C ↪ Fin N'`, which needs the
 pattern `C` to have no isolated vertex: `C` is connected and contains the nontrivial block), and
-only then appends the fixed graph `K` on the last `k` vertices of `Fin N` (B4a's `appendGraph`).
-Appending `K` adds no vertex and needs no hypothesis on isolated vertices of `H`. The padding
+only then appends the fixed graph `K` (B4a's `appendGraph`): the disjoint sum of the host on
+`Fin N'` and `K` has `N' + k = N` vertices, and a bijection relabels it onto `Fin N`, with `K` on
+the last `k` vertices. Appending contributes exactly the `k` vertices of `K`; the relabelling, a
+bijection, contributes none. Appending needs no hypothesis on isolated vertices of `H`. The padding
 step (S0's `answer_map`) needs a pattern without isolated vertices, so it is applied to `C` and
 never to `H`, which may have isolated vertices: extra isolated vertices in the host can make such
 a pattern contained where it was not (`Test/BlockComponents` shows this for `K₁ ⊔ K₃`).
