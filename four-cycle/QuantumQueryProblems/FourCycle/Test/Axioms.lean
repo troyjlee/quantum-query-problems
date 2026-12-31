@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the thirty-seven proof modules of the `FourCycle` library
+Every declaration of the forty proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, and
-the five under `FourCycle/Subgraph/`)
+the eight under `FourCycle/Subgraph/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -38,7 +38,11 @@ standard XOR model and in the paper's existential form; and, for subgraph detect
 their invariance under isomorphisms and injective vertex maps and the labelling count, `C₄`
 against the four-cycle library, the copies of `K₂,₃` and in the two hosts, the exponents,
 `InterpHyp` for the four patterns, the transport with its derived forms, the `C₄` restatement of
-Ta's bound, and the yes and no inputs.
+Ta's bound, and the yes and no inputs; and the statements of milestone S1: the host and the link
+between its slot copies and the copies, the square host, the laws and their supports, the mass
+identities, planting at a planting exponent and the mass ratio, the `C₄` regression of the law,
+and the local map (its expansion and coefficients, constant preservation, the query commutator
+(16), the fibre formula, (5) and the Cauchy–Schwarz forms).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -80,7 +84,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Balance,
     QuantumQueryProblems.FourCycle.Subgraph.Patterns,
     QuantumQueryProblems.FourCycle.Subgraph.Copies,
-    QuantumQueryProblems.FourCycle.Subgraph.Transport]
+    QuantumQueryProblems.FourCycle.Subgraph.Transport,
+    QuantumQueryProblems.FourCycle.Subgraph.Host,
+    QuantumQueryProblems.FourCycle.Subgraph.Laws,
+    QuantumQueryProblems.FourCycle.Subgraph.Local]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -414,4 +421,44 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.BipLowerBound.detection_std,
     QuantumQueryProblems.FourCycle.Subgraph.BipLowerBound.detection_plain,
     QuantumQueryProblems.FourCycle.Subgraph.c4_unique_bipartite_detection_lower,
-    QuantumQueryProblems.FourCycle.Subgraph.c4_bipLowerBound]
+    QuantumQueryProblems.FourCycle.Subgraph.c4_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.card_copies_graph,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.answer_graph,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.card_slotCopies,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.card_of_mem_slotCopies,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.card_verts_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.square_graph,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.square_top,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.card_slotCopies_square_bounds,
+    QuantumQueryProblems.FourCycle.Subgraph.Host.nonempty_copy_square,
+    QuantumQueryProblems.FourCycle.Subgraph.mass_pos_negDist_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.answer_negDist,
+    QuantumQueryProblems.FourCycle.Subgraph.mass_pos_posDist_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.card_copies_posDist,
+    QuantumQueryProblems.FourCycle.Subgraph.answer_posDist,
+    QuantumQueryProblems.FourCycle.Subgraph.posDist_mass,
+    QuantumQueryProblems.FourCycle.Subgraph.probOf_plantOK_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.rC_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.mass_pos_negDist_setC,
+    QuantumQueryProblems.FourCycle.Subgraph.negDist_mass_setC,
+    QuantumQueryProblems.FourCycle.Subgraph.posDist_mass_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.one_sub_plantErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.plantErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.half_le_probOf_plantOK,
+    QuantumQueryProblems.FourCycle.Subgraph.rC_le_four,
+    QuantumQueryProblems.FourCycle.Subgraph.rC_le_four_of,
+    QuantumQueryProblems.FourCycle.Subgraph.overlapHyp_of_strict2bal,
+    QuantumQueryProblems.FourCycle.Subgraph.InterpHyp.overlapHyp,
+    QuantumQueryProblems.FourCycle.Subgraph.slotCopies_square_C4,
+    QuantumQueryProblems.FourCycle.Subgraph.subCB_square_C4,
+    QuantumQueryProblems.FourCycle.Subgraph.localMap_mul_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.wvec_localMap_mul_eq_coef,
+    QuantumQueryProblems.FourCycle.Subgraph.localCoef_four_one,
+    QuantumQueryProblems.FourCycle.Subgraph.localCoef_four_two,
+    QuantumQueryProblems.FourCycle.Subgraph.localMap_mulVec_ket,
+    QuantumQueryProblems.FourCycle.Subgraph.phaseComm_localMap_of_not_mem,
+    QuantumQueryProblems.FourCycle.Subgraph.phaseComm_localMap_mul_of_mem,
+    QuantumQueryProblems.FourCycle.Subgraph.wvecAt_condDiffs_setC,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_mixDiff_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_localMap_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_phaseComm_localMap_mul_le]

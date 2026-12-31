@@ -30,6 +30,9 @@ import QuantumQueryProblems.FourCycle.Subgraph.Balance
 import QuantumQueryProblems.FourCycle.Subgraph.Patterns
 import QuantumQueryProblems.FourCycle.Subgraph.Copies
 import QuantumQueryProblems.FourCycle.Subgraph.Transport
+import QuantumQueryProblems.FourCycle.Subgraph.Host
+import QuantumQueryProblems.FourCycle.Subgraph.Laws
+import QuantumQueryProblems.FourCycle.Subgraph.Local
 
 /-!
 # Four-cycle detection
@@ -116,21 +119,30 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `R = n^{1/4}`, the degree tail `n^{-20}`, `α₁₃ + n²β₁₃ ≤ quadConst·n^{-13/6}`, and
   `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
-* **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestone S0 of
+* **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0 and S1 of
   `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the subgraph track and their
-  checks; no lower bound for a new pattern is proved yet. A graph `G` is a yes input for a pattern
-  `H` when it contains a copy of `H` (`Subgraph.answer`); the copies are the distinct image edge
-  sets of the labellings of `H` in `G` (`Subgraph.copies`), and the promise allows at most one
-  (`Subgraph.PromisedCopies`). `Subgraph.Basic` holds these frozen definitions, with the
-  hypotheses `InterpHyp` and the exponent `expo` of the interpolation theorem, the labelling
-  count and the invariance of copies under isomorphisms and injective vertex maps;
+  checks, and the laws and the local map; no lower bound for a new pattern is proved yet. A
+  graph `G` is a yes input for a pattern `H` when it contains a copy of `H` (`Subgraph.answer`);
+  the copies are the distinct image edge sets of the labellings of `H` in `G`
+  (`Subgraph.copies`), and the promise allows at most one (`Subgraph.PromisedCopies`).
+  `Subgraph.Basic` holds these frozen definitions, with the hypotheses `InterpHyp` and the
+  exponent `expo` of the interpolation theorem, the labelling count and the invariance of copies
+  under isomorphisms and injective vertex maps;
   `Subgraph.Patterns` the patterns `K23`, `K33`, `C6` and `heawood`, their exponents `11/10`,
   `9/8`, `16/15` and `17/15`, and `InterpHyp` for each, with strict 2-balance checked by kernel
   evaluation over the vertex sets as bit masks (`Subgraph.Balance`); `Subgraph.Copies` the copies of
   `C₄ = cycleGraph 4` as the four-cycles of this library, the copies of `K₂,₃`, the copies in the
   complete and square bipartite hosts, and yes and no promised inputs; `Subgraph.Transport` the
   transport between the input models (`Subgraph.BipLowerBound` and its derived forms) and Ta's
-  bound for `C₄` in this vocabulary (`Subgraph.c4_unique_bipartite_detection_lower`).
+  bound for `C₄` in this vocabulary (`Subgraph.c4_unique_bipartite_detection_lower`). Milestone
+  S1: `Subgraph.Host` the abstract host (`Subgraph.Host`, with the square bipartite instance
+  `Subgraph.Host.square`) and the link between its slot copies and `copies`; `Subgraph.Laws` the
+  law of copies `Subgraph.subCB`, the laws `μ` and `ν_C` (`Subgraph.negDist`,
+  `Subgraph.posDist`), the mass identities, and planting at a planting exponent `θ`
+  (`Subgraph.OverlapHyp`, `Subgraph.half_le_probOf_plantOK`, `Subgraph.rC_le_four`);
+  `Subgraph.Local` the local map `P_C = ∑_{|S| ≤ d} ∂_S` (`Subgraph.localMap`), constant
+  preservation, the query commutator (16) of the notes (`Subgraph.phaseComm_localMap_mul_of_mem`)
+  and the bound (5) (`Subgraph.jNormSq_mixDiff_le`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -138,6 +150,6 @@ of distinct vertices `Plain.OffDiag N`. The bipartite lower bounds read the cros
 themselves (`x.1`), or, in the `_offDiag` forms, `Plain.offRead` of the graph that
 `Lower.liftBip` places on `Fin N`. All decide `Lower.fourCycleAnswer` (`FourCycle/Basic.lean`)
 of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
-`FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean` and
-`FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
+`FourCycle/Test/SubgraphLaws.lean` and `FourCycle/Test/Axioms.lean`.
 -/

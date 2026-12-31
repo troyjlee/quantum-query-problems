@@ -537,6 +537,25 @@ every ordered list of $A$ by induction on $\lvert A\rvert$ with
 `CondBern.jNormSq_condDiff_mul_eq`. Tests: $d=1$, $m=4$ gives the coefficients of `fiveMap`;
 $d=2$, $m=4$ gives $3,-2,1$ of `elevenMap`. About 1200 lines.
 
+**Done** (loop SUB-S1, 31 December 2026). The modules are `Subgraph/Host`, `Laws` and `Local`,
+the statement driver `Test/SubgraphLaws.lean`. The host is the structure `Host ι W n` with the
+fields of section 3 that do not depend on the pattern; the number $M$ of copies is bounded per
+instance (`card_slotCopies_square_bounds` for the square host), and the overlap counts of
+planting follow from the fields. The copies of $H$ in the host are the slot sets of its copies in
+the full host graph (`slotCopies`), and the copies of $H$ in the graph of an input are exactly the
+present slot copies (`copies_graph`), which ties the laws to the frozen `copies` and `answer`.
+Planting is stated at a planting exponent $\theta$ passed as a parameter, through
+`OverlapHyp H θ` of `BLOCK_TRANSFER_PLAN.md`: $\mu(G_C)\ge1-\sum_J v^{a_J}\lvert W\rvert^{v-a_J}
+p^{m-\lvert J\rvert}$ over the overlap types $J$ (`one_sub_plantErr_le`), at most
+$2^mv^v2^vc$ for $p\le cn^{-\theta}$ (`plantErr_le`), hence $\mu(G_C)\ge1/2$ for
+$2^{m+v+1}v^vc\le1$ and $r_C\le4$ when also $mp\le1/2$; strict 2-balance is the case
+$\theta=(v-2)/(m-1)$ (`InterpHyp.overlapHyp`). The law of $C_4$ on the square host is `negCB`
+(`subCB_square_C4`). The local map is stated for every degree $d$; its coefficient on $f_J$ is
+$\sum_{k\le d-\lvert J\rvert}(-1)^k\binom{m-\lvert J\rvert}{k}$ (`wvec_localMap_mul_eq_coef`).
+(5) is proved for every ordering at once by computing the iterated differences on the fibre
+with the two-point formula `CondBern.wvec_condDiff_mul` (`wvecAt_condDiffs_setC`, an induction on
+the list), rather than by iterating `CondBern.jNormSq_condDiff_mul_eq`; its constant is $r_C$.
+
 ### S2. Tails and the interaction hypotheses — `Tails`, `Hypotheses` (Risk 1)
 
 Degrees at most $K_1D$ except with probability $e^{-\Omega(D)}$ (domination and the binomial
