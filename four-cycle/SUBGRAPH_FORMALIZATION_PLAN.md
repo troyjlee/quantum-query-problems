@@ -253,7 +253,7 @@ weights or an arbitrary comparison map, so they apply to the law of copies witho
 | QQC `Transfer/Sector`, `Transfer/Comparison`, `Transfer/Verifier` | `CompBound`, `theorem_4_1_std`, `Verifier`, `QAlg.appendVerifier` | the final step (section 4) |
 | QQC `CoherentMajority`, `SelectRoutine`, `Routine`, `RobustSearch/Defs`, `JointState/Restrict`, `JointState/Success` | `powRoutine`, `majReadout`, `maj_twelve_le`, `QRoutine.sig`, `QRoutine.conjFixed`, `signMat`, `QAlg.restrictIdx`, `xorSuccessProbOn_restrictIdx`, `QAlg.simToStd`, `QAlg.simToXor` | the finder and the transport |
 | `Quadratic/SecondOrder` (Q1) | `InteractionBound`, `InteractionBound.mono`, `xOp`, `zOp`, `zOp_sq_le` ($\Vert Z_i\Vert\le\sqrt p$), `commute_xOp_condDiff`, `condDiff_comm_zOp_of_ne`, `xOp_comm_varOp_comm` ($[X_j,A_i]=w_j[X_j,[D_j,D_i]]$), `jNormSq_xOp_comm_varOp_comm_le` ($\Vert[X_j,A_i]\Vert\le4p$), `sum_jNormSq_interactOp_le`, `sum_jNormSq_varOp_comm_condDiff_le`, `jNormSq_varOp_comm_condDiff_le` (CGZ (4.29)) and its simplified form `jNormSq_varOp_comm_condDiff_le'` | (6) with the degree event, (7) summed over a star, the $X/Z$ algebra of (13) |
-| `Quadratic/Resolvents` (Q2) | `energy_resolvent_le_re_jInner`, `jNormSq_varOp_mul_resolvent_le` ([Ta, (21)]), `sum_jNormSq_resolvent_condDiff_le` ([Ta, Lemma 12, (22)]), `jNormSq_resolvent_le_partial` (Lemma 13′, the resolvent form of [Ta, Lemma 13]), `jNormSq_condDiff_condDiff_resolvent_le`, `energy_condDiff_resolvent_le` | (9) and (11) for $k\le2$ |
+| `Quadratic/Resolvents` (Q2) | `energy_resolvent_le_re_jInner`, `jNormSq_varOp_mul_resolvent_le` ([Ta, (21)]), `sum_jNormSq_resolvent_condDiff_le` ([Ta, Lemma 12, (22)]), `jNormSq_resolvent_le_partial` (Lemma 13′, the resolvent form of [Ta, Lemma 13]), `jNormSq_condDiff_condDiff_resolvent_le`, `energy_condDiff_resolvent_le` | (9) and (11) at $k=2$; (9) at $k=1$ is clause 4 of `FinDist.lemma_4_2`, and the generic (11) at $k=1$ is new (S3) |
 
 In the notation of the notes: (9) at $k=1$ is clause 4 of `FinDist.lemma_4_2` (a larger
 generator gives a smaller resolvent), and Lemma 13′ (`jNormSq_resolvent_le_partial`,
@@ -263,14 +263,16 @@ $\Vert F_Hv\Vert^2\le5\Vert F_Lv\Vert^2+\text{tail}$) is (9) at $k=2$. [Ta, Lemm
 R\langle g,Fg\rangle$, the step $S_0(Fh)\le R\langle h,Fh\rangle$ of (11)) is (11) at $k=2$.
 
 (11) at $k=1$, $\sum_iw_i\langle D_if,FD_if\rangle\lesssim R\Vert f\Vert^2$, is **not** in Q2.
-Q5 proved its rectangle form `starAvg_block` (`Lower/StarAverages`) through `CondBern.lemma_4_5`,
-which needs a good event determined outside the star and $pd\le1/10$. That route does not
-generalize: for $K_{2,3}$ a copy through two slots of the star of a degree-3 vertex uses a third
-slot of the same star, so the interaction inside a star changes while its exterior is fixed. S3
-proves the generic form from `InteractionBound` alone (section 6); the audit of this plan
-checked it in Lean from Q1 and the resolvent results:
-$\sum_iw_i\,\mathrm{Re}\langle D_if,FD_if\rangle\le3R\Vert f\Vert^2+16p^2w_{\max}^3\delta R^{-2}
-\Vert f\Vert_\infty^2$ for $R\ge1$, where $\delta$ bounds the probability of the bad event.
+Its rectangle form is `starAvg_block` (`Lower/StarAverages`, from the $19/18$ formalization),
+which Q5 reused (`Quadratic/Smoothing`). It goes through `CondBern.lemma_4_5`, which needs a
+good event determined outside the star and $pd\le1/10$. That route does not generalize: for
+$K_{2,3}$ a copy through two slots of the star of a degree-3 vertex uses a third slot of the
+same star, so the interaction inside a star changes while its exterior is fixed. S3 proves the
+generic form from `InteractionBound` alone (section 6); the audit of this plan checked it in
+Lean from Q1 and the resolvent results: for $R\ge1$,
+$\sum_iw_i\,\mathrm{Re}\langle D_if,FD_if\rangle$ is at most
+$3R\Vert f\Vert^2+16p^2w_{\max}^3\delta R^{-2}\Vert f\Vert_\infty^2$, where $\delta$ bounds the
+probability of the bad event.
 
 **Templates to generalize.** These modules fix the rectangle family or $m=4$. The new files
 copy their proofs with copies of $H$ in place of rectangles. No existing statement changes.
@@ -278,7 +280,7 @@ copy their proofs with copies of $H$ in place of rectangles. No existing stateme
 | Existing | Specific to rectangles through | New file |
 | --- | --- | --- |
 | `Lower/Distributions`: `negCB`, `posDist`, `posMix`, `posDist_mass_eq`, `rC_le` | the forbidden family and the overlap count of planting | `Laws` |
-| `Lower/Interactions`: `maxDegIn`, `dThr`, `negDist_probOf_maxDegIn_gt`, `card_interact_le`, `hC`, `sum_hC_interact_le`; `Quadratic/RectHypotheses`: `interactionBound_hC` | the bound $6D^2$ on the interaction count, a rectangle fact: for other patterns no fixed multiple of $D^2$ bounds it (for $C_6$, degrees at most 5 allow 320 interacting slots, against $6\cdot5^2=150$), so S2 bounds it through the $Y_i$ moments for every pattern | `Tails`, `Hypotheses` |
+| `Lower/Interactions`: `maxDegIn`, `dThr`, `negDist_probOf_maxDegIn_gt`, `card_interact_le`, `hC`, `sum_hC_interact_le`; `Quadratic/RectHypotheses`: `interactionBound_hC` | the bound $6D^2$ on the interaction count. It holds for bicliques: any two edges of a copy of $K_{a,b}$, $a,b\ge2$, lie in a four-cycle of that copy, so `card_interact_le` applies. A quadratic degree bound fails in general: for $C_6$ up to $D(D-1)^3$ slots interact with one slot ($320>150=6\cdot5^2$ at $D=5$). Where it holds, $pD^2=c^3n^{2-3\theta}$ still grows for $K_{2,3}$ and $K_{3,3}$ ($\theta<2/3$), so $pd_{\rm int}\le2/5$ fails. S2 bounds the count through the $Y_i$ moments for every pattern | `Tails`, `Hypotheses` |
 | `Quadratic/Interpolation` (Q3): `elevenMap`, `mixDiff`, `jNormSq_mixDiff_le`, `phaseComm_elevenMap_mul_of_mem` | $m=4$, $d=2$ | `Local` |
 | `Quadratic/Families` (Q4): `AdmFamily`, `AdmFamily.sum_le_sum_star`, the classes of Lemma 18 | two slots of a rectangle | `Families`, then `Forests` |
 | `Quadratic/Smoothing` (Q5): `vertWeight`, `varOp_vertWeight`, `vertAvg`, `vertAvg_le_starAvg`, `interactionBound_vertWeight` ($\lvert V\rvert\le4$), `famMixSq_smoothed_le` | `negCB n q` and four vertices | `Smoothing` |
@@ -301,20 +303,23 @@ rooted-forest families, the ordered-sublist algebra (13) and the smoothing estim
 (14), (15) for $b\ge2$ (S7); pattern facts such as the strict 2-balance of the Heawood graph
 (S0); and the complete host for the general theorem (S8).
 
-**Abstract host.** S1–S4 and S6–S7 are stated over a finite host: a slot type `ι` (the
-addresses), a vertex type with $n$ vertices, the two distinct endpoints of each slot, stars, and
-the family of copies as edge sets together with their labelings $V(H)\to$ vertices. Its fields,
-proved once per host: every star has at most $n$ slots and there are at most $n^2$ addresses; a
-slot is determined by its endpoints (so a child label is determined by its edge); the number $M$
-of copies lies between explicit multiples of $n^v$; the overlap types of planting; the
-prefix-extension counts of S2; and the forest families. For a query $e$ the families are of two
-kinds (notes, p. 8): copies containing $e$, with both endpoints fixed, $O(n^{v-2-s})$ families;
-and copies not containing $e$ that meet a specified endpoint of $e$, $O(n^{v-1-s})$ families.
-In the second kind the other endpoint of $e$ may also be a vertex of the copy (deleting a
-perfect matching of $K_{3,3}$ leaves a six-cycle, and each deleted edge has both endpoints on it),
-so such a copy is counted at most twice and $a_e=\lvert e\cap V(C)\rvert\le2$; the
-rectangle partition of Q4 does not carry over literally. The square bipartite host is the first
-instance; the complete host `OffDiag n` is the second (Decision S-D2).
+**Abstract host.** S1–S4 and S6–S7 are stated over a finite host with a size parameter $n$: a
+slot type `ι` (the addresses), a vertex type, the two distinct endpoints of each slot, stars,
+and the family of copies as edge sets together with their labelings $V(H)\to$ vertices. Its
+fields, proved once per host: there are at most $2n$ vertices, every star has at most $n$ slots
+and there are at most $n^2$ addresses (the square host $K_{n,n}$ has side length $n$, $2n$
+vertices, stars of $n$ slots and $n^2$ addresses; the complete host `OffDiag n` has $n$
+vertices, stars of $n-1$ slots and $\binom n2$ addresses); a slot is determined by its endpoints
+(so a child label is determined by its edge); the number $M$ of copies lies between explicit
+multiples of $n^v$; the overlap types of planting; the prefix-extension counts of S2; and the
+forest families. For a query $e$ the families are of two kinds (notes, p. 8): copies containing
+$e$, with both endpoints fixed, $O(n^{v-2-s})$ families; and copies not containing $e$ that meet
+a specified endpoint of $e$, $O(n^{v-1-s})$ families. In the second kind the other endpoint of
+$e$ may also be a vertex of the copy (deleting a perfect matching of $K_{3,3}$ leaves a
+six-cycle, and each deleted edge has both endpoints on it), so such a copy is counted at most
+twice and $a_e=\lvert e\cap V(C)\rvert\le2$; the rectangle partition of Q4 does not carry over
+literally. The square bipartite host is the first instance; the complete host `OffDiag n` is the
+second (Decision S-D2).
 
 ## 4. The final step: a finder, not a decision lemma
 
@@ -411,6 +416,12 @@ The derivation is consistent; the external inputs are not checked here.
   degree, $\Delta/m\le2/\lambda$ for $v\ge2b$, both balance properties and connectedness follow;
   the $\mathrm{PG}(2,q)$ estimate $t-ae(U)-b\ge(1-t/v)[(1-b/v)ct-b]$ is an identity after the
   spectral bound $2e(U)\le kt^2/v+\sqrt q\,t(1-t/v)$.
+- Gap: the note's paraphrase of GZ Corollary 3.2 (lines 82–90) leaves two qualifications to
+  the context. $d<m$ comes from line 67, not from the paraphrase itself, and the bound must be
+  uniform in $\delta$, since $\delta=(\log n)^{v+2}$ grows with $n$. Read alone, the paraphrase is
+  false without $d<m$ (the second counterexample of G1), and a bound that is not uniform in
+  $\delta$ would not give the application. G1 states both, with $\delta\ge1$, which the
+  application satisfies.
 - **Not checked:** the hypotheses and constants of GZ Corollary 3.2, Lemma 5.5, Theorem 5.4 and
   Corollary 5.7 (arXiv 2609.40263) against the library model. Binary splitting costs a
   polylogarithmic factor, which the slack $\gamma-\xi>2-\varepsilon$ absorbs.
@@ -423,8 +434,10 @@ a. **Tails.** Replace $n^{-\omega(1)}$ by a failure probability $\delta\le n^{-A
    at most $(K_2'/c_M)n^{-3}\le(K_2'/c_M)n^{-2}D^{-d/(d+2)}$ once $A\ge u+5-v$ (as $D\le n$).
    Prove S2 for every requested $A$ and instantiate it after the exponents $u$ are tracked (the
    $13/12$ proof used $\delta\le n^{-20}$, `tail_le13`). Split the budget:
-   $q=\lceil(A+3)\log_2n\rceil$ moments and the union bound over $n^2$ slots leave $n^{-A}/2$
-   for the $Y_i$ and $n^{-A}/2$ for the degrees; the threshold is $K_\circ q^v\le n^{\gamma_H}$.
+   $q=\lceil(A+3)\log_2n\rceil$ moments and the union bound over at most $n^2$ slots use at
+   most $n^{-A}/2$ for the $Y_i$, which leaves $n^{-A}/2$ for the degree tail, a union bound over
+   at most $2n$ vertices of Chernoff bounds $e^{-\Omega(D)}$ (a threshold on $n$); the moment
+   threshold is $K_\circ q^v\le n^{\gamma_H}$.
 b. **Bookkeeping.** Every estimate is homogeneous, $\le a\Vert f\Vert^2+b'\Vert f\Vert_\infty^2$,
    with the bad-event terms $K'n^u\delta\Vert f\Vert_\infty^2$ in a separate column, as Q5–Q7 did.
    There is no normalization $\Vert f\Vert^2+n^{-10}\Vert f\Vert_\infty^2\le1$.
@@ -495,14 +508,14 @@ standard-model forms. It depends on S0's definitions only, so the G-track can us
 
 ### S1. Laws, planting and the local map — `Host`, `Laws`, `Local`
 
-The abstract host and the square bipartite instance. The law `subCB` (a `CondBern` whose
-forbidden sets are the copies, $p=c_Hn^{-\theta}$), $\mu$, $\nu_C$ and the mixture, as in
-`Lower/Distributions`. Planting: $\mu(G_C)\ge1/2$ from the overlap types, and the mass ratio
-$\nu_C(z)=r_C\,\mu(z,\varnothing)$ with $r_C\le4$. The local map: $\partial_A$,
-$P_C=\sum_{\lvert A\rvert\le d}\partial_A$, $P_C1=1$, (16) exactly, and (5) for every ordered
-list of $A$ by induction on $\lvert A\rvert$ with `CondBern.jNormSq_condDiff_mul_eq`. Tests:
-$d=1$, $m=4$ gives the coefficients of `fiveMap`; $d=2$, $m=4$ gives $3,-2,1$ of `elevenMap`.
-About 1200 lines.
+The abstract host and the square bipartite instance (side length $n$, so $2n$ vertices). The law
+`subCB` (a `CondBern` whose forbidden sets are the copies, $p=c_Hn^{-\theta}$), $\mu$, $\nu_C$
+and the mixture, as in `Lower/Distributions`. Planting: $\mu(G_C)\ge1/2$ from the overlap types,
+and the mass ratio $\nu_C(z)=r_C\,\mu(z,\varnothing)$ with $r_C\le4$. The local map:
+$\partial_A$, $P_C=\sum_{\lvert A\rvert\le d}\partial_A$, $P_C1=1$, (16) exactly, and (5) for
+every ordered list of $A$ by induction on $\lvert A\rvert$ with
+`CondBern.jNormSq_condDiff_mul_eq`. Tests: $d=1$, $m=4$ gives the coefficients of `fiveMap`;
+$d=2$, $m=4$ gives $3,-2,1$ of `elevenMap`. About 1200 lines.
 
 ### S2. Tails and the interaction hypotheses — `Tails`, `Hypotheses` (Risk 1)
 
@@ -550,10 +563,10 @@ $H=C_4$ the monomials agree with `queryBound13` up to constants. About 3000 line
 Files `Masks`, `Verifier`, `Finder`, `Parameters`, `Main`. The finder of section 4 for any $v$,
 with the bound $\tfrac94 4^{-v}$ at $96(v+2)t$ value queries, and its verifier; the planted
 finding bound by `theorem_4_1_std` with the full contract of section 4 (ket preservation from
-S1); the promised square bound; the endpoints through S0's transport ($n=\lfloor N/2\rfloor$,
-$N\le3n$). Parameters for $d=2$ and the numerals of $K_{2,3}$ and $K_{3,3}$ (S-D3). Endpoints
-`k23_…`, `k33_…` and `c4_unique_bipartite_detection_lower`; tests and axiom pins. The finder
-part can start right after S1. About 1600 lines.
+S1); the promised square bound; the endpoints through S0's transport (side length
+$n=\lfloor N/2\rfloor$, $N\le3n$). Parameters for $d=2$ and the numerals of $K_{2,3}$ and
+$K_{3,3}$ (S-D3). Endpoints `k23_…`, `k33_…` and `c4_unique_bipartite_detection_lower`; tests
+and axiom pins. The finder part can start right after S1. About 1600 lines.
 
 ### S6. Powers — `Powers` (Risk 2)
 
@@ -587,19 +600,29 @@ and reuse the copy definitions and the transport of S0. The interpolation expone
 always below $3/2$.
 
 **G1. Search theorem.** Formalize GZ Corollary 3.2 for $m$-edge certificates with product bias
-$p=\lvert\mathcal F\rvert^{-1/m}$: if the low subsets of each certificate form a **nonempty**
-downward-closed family (so the empty set is low) of sets with at most $d_0$ edges, and for every
-edge $j$ and set $S$ avoiding $j$ at most $\delta\binom{\lvert S\rvert}{h-1}$ certificates switch
-from low to high when $j$ is added to $S$ (the note's $\delta$, unrelated to the failure
-probability of S2), then, with $m$, $d_0$, $h$ fixed and for all sufficiently small $p$, constant
-average success needs $\Omega((\delta p^{m-d_0+(h-1)/2})^{-1/(h+1)})$ queries. Without
-nonemptiness the claim is false: with no low sets nothing crosses, yet reading all $L$ bits of
-the family of all four-sets ($m=4$, $h=2$) succeeds with probability tending to
-$e^{-24^{1/4}}>0$ (the audit's counterexample). QQC
-has compressed-oracle results for Search (`Records/CompressedSearch`, [Ham25, Proposition 42])
-and biased records (`Records/BiasedBudget`), but not this theorem; check its hypotheses against
-the library model first. A result taking the search theorem as a hypothesis is an intermediate
-step only.
+$p=\lvert\mathcal F\rvert^{-1/m}$, in the form the note uses (lines 82–90, with $d<m$ from line
+67). *Hypotheses:* $d_0<m$; the low subsets of each certificate form a **nonempty**
+downward-closed family (so the empty set is low) of sets with at most $d_0$ edges, so the
+certificate itself is high; and for every edge $j$ and set $S$ avoiding $j$ at most
+$\delta\binom{\lvert S\rvert}{h-1}$ certificates switch from low to high when $j$ is added to
+$S$, for some $\delta\ge1$ (the note's $\delta$, unrelated to the failure probability of S2).
+*Conclusion:* there are $c>0$ and $p_0>0$, depending only on $m$, $d_0$, $h$ and the success
+probability $\sigma$, such that for $p\le p_0$ every algorithm with average success at least
+$\sigma$ makes at least $c\,(\delta p^{m-d_0+(h-1)/2})^{-1/(h+1)}$ queries. The constants must
+not depend on $\delta$ or on the family, because G2 takes $\delta=(\log n)^{v+2}$, which grows
+with $n$. The range $\delta\ge1$ costs only a constant factor: under $d_0<m$ a maximal low
+subset $S$ of a certificate becomes high when one more of its edges is added, so the hypotheses
+force $\delta\ge1/\binom{d_0}{h-1}$. The audit's two counterexamples show what the
+qualifications exclude. Without nonemptiness nothing crosses when there are no low sets, yet
+reading all $L$ bits of the family of all four-sets ($m=4$, $h=2$) succeeds with probability
+tending to $e^{-24^{1/4}}>0$. With $d_0=m$ and $\delta$ unrestricted, every subset may be low,
+so nothing crosses and every $\delta>0$ is allowed: for four blocks of $L$ slots with the
+transversals as certificates ($m=d_0=4$, $h=2$, $p=1/L$), reading all $4L$ slots succeeds with
+probability at least $1/16$, while $\delta=p^3$ would give the bound $L^{7/6}$. QQC has
+compressed-oracle results for Search (`Records/CompressedSearch`, [Ham25, Proposition 42]) and
+biased records (`Records/BiasedBudget`), but not this theorem; check its hypotheses against the
+library model first. A result taking the search theorem as a hypothesis is an intermediate step
+only.
 
 **G2. Random host and uniqueness.** For a connected, strictly balanced bipartite pattern of
 maximum degree $\Delta$, take $h\ge2$, $2h\le v$, $d_0=(h-1)\Delta<m$, $0<B<v$ and
