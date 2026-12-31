@@ -30,13 +30,22 @@ statement fails this file:
   `lower_of_maximum_block`, `L = 1`); Ta's bound for the square (`square_cost_lower`,
   `square_lower`) and the `13/12` row (`square_any_block_lower`, also with `LB` and `Cost` expanded
   to `XorComputesWithErrorOn` on `SimpleGraph (Fin N)`; `square_any_block_lower_cost`;
-  `square_maximum_block_lower`).
+  `square_maximum_block_lower`);
+* B5, the `11/10` and `9/8` rows: the floor forms of the transfer (`block_floor_lower`,
+  `maximum_block_floor_lower`), `noCut_completeBipartite`, the overheads for blocks on five and six
+  vertices, evaluated (`overhead 5 = 688 · 17 · 12500`, `overhead 6 = 688 · 21 · 186624`), and for
+  each of `K₂,₃` and `K₃,₃` the five forms of the square row: S5's bound as a budget bound
+  (`k23_cost_lower`, also with `K23` and `Cost` written out), `LB` (`k23_lower`), any block
+  (`k23_any_block_lower`, also expanded to `XorComputesWithErrorOn`), the explicit form with the
+  floor and the overhead (`k23_any_block_lower_cost`) and the maximum-edge form
+  (`k23_maximum_block_lower`); the same for `k33_…`.
 
 The tests cover the cases the plan's B4b names, at every permitted `n` and `N`:
 * `K` empty: the triangle itself, at exactly `N = 3n`, by both the labelled and the exact route;
 * `K` made of isolated vertices: the triangle with two isolated vertices (`h = 5`), at exactly
   `N = 5n`, at the tight size `n = 1`, `N = 5`, and at the size `5n + 3`, which `h` does not
-  divide; and the exact route, the triangle having the most edges;
+  divide; and the exact route, the triangle having the most edges, at `N = 5n` and at
+  `N = 5n + 3`;
 * `K` with edges: the triangle beside a star with five vertices (`h = 8`), by both routes.
 
 And for B5 and the `13/12` row:
@@ -49,6 +58,21 @@ And for B5 and the `13/12` row:
 * a square and `K₄` meeting at one vertex: the square is a block but not of maximum edge count (the
   `K₄` has twelve arcs), so only the labelled route applies; it gives `LB` at `13/12` and
   `⌊N/7⌋^{13/12}/10¹² ≤ 9158656 t` for `N ≥ 7 · 10²⁰`, expanded to one algorithm.
+
+And for the `11/10` and `9/8` rows, the same three kinds of pattern for each of `K₂,₃` and `K₃,₃`
+(three general test lemmas carry the common arguments: `mostEdges_of_pendant`, `isBlock_of_side`,
+`not_mostEdges_of_top5`):
+* `K₂,₃` with a pendant vertex (`h = 6`) and `K₃,₃` with a pendant vertex (`h = 7`): a
+  maximum-edge block, although the pattern has more edges than the block; `LB` and the explicit
+  bound without overhead;
+* `K₂,₃` with two isolated vertices (`h = 7`) and `K₃,₃` with two isolated vertices (`h = 8`),
+  both disconnected: `LB`, the explicit bound with overhead and the one without;
+* `K₂,₃` and `K₅` meeting at one vertex (`h = 9`), and `K₃,₃` and `K₅` meeting at one vertex
+  (`h = 10`): the bipartite graph is a block but not of maximum edge count (the `K₅` has twenty
+  arcs, `K₂,₃` twelve and `K₃,₃` eighteen), so only the labelled route applies; `LB` and the
+  explicit bound with overhead, expanded to one algorithm;
+* and a negative check: `K₂,₃ ⊑ K₃,₃`, but `K₂,₃` is not a block of `K₃,₃`, which is itself
+  `NoCut` with eighteen arcs.
 -/
 
 open SimpleGraph Function
@@ -56,7 +80,7 @@ open scoped SimpleGraph
 open QuantumQueryComplexity
 open QuantumQueryProblems.FourCycle (HasFourCycle)
 open QuantumQueryProblems.FourCycle.Lower (adjRead)
-open QuantumQueryProblems.FourCycle.Subgraph (answer)
+open QuantumQueryProblems.FourCycle.Subgraph (answer K23 K33)
 open QuantumQueryProblems.FourCycle.Subgraph.Blocks
 
 /-! ## The definitions -/
@@ -197,6 +221,113 @@ example {V : Type} [Fintype V] (H : SimpleGraph V) (hex : HasFourCycle H)
     ((N / Fintype.card V : ℕ) : ℝ) ^ ((13 : ℝ) / 12) / 10 ^ 12 ≤ t :=
   square_maximum_block_lower H hex hm hN ht
 
+/-! ## B5: the floor forms of the transfer -/
+
+example {V I : Type} {H : SimpleGraph V} {B : SimpleGraph I} [Fintype V] [Fintype I]
+    (hB : BlockIn B H) {n₀ : ℕ} (hn₀ : 1 ≤ n₀) {f : ℕ → ℝ}
+    (hsrc : ∀ ⦃n t : ℕ⦄, n₀ ≤ n → Cost B n t → f n ≤ t)
+    {N t : ℕ} (hN : n₀ * Fintype.card V ≤ N) (ht : Cost H N t) :
+    f (N / Fintype.card V) ≤ overhead (Fintype.card I) * t :=
+  block_floor_lower hB hn₀ hsrc hN ht
+
+example {V I : Type} {H : SimpleGraph V} {B : SimpleGraph I} [Fintype V]
+    (hB : BlockIn B H) (hm : MostEdges B H) {n₀ : ℕ} (hn₀ : 1 ≤ n₀) {f : ℕ → ℝ}
+    (hsrc : ∀ ⦃n t : ℕ⦄, n₀ ≤ n → Cost B n t → f n ≤ t)
+    {N t : ℕ} (hN : n₀ * Fintype.card V ≤ N) (ht : Cost H N t) :
+    f (N / Fintype.card V) ≤ t :=
+  maximum_block_floor_lower hB hm hn₀ hsrc hN ht
+
+/-! ## B5: the `11/10` and `9/8` rows -/
+
+example {α β : Type} [Nontrivial α] [Nontrivial β] : NoCut (completeBipartiteGraph α β) :=
+  noCut_completeBipartite
+
+/-- The overheads for blocks on five and six vertices: `4 · 5⁵ = 12500` trials and
+`⌊log₂ 75000⌋ + 1 = 17` rounds; `4 · 6⁶ = 186624` trials and `⌊log₂ 1119744⌋ + 1 = 21` rounds. -/
+example : trials 5 = 12500 ∧ rounds 5 = 17 ∧ overhead 5 = 146200000 ∧
+    trials 6 = 186624 ∧ rounds 6 = 21 ∧ overhead 6 = 2696343552 := by
+  decide
+
+example {n t : ℕ} (hn : 10 ^ 110 ≤ n) (ht : Cost K23 n t) :
+    (n : ℝ) ^ ((11 : ℝ) / 10) / 10 ^ 19 ≤ t :=
+  k23_cost_lower hn ht
+
+/-- `k23_cost_lower` with `K23` and `Cost` written out. -/
+example {n : ℕ} (hn : 10 ^ 110 ≤ n) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin n)) Bool Bool W) (t : ℕ)
+    (hA : XorComputesWithErrorOn A t adjRead
+      (fun G : SimpleGraph (Fin n) => answer (completeBipartiteGraph (Fin 2) (Fin 3)) G)
+      (1 / 3)) :
+    (n : ℝ) ^ ((11 : ℝ) / 10) / 10 ^ 19 ≤ t :=
+  k23_cost_lower hn (mem_xorQueryCounts hA)
+
+example : LB K23 ((11 : ℝ) / 10) :=
+  k23_lower
+
+example {V : Type} [Fintype V] (H : SimpleGraph V) (hB : BlockIn K23 H) :
+    LB H ((11 : ℝ) / 10) :=
+  k23_any_block_lower H hB
+
+/-- `k23_any_block_lower` with `LB` and `Cost` expanded to `XorComputesWithErrorOn` on the graphs
+on `Fin N`. -/
+example {V : Type} [Fintype V] (H : SimpleGraph V) (hB : BlockIn K23 H) :
+    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ ⦃N t : ℕ⦄, N₀ ≤ N →
+      (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Sym2 (Fin N)) Bool Bool W),
+        XorComputesWithErrorOn A t adjRead (fun G : SimpleGraph (Fin N) => answer H G)
+          (1 / 3)) →
+      c * (N : ℝ) ^ ((11 : ℝ) / 10) ≤ t :=
+  k23_any_block_lower H hB
+
+example {V : Type} [Fintype V] (H : SimpleGraph V) (hB : BlockIn K23 H) {N t : ℕ}
+    (hN : 10 ^ 110 * Fintype.card V ≤ N) (ht : Cost H N t) :
+    ((N / Fintype.card V : ℕ) : ℝ) ^ ((11 : ℝ) / 10) / 10 ^ 19 ≤ overhead 5 * t :=
+  k23_any_block_lower_cost H hB hN ht
+
+example {V : Type} [Fintype V] (H : SimpleGraph V) (hex : K23 ⊑ H) (hm : MostEdges K23 H)
+    {N t : ℕ} (hN : 10 ^ 110 * Fintype.card V ≤ N) (ht : Cost H N t) :
+    ((N / Fintype.card V : ℕ) : ℝ) ^ ((11 : ℝ) / 10) / 10 ^ 19 ≤ t :=
+  k23_maximum_block_lower H hex hm hN ht
+
+example {n t : ℕ} (hn : 10 ^ 50 ≤ n) (ht : Cost K33 n t) :
+    (n : ℝ) ^ ((9 : ℝ) / 8) / 10 ^ 21 ≤ t :=
+  k33_cost_lower hn ht
+
+/-- `k33_cost_lower` with `K33` and `Cost` written out. -/
+example {n : ℕ} (hn : 10 ^ 50 ≤ n) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin n)) Bool Bool W) (t : ℕ)
+    (hA : XorComputesWithErrorOn A t adjRead
+      (fun G : SimpleGraph (Fin n) => answer (completeBipartiteGraph (Fin 3) (Fin 3)) G)
+      (1 / 3)) :
+    (n : ℝ) ^ ((9 : ℝ) / 8) / 10 ^ 21 ≤ t :=
+  k33_cost_lower hn (mem_xorQueryCounts hA)
+
+example : LB K33 ((9 : ℝ) / 8) :=
+  k33_lower
+
+example {V : Type} [Fintype V] (H : SimpleGraph V) (hB : BlockIn K33 H) :
+    LB H ((9 : ℝ) / 8) :=
+  k33_any_block_lower H hB
+
+/-- `k33_any_block_lower` with `LB` and `Cost` expanded to `XorComputesWithErrorOn` on the graphs
+on `Fin N`. -/
+example {V : Type} [Fintype V] (H : SimpleGraph V) (hB : BlockIn K33 H) :
+    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ ⦃N t : ℕ⦄, N₀ ≤ N →
+      (∃ (W : Type) (_ : Fintype W) (_ : DecidableEq W) (A : QAlg (Sym2 (Fin N)) Bool Bool W),
+        XorComputesWithErrorOn A t adjRead (fun G : SimpleGraph (Fin N) => answer H G)
+          (1 / 3)) →
+      c * (N : ℝ) ^ ((9 : ℝ) / 8) ≤ t :=
+  k33_any_block_lower H hB
+
+example {V : Type} [Fintype V] (H : SimpleGraph V) (hB : BlockIn K33 H) {N t : ℕ}
+    (hN : 10 ^ 50 * Fintype.card V ≤ N) (ht : Cost H N t) :
+    ((N / Fintype.card V : ℕ) : ℝ) ^ ((9 : ℝ) / 8) / 10 ^ 21 ≤ overhead 6 * t :=
+  k33_any_block_lower_cost H hB hN ht
+
+example {V : Type} [Fintype V] (H : SimpleGraph V) (hex : K33 ⊑ H) (hm : MostEdges K33 H)
+    {N t : ℕ} (hN : 10 ^ 50 * Fintype.card V ≤ N) (ht : Cost H N t) :
+    ((N / Fintype.card V : ℕ) : ℝ) ^ ((9 : ℝ) / 8) / 10 ^ 21 ≤ t :=
+  k33_maximum_block_lower H hex hm hN ht
+
 /-! ## Tests -/
 
 namespace BlockTransferTest
@@ -249,6 +380,11 @@ theorem mostEdges_triIso : MostEdges (⊤ : SimpleGraph (Fin 3)) triIso :=
 example {n t : ℕ} (hn : 1 ≤ n) (ht : Cost triIso (n * 5) t) :
     Cost (⊤ : SimpleGraph (Fin 3)) n t :=
   maximum_any_block_cost blockIn_triIso mostEdges_triIso hn (by simp) ht
+
+/-- The exact route at the size `N = 5n + 3`, which `h = 5` does not divide. -/
+example {n t : ℕ} (hn : 1 ≤ n) (ht : Cost triIso (5 * n + 3) t) :
+    Cost (⊤ : SimpleGraph (Fin 3)) n t :=
+  maximum_any_block_cost blockIn_triIso mostEdges_triIso hn (by simp; omega) ht
 
 /-! ### B4b, `K` with edges: the triangle beside a star with five vertices -/
 
@@ -445,5 +581,383 @@ example {N : ℕ} (hN : 10 ^ 20 * 7 ≤ N) {W : Type} [Fintype W] [DecidableEq W
     (by simpa only [Fintype.card_fin] using hN) (mem_xorQueryCounts hA)
   rw [show overhead 4 = 9158656 by decide] at h
   simpa only [Fintype.card_fin, Nat.cast_ofNat] using h
+
+/-! ### B5, the `11/10` and `9/8` rows -/
+
+theorem card_arcs_K23 : Nat.card (Arcs K23) = 12 := by
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  decide
+
+theorem card_arcs_K33 : Nat.card (Arcs K33) = 18 := by
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  decide
+
+theorem card_arcs_top5 : Nat.card (Arcs (⊤ : SimpleGraph (Fin 5))) = 20 := by
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  decide
+
+/-- **A pendant vertex `q` at `p`.** If every edge leaving `{p, q}` starts at `p`, some vertex `r`
+lies outside `{p, q}`, and deleting any one vertex leaves at most as many arcs as `B`, then no
+induced `NoCut` subgraph has more arcs than `B`: the whole graph has the cut vertex `p`, and every
+other induced subgraph misses a vertex. -/
+theorem mostEdges_of_pendant {N : ℕ} {I : Type} {B : SimpleGraph I} {G : SimpleGraph (Fin N)}
+    [DecidableRel G.Adj] {p q r : Fin N} (hqp : q ≠ p) (hrp : r ≠ p) (hrq : r ≠ q)
+    (hcut : ∀ a b : Fin N, G.Adj a b → (a = p ∨ a = q) → ¬(b = p ∨ b = q) → a = p)
+    (havoid : ∀ k : Fin N, (Finset.univ.filter fun a : Fin N × Fin N =>
+      G.Adj a.1 a.2 ∧ a.1 ≠ k ∧ a.2 ≠ k).card ≤ Nat.card (Arcs B)) :
+    MostEdges B G := by
+  intro S hS
+  by_cases hall : ∀ k, k ∈ S
+  · exfalso
+    have := hS {x | x.1 = p ∨ x.1 = q} {⟨p, hall p⟩} Set.subsingleton_singleton
+      (fun a b hab ha hb => Subtype.ext (hcut a.1 b.1 hab ha hb)) ⟨q, hall q⟩
+      (Or.inr rfl) (by simpa using hqp) ⟨r, hall r⟩
+    rcases this with h | h
+    · exact hrp h
+    · exact hrq h
+  · obtain ⟨k, hk⟩ := not_forall.mp hall
+    let F : Arcs (G.induce S) → {a : Fin N × Fin N // G.Adj a.1 a.2 ∧ a.1 ≠ k ∧ a.2 ≠ k} :=
+      fun a => ⟨(a.1.1.1, a.1.2.1), a.2, fun h => hk (h ▸ a.1.1.2), fun h => hk (h ▸ a.1.2.2)⟩
+    have hF : Injective F := by
+      intro a b h
+      apply Subtype.ext
+      have h1 := congrArg (fun z => z.1.1) h
+      have h2 := congrArg (fun z => z.1.2) h
+      exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
+    refine (Nat.card_le_card_of_injective F hF).trans ?_
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    exact havoid k
+
+/-- **A side cut off at one vertex.** If every edge of `G` from the side `{k | m ≤ k}` to the
+rest starts at `m`, the copy `c` meets `m` and another vertex of the side, and the side spans at
+most as many arcs as `B`, then `c` is a block copy: an induced `NoCut` subgraph containing `c`
+lies in the side, since one with a vertex below `m` would have the cut vertex `m`. -/
+theorem isBlock_of_side {N : ℕ} {I : Type} {B : SimpleGraph I} {G : SimpleGraph (Fin N)}
+    [DecidableRel G.Adj] (c : B.Copy G) {m : Fin N} {i₀ i₁ : I} (h₀ : c i₀ = m)
+    (h₁ : m < c i₁)
+    (hcut : ∀ a b : Fin N, G.Adj a b → m ≤ a → ¬ m ≤ b → a = m)
+    (harcs : (Finset.univ.filter fun a : Fin N × Fin N =>
+      G.Adj a.1 a.2 ∧ m ≤ a.1 ∧ m ≤ a.2).card ≤ Nat.card (Arcs B)) :
+    IsBlock c := by
+  intro S hS hn
+  by_cases hsub : ∀ k ∈ S, m ≤ k
+  · let F : Arcs (G.induce S) → {a : Fin N × Fin N // G.Adj a.1 a.2 ∧ m ≤ a.1 ∧ m ≤ a.2} :=
+      fun a => ⟨(a.1.1.1, a.1.2.1), a.2, hsub _ a.1.1.2, hsub _ a.1.2.2⟩
+    have hF : Injective F := by
+      intro a b h
+      apply Subtype.ext
+      have h1 := congrArg (fun z => z.1.1) h
+      have h2 := congrArg (fun z => z.1.2) h
+      exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
+    refine (Nat.card_le_card_of_injective F hF).trans ?_
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    exact harcs
+  · exfalso
+    obtain ⟨k, hkS, hk⟩ := not_forall₂.mp hsub
+    have hm : m ∈ S := h₀ ▸ hS i₀
+    have := hn {x | m ≤ x.1} {⟨m, hm⟩} Set.subsingleton_singleton
+      (fun a b hab ha hb => Subtype.ext (hcut a.1 b.1 hab ha hb)) ⟨c i₁, hS i₁⟩ h₁.le
+      (by simpa using h₁.ne') ⟨k, hkS⟩
+    exact hk this
+
+/-- **A `K₅` on the first five vertices**: if `G` on `Fin N` has every edge among `0, …, 4` and
+`B` has fewer than twenty arcs, then `B` does not have the most edges, as that `K₅` is an induced
+`NoCut` subgraph with twenty arcs. -/
+theorem not_mostEdges_of_top5 {N : ℕ} {I : Type} {B : SimpleGraph I} {G : SimpleGraph (Fin N)}
+    (hN : 5 ≤ N) (hG : ∀ i j : Fin N, i.1 < 5 → j.1 < 5 → i ≠ j → G.Adj i j)
+    (hB : Nat.card (Arcs B) < 20) : ¬ MostEdges B G := by
+  intro hm
+  let S : Set (Fin N) := {k | k.1 < 5}
+  have hS : ∀ i : Fin 5, (⟨i.1, by omega⟩ : Fin N) ∈ S := fun i => i.2
+  have htop : (⊤ : SimpleGraph S) ≤ G.induce S := fun x y hxy =>
+    hG x.1 y.1 x.2 y.2 fun h => hxy (Subtype.ext h)
+  have h := hm S (noCut_top.mono htop)
+  let F : Arcs (⊤ : SimpleGraph (Fin 5)) → Arcs (G.induce S) :=
+    fun a => ⟨(⟨_, hS a.1.1⟩, ⟨_, hS a.1.2⟩), htop (fun he => a.2 (Fin.ext (by
+      simpa using congrArg (fun z : S => z.1.1) he)))⟩
+  have hF : Injective F := by
+    intro a b hab
+    apply Subtype.ext
+    have h1 := congrArg (fun z : Arcs (G.induce S) => z.1.1.1.1) hab
+    have h2 := congrArg (fun z : Arcs (G.induce S) => z.1.2.1.1) hab
+    exact Prod.ext (Fin.ext h1) (Fin.ext h2)
+  have := Nat.card_le_card_of_injective F hF
+  rw [card_arcs_top5] at this
+  omega
+
+/-- `K₂,₃` placed on `Fin N`, with parts `{o, o + 1}` and `{o + 2, o + 3, o + 4}`. -/
+def k23At (N o : ℕ) (h : o + 5 ≤ N) : Fin 2 ⊕ Fin 3 → Fin N :=
+  Sum.elim (fun a => ⟨o + a.1, by have := a.isLt; omega⟩)
+    (fun b => ⟨o + 2 + b.1, by have := b.isLt; omega⟩)
+
+/-- `K₃,₃` placed on `Fin N`, with parts `{o, o + 1, o + 2}` and `{o + 3, o + 4, o + 5}`. -/
+def k33At (N o : ℕ) (h : o + 6 ≤ N) : Fin 3 ⊕ Fin 3 → Fin N :=
+  Sum.elim (fun a => ⟨o + a.1, by have := a.isLt; omega⟩)
+    (fun b => ⟨o + 3 + b.1, by have := b.isLt; omega⟩)
+
+/-! #### `K₂,₃` with a pendant vertex -/
+
+/-- **`K₂,₃` with a pendant vertex**: the parts `{0, 1}` and `{2, 3, 4}`, and the edge `4–5`. -/
+def k23Pendant : SimpleGraph (Fin 6) :=
+  SimpleGraph.fromRel fun i j => (i < 2 ∧ 2 ≤ j ∧ j < 5) ∨ (i = 4 ∧ j = 5)
+
+instance : DecidableRel k23Pendant.Adj := fun i j => by
+  unfold k23Pendant; infer_instance
+
+def k23PendantCopy : K23.Copy k23Pendant :=
+  ⟨⟨k23At 6 0 (by norm_num), fun {p q} h => by revert p q; decide⟩,
+    fun p q h => by revert p q; decide⟩
+
+/-- The pattern has fourteen arcs, more than `K₂,₃`; deleting any vertex leaves at most twelve, and
+the whole pattern has the cut vertex `4`. -/
+theorem mostEdges_k23Pendant : MostEdges K23 k23Pendant :=
+  mostEdges_of_pendant (p := 4) (q := 5) (r := 0) (by decide) (by decide) (by decide)
+    (by decide) (by rw [card_arcs_K23]; decide)
+
+theorem blockIn_k23Pendant : BlockIn K23 k23Pendant :=
+  blockIn_of_mostEdges (by simp) noCut_completeBipartite ⟨k23PendantCopy⟩ mostEdges_k23Pendant
+
+example : LB k23Pendant ((11 : ℝ) / 10) :=
+  k23_any_block_lower k23Pendant blockIn_k23Pendant
+
+/-- The explicit bound without overhead. -/
+example {N t : ℕ} (hN : 10 ^ 110 * 6 ≤ N) (ht : Cost k23Pendant N t) :
+    ((N / 6 : ℕ) : ℝ) ^ ((11 : ℝ) / 10) / 10 ^ 19 ≤ t := by
+  have h := k23_maximum_block_lower k23Pendant ⟨k23PendantCopy⟩ mostEdges_k23Pendant
+    (by simpa only [Fintype.card_fin] using hN) ht
+  simpa only [Fintype.card_fin] using h
+
+/-! #### `K₂,₃` with two isolated vertices -/
+
+/-- **`K₂,₃` with two isolated vertices**: the parts `{0, 1}` and `{2, 3, 4}`, and `5`, `6`. -/
+def k23Iso : SimpleGraph (Fin 7) :=
+  SimpleGraph.fromRel fun i j => i < 2 ∧ 2 ≤ j ∧ j < 5
+
+instance : DecidableRel k23Iso.Adj := fun i j => by
+  unfold k23Iso; infer_instance
+
+def k23IsoCopy : K23.Copy k23Iso :=
+  ⟨⟨k23At 7 0 (by norm_num), fun {p q} h => by revert p q; decide⟩,
+    fun p q h => by revert p q; decide⟩
+
+theorem k23Iso_not_connected : ¬ k23Iso.Connected := fun h => by
+  obtain ⟨p⟩ := h.preconnected 0 5
+  have key : ∀ x y : Fin 7, k23Iso.Adj x y → (x.val < 5 ↔ y.val < 5) := by decide
+  have : ∀ {u v : Fin 7} (_ : k23Iso.Walk u v), (u.val < 5 ↔ v.val < 5) := by
+    intro u v q
+    induction q with
+    | nil => exact Iff.rfl
+    | cons hadj _ ih => exact (key _ _ hadj).trans ih
+  exact absurd ((this p).1 (by decide)) (by decide)
+
+theorem card_arcs_k23Iso : Nat.card (Arcs k23Iso) = 12 := by
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  decide
+
+theorem mostEdges_k23Iso : MostEdges K23 k23Iso :=
+  mostEdges_of_card_arcs_le (by rw [card_arcs_k23Iso, card_arcs_K23])
+
+theorem blockIn_k23Iso : BlockIn K23 k23Iso :=
+  blockIn_of_mostEdges (by simp) noCut_completeBipartite ⟨k23IsoCopy⟩ mostEdges_k23Iso
+
+example : LB k23Iso ((11 : ℝ) / 10) :=
+  k23_any_block_lower k23Iso blockIn_k23Iso
+
+example {N t : ℕ} (hN : 10 ^ 110 * 7 ≤ N) (ht : Cost k23Iso N t) :
+    ((N / 7 : ℕ) : ℝ) ^ ((11 : ℝ) / 10) / 10 ^ 19 ≤ overhead 5 * t := by
+  have h := k23_any_block_lower_cost k23Iso blockIn_k23Iso
+    (by simpa only [Fintype.card_fin] using hN) ht
+  simpa only [Fintype.card_fin] using h
+
+example {N t : ℕ} (hN : 10 ^ 110 * 7 ≤ N) (ht : Cost k23Iso N t) :
+    ((N / 7 : ℕ) : ℝ) ^ ((11 : ℝ) / 10) / 10 ^ 19 ≤ t := by
+  have h := k23_maximum_block_lower k23Iso ⟨k23IsoCopy⟩ mostEdges_k23Iso
+    (by simpa only [Fintype.card_fin] using hN) ht
+  simpa only [Fintype.card_fin] using h
+
+/-! #### `K₂,₃` and `K₅` meeting at one vertex -/
+
+/-- **`K₂,₃` and `K₅` meeting at one vertex**: the complete graph on `0, …, 4`, and `K₂,₃` with
+the parts `{4, 5}` and `{6, 7, 8}`. -/
+def k23K5 : SimpleGraph (Fin 9) :=
+  SimpleGraph.fromRel fun i j => (i < 5 ∧ j < 5) ∨ ((i = 4 ∨ i = 5) ∧ 6 ≤ j)
+
+instance : DecidableRel k23K5.Adj := fun i j => by
+  unfold k23K5; infer_instance
+
+def k23K5Copy : K23.Copy k23K5 :=
+  ⟨⟨k23At 9 4 (by norm_num), fun {p q} h => by revert p q; decide⟩,
+    fun p q h => by revert p q; decide⟩
+
+/-- **The `K₂,₃` is a block** of `k23K5`: it lies on `{4, …, 8}`, which is cut off at `4` and spans
+its twelve arcs. -/
+theorem isBlock_k23K5Copy : IsBlock k23K5Copy :=
+  isBlock_of_side k23K5Copy (m := 4) (i₀ := .inl 0) (i₁ := .inl 1) (by decide) (by decide)
+    (by decide) (by rw [card_arcs_K23]; decide)
+
+theorem blockIn_k23K5 : BlockIn K23 k23K5 :=
+  ⟨by simp, noCut_completeBipartite, k23K5Copy, isBlock_k23K5Copy⟩
+
+/-- `K₂,₃` is not of maximum edge count in `k23K5`: the `K₅` has twenty arcs. -/
+theorem not_mostEdges_k23K5 : ¬ MostEdges K23 k23K5 :=
+  not_mostEdges_of_top5 (by norm_num) (by decide) (by rw [card_arcs_K23]; norm_num)
+
+/-- **The `11/10` exponent through a `K₂,₃` block that is not of maximum edge count.** -/
+example : LB k23K5 ((11 : ℝ) / 10) :=
+  k23_any_block_lower k23K5 blockIn_k23K5
+
+/-- **The explicit bound**, expanded to one algorithm: for `N ≥ 9 · 10¹¹⁰`, every `t`-query XOR
+algorithm deciding whether `k23K5` is contained in a graph on `Fin N`, with error at most `1/3`,
+has `⌊N/9⌋^{11/10}/10¹⁹ ≤ 146200000 t`. -/
+example {N : ℕ} (hN : 10 ^ 110 * 9 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : XorComputesWithErrorOn A t adjRead
+      (fun G : SimpleGraph (Fin N) => answer k23K5 G) (1 / 3)) :
+    ((N / 9 : ℕ) : ℝ) ^ ((11 : ℝ) / 10) / 10 ^ 19 ≤ 146200000 * t := by
+  have h := k23_any_block_lower_cost k23K5 blockIn_k23K5
+    (by simpa only [Fintype.card_fin] using hN) (mem_xorQueryCounts hA)
+  rw [show overhead 5 = 146200000 by decide] at h
+  simpa only [Fintype.card_fin, Nat.cast_ofNat] using h
+
+/-! #### `K₃,₃` with a pendant vertex -/
+
+/-- **`K₃,₃` with a pendant vertex**: the parts `{0, 1, 2}` and `{3, 4, 5}`, and the edge
+`5–6`. -/
+def k33Pendant : SimpleGraph (Fin 7) :=
+  SimpleGraph.fromRel fun i j => (i < 3 ∧ 3 ≤ j ∧ j < 6) ∨ (i = 5 ∧ j = 6)
+
+instance : DecidableRel k33Pendant.Adj := fun i j => by
+  unfold k33Pendant; infer_instance
+
+def k33PendantCopy : K33.Copy k33Pendant :=
+  ⟨⟨k33At 7 0 (by norm_num), fun {p q} h => by revert p q; decide⟩,
+    fun p q h => by revert p q; decide⟩
+
+/-- The pattern has twenty arcs, more than `K₃,₃`; deleting any vertex leaves at most eighteen, and
+the whole pattern has the cut vertex `5`. -/
+theorem mostEdges_k33Pendant : MostEdges K33 k33Pendant :=
+  mostEdges_of_pendant (p := 5) (q := 6) (r := 0) (by decide) (by decide) (by decide)
+    (by decide) (by rw [card_arcs_K33]; decide)
+
+theorem blockIn_k33Pendant : BlockIn K33 k33Pendant :=
+  blockIn_of_mostEdges (by simp) noCut_completeBipartite ⟨k33PendantCopy⟩ mostEdges_k33Pendant
+
+example : LB k33Pendant ((9 : ℝ) / 8) :=
+  k33_any_block_lower k33Pendant blockIn_k33Pendant
+
+/-- The explicit bound without overhead. -/
+example {N t : ℕ} (hN : 10 ^ 50 * 7 ≤ N) (ht : Cost k33Pendant N t) :
+    ((N / 7 : ℕ) : ℝ) ^ ((9 : ℝ) / 8) / 10 ^ 21 ≤ t := by
+  have h := k33_maximum_block_lower k33Pendant ⟨k33PendantCopy⟩ mostEdges_k33Pendant
+    (by simpa only [Fintype.card_fin] using hN) ht
+  simpa only [Fintype.card_fin] using h
+
+/-! #### `K₃,₃` with two isolated vertices -/
+
+/-- **`K₃,₃` with two isolated vertices**: the parts `{0, 1, 2}` and `{3, 4, 5}`, and `6`, `7`. -/
+def k33Iso : SimpleGraph (Fin 8) :=
+  SimpleGraph.fromRel fun i j => i < 3 ∧ 3 ≤ j ∧ j < 6
+
+instance : DecidableRel k33Iso.Adj := fun i j => by
+  unfold k33Iso; infer_instance
+
+def k33IsoCopy : K33.Copy k33Iso :=
+  ⟨⟨k33At 8 0 (by norm_num), fun {p q} h => by revert p q; decide⟩,
+    fun p q h => by revert p q; decide⟩
+
+theorem k33Iso_not_connected : ¬ k33Iso.Connected := fun h => by
+  obtain ⟨p⟩ := h.preconnected 0 6
+  have key : ∀ x y : Fin 8, k33Iso.Adj x y → (x.val < 6 ↔ y.val < 6) := by decide
+  have : ∀ {u v : Fin 8} (_ : k33Iso.Walk u v), (u.val < 6 ↔ v.val < 6) := by
+    intro u v q
+    induction q with
+    | nil => exact Iff.rfl
+    | cons hadj _ ih => exact (key _ _ hadj).trans ih
+  exact absurd ((this p).1 (by decide)) (by decide)
+
+theorem card_arcs_k33Iso : Nat.card (Arcs k33Iso) = 18 := by
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  decide
+
+theorem mostEdges_k33Iso : MostEdges K33 k33Iso :=
+  mostEdges_of_card_arcs_le (by rw [card_arcs_k33Iso, card_arcs_K33])
+
+theorem blockIn_k33Iso : BlockIn K33 k33Iso :=
+  blockIn_of_mostEdges (by simp) noCut_completeBipartite ⟨k33IsoCopy⟩ mostEdges_k33Iso
+
+example : LB k33Iso ((9 : ℝ) / 8) :=
+  k33_any_block_lower k33Iso blockIn_k33Iso
+
+example {N t : ℕ} (hN : 10 ^ 50 * 8 ≤ N) (ht : Cost k33Iso N t) :
+    ((N / 8 : ℕ) : ℝ) ^ ((9 : ℝ) / 8) / 10 ^ 21 ≤ overhead 6 * t := by
+  have h := k33_any_block_lower_cost k33Iso blockIn_k33Iso
+    (by simpa only [Fintype.card_fin] using hN) ht
+  simpa only [Fintype.card_fin] using h
+
+example {N t : ℕ} (hN : 10 ^ 50 * 8 ≤ N) (ht : Cost k33Iso N t) :
+    ((N / 8 : ℕ) : ℝ) ^ ((9 : ℝ) / 8) / 10 ^ 21 ≤ t := by
+  have h := k33_maximum_block_lower k33Iso ⟨k33IsoCopy⟩ mostEdges_k33Iso
+    (by simpa only [Fintype.card_fin] using hN) ht
+  simpa only [Fintype.card_fin] using h
+
+/-! #### `K₃,₃` and `K₅` meeting at one vertex -/
+
+/-- **`K₃,₃` and `K₅` meeting at one vertex**: the complete graph on `0, …, 4`, and `K₃,₃` with
+the parts `{4, 5, 6}` and `{7, 8, 9}`. -/
+def k33K5 : SimpleGraph (Fin 10) :=
+  SimpleGraph.fromRel fun i j => (i < 5 ∧ j < 5) ∨ ((i = 4 ∨ i = 5 ∨ i = 6) ∧ 7 ≤ j)
+
+instance : DecidableRel k33K5.Adj := fun i j => by
+  unfold k33K5; infer_instance
+
+def k33K5Copy : K33.Copy k33K5 :=
+  ⟨⟨k33At 10 4 (by norm_num), fun {p q} h => by revert p q; decide⟩,
+    fun p q h => by revert p q; decide⟩
+
+/-- **The `K₃,₃` is a block** of `k33K5`: it lies on `{4, …, 9}`, which is cut off at `4` and spans
+its eighteen arcs. -/
+theorem isBlock_k33K5Copy : IsBlock k33K5Copy :=
+  isBlock_of_side k33K5Copy (m := 4) (i₀ := .inl 0) (i₁ := .inl 1) (by decide) (by decide)
+    (by decide) (by rw [card_arcs_K33]; decide)
+
+theorem blockIn_k33K5 : BlockIn K33 k33K5 :=
+  ⟨by simp, noCut_completeBipartite, k33K5Copy, isBlock_k33K5Copy⟩
+
+/-- `K₃,₃` is not of maximum edge count in `k33K5`: the `K₅` has twenty arcs. -/
+theorem not_mostEdges_k33K5 : ¬ MostEdges K33 k33K5 :=
+  not_mostEdges_of_top5 (by norm_num) (by decide) (by rw [card_arcs_K33]; norm_num)
+
+/-- **The `9/8` exponent through a `K₃,₃` block that is not of maximum edge count.** -/
+example : LB k33K5 ((9 : ℝ) / 8) :=
+  k33_any_block_lower k33K5 blockIn_k33K5
+
+/-- **The explicit bound**, expanded to one algorithm: for `N ≥ 10 · 10⁵⁰`, every `t`-query XOR
+algorithm deciding whether `k33K5` is contained in a graph on `Fin N`, with error at most `1/3`,
+has `⌊N/10⌋^{9/8}/10²¹ ≤ 2696343552 t`. -/
+example {N : ℕ} (hN : 10 ^ 50 * 10 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : XorComputesWithErrorOn A t adjRead
+      (fun G : SimpleGraph (Fin N) => answer k33K5 G) (1 / 3)) :
+    ((N / 10 : ℕ) : ℝ) ^ ((9 : ℝ) / 8) / 10 ^ 21 ≤ 2696343552 * t := by
+  have h := k33_any_block_lower_cost k33K5 blockIn_k33K5
+    (by simpa only [Fintype.card_fin] using hN) (mem_xorQueryCounts hA)
+  rw [show overhead 6 = 2696343552 by decide] at h
+  simpa only [Fintype.card_fin, Nat.cast_ofNat] using h
+
+/-! #### A `K₂,₃` that is not a block -/
+
+/-- `K₂,₃` is contained in `K₃,₃` (drop the last vertex of the first part). -/
+theorem k23_isContained_k33 : K23 ⊑ K33 :=
+  ⟨⟨⟨Sum.map (Fin.castLE (by norm_num)) id, fun {p q} h => by revert p q; decide⟩,
+    fun p q h => by revert p q; decide⟩⟩
+
+/-- **But `K₂,₃` is not a block of `K₃,₃`**: `K₃,₃` itself is `NoCut` and has eighteen arcs, more
+than the twelve of `K₂,₃`, so no copy of `K₂,₃` is maximal. -/
+theorem not_blockIn_k23_k33 : ¬ BlockIn K23 K33 := by
+  rintro ⟨-, -, e, he⟩
+  have h := he Set.univ (fun _ => Set.mem_univ _)
+    ((noCut_congr (induceUnivIso K33)).2 noCut_completeBipartite)
+  rw [card_arcs_congr (induceUnivIso K33), card_arcs_K33, card_arcs_K23] at h
+  omega
 
 end BlockTransferTest

@@ -21,8 +21,10 @@ and that `c n^r ≤ t` for every budget `t` for `B` on `n ≥ n₀` vertices, wi
 `c/(L (2h)^r) · N^r ≤ t`. The proof takes `n = ⌊N/h⌋`: then `n h ≤ N`, `n ≥ 2 max(1, n₀)`, so
 `1 ≤ n` and `n₀ ≤ n`, and `N < h (n + 1) ≤ 2hn`, so `N/(2h) ≤ n` over the reals; the source
 bound at the compiled budget gives `c n^r ≤ L t`, and monotonicity of `x ↦ x^r` on `x ≥ 0`
-(`r ≥ 0`) gives `c N^r ≤ c (2h)^r n^r ≤ (2h)^r L t`. No sign condition on `c` is needed (for
-`c < 0` the bound is trivial). `lower_of_transfer` is the `LB` form.
+(`r ≥ 0`) gives, **for `c ≥ 0`**, `c N^r ≤ c (2h)^r n^r ≤ (2h)^r L t` (the first step multiplies
+`N^r ≤ (2h)^r n^r` by `c`, so it needs `c ≥ 0`). For `c < 0` the proof takes the other case: the
+left side `c/(L (2h)^r) · N^r` is at most `0 ≤ t`. So the statement needs no sign condition on
+`c`. `lower_of_transfer` is the `LB` form.
 
 **For blocks** (`block_lower`, `lower_of_block`). With `h = |V|` and `L = overhead |I|`, B4b's
 `any_block_cost` is the hypothesis, for every block `B` of every finite `H` (`BlockIn B H`): so

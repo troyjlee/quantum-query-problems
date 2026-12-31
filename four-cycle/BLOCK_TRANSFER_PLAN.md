@@ -408,7 +408,8 @@ count. The proof takes B4a's `BlockIn.exists_component_cost` (a component $C$, c
 $n|C|\le N'$ (the private `sizes`; both use $n\ge1$), and composes with B3's `labelled_cost` for
 the connected $C$. The padding order is the plan's by construction: B3 places the gadget of $C$ in
 `Fin N'` along an embedding, the other vertices isolated (S0's `answer_map`, applied to $C$, which
-has no isolated vertex), and B4a then appends $K$ without adding a vertex. The plan's section 3
+has no isolated vertex), and B4a then appends $K$, which contributes exactly its $k$ vertices
+($N=N'+k$; the bijective relabelling of the disjoint sum onto `Fin N` contributes none). The plan's section 3
 `FiniteTransfer` is defined here with `BlockIn`; `finiteTransfer` is `FiniteTransfer B H` for
 every finite pattern and `finiteTransfer_of_connected` is B3's `connected_finite_transfer` read
 through the definition (B3's statement is unchanged). With B1 in place of B3,
@@ -467,13 +468,36 @@ row that is ready: `square_cost_lower` (Ta's `Quadratic.detection_lower` as a `C
 `square_any_block_lower_cost`, keeping the floor and the denominator,
 $\lfloor N/h\rfloor^{13/12}/10^{12}\le$ `overhead 4` $\cdot t$ for $N\ge10^{20}h$, with
 `overhead 4` $=688\cdot13\cdot1024$; and `square_maximum_block_lower`, B1's `square_block_lower`
-without connectivity ($\lfloor N/h\rfloor^{13/12}/10^{12}\le t$ for a maximum-edge square). The
-other rows of the table wait for S5 and S8; the girth bridge waits for S8. The driver expands `LB`
-and `Cost` to `XorComputesWithErrorOn` on `SimpleGraph (Fin N)`, transfers exponents from the
-triangle to both disconnected B4b fixtures (also at $r=0$), and tests the row on the square with a
-pendant vertex, on the square with two isolated vertices, and on a square and $K_4$ meeting at one
-vertex, where the square is a block but not of maximum edge count, so only the labelled route
-applies.
+without connectivity ($\lfloor N/h\rfloor^{13/12}/10^{12}\le t$ for a maximum-edge square). At
+that point the other rows of the table waited for S5 and S8, and the girth bridge for S8. The
+driver expands `LB` and `Cost` to `XorComputesWithErrorOn` on `SimpleGraph (Fin N)`, transfers
+exponents from the triangle to both disconnected B4b fixtures (also at $r=0$), and tests the row
+on the square with a pendant vertex, on the square with two isolated vertices, and on a square and
+$K_4$ meeting at one vertex, where the square is a block but not of maximum edge count, so only the
+labelled route applies.
+
+**Done** for the $K_{2,3}$ and $K_{3,3}$ rows (loop BLOCKS-B5K, 1 January 2027, branch
+`blocks-b0`, after the S5 endpoints were merged), in `Applications`, with the same driver.
+`noCut_completeBipartite`: a complete bipartite graph with at least two vertices on each side is
+`NoCut`, so `K23` and `K33` can be blocks. The floor step of the explicit corollaries is now
+written once: `block_floor_lower` (a source bound $f(n)\le t$ for $n\ge n_0\ge1$ gives
+$f(\lfloor N/|V|\rfloor)\le$ `overhead |I|` $\cdot t$ for $N\ge n_0|V|$) and
+`maximum_block_floor_lower` (no overhead, under `MostEdges B H`); the square forms keep their
+inline proofs. The rows, in the five forms of the square row, from S5's
+`k23_detection_lower` ($n^{11/10}/10^{19}\le t$ for $n\ge10^{110}$) and `k33_detection_lower`
+($n^{9/8}/10^{21}\le t$ for $n\ge10^{50}$): `k23_cost_lower` and `k23_lower`
+(`LB K23 (11/10)`, $c=10^{-19}$, $N_0=10^{110}$); `k23_any_block_lower` (`LB H (11/10)` for every
+finite $H$ with `BlockIn K23 H`); `k23_any_block_lower_cost`
+($\lfloor N/h\rfloor^{11/10}/10^{19}\le$ `overhead 5` $\cdot t$ for $N\ge10^{110}h$, with
+`overhead 5` $=688\cdot17\cdot12500$); `k23_maximum_block_lower` (no overhead, for $H$ with
+`K23 ⊑ H` and `MostEdges K23 H`); and the same for `k33_…` at $9/8$, $c=10^{-21}$,
+$N_0=10^{50}$, with `overhead 6` $=688\cdot21\cdot186624$. The driver restates each, expands the
+`LB` forms to `XorComputesWithErrorOn`, and tests both rows on a pendant vertex ($K_{2,3}$ plus a
+pendant, $K_{3,3}$ plus a pendant: maximum-edge blocks of patterns with more edges), on two
+isolated vertices (disconnected; with and without overhead), and on $K_{2,3}$ or $K_{3,3}$ meeting
+$K_5$ at one vertex (a block that does not have the most edges, so only the labelled route
+applies), and checks that $K_{2,3}\sqsubseteq K_{3,3}$ although $K_{2,3}$ is not a block of
+$K_{3,3}$. The $C_6$, Heawood and interpolation rows and the girth bridge wait for S8.
 
 ## 5. Supplying the bound for every block
 
