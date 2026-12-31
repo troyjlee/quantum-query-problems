@@ -19,7 +19,7 @@ statement fails this file; the first section pins the new definitions by `rfl`:
   families, the query on database coefficients, the boundary operator and the progress;
 * Parseval in the database basis and the moments `⟨C(N, k)⟩ ≤ C(t, k)(2√(p(1−p)))^k`
   [GZ, Lemma 3.4];
-* the conditioning map: its norm on database coefficients [GZ, (3.3)], the normalization
+* the conditioning map: its norm on database coefficients [GZ, (27)], the normalization
   `‖T_C ψ_t‖ = 1` [GZ, Lemma 3.5] and the averaging identity `∑_C ‖Π_C^{out} T_C f‖² = σ/p^q`;
 * progress across a threshold [GZ, Lemma 3.6, both parts], the conditioning norm below threshold
   [GZ, Lemma 3.7], the boundary crossing bound [GZ, Lemma 3.8];

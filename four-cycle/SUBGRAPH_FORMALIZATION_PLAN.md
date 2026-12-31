@@ -762,11 +762,11 @@ $h\ge1$ and $\sigma_0>0$ there are $c=\bigl((h-1)!\,\sigma_0/(2^{h+3}\binom{m-1}
 and $p_0=(\sigma_0/2^{m+2})^{1/(m-d_0)}$, chosen before the coordinates, the family, $\delta>0$ and
 the algorithm, such that $\lvert\mathcal F\rvert p^m=1$, $p\le p_0$ and average success at least
 $\sigma_0$ give $t\ge c\,(\delta p^{m-d_0+(h-1)/2})^{-1/(h+1)}$; `certificate_search_lower_std` is
-the value-oracle form, with $2t$ (two value queries per XOR query). The plan's $h\ge2$, $\delta\ge1$
+the value-oracle form, with $2t$ (two XOR queries per value query). The plan's $h\ge2$, $\delta\ge1$
 and $\sigma\le1$ are not needed. The proof is GZ's: the database (record) basis `dbMat` with
 Parseval and the moments $\langle\binom Nk\rangle\le\binom tk(2\sqrt{p(1-p)})^k$ (Lemma 3.4);
 the conditioning map kept on the full input register as the diagonal $p^{-\lvert C\rvert/2}
-1[x_C=1]$ (`condMat`), whose norm is that of GZ's (3.3) on database coefficients (`condDb`), with the
+1[x_C=1]$ (`condMat`), whose norm is that of GZ's (27) on database coefficients (`condDb`), with the
 normalization of Lemma 3.5 and the averaging identity $\sum_C\lVert\Pi_C^{\mathrm{out}}T_Cf\rVert^2
 =\sigma/p^m$; Lemma 3.6 (`sqrt_success_le`, `progress_succ_le`), Lemma 3.7 as an upper bound
 (`jNormSq_condMat_lowProj_le`), and Lemma 3.8 (`sum_jNormSq_boundary_le`). GZ's phase query is the
@@ -791,6 +791,47 @@ $\lvert U\rvert\ge2h$.
    charging all queries on every input.
 3. Export the bound at exponent $\gamma-\xi$ for every fixed $\xi>0$, and check the balanced and
    unbalanced biclique specializations of 5.2.
+
+**Done** (loop CERT-G2, 31 December 2026, branch `certificates-g1`). The modules are
+`Subgraph/Certificates/Pattern`, `Konig`, `Readout`, `Uniqueness`, `RandomHost`, `Bicliques` and
+`Girth` (namespace `Subgraph.Certificates`), the statement driver `Test/CertificateGirth.lean`.
+The hypotheses are `GirthHyp H h Δ B`: $H$ bipartite, strictly balanced ($v\,e(U)<m\lvert U\rvert$
+on nonempty proper $U$), $h\ge1$, every degree at most $\Delta$, $d_0=(h-1)\Delta<m$, $0<B\le v$
+and (1) for $\lvert U\rvert\ge2h$ with $\alpha=(v-B)/m$ (`hostExpo`); $\gamma$ of (2) is
+`girthExpo`, and `girthExpo_eq` writes it as $Be/(m(h+1))$ with $e=m-d_0+(h-1)/2$, G1's exponent.
+The result is `girth_bipLowerBound`: for every $\xi>0$ there are $c>0$ and $N_0$ with
+`BipLowerBound H N (c * N ^ (γ - ξ))` for all $N\ge N_0$ (public bipartition, at most one copy,
+error $1/3$ on every promised input; the value-oracle form at half the bound is `.std`), from
+`girth_square_lower` on the promised square instance $K_{n,n}$.
+1. `eventually_exists_goodHost`: at $\rho=n^{-\alpha}$, for all large $n$ some host $g$ has
+   $\lvert F(g)\rvert\ge n^B/(2^{v+1}v!)$ (`prob_few_le`, Chebyshev), at most $n^{\xi_1}$ present
+   copies through each matching of $h$ slots (`prob_many_ext_le`: $k$ moments by the recursion
+   `moment_le`, Markov and a union bound over $\le n^{2h}$ matchings) and $W\le1/8$ at
+   $\tilde p=(2^{v+1}v!)^{1/m}n^{-B/m}$ (`prob_overlap_le`, Markov). All three rest on the
+   counting lemma `sum_pow_sdiff_le` (copies grouped by the preimage $U$ of a vertex set).
+2. The low sets are the sets without a matching of $h$ slots (`lowSets`); König's theorem
+   (`exists_matching_cover`, from Hall's theorem) bounds them by $d_0$ slots
+   (`card_le_of_forall_matching_lt`, `lowFamilies_lowSets`), and a crossing certificate contains a
+   matching through $j$ whose other $h-1$ slots lie in $S$ (`card_crossing_le`). The thinning is
+   `exists_mask_unique`: for $\lvert\mathcal F\rvert p^m=1$ a fixed retention set $y$, found by
+   averaging over retention $2^{-1/m}$, keeps exactly one present certificate with probability at
+   least $1/4-W$. The finder is `edgeFinder`: the masked finder of S5 (`Subgraph/Finder`) at
+   $k=2v+4$, simulated in the XOR model, then the $v^2$ reads of its output (`appendRead`), with
+   success $(9/4)4^{-v}$ after $192(v+2)t+v^2$ XOR queries on every input with exactly one copy
+   (`edgeFinder_spec`), all queries charged on every input. G1 is applied with $q=m$, $d=d_0$,
+   $\sigma_0=(9/4)4^{-v}/8$, $\delta=n^{\xi_1}$, $\xi_1=(h+1)\min(\xi,\gamma)/2$, to the edge
+   finder masked to $g\wedge y$ (`le_avgXorSuccessProb_edgeFinder`).
+3. `girthHyp_biclique`: $K_{r,s}$ with $1\le h<r\le s$ satisfies `GirthHyp` at $\Delta=s$,
+   $\alpha=(r+s-2h)/(rs-h^2)$ and $B=r+s-\alpha rs$; at $r=s$ the exponent is GZ Theorem 5.4's
+   (`girthExpo_biclique_self`), and $65821/42800$ at $r=100$, $h=7$ (`girthExpo_K100_7`); the
+   bounds are `biclique_bipLowerBound`, `biclique_self_bipLowerBound` and
+   `biclique_K100_7_bipLowerBound`.
+
+Departures: the masked finder of S5 and the $v^2$-read verifier replace capped binary splitting
+(a constant factor instead of a polylogarithmic one); $\delta=n^{\xi_1}$ with a fixed number of
+moments replaces $(\log n)^{v+2}$ with $\lceil\log n\rceil$ prefix moments, absorbed by the slack
+$n^{-\xi}$; and the proof needs only $h\ge1$, $0<B\le v$ and a degree bound $\Delta$, not $h\ge2$,
+$2h\le v$, $B<v$, connectedness or $\Delta$ the maximum degree.
 
 **G3. Choose a fixed pattern.** For girth $g\ge4$ and $\varepsilon>0$, take $B=2h-1$, a
 bipartite graph of girth at least $g$ and large average degree (delete short cycles), and a

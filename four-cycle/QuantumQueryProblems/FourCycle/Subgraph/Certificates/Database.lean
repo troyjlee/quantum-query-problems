@@ -23,13 +23,13 @@ with the workspace, in the library's square-root weighted coordinates (`JVec`).
 
 **The database basis.** The database `S ⊆ ι` is the record basis vector `FinDist.bernVec p S`
 of `Records/BiasedBudget`: `|η_p⟩ = √p|0⟩ − √(1−p)|1⟩` on `S` and `|ω_p⟩ = √(1−p)|0⟩ + √p|1⟩`
-elsewhere. These are the decompressions `F|S⟩` of [GZ, (3.1)] (`S|ξ⟩ = η_p`, `S|⊥⟩ = ω_p`). The
+elsewhere. These are the decompressions `F|S⟩` of [GZ, (16)] (`S|ξ⟩ = η_p`, `S|⊥⟩ = ω_p`). The
 matrix `dbMat ρ p` has these vectors as rows, so `dbMat ρ p * f` is the vector of database
 coefficients of `f` (GZ's compressed state `(I ⊗ F†)f`). It is unitary
 (`dbMat_mul_conjTranspose`, `conjTranspose_mul_dbMat`), hence Parseval (`jNormSq_dbMat_mul`).
 
 **The query.** The phase query on the sector `(j, 1)` multiplies by `(−1)^{x_j}`; on the database
-coordinate `j` it acts by `R_j = [[1−2p, 2√(p(1−p))], [2√(p(1−p)), 2p−1]]` [GZ, (3.2)], and it
+coordinate `j` it acts by `R_j = [[1−2p, 2√(p(1−p))], [2√(p(1−p)), 2p−1]]` [GZ, (18)], and it
 fixes the other coordinates (`dbMat_mul_jOracle_phase_sector`); off the sectors it is the
 identity (`dbMat_mul_jOracle_phase_of_not_sector`). The library's XOR oracle is the Hadamard
 conjugate of the phase oracle (`jOracle_xor_eq_hadAns_phase`), and the Hadamard gate acts on the
@@ -37,13 +37,15 @@ workspace. The initial state is the empty database (`dbMat_mul_jointXorState_zer
 
 **Moments of the database size** [GZ, Lemma 3.4]. `dbMoment k g = ∑_S C(|S|, k) ‖g_S‖²` is
 `⟨C(N, k)⟩`. One query raises it by at most `2√(p(1−p))⟨C(N, k − 1)⟩`
-(`dbMoment_jOracle_xor_succ_le`, [GZ, (3.7)]), so after `t` queries
+(`dbMoment_jOracle_xor_succ_le`, [GZ, (23)]), so after `t` queries
 `⟨C(N, k)⟩ ≤ C(t, k)(2√(p(1−p)))^k` (`dbMoment_jointXorState_le`).
 
-The proof of the one-query step is GZ's: on a pair `(S, S ∪ {j})` the query is the rotation
-`R_j`, which preserves `|u|² + |v|²`, and the weight `C(|S|+1, k) − C(|S|, k) = C(|S|, k−1)` of
-the second vector changes by at most `2√(p(1−p))(|u|² + |v|²)`. It is done one workspace basis
-state at a time, where `u` and `v` are complex numbers.
+The proof of the one-query step is GZ's: on a pair `(S, S ∪ {j})` the query acts by `R_j`, a
+real orthogonal matrix (a reflection, of determinant `−1`), which preserves `|u|² + |v|²`. The
+squared modulus `|v|²` of the second component changes by at most `2√(p(1−p))(|u|² + |v|²)`
+[GZ, (22)], and the moment changes by that change multiplied by the binomial-weight difference
+`C(|S|+1, k) − C(|S|, k) = C(|S|, k−1)`. It is done one workspace basis state at a time, where
+`u` and `v` are complex numbers.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph.Certificates
@@ -242,7 +244,7 @@ lemma offCoef_nonneg (p : ℝ) : 0 ≤ offCoef p :=
 lemma offCoef_eq (hp0 : 0 ≤ p) : offCoef p = 2 * Real.sqrt (p * (1 - p)) := by
   rw [offCoef, Real.sqrt_mul hp0, mul_assoc]
 
-/-- **The phase `(−1)^{x_j}` in the database basis** [GZ, (3.2)]: it maps the database `S` to
+/-- **The phase `(−1)^{x_j}` in the database basis** [GZ, (18)]: it maps the database `S` to
 `R_j` applied on coordinate `j`. -/
 lemma phase_mul_bernVec (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (j : ι) (S : Finset ι) (x : ι → Bool) :
     (if x j then -1 else 1) * bernVec p S x
@@ -275,7 +277,7 @@ lemma phase_mul_bernVec (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (j : ι) (S : Finset ι)
 
 variable {W : Type} [Fintype W] [DecidableEq W]
 
-/-- **The phase query on a sector, in the database basis** [GZ, (3.2)]: on the sector `(j, 1)`
+/-- **The phase query on a sector, in the database basis** [GZ, (18)]: on the sector `(j, 1)`
 the query acts on the database coordinate `j` by `R_j` and fixes the others. -/
 theorem dbMat_mul_jOracle_phase_sector (hρ : IsBern ρ p) (f : JVec ρ.Supp (QBasis ι Bool W))
     (S : Finset ι) (j : ι) (w : W) :
@@ -325,7 +327,7 @@ lemma sum_eq_sum_sector (g : QBasis ι Bool W → ℝ)
 /-! ## Moments of the database size -/
 
 /-- **The binomial moment of the database size** `⟨C(N, k)⟩ = ∑_S C(|S|, k) ‖g_S‖²` of a vector
-of database coefficients [GZ, (3.5)]. -/
+of database coefficients [GZ, (19)]. -/
 noncomputable def dbMoment {B : Type} [Fintype B] [DecidableEq B] (k : ℕ)
     (g : JVec (Finset ι) B) : ℝ :=
   ∑ S, (S.card.choose k : ℝ) * qNormSq (g S)
@@ -375,8 +377,8 @@ lemma quad_nonneg {s c : ℝ} (hs : 0 ≤ s) (hc : c ^ 2 = 1 - 4 * s ^ 2) (u v :
   rw [← h] at this
   exact (mul_nonneg_iff_of_pos_left hpos).mp this
 
-/-- **One pair of the moment step** [GZ, (3.6)], at one workspace basis state: on
-`(u, v) = (g_S, g_{S∪{j}})`, `j ∉ S`, the query is the rotation `R_j`, and the moment of order
+/-- **One pair of the moment step** [GZ, (22)], at one workspace basis state: on
+`(u, v) = (g_S, g_{S∪{j}})`, `j ∉ S`, the query is the reflection `R_j`, and the moment of order
 `k + 1` grows by at most `2√(p(1−p))` times the moment of order `k`. -/
 lemma pair_moment_le (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (n k : ℕ) (u v : ℂ) :
     (n.choose (k + 1) : ℝ) * Complex.normSq (((1 - 2 * p : ℝ) : ℂ) * u + (offCoef p : ℂ) * v)
@@ -400,12 +402,12 @@ lemma pair_moment_le (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (n k : ℕ) (u v : ℂ) :
   set u2 := u.im
   set v1 := v.re
   set v2 := v.im
-  -- the rotation preserves the norm
+  -- the reflection `R_j` is orthogonal, so it preserves the norm
   have E1 : ((-c) * u1 + 2 * s * v1) ^ 2 + ((-c) * u2 + 2 * s * v2) ^ 2
       + ((2 * s * u1 + c * v1) ^ 2 + (2 * s * u2 + c * v2) ^ 2)
       = (u1 * u1 + u2 * u2) + (v1 * v1 + v2 * v2) := by
     linear_combination (u1 ^ 2 + u2 ^ 2 + v1 ^ 2 + v2 ^ 2) * hc
-  -- the second vector grows by at most `2s(|u|² + |v|²)`
+  -- the squared modulus of the second component grows by at most `2s(|u|² + |v|²)`
   have E2 : (2 * s * u1 + c * v1) ^ 2 + (2 * s * u2 + c * v2) ^ 2
       ≤ (v1 * v1 + v2 * v2) + 2 * s * ((u1 * u1 + u2 * u2) + (v1 * v1 + v2 * v2)) := by
     have q1 := mul_nonneg (mul_nonneg zero_le_two hs) (quad_nonneg hs hc u1 v1)
@@ -421,7 +423,7 @@ lemma pair_moment_le (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (n k : ℕ) (u v : ℂ) :
   rw [hpas]
   nlinarith [mul_le_mul_of_nonneg_left E2 hc0, mul_nonneg (mul_nonneg hs hb) (sub_nonneg.mpr hmono)]
 
-/-- **The moment step for one phase query** [GZ, (3.7)]. -/
+/-- **The moment step for one phase query** [GZ, (23)]. -/
 theorem dbMoment_jOracle_phase_succ_le (hρ : IsBern ρ p) (f : JVec ρ.Supp (QBasis ι Bool W))
     (k : ℕ) :
     dbMoment (k + 1) (dbMat ρ p * jOracle phaseOracleMat (fun x : ρ.Supp => x.1) f)

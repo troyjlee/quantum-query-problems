@@ -49,7 +49,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {ρ : FinDist (ι → Bool)} 
 
 /-! ## Low families and crossings -/
 
-/-- **The crossing family** `F(j, S)` [GZ, (3.1)]: the certificates whose threshold is crossed
+/-- **The crossing family** `F(j, S)` [GZ, (10)]: the certificates whose threshold is crossed
 when `j` is added to `S`. -/
 def crossing (F : Finset (Finset ι)) (L : Finset ι → Finset (Finset ι)) (j : ι) (S : Finset ι) :
     Finset (Finset ι) :=
@@ -124,7 +124,11 @@ lemma dbQuery_of_not_sector (hρ : IsBern ρ p) (g : JVec (Finset ι) (QBasis ι
   rw [dbQuery, dbMat_mul_jOracle_phase_of_not_sector _ _ _ hb,
     dbMat_mul_dbMat_conjTranspose_mul hρ]
 
-/-- Workspace operators commute with the database query. -/
+/-- **The phase query in the database basis**: `Φ (O f) = R̂ (Φ f)` for the phase query `O`,
+where `Φ = dbMat ρ p` and `R̂ = Φ O Φ†` (`dbQuery`). This is the change of basis
+`R = (I ⊗ F†) O (I ⊗ F)` of [GZ, (17)], used in `progress_succ_le` after the Hadamard conjugation
+`jOracle_xor_eq_hadAns_phase`. It does not say that workspace operators commute with the query,
+which is false in general. -/
 lemma dbQuery_wsOp_hadAns_eq (hρ : IsBern ρ p) (f : JVec ρ.Supp (QBasis ι Bool W)) :
     dbMat ρ p * jOracle phaseOracleMat (fun x : ρ.Supp => x.1) f = dbQuery ρ p (dbMat ρ p * f) := by
   rw [dbQuery, conjTranspose_dbMat_mul_dbMat_mul hρ]
@@ -134,7 +138,7 @@ noncomputable def hiComm (ρ : FinDist (ι → Bool)) (p : ℝ) (L : Finset ι �
     (C : Finset ι) (g : JVec (Finset ι) (QBasis ι Bool W)) : JVec (Finset ι) (QBasis ι Bool W) :=
   hiDiag L C * dbQuery ρ p g - dbQuery ρ p (hiDiag L C * g)
 
-/-- **The boundary crossing operator** `B_C = T_C [Π_hi, R]` [GZ, (3.11)], on database
+/-- **The boundary crossing operator** `B_C = T_C [Π_hi, R]` [GZ, (33)], on database
 coefficients. -/
 noncomputable def bdry (ρ : FinDist (ι → Bool)) (p : ℝ) (L : Finset ι → Finset (Finset ι))
     (C : Finset ι) (g : JVec (Finset ι) (QBasis ι Bool W)) : JVec (Finset ι) (QBasis ι Bool W) :=
@@ -167,7 +171,7 @@ lemma hiComm_of_not_sector (hρ : IsBern ρ p) (L : Finset ι → Finset (Finset
 
 /-! ## Progress -/
 
-/-- **The progress** `κ` [GZ, (3.9)]: the root mean square over `C ∈ F` of `‖T_C Π_hi ψ‖`, for a
+/-- **The progress** `κ` [GZ, (31)]: the root mean square over `C ∈ F` of `‖T_C Π_hi ψ‖`, for a
 vector `g = Φψ` of database coefficients. -/
 noncomputable def progress {B : Type} [Fintype B] [DecidableEq B] (F : Finset (Finset ι))
     (L : Finset ι → Finset (Finset ι)) (p : ℝ) (g : JVec (Finset ι) B) : ℝ :=
@@ -178,8 +182,11 @@ lemma progress_wsOp {B : Type} [Fintype B] [DecidableEq B] (F : Finset (Finset �
     (g : JVec (Finset ι) B) : progress F L p (wsOp U g) = progress F L p g := by
   simp only [progress, mul_wsOp, jNormSq_wsOp_of_mem_unitaryGroup hU]
 
-/-- The norm of `T_C R̂ k` is that of `T_C k`: the conditioning map commutes with the query, which
-is unitary [GZ, (3.4)]. -/
+/-- The norm of `T_C R̂ k` is that of `T_C k`. On the full input register the conditioning map
+`condMat` is diagonal in the input, so it commutes with the query `O` (`condMat_mul_jOracle`),
+which is unitary; the norm formula `jNormSq_condMat_mul` carries this to database coefficients.
+On the compressed register `condDb` does not commute with `R̂`: it intertwines `R̂` with GZ's
+unitary conditional oracle `R_C` [GZ, (28)]. -/
 lemma jNormSq_condDb_dbQuery (hρ : IsBern ρ p) (C : Finset ι)
     (k : JVec (Finset ι) (QBasis ι Bool W)) :
     jNormSq (condDb p C * dbQuery ρ p k) = jNormSq (condDb p C * k) := by
@@ -205,7 +212,7 @@ lemma progress_zero (hρ : IsBern ρ p) {d : ℕ} (F : Finset (Finset ι))
   rw [Finset.sum_congr rfl fun C hC => by rw [h0 C hC, Matrix.mul_zero]]
   simp [jNormSq, qNormSq_def]
 
-/-- **Success forces progress** [GZ, Lemma 3.6, (3.10)]: if `Λ` bounds the conditioning map
+/-- **Success forces progress** [GZ, Lemma 3.6, (32)]: if `Λ` bounds the conditioning map
 below threshold, `‖T_C Π_lo‖ ≤ Λ`, then `√(σ/(|F|p^q)) ≤ Λ/√|F| + κ_t`. -/
 theorem sqrt_success_le (hρ : IsBern ρ p) {q : ℕ} (F : Finset (Finset ι))
     (hFq : ∀ C ∈ F, C.card = q) (L : Finset ι → Finset (Finset ι)) {Λ : ℝ} (hΛ0 : 0 ≤ Λ)
@@ -275,7 +282,7 @@ theorem sqrt_success_le (hρ : IsBern ρ p) {q : ℕ} (F : Finset (Finset ι))
   rw [e1, e2, ← add_div]
   exact div_le_div_of_nonneg_right h1 hsF.le
 
-/-- **A query changes progress only at the boundary** [GZ, Lemma 3.6, (3.12)]:
+/-- **A query changes progress only at the boundary** [GZ, Lemma 3.6, (34)]:
 `κ_{t+1} ≤ κ_t + √((1/|F|) ∑_C ‖B_C ψ_t‖²)`, where `ψ_t` is the state before the phase query
 (the Hadamard conjugate of the state before the XOR query). -/
 theorem progress_succ_le (hρ : IsBern ρ p) (F : Finset (Finset ι))
@@ -312,7 +319,7 @@ theorem progress_succ_le (hρ : IsBern ρ p) (F : Finset (Finset ι))
 
 /-! ## The boundary crossing bound -/
 
-/-- The binomial bound [GZ, (3.15)]: `∑_{A⊆s, |A|≤d} x^{|A|} ≤ C(|s|, d)(1 + x)^d` for
+/-- The binomial bound [GZ, (42)]: `∑_{A⊆s, |A|≤d} x^{|A|} ≤ C(|s|, d)(1 + x)^d` for
 `d ≤ |s|`, `x ≥ 0`. -/
 lemma sum_powerset_card_le_pow {s : Finset ι} {d : ℕ} (hd : d ≤ s.card) {x : ℝ} (hx : 0 ≤ x) :
     ∑ A ∈ s.powerset, (if A.card ≤ d then x ^ A.card else 0)
@@ -348,7 +355,7 @@ lemma sum_powerset_card_le_pow {s : Finset ι} {d : ℕ} (hd : d ≤ s.card) {x 
     rw [Nat.choose_eq_zero_of_lt (by omega : d < m)]
     simp
 
-/-- The weight sum of the boundary [GZ, (3.14)–(3.15)]: for `j ∈ C`, the squared coefficients of
+/-- The weight sum of the boundary [GZ, (41)–(42)]: for `j ∈ C`, the squared coefficients of
 the boundary on one fibre sum to at most `4 C(q−1, d)/p^d`. -/
 lemma sum_bdryWeight_le (hp0 : 0 < p) (hp1 : p < 1) {q d : ℕ} (hdq : d < q)
     {F : Finset (Finset ι)} {L : Finset ι → Finset (Finset ι)} (hL : LowFamilies F L d)
@@ -456,7 +463,7 @@ lemma hiInd_ne_imp_mem_crossing {F : Finset (Finset ι)} {L : Finset ι → Fins
   · exact hsame.symm
   · exact hsame
 
-/-- **One fibre of the boundary** [GZ, (3.13)–(3.16)]: at the query basis state `(j, 1, w)`
+/-- **One fibre of the boundary** [GZ, (40)–(43)]: at the query basis state `(j, 1, w)`
 and the database `U` outside `C`, the conditioned boundary has squared modulus at most
 `4 C(q−1, d)/p^d` times the mass of the crossing databases of the fibre. -/
 lemma normSq_bdry_le (hρ : IsBern ρ p) {q d : ℕ} (hdq : d < q) {F : Finset (Finset ι)}
@@ -547,7 +554,7 @@ lemma normSq_bdry_le (hρ : IsBern ρ p) {q d : ℕ} (hdq : d < q) {F : Finset (
       map_zero]
     exact mul_nonneg hK hR
 
-/-- **The boundary crossing bound** [GZ, Lemma 3.8, (3.12)]: for every vector `g` of database
+/-- **The boundary crossing bound** [GZ, Lemma 3.8, (38)]: for every vector `g` of database
 coefficients, `∑_{C∈F} ‖B_C g‖² ≤ 4 C(q−1, d) δ p^{−d} ⟨g|C(N, i)|g⟩`. (GZ state it averaged
 over `F`, with `1/|F|` on both sides.) -/
 theorem sum_jNormSq_boundary_le (hρ : IsBern ρ p) {q d i : ℕ} (hdq : d < q) {δ : ℝ}
@@ -892,8 +899,8 @@ theorem certificate_search_lower (q d h : ℕ) (hdq : d < q) (hh : 1 ≤ h) (σ�
   field_simp
 
 /-- **G1 of the plan, value-oracle model**: the same constants bound the number of value
-queries, up to the factor `2` of the simulation of an XOR query by two value queries
-(`avgXorSuccessProb_simToXor`). -/
+queries, up to the factor `2` of the simulation of `t` value queries by `2t` XOR queries, two
+XOR queries per value query (`A.simToXor t`, `avgXorSuccessProb_simToXor`). -/
 theorem certificate_search_lower_std (q d h : ℕ) (hdq : d < q) (hh : 1 ≤ h) (σ₀ : ℝ)
     (hσ₀ : 0 < σ₀) :
     ∃ c > 0, ∃ p₀ > 0, ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (F : Finset (Finset ι))

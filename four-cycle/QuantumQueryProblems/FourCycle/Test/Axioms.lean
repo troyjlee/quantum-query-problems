@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the fifty-three proof modules of the `FourCycle` library
+Every declaration of the sixty proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-fourteen directly under `FourCycle/Subgraph/`, the three under `FourCycle/Subgraph/Certificates/`
+fourteen directly under `FourCycle/Subgraph/`, the ten under `FourCycle/Subgraph/Certificates/`
 and the four under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -62,7 +62,13 @@ models, and the promised bound; and the statements of G1 (section 7 of the plan,
 search theorem of Gilani and Zhou): Parseval in the database basis, the moments of the database
 size, the norm of the conditioning map, its normalization and the averaging identity, progress
 across a threshold (both parts), the conditioning norm below threshold, the boundary crossing
-bound, Theorem 3.1, Corollary 3.2, and the plan's form in both oracle models; and, for the
+bound, Theorem 3.1, Corollary 3.2, and the plan's form in both oracle models; and the
+statements of G2 (the random host and uniqueness): the exponent identity, König's theorem and
+its bound on sets without large matchings, the post-processed verifier read, the thinning that
+keeps exactly one certificate, the edge finder and its masked average success, the counting
+lemma, the moment recursion, the three failure bounds of the random host and the good host, the
+low families and the crossing bound, the bound on the square instance and with a public
+bipartition, and the bicliques' hypotheses, exponents and bounds; and, for the
 block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the graph statements of milestone B0: the metric
 argument, the arc bound for a full copy, the layouts from a block copy and from maximum edge
 count, the farthest copy, the disjoint branches, the deterministic transfer, the labelled transfer
@@ -121,6 +127,13 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Database,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Conditioning,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Search,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Pattern,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Konig,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Readout,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Uniqueness,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.RandomHost,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Bicliques,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Girth,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels,
@@ -589,6 +602,29 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_queries,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_lower,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_lower_std,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girthExpo_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.exists_matching_cover,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.card_le_of_forall_matching_lt,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.xorSuccessProbOn_appendRead,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.exists_mask_unique,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.edgeFinder_spec,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.le_avgXorSuccessProb_edgeFinder,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.sum_pow_sdiff_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.moment_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.prob_few_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.prob_many_ext_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.prob_overlap_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.eventually_exists_goodHost,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.lowFamilies_lowSets,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.card_crossing_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girth_square_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girth_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girthHyp_biclique,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girthExpo_biclique_self,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girthExpo_K100_7,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.biclique_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.biclique_self_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.biclique_K100_7_bipLowerBound,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.no_escape,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.full_copy,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.layout_of_block,
