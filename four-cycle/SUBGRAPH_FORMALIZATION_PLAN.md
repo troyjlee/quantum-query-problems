@@ -182,9 +182,10 @@ The other targets have the same four forms, `k33_…`, `c6_…` and `heawood_…
 
 The value-oracle forms divide by $2C$; the standard-model forms keep $C$, as in
 `Quadratic.Main`. **The numerals are proposals** (Decision S-D3). They are sized from the two
-thresholds the proof imposes, with an assumed combinatorial constant $K=10^{10}$ and
-$c_H=10^{-6}$:
-- the moment tail (S2) needs $K(A'\log_2 n)^v\le n^{\gamma_H}$ with $A'=2v+22$: about
+thresholds the proof imposes, with an assumed combinatorial constant $K_\circ=10^{10}$ (a count
+of overlap types, not the small moment constant $K$ of S2) and $c_H=10^{-6}$:
+- the moment tail (S2) needs $K_\circ q^v\le n^{\gamma_H}$ with $q=\lceil A'\log_2n\rceil$
+  moments (gap a); at the illustrative $A'=2v+22$ this gives about
   $n\ge10^{156}$ for $K_{2,3}$, $10^{67}$ for $K_{3,3}$, $10^{180}$ for $C_6$ and $10^{182}$
   for Heawood;
 - absorbing the errors $D^{(k-d)/(d+2)}$, $k<d$, of (8) against constants of size $10^6$ needs
@@ -193,7 +194,8 @@ $c_H=10^{-6}$:
 
 The same rule gives $10^{90}$ for $C_4$, where Q8 reached $n\ge10^{19}$, so these values are
 conservative. The constant $C$ collects the finder factor $2^v\cdot192(v+2)$ of section 4,
-$c_H^{-d/(2(d+2))}$, $\sqrt K$ and $2^r$ from $N\le2n+1$; $10^{60}$ and $10^{100}$ leave room
+$c_H^{-d/(2(d+2))}$, $\sqrt{K_H}$ for the constant $K_H$ of the closing condition (S4, S8) and
+$3^r$ from $N\le3n$ (as in Q9, where $3^{13/12}\le4$); $10^{60}$ and $10^{100}$ leave room
 for the unknown combinatorial constants of S2–S8. The $13/12$ plan proposed $10^{30}$ and
 $10^{24}$ (its D3), and Q9 reached $10^{20}$ and $10^{12}$. The numerals become final, as
 protected statements, when each endpoint lands (S5, S8).
@@ -246,11 +248,11 @@ weights or an arbitrary comparison map, so they apply to the law of copies witho
 | --- | --- | --- |
 | QQC `Records/CondBern` | `CondBern` (any forbidden family of coordinate sets), `CondBern.Interact` (CGZ (4.16)), `CondBern.interactOp`, `CondBern.jNormSq_condDiff_mul_eq` | the law of copies, interactions, the fiber computation of (5) |
 | QQC `Records/Domination` | `CondBern.probOf_le_prior` | degree and $Y_i$ tails under $\mu$ |
-| QQC `Records/Resampling`, `Records/Resolvent` | `FinDist.varOp`, `resolvent`, `FinDist.lemma_4_2` (stochastic, contraction, supremum contraction, order), `commutator_resolvent`, `mul_resolvent` | $F_C=(I+B_C/R)^{-1}$ |
+| QQC `Records/Resampling`, `Records/Resolvent` | `FinDist.varOp`, `resolvent`, `FinDist.lemma_4_2` (Hermitian with $0\le F^2\le F\le I$, $F\lvert\rho\rangle=\lvert\rho\rangle$, supremum contraction, order, the commutator identity, $\langle Ff,HFf\rangle\le\tfrac R4\Vert f\Vert^2$), `commutator_resolvent`, `mul_resolvent` | $F_C=(I+B_C/R)^{-1}$ |
 | QQC `Records/Interaction`, `Records/PhaseCommutator` | `CondBern.lemma_4_3` ((4.17): $[D_i,D_j]^\dagger[D_i,D_j]\le p^2A_{ij}$), `FinDist.recordComm` ($K_e$), `CondBern.recordComm_sq_le` ($\Vert K_e\Vert\le2\sqrt p$), `CondBern.condDiff_comm_recordComm_sq_le` ($\Vert[D_i,K_e]\Vert\le2p$, $i\ne e$) | (13), (15) |
 | QQC `Transfer/Sector`, `Transfer/Comparison`, `Transfer/Verifier` | `CompBound`, `theorem_4_1_std`, `Verifier`, `QAlg.appendVerifier` | the final step (section 4) |
 | QQC `CoherentMajority`, `SelectRoutine`, `Routine`, `RobustSearch/Defs`, `JointState/Restrict`, `JointState/Success` | `powRoutine`, `majReadout`, `maj_twelve_le`, `QRoutine.sig`, `QRoutine.conjFixed`, `signMat`, `QAlg.restrictIdx`, `xorSuccessProbOn_restrictIdx`, `QAlg.simToStd`, `QAlg.simToXor` | the finder and the transport |
-| `Quadratic/SecondOrder` (Q1) | `InteractionBound`, `InteractionBound.mono`, `xOp`, `zOp`, `zOp_sq_le`, `commute_xOp_condDiff`, `condDiff_comm_zOp_of_ne`, `energy_zOp_mul_le`, `sum_jNormSq_interactOp_le`, `jNormSq_varOp_comm_condDiff_le` (CGZ (4.29)) and its simplified form `jNormSq_varOp_comm_condDiff_le'` | (6), (7) summed over a star, the $X/Z$ algebra of (13) |
+| `Quadratic/SecondOrder` (Q1) | `InteractionBound`, `InteractionBound.mono`, `xOp`, `zOp`, `zOp_sq_le` ($\Vert Z_i\Vert\le\sqrt p$), `commute_xOp_condDiff`, `condDiff_comm_zOp_of_ne`, `xOp_comm_varOp_comm` ($[X_j,A_i]=w_j[X_j,[D_j,D_i]]$), `jNormSq_xOp_comm_varOp_comm_le` ($\Vert[X_j,A_i]\Vert\le4p$), `sum_jNormSq_interactOp_le`, `sum_jNormSq_varOp_comm_condDiff_le`, `jNormSq_varOp_comm_condDiff_le` (CGZ (4.29)) and its simplified form `jNormSq_varOp_comm_condDiff_le'` | (6) with the degree event, (7) summed over a star, the $X/Z$ algebra of (13) |
 | `Quadratic/Resolvents` (Q2) | `energy_resolvent_le_re_jInner`, `jNormSq_varOp_mul_resolvent_le` ([Ta, (21)]), `sum_jNormSq_resolvent_condDiff_le` ([Ta, Lemma 12, (22)]), `jNormSq_resolvent_le_partial` (Lemma 13′, the resolvent form of [Ta, Lemma 13]), `jNormSq_condDiff_condDiff_resolvent_le`, `energy_condDiff_resolvent_le` | (9) and (11) for $k\le2$ |
 
 In the notation of the notes: (9) at $k=1$ is clause 4 of `FinDist.lemma_4_2` (a larger
@@ -260,13 +262,23 @@ $\Vert F_Hv\Vert^2\le5\Vert F_Lv\Vert^2+\text{tail}$) is (9) at $k=2$. [Ta, Lemm
 \text{tail}$) followed by [Ta, (21)] (`energy_resolvent_le_re_jInner`, $\mathcal E_H(Fg)\le
 R\langle g,Fg\rangle$, the step $S_0(Fh)\le R\langle h,Fh\rangle$ of (11)) is (11) at $k=2$.
 
+(11) at $k=1$, $\sum_iw_i\langle D_if,FD_if\rangle\lesssim R\Vert f\Vert^2$, is **not** in Q2.
+Q5 proved its rectangle form `starAvg_block` (`Lower/StarAverages`) through `CondBern.lemma_4_5`,
+which needs a good event determined outside the star and $pd\le1/10$. That route does not
+generalize: for $K_{2,3}$ a copy through two slots of the star of a degree-3 vertex uses a third
+slot of the same star, so the interaction inside a star changes while its exterior is fixed. S3
+proves the generic form from `InteractionBound` alone (section 6); the audit of this plan
+checked it in Lean from Q1 and the resolvent results:
+$\sum_iw_i\,\mathrm{Re}\langle D_if,FD_if\rangle\le3R\Vert f\Vert^2+16p^2w_{\max}^3\delta R^{-2}
+\Vert f\Vert_\infty^2$ for $R\ge1$, where $\delta$ bounds the probability of the bad event.
+
 **Templates to generalize.** These modules fix the rectangle family or $m=4$. The new files
 copy their proofs with copies of $H$ in place of rectangles. No existing statement changes.
 
 | Existing | Specific to rectangles through | New file |
 | --- | --- | --- |
 | `Lower/Distributions`: `negCB`, `posDist`, `posMix`, `posDist_mass_eq`, `rC_le` | the forbidden family and the overlap count of planting | `Laws` |
-| `Lower/Interactions`: `maxDegIn`, `dThr`, `negDist_probOf_maxDegIn_gt`, `card_interact_le`, `hC`, `sum_hC_interact_le`; `Quadratic/RectHypotheses`: `interactionBound_hC` | the interaction count $6D^2$ from degrees, which is $O(1/p)$ only for $C_4$ | `Tails`, `Hypotheses` |
+| `Lower/Interactions`: `maxDegIn`, `dThr`, `negDist_probOf_maxDegIn_gt`, `card_interact_le`, `hC`, `sum_hC_interact_le`; `Quadratic/RectHypotheses`: `interactionBound_hC` | the bound $6D^2$ on the interaction count, a rectangle fact: for other patterns no fixed multiple of $D^2$ bounds it (for $C_6$, degrees at most 5 allow 320 interacting slots, against $6\cdot5^2=150$), so S2 bounds it through the $Y_i$ moments for every pattern | `Tails`, `Hypotheses` |
 | `Quadratic/Interpolation` (Q3): `elevenMap`, `mixDiff`, `jNormSq_mixDiff_le`, `phaseComm_elevenMap_mul_of_mem` | $m=4$, $d=2$ | `Local` |
 | `Quadratic/Families` (Q4): `AdmFamily`, `AdmFamily.sum_le_sum_star`, the classes of Lemma 18 | two slots of a rectangle | `Families`, then `Forests` |
 | `Quadratic/Smoothing` (Q5): `vertWeight`, `varOp_vertWeight`, `vertAvg`, `vertAvg_le_starAvg`, `interactionBound_vertWeight` ($\lvert V\rvert\le4$), `famMixSq_smoothed_le` | `negCB n q` and four vertices | `Smoothing` |
@@ -274,36 +286,53 @@ copy their proofs with copies of $H$ in place of rectangles. No existing stateme
 | `Quadratic/QueryBound` (Q7): `upsilonOf`, `upsilonOf_mulVec_ket`, `jNormSq_phaseComm_upsilonOf`, `queryBound13` | blocks indexed by rectangles, Lemma 18 | `QueryBound` |
 | `Quadratic/Parameters`, `Quadratic/Main` (Q8, Q9) | the exponent $13/12$ | `Parameters`, `Main` |
 | `Lower/Masks`, `Lower/MaskedFinder`, `Lower/Verifier`: `maskIn`, `maskIdx`, `hasRect_maskIn`, `walshCoeff_rectMask` ($-1/8$), `decode_rectMask`, `maskedFinder`, `maskedFinder_successProbOn`, `rectVerifier` | four vertices and a rectangle output | `Masks`, `Finder`, `Verifier` |
-| `Lower/Main`: `padIdx`, `widen`, `promised_of_bip`, `liftBip`, `adjRead_liftBip`, `hasFourCycle_map_iff`, `xorComputes_restrictIdx`; `PlainEndpoints`: `OffDiag`, `offRead` and the private `padRead_offIdx` | four-cycles | `Transport` |
+| `Lower/Main`: `widen`, `promised_of_bip`, `PromisedBip`, `hasFourCycle_map_iff` | rectangles and four-cycles (the generic part of the transport is reused as it is, below) | `Transport` |
 
-The private `Plain.padRead_offIdx` is repeated, as Decision D4 of the $13/12$ plan did for
-private library helpers.
+**Transport reused as it is.** `Lower.padIdx`, `Lower.bipEmb`, `Lower.liftBip`,
+`Lower.crossIdx`, `Lower.adjRead_liftBip`, `Lower.xorComputes_restrictIdx`, `Plain.OffDiag` and
+`Plain.offRead` mention no four-cycle. Of the private helpers, `padRead_some_val` (the library
+read restricted to distinct pairs is the standard read) gives the standard-model lower bounds and
+is repeated, as `Quadratic.Main` already does (Decision D4 of the $13/12$ plan);
+`padRead_offIdx` (the standard read padded with diagonal zeros) is the converse direction.
 
-**New, without a template.** The $Y_i$ moment tail (S2); (9)–(11) for $3\le k\le d$ (S6);
+**New, without a template.** The $Y_i$ moment tail (S2); the generic (11) at $k=1$ (S3);
+(9)–(11) for $3\le k\le d$ (S6);
 rooted-forest families, the ordered-sublist algebra (13) and the smoothing estimates (12),
 (14), (15) for $b\ge2$ (S7); pattern facts such as the strict 2-balance of the Heawood graph
 (S0); and the complete host for the general theorem (S8).
 
-**Abstract host.** S1–S4 and S6–S7 are stated over a finite host: a slot type `ι`, a vertex
-type, the endpoints of each slot, stars, and the family of copies as edge sets together with
-their labelings $V(H)\to$ vertices. The counting facts that the proofs use (copies through a
-slot, the overlap types of planting, the forest families with one or two fixed endpoints) are
-fields proved once per host. The square bipartite host is the first instance; the complete host
-`OffDiag n` is the second (Decision S-D2).
+**Abstract host.** S1–S4 and S6–S7 are stated over a finite host: a slot type `ι` (the
+addresses), a vertex type with $n$ vertices, the two distinct endpoints of each slot, stars, and
+the family of copies as edge sets together with their labelings $V(H)\to$ vertices. Its fields,
+proved once per host: every star has at most $n$ slots and there are at most $n^2$ addresses; a
+slot is determined by its endpoints (so a child label is determined by its edge); the number $M$
+of copies lies between explicit multiples of $n^v$; the overlap types of planting; the
+prefix-extension counts of S2; and the forest families. For a query $e$ the families are of two
+kinds (notes, p. 8): copies containing $e$, with both endpoints fixed, $O(n^{v-2-s})$ families;
+and copies not containing $e$ that meet a specified endpoint of $e$, $O(n^{v-1-s})$ families.
+In the second kind the other endpoint of $e$ may also be a vertex of the copy (deleting a
+perfect matching of $K_{3,3}$ leaves a six-cycle, and each deleted edge has both endpoints on it),
+so such a copy is counted at most twice and $a_e=\lvert e\cap V(C)\rvert\le2$; the
+rectangle partition of Q4 does not carry over literally. The square bipartite host is the first
+instance; the complete host `OffDiag n` is the second (Decision S-D2).
 
 ## 4. The final step: a finder, not a decision lemma
 
 The notes conclude by a two-sided decision argument ((3), checked in section 5): after
 amplification to error $\eta$, $\sqrt{1-\eta}-L\sqrt\eta\le t\varepsilon$, where $L$ bounds the
-absolute row sums of $U$. The first draft planned that route (its S1.4). It needs three things
+absolute row sums of $U$. The first draft planned that route (its S1.4). It needs two things
 the library does not have:
 1. a supremum-norm bound `ν.infNormSq (Υ * f) ≤ L ^ 2 * μ.infNormSq f` for the comparison map,
    with the weights $\sqrt{\nu/\mu}$ and $L=\sum_{j\le d}\binom mj2^j$;
 2. a two-sided transfer theorem: the library's `theorem_4_1` is one-sided, with exact
-   verification (`FinDist.goodMask_const_mul_eq_zero`);
-3. an algorithm-level majority amplifier with decaying error: `amplify` gives
-   $2^k\varepsilon^{\lceil k/2\rceil}$, which does not decay at $\varepsilon=1/3$, and
-   `powRoutine` with `maj_twelve_le` is a routine, not a `QAlg`.
+   verification (`FinDist.goodMask_const_mul_eq_zero`).
+
+Amplification is available. `amplify` itself gives $2^k\varepsilon^{\lceil k/2\rceil}$, which
+does not decay at $\varepsilon=1/3$, but `amplify_plurality`,
+`fortythree_mem_queryCounts_sixteenth` (QQC `Plurality`) and `exists_alg_amplify` (QQC
+`DualAlgorithm`), composed with the oracle simulations, turn a $q$-query XOR decider at error
+$1/3$ into a finite-workspace XOR decider at error $2^{-s}$ with $688sq$ queries for every
+$s\ge1$ (checked in Lean by the audit of this plan).
 
 **Recommended (Decision S-D1): the finder route of Q9.** Lee's masked finder generalizes from
 rectangles to any pattern, as the triangle note already observes for $v=3$:
@@ -325,10 +354,14 @@ rectangles to any pattern, as the triangle note already observes for $v=3$:
   inputs: the hypotheses `hcomplete` and `hsound` of `theorem_4_1_std`. A vertex set suffices
   even when the vertices do not determine the copy.
 - *Conclusion.* `theorem_4_1_std` at $q=96(v+2)t$ value queries, whose factor is $2q+v^2$,
-  gives $\tfrac32 2^{-v}\le(192(v+2)t+v^2)\sqrt{\sup_e\alpha_e+\sum_e\beta_e}$ from `CompBound`
-  alone ($C_4$: $\tfrac7{64}\le(1344t+4)\sqrt{\cdots}$).
-  It needs neither $L$ nor a supremum-norm bound for $\Upsilon$, since the verifier never
-  accepts on the negative side.
+  gives $\tfrac32 2^{-v}\le(192(v+2)t+v^2)\sqrt{\sup_e\alpha_e+\sum_e\beta_e}$
+  ($C_4$: $\tfrac7{64}\le(1344t+4)\sqrt{\cdots}$). Its full contract: the matrix $\Upsilon$ of
+  the stacked map $f\mapsto(P_CF_C^bf)_C$ in ket coordinates maps $\lvert\mu\rangle$ to
+  $\lvert\nu\rangle$ (`hΥ`, from $P_C1=1$ and $F_C\lvert\mu\rangle=\lvert\mu\rangle$, the
+  generalization of `upsilonOf_mulVec_ket`); $\alpha,\beta\ge0$; the verifier hypotheses
+  `hcomplete` and `hsound`; and `CompBound` on the verifier workspace `VerWS`. It needs neither
+  $L$ nor a supremum-norm bound for $\Upsilon$, since the verifier never accepts on the negative
+  side.
 
 The finder is independent of the analysis: it needs only S0 and the laws of S1, so it can be
 built in parallel (S5).
@@ -343,7 +376,7 @@ and what the Lean proof must add.
 
 | Step | Status | Lean consequence |
 | --- | --- | --- |
-| (1), (2), the exponent table | All 19 entries of the table (six patterns, degree budgets 1–4) and the cycle, biclique, $\mathrm{PG}(2,q)$, $\Theta(2,3,3)$ ($38/35$) and $K_{2,2,2}$ ($73/66$) values agree with $r(H,d)$ under the degree budget; strict 2-balance holds for the twelve patterns enumerated | exponents by `norm_num` (done for the four targets) |
+| (1), (2), the exponent table | All 20 entries of the table (six patterns, degree budgets 1–4) and the cycle, biclique, $\mathrm{PG}(2,q)$, $\Theta(2,3,3)$ ($38/35$) and $K_{2,2,2}$ ($73/66$) values agree with $r(H,d)$ under the degree budget; strict 2-balance holds for the twelve patterns enumerated | exponents by `norm_num` (done for the four targets) |
 | Model: $M=(n)_v/\lvert\mathrm{Aut}H\rvert$, parameters, (4) | $(R/D)^d=D/R^2=D^{-d/(d+2)}$ at $R=D^{(d+1)/(d+2)}$; $1/\varepsilon\asymp n^{r(H,d)}$ | `Parameters` |
 | (3), comparison and cost | Correct: the address components of one query are orthogonal, with squared norms summing to at most 1 and squared sup norms to at most $\binom n2$, so each query adds at most $\varepsilon$; $U$ acts on inputs only, so it commutes with the acceptance projection, and row sums at most $L$ bound the image of the negative accepting part by $L\sqrt\eta$ in sup norm | not used (section 4) |
 | $U1=1$, row sums | $F_C$ is a convex combination of powers of a stochastic matrix; $\partial_A1=0$ for $A\ne\varnothing$; $L=\sum_{j\le d}\binom mj2^j$ | constant preservation only |
@@ -384,11 +417,16 @@ The derivation is consistent; the external inputs are not checked here.
 
 ### 5.3 Gaps the Lean proof must fill
 
-a. **Tails.** Replace $n^{-\omega(1)}$ by $n^{-A}$ with $A$ fixed by the supremum-norm losses,
-   about $2v+20$ (Q9 needed $b\le n^{-20}$). Use $q=\lceil(A+2)\log_2n\rceil$ moments; the
-   threshold is $q^v\le n^{\gamma_H}/K$.
+a. **Tails.** Replace $n^{-\omega(1)}$ by a failure probability $\delta\le n^{-A}$ (the letter
+   $b$ is the resolvent power). The losses fix $A$: with $\beta_e\le K_2'n^u\delta/M$,
+   $M\ge c_Mn^v$ and at most $n^2$ addresses, $\sum_e\beta_e\le(K_2'/c_M)n^{2+u-v-A}$, which is
+   at most $(K_2'/c_M)n^{-3}\le(K_2'/c_M)n^{-2}D^{-d/(d+2)}$ once $A\ge u+5-v$ (as $D\le n$).
+   Prove S2 for every requested $A$ and instantiate it after the exponents $u$ are tracked (the
+   $13/12$ proof used $\delta\le n^{-20}$, `tail_le13`). Split the budget:
+   $q=\lceil(A+3)\log_2n\rceil$ moments and the union bound over $n^2$ slots leave $n^{-A}/2$
+   for the $Y_i$ and $n^{-A}/2$ for the degrees; the threshold is $K_\circ q^v\le n^{\gamma_H}$.
 b. **Bookkeeping.** Every estimate is homogeneous, $\le a\Vert f\Vert^2+b'\Vert f\Vert_\infty^2$,
-   with the bad-event terms $Kn^u\delta\Vert f\Vert_\infty^2$ in a separate column, as Q5–Q7 did.
+   with the bad-event terms $K'n^u\delta\Vert f\Vert_\infty^2$ in a separate column, as Q5–Q7 did.
    There is no normalization $\Vert f\Vert^2+n^{-10}\Vert f\Vert_\infty^2\le1$.
 c. **Half powers in (10).** Use the weighted Cauchy–Schwarz inequality
    $\lvert\langle a,b\rangle\rvert^2\le\langle a,M^ka\rangle\langle b,F^kb\rangle$, together with
@@ -400,9 +438,9 @@ d. **Jensen in (11).** Log-convexity $\langle h,F^jh\rangle^2\le\langle h,F^{j-1
 e. **Forest families.** A list of child edges, parents first; the parent of each child is a
    fixed vertex or an earlier child; labelings may be restricted (injective, side-respecting);
    the normalization is $n^{-r}$ even for restricted families.
-f. **Constants.** Choose $c_H$ from the overlap sum so that $\mu(G_C)\ge1/2$ and
-   $p\,d_{\rm int}\le2/5$ (the hypothesis of `InteractionBound`), and $n$ so that
-   $(1-p)^m\ge1/2$, giving $r_C\le4$.
+f. **Constants.** Choose $c_H$ from the overlap sum so that $\mu(G_C)\ge1/2$ and so that the
+   moment constant of S2 satisfies $K\le1/10$, which gives $p\,d_{\rm int}=4K\le2/5$ (the
+   hypothesis of `InteractionBound`); choose $n$ so that $(1-p)^m\ge1/2$, giving $r_C\le4$.
 g. **Single-slot (7).** CGZ (4.29) (`jNormSq_varOp_comm_condDiff_le`) bounds
    $\Vert A_ig\Vert^2$ by $(1+p)(pd_{\rm int})^2\Vert D_ig\Vert^2$ plus $(1+p)p^2d_{\rm int}
    \mathcal E_B(g)\lesssim pD\Vert g\Vert^2$ and a tail. Summed over a star this gives what (7)
@@ -416,22 +454,22 @@ h. **Workspaces.** Every bound holds for joint vectors on every finite workspace
 ## 6. Milestones
 
 ```text
-S0  statements, copies, patterns
- ├─ S1  laws, planting, local map ─────────┐
- ├─ S2  tails → InteractionBound ──────────┤  (Q1 and Q2 reused as they are)
- ├─ S3  two-slot facts ────────────────────┤
- └─ S5  finder, verifier, transport (needs S0, S1 only)
+S0  statements, copies, patterns, generic transport
+ └─ S1  host, laws, planting, local map
+     ├─ S2  tails → InteractionBound            (Q1 and Q2 reused as they are)
+     │   └─ S3  two-slot facts, (11) at k = 1
+     └─ S5  finder and verifier (needs S0, S1 only)
 S1 + S2 + S3 → S4  quadratic query bound
 S4 + S5      → K₂,₃ 11/10, K₃,₃ 9/8 (end of S5)
 S2 + S3 + Q2 → S6  powers (9)–(11) for k ≤ d
 S4 + S6      → S7  forests and smoothing for r ≤ d
 S5 + S7      → S8  degree-d query bound → C₆ 16/15, Heawood 17/15, interpolation_lower
-S0 → G1 (search theorem) → G2 (host, uniqueness) → G3 (pattern), independent of S1–S8
+S0 → G1 (search theorem) → G2 (host, uniqueness) → G3 (pattern); the G-track uses only S0
 ```
 
 Line counts are rough guides from the comparable `Quadratic/` and `Lower/` modules.
 
-### S0. Statements, copies and patterns — `Basic`, `Copies`, `Patterns`
+### S0. Statements, copies, patterns and transport — `Basic`, `Copies`, `Patterns`, `Transport`
 
 The block of 2.2; labelings and copies (each copy has exactly $\lvert\mathrm{Aut}H\rvert$
 labelings; $\sum_C\le\sum_\lambda$ for nonnegative sums); the number $M$ of copies in each host
@@ -448,7 +486,12 @@ This settles $u\le7$. For $8\le u\le13$ cubic regularity gives $e(U)=3u-21+e(\ba
 claim becomes $3e(\bar U)<4(14-u)$, which follows from $e(\bar U)\le\lvert\bar U\rvert\le6$.
 Proper edge sets on all 14 vertices have at most 20 edges, and $3\cdot20<63$. No search over the
 $2^{21}$ edge sets is needed. Tests: `Test/SubgraphStatements.lean` with the counts and the
-regression values $19/18$, $13/12$ for $C_4$ and $21/20$, $53/50$ for $C_6$. About 800 lines.
+regression values $19/18$, $13/12$ for $C_4$ and $21/20$, $53/50$ for $C_6$. The transport:
+copies under injective vertex maps (the generalization of `hasFourCycle_map_iff`), padding to
+the public parts and relabelling to arbitrary graphs (the generalization of `promised_of_bip`,
+with `padIdx`, `liftBip` and `adjRead_liftBip` reused as they are), and the value-oracle and
+standard-model forms. It depends on S0's definitions only, so the G-track can use it. About
+1200 lines.
 
 ### S1. Laws, planting and the local map — `Host`, `Laws`, `Local`
 
@@ -471,44 +514,54 @@ their pattern subgraph $J\ni i$ and using $\gamma_H$; then $\mathbb E_\pi Y_i^q\
 induction on $q$, Markov at $2K/p$, domination and a union bound. Since
 $\sum_{j\ne i}w_j[\mathrm{Interact}\,i\,j\,x]\le2Y_i(x)$, the stars of any $V$ with
 $\lvert V\rvert\le v$ satisfy `InteractionBound` with $w_{\max}=vn$ and $d_{\rm int}=4K/p$,
-with $pd_{\rm int}\le2/5$ for small $c_H$. About 1500 lines. **Fallback:** state the tail as a
-hypothesis of S4 and S8, and prove it last.
+where the moment constant satisfies $K\le1/10$ for small $c_H$, so $pd_{\rm int}\le2/5$. The
+failure probability is $\delta\le n^{-A}$ for every requested $A$, split between the $Y_i$ and
+the degrees as in gap a. Built on S1's host and law. About 1500 lines. **Fallback:** state the
+tail as a hypothesis of S4 and S8, and prove it last.
 
 ### S3. Two-slot facts — `TwoSlot`
 
-(6) on the good event, with its tail term, from `energy_zOp_mul_le` and the degree bound;
-$\Vert[X_j,A_i]\Vert\le4p$ from `CondBern.lemma_4_3`; the $X/Z$ expansion of ordered products
-and its reverse (the comparability of $W_A$ with its $X$ form); the second bound of (13),
-$\Vert\mathcal D_AK_eh\Vert\le c\sqrt p\,W_A(h)$, which needs no event. For (7), either CGZ (4.29)
-as it is or the pivotal-edge proof with $\Lambda_{ij}$ (S-D6). About 800 lines.
+(6) on the good event, with its tail term, from `zOp_sq_le` ($\Vert Z_i\Vert\le\sqrt p$) and
+the degree event ($\sum_ia_ix_i=O(D)$); `energy_zOp_mul_le` ([Ta, (18)]) bounds a different
+quantity. $\Vert[X_j,A_i]\Vert\le4p$ is already in Q1 (`xOp_comm_varOp_comm`,
+`jNormSq_xOp_comm_varOp_comm_le`). The $X/Z$ expansion of ordered products and its reverse (the
+comparability of $W_A$ with its $X$ form); the second bound of (13),
+$\Vert\mathcal D_AK_eh\Vert\le c\sqrt p\,W_A(h)$, which needs no event. **(11) at $k=1$** in the
+generic form of section 3, from `InteractionBound`, `sum_jNormSq_varOp_comm_condDiff_le`,
+`energy_resolvent_le`, `mul_resolvent` and `commutator_resolvent`, with its tail term
+$16p^2w_{\max}^3\delta R^{-2}\Vert f\Vert_\infty^2$: S4 uses it in place of Q5's
+`starAvg_block`, and S6 starts from it. For (7), either CGZ (4.29) as it is or the pivotal-edge
+proof with $\Lambda_{ij}$ (S-D6). About 900 lines.
 
 ### S4. The quadratic query bound — `Families`, `Smoothing`, `QueryError`, `QueryBound`
 
-$d=2$, $b=1$, $R=D^{3/4}$, along Q4–Q7 (Decision S-D5). Two-slot families of copies through the
-query (both endpoints fixed, $O(n^{v-2-s})$ families) and meeting one endpoint
-($O(n^{v-1-s})$); the analogues of Props 16′ and 17′ of the $13/12$ plan (Q5, Q6) for copies
-with $\lvert V\rvert\le v$; the class
-sums with (16) and (5); `CompBound` for $\Upsilon=(P_CF_C)_C$ with explicit
-$\alpha=K_1'n^{-2}D^{-1/2}$ and $\beta=K_2'n^{u}b/M$. Check: at $H=C_4$ the monomials agree
-with `queryBound13` up to constants. About 3000 lines.
+$d=2$, resolvent power $b=1$, $R=D^{3/4}$, along Q4–Q7 (Decision S-D5). The two kinds of
+families of the abstract host (section 3, including copies that contain both endpoints of a
+query outside them); the analogues of Props 16′ and 17′ of the $13/12$ plan (Q5, Q6) for copies
+with $\lvert V\rvert\le v$, with (11) at $k=1$ from S3 in place of `starAvg_block`; the class
+sums with (16) and (5); `CompBound` for $\Upsilon=(P_CF_C)_C$ with explicit nonnegative
+coefficients, uniform in the address and the workspace, $\alpha_e\le K_1'n^{-2}D^{-1/2}$ and
+$\beta_e\le K_2'n^u\delta/M$, and the **closing condition**
+$\sup_e\alpha_e+\sum_e\beta_e\le K_Hn^{-2}D^{-1/2}$, which fixes $A$ by gap a. Check: at
+$H=C_4$ the monomials agree with `queryBound13` up to constants. About 3000 lines.
 
-### S5. Finder, transport and the quadratic endpoints
+### S5. Finder and the quadratic endpoints
 
-Files `Masks`, `Verifier`, `Finder`, `Transport`, `Parameters`, `Main`. The finder of section 4
-for any $v$, with the bound $\tfrac94 4^{-v}$ at $96(v+2)t$ value queries; the planted finding
-bound by `theorem_4_1_std`; the promised square bound; padding to the public parts
-($n=\lfloor N/2\rfloor$, $N\le3n$) and relabelling to arbitrary graphs; the value and standard
-forms. Parameters for $d=2$ and the numerals of $K_{2,3}$ and $K_{3,3}$ (S-D3). Endpoints `k23_…`,
-`k33_…` and `c4_unique_bipartite_detection_lower`; tests and axiom pins. The finder part can
-start right after S1. About 2000 lines.
+Files `Masks`, `Verifier`, `Finder`, `Parameters`, `Main`. The finder of section 4 for any $v$,
+with the bound $\tfrac94 4^{-v}$ at $96(v+2)t$ value queries, and its verifier; the planted
+finding bound by `theorem_4_1_std` with the full contract of section 4 (ket preservation from
+S1); the promised square bound; the endpoints through S0's transport ($n=\lfloor N/2\rfloor$,
+$N\le3n$). Parameters for $d=2$ and the numerals of $K_{2,3}$ and $K_{3,3}$ (S-D3). Endpoints
+`k23_…`, `k33_…` and `c4_unique_bipartite_detection_lower`; tests and axiom pins. The finder
+part can start right after S1. About 1600 lines.
 
 ### S6. Powers — `Powers` (Risk 2)
 
-For $1\le k\le d$, with constants depending on $k$ and explicit tail terms: (10) for $k<d$,
-(9) for $k\le d$, and (11). Gaps c and d replace half powers and the spectral Jensen step.
-Test $d=3$ and $d=4$ before the induction for all $d$. **Stopping point:** if the general
-induction stalls, prove $k\le4$ only and restrict S7–S8 to $d\le4$, which covers $C_6$ and
-Heawood. About 1200 lines.
+For $1\le k\le d$, with constants depending on $k$ and explicit tail terms: (10) for $k<d$, (9)
+for $k\le d$, and (11), starting from the cases $k=1$ (S3) and $k=2$ (Q2). Gaps c and d replace
+half powers and the spectral Jensen step. Test $d=3$ and $d=4$ before the induction for all $d$.
+**Stopping point:** if the general induction stalls, prove $k\le4$ only and restrict S7–S8 to
+$d\le4$, which covers $C_6$ and Heawood. About 1200 lines.
 
 ### S7. Forests and smoothing for degree $d$ — `Forests`, `Mixed`, `SmoothingD` (Risk 3)
 
@@ -520,7 +573,9 @@ $r=3,4$. About 2500 lines.
 ### S8. The degree-$d$ bound, $C_6$, Heawood and the general theorem
 
 Files `QueryBoundD`, `Cycles`, `Heawood`, `General`. The three costs at degree $d$; `CompBound`
-with $\alpha\asymp n^{-2}D^{-d/(d+2)}$ at $R=D^{(d+1)/(d+2)}$; endpoints `c6_…` and
+at $R=D^{(d+1)/(d+2)}$ with explicit nonnegative coefficients $\alpha_e\le K_1'n^{-2}D^{-d/(d+2)}$
+and $\beta_e\le K_2'n^u\delta/M$ and the closing condition
+$\sup_e\alpha_e+\sum_e\beta_e\le K_Hn^{-2}D^{-d/(d+2)}$ (gap a); endpoints `c6_…` and
 `heawood_…` at $d=4$ through the finder of S5; the complete host instance (`OffDiag n`,
 labelings into `Fin n`) and `interpolation_lower` with its unrestricted corollary. About 2000
 lines.
@@ -528,13 +583,19 @@ lines.
 ## 7. Independent track for high-girth patterns
 
 The near-quadratic result uses a different argument. Keep it under `Subgraph/Certificates/`
-and reuse the copy definitions and the transport of S0 and S5. The interpolation exponent is
+and reuse the copy definitions and the transport of S0. The interpolation exponent is
 always below $3/2$.
 
 **G1. Search theorem.** Formalize GZ Corollary 3.2 for $m$-edge certificates with product bias
-$p=\lvert\mathcal F\rvert^{-1/m}$: if the downward-closed low sets have at most $d_0$ edges and
-adding one edge to $S$ makes at most $\delta\binom{\lvert S\rvert}{h-1}$ certificates cross, then
-constant average success needs $\Omega((\delta p^{m-d_0+(h-1)/2})^{-1/(h+1)})$ queries. QQC
+$p=\lvert\mathcal F\rvert^{-1/m}$: if the low subsets of each certificate form a **nonempty**
+downward-closed family (so the empty set is low) of sets with at most $d_0$ edges, and for every
+edge $j$ and set $S$ avoiding $j$ at most $\delta\binom{\lvert S\rvert}{h-1}$ certificates switch
+from low to high when $j$ is added to $S$ (the note's $\delta$, unrelated to the failure
+probability of S2), then, with $m$, $d_0$, $h$ fixed and for all sufficiently small $p$, constant
+average success needs $\Omega((\delta p^{m-d_0+(h-1)/2})^{-1/(h+1)})$ queries. Without
+nonemptiness the claim is false: with no low sets nothing crosses, yet reading all $L$ bits of
+the family of all four-sets ($m=4$, $h=2$) succeeds with probability tending to
+$e^{-24^{1/4}}>0$ (the audit's counterexample). QQC
 has compressed-oracle results for Search (`Records/CompressedSearch`, [Ham25, Proposition 42])
 and biased records (`Records/BiasedBudget`), but not this theorem; check its hypotheses against
 the library model first. A result taking the search theorem as a hypothesis is an intermediate
@@ -591,8 +652,9 @@ and no hypothesis on comparison maps, tails, search success or the choice of a h
 ## 9. Decisions for the user
 
 - **S-D1, final step.** *Recommended:* the finder route of section 4 (as D5 of the $13/12$
-  plan). *Alternative:* the two-sided decision lemma of (3), which needs the three new results
-  listed there.
+  plan): it needs neither a supremum-norm bound on the comparison map nor a two-sided transfer
+  theorem. *Alternative:* the two-sided decision lemma of (3), which needs those two new results;
+  amplification to small error is already in QQC.
 - **S-D2, hosts.** *Recommended:* the abstract host of section 3, instantiated first by the
   square bipartite host (all four targets, both public and arbitrary-graph forms), then by the
   complete host for `interpolation_lower`. *Alternatives:* the complete host only (no public
@@ -612,7 +674,10 @@ and no hypothesis on comparison maps, tails, search success or the choice of a h
   $\Lambda_{ij}$ and the occupied pivotal count, which shortens S7.
 - **S-D7, forms and scope.** *Recommended:* the four forms of 2.3 per target; the other forms
   of `Quadratic.Main` (the existential `theorem_1` forms and the bipartite value-oracle and
-  standard-model forms) on request; G1–G3 as a separate project after S8.
+  standard-model forms) on request; G1–G3 as a separate project after S8. Note that the four
+  forms give the named patterns no separate numerals for the full adjacency oracle under the
+  at-most-one-copy promise (the analogue of `unique_bipartite_detection_lower_plain_offDiag`);
+  the public bipartite bound and the existential `interpolation_lower` cover that claim.
 
 ## Checks performed while planning
 
