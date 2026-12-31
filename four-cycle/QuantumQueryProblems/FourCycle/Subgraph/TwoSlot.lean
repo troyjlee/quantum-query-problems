@@ -21,9 +21,11 @@ by the bit `xᵢ`) and `Zᵢ = zOp = Dᵢ − Xᵢ`; `H = varOp w = ∑ᵢ wᵢ 
 weights `a = w`); `Aᵢ = [H, Dᵢ] = H Dᵢ − Dᵢ H`; `E_H(h) = energy μ.dist w h = ∑ᵢ wᵢ ‖Dᵢ h‖²`;
 `F = resolvent R H = (I + H/R)⁻¹`; `Kₑ = μ.dist.recordComm e = [Dₑ, Qₑ]`; `‖h‖² = jNormSq h`,
 `‖h‖∞² = μ.dist.infNormSq h`; `p = μ.p`. Every estimate holds for joint vectors on every finite
-workspace `A` and is homogeneous, `≤ a ‖h‖² + c ‖h‖∞²`, with the bad-event terms in the
-`‖h‖∞²` column (gap b of the plan); the notes' normalization `‖f‖² + n^{−10} ‖f‖∞² ≤ 1` is not
-used.
+workspace `A`. The squared estimates are homogeneous of degree two, `≤ a ‖h‖² + c ‖h‖∞²`, with
+the bad-event terms in the `‖h‖∞²` column (gap b of the plan); the ordered-product expansions,
+their comparability and the second bound of (13) are unsquared, homogeneous of degree one
+(`‖D_L g‖ ≤ W^X_L(g)`, `‖D_L Kₑ h‖ ≤ 2√p W^X_L(h)`), with no `‖h‖∞` term. The notes'
+normalization `‖f‖² + n^{−10} ‖f‖∞² ≤ 1` is not used.
 
 ## Main results
 
@@ -49,17 +51,17 @@ used.
 * **Ordered products and `W_A`.** `ordProd O L = O_{L₁} ⋯ O_{L_k}` (`O_{L_k}` acts first, as
   `Subgraph.condDiffs`, `condDiffs_eq_ordProd`) and `sublistNorm r O L h =
   ∑_{J ⊑ L} r^{|L| − |J|} ‖O_J h‖` over the ordered sublists of `L` (`List.sublists`, which keep
-  the order of `L`). `wA μ L h` (at `O = D`, `r = √p`) is `W_A(h)` of the notes (p. 7) and
+  the order of `L`). `wA μ L h` (at `O = D`, `r = √p`) is `W_A(h)` of the notes (p. 6) and
   `wAX μ L h` (at `O = X`) its `X` form. The notes list `A = (i₁, …, i_s)` with the earliest
   difference on the right; that is the list `[i_s, …, i₁]` here, and since the sublists of a
   reversed list are the reversed sublists, `W_A` is the same.
-* **The `X/Z` expansion and its reverse** ([notes, p. 7]), for a list `L` of distinct slots:
+* **The `X/Z` expansion and its reverse** ([notes, p. 6]), for a list `L` of distinct slots:
   `‖D_L g‖ ≤ W^X_L(g)` (`sqrt_jNormSq_ordProd_condDiff_le`: expand `Dᵢ = Xᵢ + Zᵢ` and move the
   `X`'s to the right of the `Z`'s) and `‖X_L g‖ ≤ W_L(g)` (`sqrt_jNormSq_ordProd_xOp_le`: replace
   the earliest `Xₐ` by `Dₐ − Zₐ` and move `Zₐ` to the left, earliest to latest); no two distinct
   differences are commuted. Hence the comparability `W_L ≤ 2^{|L|} W^X_L` and
   `W^X_L ≤ 2^{|L|} W_L` (`wA_le_wAX`, `wAX_le_wA`, through `sum_sublists_sublists_le`).
-* **The second bound of (13)** ([notes, p. 8]), with no event: for a list `L` of distinct slots
+* **The second bound of (13)** ([notes, p. 7]), with no event: for a list `L` of distinct slots
   avoiding `e`, `‖D_L Kₑ h‖ ≤ 2√p W^X_L(h) ≤ 2^{|L|+1} √p W_L(h)`
   (`sqrt_jNormSq_ordProd_recordComm_le_wAX`, `sqrt_jNormSq_ordProd_recordComm_le`), since `Kₑ`
   commutes with every `Xⱼ`, `j ≠ e` (`commute_xOp_recordComm`), and `‖Kₑ‖ ≤ 2√p`
@@ -494,7 +496,7 @@ theorem commute_ordProd {O : ι → Matrix X X ℂ} {M : Matrix X X ℂ} {L : Li
 
 /-- **The weighted sublist sum** `∑_{J ⊑ L} r^{|L| − |J|} ‖O_J h‖` over the ordered sublists `J`
 of `L` (`List.sublists`; each keeps the order of `L`). At `r = √p` it is `W_A(h)` of the notes
-(p. 7) for `O = D` (`wA`), and its `X` form for `O = X` (`wAX`). -/
+(p. 6) for `O = D` (`wA`), and its `X` form for `O = X` (`wAX`). -/
 noncomputable def sublistNorm (r : ℝ) (O : ι → Matrix X X ℂ) (L : List ι) (h : JVec X A) : ℝ :=
   (L.sublists.map fun J => r ^ (L.length - J.length) * √(jNormSq (ordProd O J * h))).sum
 
@@ -562,8 +564,9 @@ theorem sublistNorm_nonneg {r : ℝ} (hr : 0 ≤ r) (O : ι → Matrix X X ℂ) 
     exact mul_nonneg (pow_nonneg hr _) (Real.sqrt_nonneg _)
 
 /-- **Sums over sublists of sublists**: for `φ ≥ 0`,
-`∑_{J ⊑ L} ∑_{T ⊑ J} φ(T) ≤ 2^{|L|} ∑_{T ⊑ L} φ(T)` (each `T` lies in `2^{|L| − |T|}` of the
-`J`). -/
+`∑_{J ⊑ L} ∑_{T ⊑ J} φ(T) ≤ 2^{|L|} ∑_{T ⊑ L} φ(T)`. The sums run over sublists as choices of
+positions in `L` (with repeated entries a value may occur at several positions): each fixed
+choice of positions for `T` extends to `2^{|L| − |T|}` choices of positions for `J`. -/
 theorem sum_sublists_sublists_le (φ : List ι → ℝ) (hφ : ∀ T, 0 ≤ φ T) (L : List ι) :
     (L.sublists.map fun J => (J.sublists.map φ).sum).sum
       ≤ 2 ^ L.length * (L.sublists.map φ).sum := by
@@ -587,13 +590,13 @@ theorem sum_sublists_sublists_le (φ : List ι → ℝ) (hφ : ∀ T, 0 ≤ φ T
 
 end Ordered
 
-/-! ## The `X/Z` expansion of ordered products of differences ([notes, p. 7]) -/
+/-! ## The `X/Z` expansion of ordered products of differences ([notes, p. 6]) -/
 
 section Expansion
 
 variable (μ : CondBern ι)
 
-/-- **`W_A(h)` of the notes** (p. 7): `∑_{J ⊑ A} p^{(|A| − |J|)/2} ‖D_J h‖`, over the ordered
+/-- **`W_A(h)` of the notes** (p. 6): `∑_{J ⊑ A} p^{(|A| − |J|)/2} ‖D_J h‖`, over the ordered
 sublists `J` of the list `A`. -/
 noncomputable def wA (L : List ι) (h : JVec μ.dist.Supp A) : ℝ :=
   sublistNorm (√μ.p) μ.dist.condDiff L h
@@ -620,7 +623,7 @@ theorem commute_zOp_xOp (ρ : FinDist (ι → Bool)) {i j : ι} (hij : i ≠ j) 
     Commute (zOp ρ i) (xOp ρ j) :=
   ((commute_xOp_condDiff ρ hij.symm).symm).sub_left (commute_xOp_xOp ρ i j)
 
-/-- **The `X/Z` expansion** ([notes, p. 7]): for a list `L` of distinct slots,
+/-- **The `X/Z` expansion** ([notes, p. 6]): for a list `L` of distinct slots,
 `‖D_L g‖ ≤ ∑_{T ⊑ L} p^{(|L| − |T|)/2} ‖X_T g‖`. Expand `Dᵢ = Xᵢ + Zᵢ` and move every `X` to the
 right of every `Z` (`Xᵢ` commutes with `Dⱼ` and `Zⱼ`, `j ≠ i`); each `Z` costs `√p`. -/
 theorem sqrt_jNormSq_ordProd_condDiff_le {L : List ι} (hL : L.Nodup) (g : JVec μ.dist.Supp A) :
@@ -655,7 +658,7 @@ theorem sqrt_jNormSq_ordProd_condDiff_le {L : List ι} (hL : L.Nodup) (g : JVec 
       (mul_le_mul_of_nonneg_left (ih hL' g) (Real.sqrt_nonneg _))
     linarith
 
-/-- **The reverse expansion** ([notes, p. 7]): for a list `L` of distinct slots,
+/-- **The reverse expansion** ([notes, p. 6]): for a list `L` of distinct slots,
 `‖X_L g‖ ≤ ∑_{J ⊑ L} p^{(|L| − |J|)/2} ‖D_J g‖ = W_L(g)`. Replace the earliest `Xₐ` (the last of
 the list) by `Dₐ − Zₐ`, keep `Dₐ` on the right and move `Zₐ` to the left; each `Z` costs `√p`. No
 two distinct differences are commuted. -/
@@ -685,8 +688,8 @@ theorem sqrt_jNormSq_ordProd_xOp_le {L : List ι} (hL : L.Nodup) (g : JVec μ.di
       (mul_le_mul_of_nonneg_left (ih hL' g) (Real.sqrt_nonneg _))
     linarith
 
-/-- Combining an expansion with a sublist sum: if `‖O_J h‖ ≤ sublistNorm r O' J h` for every
-sublist `J` of `L`, then `sublistNorm r O L h ≤ 2^{|L|} sublistNorm r O' L h`. -/
+/-- Combining an expansion with a sublist sum: for `r ≥ 0`, if `‖O_J h‖ ≤ sublistNorm r O' J h`
+for every sublist `J` of `L`, then `sublistNorm r O L h ≤ 2^{|L|} sublistNorm r O' L h`. -/
 private lemma sublistNorm_le_two_pow {X : Type} [Fintype X] [DecidableEq X] {r : ℝ} (hr : 0 ≤ r)
     {O O' : ι → Matrix X X ℂ} {L : List ι} {h : JVec X A}
     (hexp : ∀ J ∈ L.sublists, √(jNormSq (ordProd O J * h)) ≤ sublistNorm r O' J h) :
@@ -716,7 +719,7 @@ private lemma sublistNorm_le_two_pow {X : Type} [Fintype X] [DecidableEq X] {r :
     _ ≤ 2 ^ L.length * (L.sublists.map φ).sum := key
     _ = 2 ^ L.length * sublistNorm r O' L h := rfl
 
-/-- **Comparability of `W_A(h)` with its `X` form** ([notes, p. 7]), for a list `L` of distinct
+/-- **Comparability of `W_A(h)` with its `X` form** ([notes, p. 6]), for a list `L` of distinct
 slots: `W_L(h) ≤ 2^{|L|} W^X_L(h)`. -/
 theorem wA_le_wAX {L : List ι} (hL : L.Nodup) (h : JVec μ.dist.Supp A) :
     wA μ L h ≤ 2 ^ L.length * wAX μ L h :=
@@ -764,7 +767,7 @@ theorem sqrt_jNormSq_ordProd_recordComm_le_wAX {L : List ι} (hL : L.Nodup) {e :
     (pow_nonneg (Real.sqrt_nonneg μ.p) (L.length - T.length))
   linarith
 
-/-- **The second bound of (13)** of the notes ([notes, p. 8]): for a list `L` of distinct slots
+/-- **The second bound of (13)** of the notes ([notes, p. 7]): for a list `L` of distinct slots
 avoiding `e`, `‖D_L Kₑ h‖ ≤ 2^{|L|+1} √p W_L(h)`, with `W_L(h) = ∑_{J ⊑ L} p^{(|L|−|J|)/2} ‖D_J h‖`.
 No event is needed. -/
 theorem sqrt_jNormSq_ordProd_recordComm_le {L : List ι} (hL : L.Nodup) {e : ι} (he : e ∉ L)
