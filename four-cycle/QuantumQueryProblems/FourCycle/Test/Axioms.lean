@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the sixty proof modules of the `FourCycle` library
+Every declaration of the sixty-one proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-fourteen directly under `FourCycle/Subgraph/`, the three under `FourCycle/Subgraph/Certificates/`
+fifteen directly under `FourCycle/Subgraph/`, the three under `FourCycle/Subgraph/Certificates/`
 and the eleven under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -58,27 +58,32 @@ masked answer, the square host's promise, the Walsh transform and its coefficien
 `v²`-query verifier with its completeness and soundness, one mask sector of the finder, the
 finder's success `(9/4)·4^{−v}` at `96(v + 2)t` value queries, the stacked comparison map with
 constant preservation and the split of its query error, the planted finding bound in both oracle
-models, and the promised bound; and the statements of G1 (section 7 of the plan, the certificate
-search theorem of Gilani and Zhou): Parseval in the database basis, the moments of the database
-size, the norm of the conditioning map, its normalization and the averaging identity, progress
-across a threshold (both parts), the conditioning norm below threshold, the boundary crossing
-bound, Theorem 3.1, Corollary 3.2, and the plan's form in both oracle models; and, for the
-block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the graph statements of milestone B0: the metric
-argument, the arc bound for a full copy, the layouts from a block copy and from maximum edge
-count, the farthest copy, the disjoint branches, the deterministic transfer, the labelled transfer
-with its label count, and the cancellation of a common summand; and the query statements of
-milestone B1: the masked success, the exact simulation of a local construction and its budgets,
-the placed gadget as a local construction and its answer, the exact block detector and
-`exact_cost`, the graph finding corollaries, the square and its link to four-cycles, and the
-endpoint `square_block_lower` with its `Cost` form; and the statements of milestone B2, with A1
-folded in: `NoCut` against connectivity after deleting a vertex, minimum degree two and no forest,
-`IsBlock` against inclusion maximality, cycles without a cut, the maximum-edge and minimum-order
-blocks of a graph that is not a forest, the component of a block, the edge count of a connected
-pattern of minimum degree two, the uniform density with its gap, strict 2-balance when `m = v`, the
-constant `c_B`, and planting, `r_C ≤ 4` and `InteractionBound` at `c_B` and at the uniform density;
-and the statements of milestone B3: the amplification rounds, one amplified trial, the miss bound,
-the compiled budget of seeded deciders, the placed labelled gadget as a local construction, the
-labelled transfer of budgets and the connected case of `FiniteTransfer`.
+models, and the promised bound; and the statements of milestone S6: the weighted Cauchy–Schwarz
+inequality of a positive semidefinite form, the one-step and iterated replacements of the spectral
+Jensen step, the recursion of (11) and (11) for every power (also on a degree event), one factor `M`
+on the squared norm, the commutator error, the identity for `‖B g‖²` and the odd step, both halves
+of (10), the monotonicity of the degree event, the forms `J_k` of a partial sum and (9), and (9) and
+(11) on the law of copies; and the statements of G1 (section 7 of the plan, the certificate search
+theorem of Gilani and Zhou): Parseval in the database basis, the moments of the database size, the
+norm of the conditioning map, its normalization and the averaging identity, progress across a
+threshold (both parts), the conditioning norm below threshold, the boundary crossing bound, Theorem
+3.1, Corollary 3.2, and the plan's form in both oracle models; and, for the block-transfer track
+(`BLOCK_TRANSFER_PLAN.md`), the graph statements of milestone B0: the metric argument, the arc bound
+for a full copy, the layouts from a block copy and from maximum edge count, the farthest copy, the
+disjoint branches, the deterministic transfer, the labelled transfer with its label count, and the
+cancellation of a common summand; and the query statements of milestone B1: the masked success, the
+exact simulation of a local construction and its budgets, the placed gadget as a local construction
+and its answer, the exact block detector and `exact_cost`, the graph finding corollaries, the square
+and its link to four-cycles, and the endpoint `square_block_lower` with its `Cost` form; and the
+statements of milestone B2, with A1 folded in: `NoCut` against connectivity after deleting a vertex,
+minimum degree two and no forest, `IsBlock` against inclusion maximality, cycles without a cut, the
+maximum-edge and minimum-order blocks of a graph that is not a forest, the component of a block, the
+edge count of a connected pattern of minimum degree two, the uniform density with its gap, strict
+2-balance when `m = v`, the constant `c_B`, and planting, `r_C ≤ 4` and `InteractionBound` at `c_B`
+and at the uniform density; and the statements of milestone B3: the amplification rounds, one
+amplified trial, the miss bound, the compiled budget of seeded deciders, the placed labelled gadget
+as a local construction, the labelled transfer of budgets and the connected case of
+`FiniteTransfer`.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -127,6 +132,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Tails,
     QuantumQueryProblems.FourCycle.Subgraph.Hypotheses,
     QuantumQueryProblems.FourCycle.Subgraph.TwoSlot,
+    QuantumQueryProblems.FourCycle.Subgraph.Powers,
     QuantumQueryProblems.FourCycle.Subgraph.Masks,
     QuantumQueryProblems.FourCycle.Subgraph.Verifier,
     QuantumQueryProblems.FourCycle.Subgraph.Finder,
@@ -595,6 +601,23 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.finding_bound_std,
     QuantumQueryProblems.FourCycle.Subgraph.promised_finding_bound,
     QuantumQueryProblems.FourCycle.Subgraph.promised_finding_bound_of_forall,
+    QuantumQueryProblems.FourCycle.Subgraph.two_mul_re_jInner_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.re_jInner_resolvent_pow_le_succ,
+    QuantumQueryProblems.FourCycle.Subgraph.re_jInner_resolvent_pow_le_add,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_add_two_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_mOp_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_jNormSq_commErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_mul_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_jPow_one_condDiff_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.jPow_succ_le,
+    QuantumQueryProblems.FourCycle.Subgraph.le_jPow_succ,
+    QuantumQueryProblems.FourCycle.Subgraph.DegreeBound.mono,
+    QuantumQueryProblems.FourCycle.Subgraph.jPow_partial_le,
+    QuantumQueryProblems.FourCycle.Subgraph.re_jInner_resolvent_pow_le_partial,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_le_of_degreeBound,
+    QuantumQueryProblems.FourCycle.Subgraph.re_jInner_resolvent_pow_vertWeight_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_vertWeight_le,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_dbMat_mul,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.dbMoment_jointXorState_le,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_condMat_mul,
