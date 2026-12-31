@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the fifty proof modules of the `FourCycle` library
+Every declaration of the fifty-four proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-fourteen directly under `FourCycle/Subgraph/`, and the four under `FourCycle/Subgraph/Blocks/`)
+eighteen directly under `FourCycle/Subgraph/`, and the four under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -48,11 +48,21 @@ the interactions, the overlap gap, the prefix sums, the moment recursion, the mo
 the interaction tails, the star weights with the square-host regression, the good event and its
 failure probability, and `InteractionBound` for the star sums with failure bounds
 `n²/2^k + 2n e^{−c₀ np}` and `n^{−A}`; and the statements of milestone S3: (6) on a degree event
-(the occupancy, the energy bound, the sup norm of `H h` and `‖H h‖² ≲ D² ‖h‖²`), (7) in the form
-of CGZ (4.29), the `X/Z` expansion of ordered products and its reverse, the sublist count and
-the comparability of `W_A` with its `X` form, the second bound of (13), (11) at `k = 1`, and
-their instances for the law of copies (the degree event alone and on the good event, (6) and
-(11) at `k = 1`); and the statements of the finder part of milestone S5: the masks and the
+(the occupancy, the energy bound, the sup norm of `H h` and `‖H h‖² ≤ O(D²) ‖h‖² + c ‖h‖∞²`, the
+main coefficient `O(D²)` with an exceptional `‖h‖∞²` term), (7) in the form of CGZ (4.29), the `X/Z`
+expansion of ordered products and its reverse, the sublist count and the comparability of `W_A` with
+its `X` form, the second bound of (13), (11) at `k = 1`, and their instances for the law of copies
+(the degree event alone and on the good event, (6) and (11) at `k = 1`); and the statements of
+milestone S4: the admissible families of the host (their size and star bound, the two family counts,
+`v ≥ 4` for a triangle-free pattern with `m ≥ 3` edges, the coverage of the copies through a slot
+and of those meeting an endpoint of it, the cover sum, triangle-freeness from `InterpHyp`), the
+smoothing (the order of the partial averages, the star hypothesis from S2, (27′), (26′) and
+Proposition 16′), the query error (its commutator form and Proposition 17′), and the query bound
+(constant preservation of `Υ`, the split (45) and its vanishing away from the query, the per-copy
+bounds, the class sums, the family brackets, the nonnegativity of the coefficients, `CompBound` for
+`Υ`, `R = D^{3/4}`, the bounds on `α` and `∑ₑ β`, the closing condition, the check at `C₄` and the
+query bound at the parameters); and the statements of the finder part of milestone S5:
+the masks and the
 masked answer, the square host's promise, the Walsh transform and its coefficient, the
 `v²`-query verifier with its completeness and soundness, one mask sector of the finder, the
 finder's success `(9/4)·4^{−v}` at `96(v + 2)t` value queries, the stacked comparison map with
@@ -113,6 +123,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Masks,
     QuantumQueryProblems.FourCycle.Subgraph.Verifier,
     QuantumQueryProblems.FourCycle.Subgraph.Finder,
+    QuantumQueryProblems.FourCycle.Subgraph.Families,
+    QuantumQueryProblems.FourCycle.Subgraph.Smoothing,
+    QuantumQueryProblems.FourCycle.Subgraph.QueryError,
+    QuantumQueryProblems.FourCycle.Subgraph.QueryBound,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels,
@@ -534,6 +548,49 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.energy_vertWeight_le,
     QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_vertWeight_mul_le,
     QuantumQueryProblems.FourCycle.Subgraph.sum_re_jInner_condDiff_resolvent_vertWeight_le,
+    QuantumQueryProblems.FourCycle.Subgraph.AdmFamily.card_le,
+    QuantumQueryProblems.FourCycle.Subgraph.AdmFamily.sum_le_sum_star,
+    QuantumQueryProblems.FourCycle.Subgraph.labFamily_ne,
+    QuantumQueryProblems.FourCycle.Subgraph.card_famIdx_pinsA_le,
+    QuantumQueryProblems.FourCycle.Subgraph.card_famIdx_pinsB_le,
+    QuantumQueryProblems.FourCycle.Subgraph.four_le_card_of_cliqueFree,
+    QuantumQueryProblems.FourCycle.Subgraph.cover_classA,
+    QuantumQueryProblems.FourCycle.Subgraph.cover_classB,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_coverPairs_le,
+    QuantumQueryProblems.FourCycle.Subgraph.InterpHyp.cliqueFree_three,
+    QuantumQueryProblems.FourCycle.Subgraph.vertAvg_anti,
+    QuantumQueryProblems.FourCycle.Subgraph.starHyp_of_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_re_jInner_copyAvg_condDiff_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_jNormSq_copyAvg_condDiff_condDiff_le,
+    QuantumQueryProblems.FourCycle.Subgraph.famNormSq_smoothed_le,
+    QuantumQueryProblems.FourCycle.Subgraph.famEnergy_smoothed_le,
+    QuantumQueryProblems.FourCycle.Subgraph.famDiffSq_smoothed_le,
+    QuantumQueryProblems.FourCycle.Subgraph.famDiffEnergy_smoothed_le,
+    QuantumQueryProblems.FourCycle.Subgraph.famMixSq_smoothed_le,
+    QuantumQueryProblems.FourCycle.Subgraph.queryErr_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.famNormSq_queryErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.famDiffSq_queryErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.famMixSq_queryErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.upsilonS_mulVec_ket,
+    QuantumQueryProblems.FourCycle.Subgraph.copyErr_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.copyErr_eq_zero,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_copyErr_le_of_mem,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_copyErr_le_of_not_mem,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_classA_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_classB_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_copyErr_le_classes,
+    QuantumQueryProblems.FourCycle.Subgraph.famBracketA_le,
+    QuantumQueryProblems.FourCycle.Subgraph.famBracketB_le,
+    QuantumQueryProblems.FourCycle.Subgraph.alphaS_nonneg,
+    QuantumQueryProblems.FourCycle.Subgraph.betaS_nonneg,
+    QuantumQueryProblems.FourCycle.Subgraph.compBound_upsilonS,
+    QuantumQueryProblems.FourCycle.Subgraph.radiusS_pow_four,
+    QuantumQueryProblems.FourCycle.Subgraph.div_radiusS_sq,
+    QuantumQueryProblems.FourCycle.Subgraph.alphaS_le_closing,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_betaS_le_closing,
+    QuantumQueryProblems.FourCycle.Subgraph.closing_le,
+    QuantumQueryProblems.FourCycle.Subgraph.alphaS_card_four,
+    QuantumQueryProblems.FourCycle.Subgraph.queryBound_closing,
     QuantumQueryProblems.FourCycle.Subgraph.Host.exists_uniqueCopy_of_card_eq_one,
     QuantumQueryProblems.FourCycle.Subgraph.Host.padRead_maskIdx,
     QuantumQueryProblems.FourCycle.Subgraph.Host.present_maskIn_iff,

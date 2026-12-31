@@ -15,7 +15,8 @@ statement fails this file; the first section pins the new definitions:
 * the definitions: the degree event `DegreeBound` (both directions of its fields), the ordered
   products, the sublist sums, `W_A` and its `X` form;
 * (6): the occupancy on the degree event, the energy bound, the sup norm of `H h` and
-  `‖H h‖² ≲ D² ‖h‖²`; (7) in the form of CGZ (4.29);
+  `‖H h‖² ≤ O(D²) ‖h‖² + c ‖h‖∞²` (main coefficient `O(D²)`, with the exceptional `‖h‖∞²` term
+  of the degree event's failure probability); (7) in the form of CGZ (4.29);
 * the `X/Z` expansion and its reverse, the sublist count, the comparability of `W_A` with its `X`
   form, and the second bound of (13);
 * (11) at `k = 1` from `InteractionBound`;

@@ -651,6 +651,54 @@ $\beta_e\le K_2'n^u\delta/M$, and the **closing condition**
 $\sup_e\alpha_e+\sum_e\beta_e\le K_Hn^{-2}D^{-1/2}$, which fixes $A$ by gap a. Check: at
 $H=C_4$ the monomials agree with `queryBound13` up to constants. About 3000 lines.
 
+**Done** (loop SUB-S4, 31 December 2026). The modules are `Subgraph/Families`, `Smoothing`,
+`QueryError` and `QueryBound` (about 3700 lines), the statement driver
+`Test/SubgraphQueryBound.lean`. **Families**: an admissible family (`AdmFamily`) is a set of
+triples $(C,i,j)$ of a copy and two distinct slots of it with (a) every first slot at a vertex
+$u$, (b) every second slot at a vertex $v(i)$ and (c) $(C,i,j)\mapsto(i,j)$ injective, so at most
+$n^2$ triples (`AdmFamily.card_le`). The families of a queried slot $e$ are labelled by a role
+(a root edge or vertex and two children) and an assignment $V(H)\to W$ pinning the children and a
+pin set to endpoints of $e$ (`labFamily`, `famIdx`); neither slot is $e$ (`labFamily_ne`). The
+first kind (pin sets the edges of $H$) covers every pair of slots other than $e$ of every copy
+through $e$ (`cover_classA`, for $H$ triangle-free, which `InterpHyp H d`, $d\ge2$, gives:
+`InterpHyp.cliqueFree_three`); the second kind (singleton pin sets) every pair of slots of every
+copy not through $e$ with a vertex at an endpoint of $e$, including the copies that contain both
+endpoints (`cover_classB`). There are at most $16v^6\lvert W\rvert^{v-4}$ and
+$8v^5\lvert W\rvert^{v-3}$ of them (`card_famIdx_pinsA_le`, `card_famIdx_pinsB_le`), and
+$v\ge4$ for a triangle-free pattern with $m\ge3$ edges (`four_le_card_of_cliqueFree`).
+**Smoothing** and **QueryError**: $F_C=(I+B_{V(C)}/R)^{-1}$ (`copyAvg`), and Propositions 16′
+and 17′ for copies with the constants of Q5 and Q6 and $n^4$ replaced by $w^4$, under
+`StarHyp T hE q w G b d` (`InteractionBound` for the stars of every $U$ with $\lvert U\rvert\le v$;
+S2 gives it with $w=vn$, $b=n^{-A}$: `starHyp_of_pow`), $n\le w$, $R\ge1$, $R^2\ge12$ and
+$(np)^2\le R^3$; no bound $R\le n$ is needed. (11) at $k=1$ of S3 replaces `starAvg_block` in
+(27′) and (26′). **QueryBound**: $\Upsilon$ is `upsilonS` $=$ `stackMap` of
+$P_CF_C$ at $d=2$, with constant preservation for $m\ge3$; the split (45) (`copyErr_eq`) and its
+vanishing for copies away from $e$ (`copyErr_eq_zero`); the per-copy bounds from (16) and (5) with
+$r_C\le4$; the class sums over the two kinds of families (`sum_classA_le`, `sum_classB_le`,
+`sum_copyErr_le_classes`) and the brackets per family (`famBracketA_le`, `famBracketB_le`). The
+comparison bound `compBound_upsilonS`: under `StarHyp` with $n\le w$, $H$ triangle-free with
+$m\ge3$ edges, $r_C\le4$ for every copy, $np\ge1$, $R\ge1$, $R^2\ge12$ and $(np)^2\le R^3$, on
+every finite workspace and for every queried slot, `CompBound` holds with
+$\alpha=10^7\,2^m2^vv^6n^{v-4}M^{-1}(R^2/p^2+n^2/R+n^3p/R^2)$ (`alphaS`) and
+$\beta=10^9\,2^m2^vv^6n^{v-1}w^4b/M$ (`betaS`), both nonnegative and independent of the address and
+the workspace. At $v=4$ the bracket of $\alpha$ is that of `alpha13` (`alphaS_card_four`). With
+$w=vn$, $\beta=K_2'n^u b/M$ with $u=v+3$ and $K_2'=10^9\,2^m2^vv^{10}$. **The closing condition**
+(`closing_le`): for $M\ge c_Mn^v$, $D=np\ge1$, $R^4=D^3$, $w=vn$ and $b\le n^{-A}$ with
+$A\ge u+5-v=8$, $\sup_e\alpha_e+\sum_e\beta_e\le K_Hn^{-2}D/R^2$ with
+$K_H=(3\cdot10^7+10^9v^4)2^m2^vv^6/c_M$ (`closingConst`), from $\alpha\le K_1'n^{-2}D/R^2$,
+$K_1'=3\cdot10^7\,2^m2^vv^6/c_M$ (`alphaS_le_closing`), and the sum over at most $n^2$ slots
+with $n^{-1}\le D/R^2$ (`sum_betaS_le_closing`). At $R=D^{3/4}$ (`radiusS`), $R^4=D^3$ and
+$D/R^2=D^{-1/2}$ (`radiusS_pow_four`, `div_radiusS_sq`). `queryBound_closing` fixes $A=8$ by gap
+a: from the hypotheses of S2 at $A=8$ (`starHyp_of_pow`, with the degree threshold
+$9\log n+\log4\le np$, which gives $np\ge1$) and those of `rC_le_four_of`, at $R=D^{3/4}$ with
+$R^2\ge12$ and $M\ge c_Mn^v$, it returns the comparison bound with $w=vn$, $b=n^{-8}$ together
+with $\sup_e\alpha_e+\sum_e\beta_e\le K_Hn^{-2}D^{-1/2}$. The five documentation MINORs of SUB-S3
+are folded in: the exceptional $\Vert h\Vert_\infty^2$ term of $\Vert Hh\Vert^2$ in the summaries
+of (6) (the S3 driver and the axiom audit), the unsquared form of the ordered-product estimates
+and of (13) in the `TwoSlot` docstring, the page citations of $W_A$, the $X/Z$ algebra (p. 6) and
+(13) (p. 7), the positional count of `sum_sublists_sublists_le`, and $r\ge0$ in the docstring of
+`sublistNorm_le_two_pow`.
+
 ### S5. Finder and the quadratic endpoints
 
 Files `Masks`, `Verifier`, `Finder`, `Parameters`, `Main`. The finder of section 4 for any $v$,
