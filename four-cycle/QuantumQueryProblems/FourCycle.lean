@@ -191,9 +191,13 @@ block of `H` to `H` itself.
   graph `G` is a yes input for a pattern `H` when it contains a copy of `H` (`Subgraph.answer`);
   the copies are the distinct image edge sets of the labellings of `H` in `G`
   (`Subgraph.copies`), and the promise allows at most one (`Subgraph.PromisedCopies`).
-  `Subgraph.Basic` holds these frozen definitions, with the hypotheses `InterpHyp` and the
-  exponent `expo` of the interpolation theorem, the labelling count and the invariance of copies
-  under isomorphisms and injective vertex maps;
+  `Subgraph.Basic` holds these frozen definitions, with the hypotheses `InterpHyp` and the exponent
+  `expo` of the interpolation theorem, the labelling count and the invariance of copies under
+  injective vertex maps, both for patterns without isolated vertices (`Subgraph.card_labelings_eq`,
+  `Subgraph.copies_map`; an edgeless one-vertex pattern has no copy in the empty graph on no
+  vertices and one copy after it is mapped into one vertex), and the invariance of the copy count
+  and the answer under isomorphisms of the graph for every pattern (`Subgraph.card_copies_iso`,
+  `Subgraph.answer_iso`);
   `Subgraph.Patterns` the patterns `K23`, `K33`, `C6` and `heawood`, their exponents `11/10`,
   `9/8`, `16/15` and `17/15`, and `InterpHyp` for each, with strict 2-balance checked by kernel
   evaluation over the vertex sets as bit masks (`Subgraph.Balance`); `Subgraph.Copies` the copies of
@@ -247,20 +251,24 @@ block of `H` to `H` itself.
   `(3/2)·2^{−v} ≤ (192(v + 2)t + v²)√K_H/(κ n^{r(H,2)})` (`Subgraph.promised_square_bound_quad`);
   `Subgraph.Main` the endpoints for `K₂,₃` (`N ≥ 10¹¹⁰`) and `K₃,₃` (`N ≥ 10⁵⁰`) as
   `Subgraph.BipLowerBound` and in the four forms of the plan's section 2.3 (the promised bipartite
-  bound, all graphs on `Fin N` through `Lower.adjRead`, the value oracle with the constant
-  doubled, and the standard model through `Plain.offRead`: `Subgraph.k23_detection_lower`,
-  `_std`, `_plain`, and the same for `k33`), and the same three derived forms of the `C₄` bound
-  (`Subgraph.c4_detection_lower`, `_std`, `_plain`). Milestone S6: `Subgraph.Powers` (9), (10)
-  and (11) of the notes for every power `k`, with constants depending on `k` and explicit
-  tails, on a degree event with `InteractionBound` (`Subgraph.re_jInner_resolvent_pow_le_partial`,
-  `Subgraph.jPow_succ_le`, `Subgraph.le_jPow_succ`, `Subgraph.sPow_succ_le`), without half powers or
-  the spectral Jensen step, and (9) and (11) for the law of copies. Milestone S7, with explicit
-  constants and tails: `Subgraph.Mixed` the first bound of (13) for `[B, D_L]`
-  (`Subgraph.jNormSq_varOp_comm_ordProd_le`), `Subgraph.Forests` the rooted-forest families and
-  both estimates of (12) (`Subgraph.ForestFamily.sum_levSum_le`,
-  `Subgraph.ForestFamily.sum_jNormSq_copyAvg_pow_le`), with S4's admissible families as the case
-  `r = 2` (`Subgraph.AdmFamily.toForest`), and `Subgraph.SmoothingD` both bounds of (14) and (15)
-  (`Subgraph.ForestFamily.famLev_smooth_le`, `Subgraph.ForestFamily.sum_jNormSq_ordProd_smooth_le`,
+  bound, all graphs on `Fin N` through `Lower.adjRead`, the value oracle with the constant doubled,
+  and the standard model through `Plain.offRead`: `Subgraph.k23_detection_lower`, `_std`, `_plain`,
+  and the same for `k33`), and the same three derived forms of the `C₄` bound
+  (`Subgraph.c4_detection_lower`, `_std`, `_plain`). Milestone S6: `Subgraph.Powers` (9), (10) and
+  (11) of the notes for every power `k` under the scale conditions `ν^{k−2} ≤ R²` for (9),
+  `ν^{k−1} ≤ R²` for (10) and `(1 + a/R)^{k−1} ≤ R²` for (11), with constants depending on `k` and
+  explicit tails, on a degree event with `InteractionBound`
+  (`Subgraph.re_jInner_resolvent_pow_le_partial`, `Subgraph.jPow_succ_le`, `Subgraph.le_jPow_succ`,
+  `Subgraph.sPow_succ_le`), without half powers or the spectral Jensen step, and (9) and (11) for
+  the law of copies. Milestone S7, with explicit constants and tails: `Subgraph.Mixed` the first
+  bound of (13) for `[B, D_L]`, with the full-list term `3s²8^s(1 + p)(pd)²‖D_L h‖²` that CGZ (4.29)
+  brings in place of the notes' (7) (gap g of the plan) beside the notes' proper sublists, absorbed
+  in (14) and (15) under `12r²8^r ≤ R²` (`Subgraph.jNormSq_varOp_comm_ordProd_le`),
+  `Subgraph.Forests` the rooted-forest families and both estimates of (12)
+  (`Subgraph.ForestFamily.sum_levSum_le`, `Subgraph.ForestFamily.sum_jNormSq_copyAvg_pow_le`), with
+  S4's admissible families as the case `r = 2` (`Subgraph.AdmFamily.toForest`), and
+  `Subgraph.SmoothingD` both bounds of (14) and (15) (`Subgraph.ForestFamily.famLev_smooth_le`,
+  `Subgraph.ForestFamily.sum_jNormSq_ordProd_smooth_le`,
   `Subgraph.ForestFamily.famLev_queryErrPow_le`). Milestone S8: `Subgraph.ForestCover` the
   rooted-forest families of the copies through a slot, by the role of the slot among the
   levels (`Subgraph.sum_coverForest_le`); `Subgraph.QueryBoundD` the comparison bound

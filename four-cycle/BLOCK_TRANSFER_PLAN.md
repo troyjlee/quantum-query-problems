@@ -3,7 +3,7 @@
 **31 December 2026 · FourCycle library · baseline `5af01c8`**
 
 **Status (1 January 2027).** Every milestone is merged: B0, B1, B2 (with A1), B3, B4a, B4b, B5
-with all six rows of the table in section 6 and the girth bridge, and A2 with the targets of
+with all six rows of its table (section 4, B5) and the girth bridge, and A2 with the targets of
 section 3 (`cyclic_lower`, `target`, `cyclic_superlinear_lower`). Each milestone's **Done** note
 below says what landed and where; the
 [correspondence](PAPER_CORRESPONDENCE.md#block-transfer-the-working-notes) maps the endpoints to

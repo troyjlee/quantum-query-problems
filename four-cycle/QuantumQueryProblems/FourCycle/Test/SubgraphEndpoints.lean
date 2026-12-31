@@ -31,7 +31,8 @@ at most one copy, the reads and the error as in the library.
   exponents `expo K23 2 = 11/10` and `expo K33 2 = 9/8`;
 * `C₄`: the three derived forms of S0's restatement;
 * the release checks: yes and no inputs above `N₀` in every form, and the plan's proposed numerals
-  (`N₀ = 10³⁰⁰`, `C = 10⁶⁰`) as consequences of the proved ones.
+  (`N₀ = 10³⁰⁰`, `C = 10⁶⁰`, `2C` for the value oracle) as consequences of the proved ones, in all
+  four forms for both patterns.
 -/
 
 open QuantumQueryComplexity QuantumQueryComplexity.Plain
@@ -467,3 +468,59 @@ example {N : ℕ} (hN : 10 ^ 300 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
   le_trans (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by norm_num))
     (k33_unique_bipartite_detection_lower
       ((Nat.pow_le_pow_right (by norm_num) (by norm_num)).trans hN) A t hA)
+
+/-- The plan's proposed numerals in the three derived forms, for `K₂,₃`: all graphs on
+`Fin N`. -/
+example {N : ℕ} (hN : 10 ^ 300 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : XorComputesWithErrorOn A t adjRead (fun G : SimpleGraph (Fin N) => answer K23 G)
+      (1 / 3)) :
+    (N : ℝ) ^ ((11 : ℝ) / 10) / 10 ^ 60 ≤ t :=
+  le_trans (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by norm_num))
+    (k23_detection_lower ((Nat.pow_le_pow_right (by norm_num) (by norm_num)).trans hN) A t hA)
+
+/-- The value oracle, with the proposed constant doubled. -/
+example {N : ℕ} (hN : 10 ^ 300 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : ComputesWithErrorOn A t adjRead (fun G : SimpleGraph (Fin N) => answer K23 G)
+      (1 / 3)) :
+    (N : ℝ) ^ ((11 : ℝ) / 10) / (2 * 10 ^ 60) ≤ t :=
+  le_trans (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by norm_num))
+    (k23_detection_lower_std ((Nat.pow_le_pow_right (by norm_num) (by norm_num)).trans hN) A t hA)
+
+/-- The standard model on the pairs of distinct vertices. -/
+example {N : ℕ} (hN : 10 ^ 300 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : PAlg (OffDiag N) Bool W) (t : ℕ)
+    (hA : PlainComputesWithErrorOn A t offRead (fun G : SimpleGraph (Fin N) => answer K23 G)
+      (1 / 3)) :
+    (N : ℝ) ^ ((11 : ℝ) / 10) / 10 ^ 60 ≤ t :=
+  le_trans (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by norm_num))
+    (k23_detection_lower_plain ((Nat.pow_le_pow_right (by norm_num) (by norm_num)).trans hN) A t hA)
+
+/-- The plan's proposed numerals in the three derived forms, for `K₃,₃`: all graphs on
+`Fin N`. -/
+example {N : ℕ} (hN : 10 ^ 300 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : XorComputesWithErrorOn A t adjRead (fun G : SimpleGraph (Fin N) => answer K33 G)
+      (1 / 3)) :
+    (N : ℝ) ^ ((9 : ℝ) / 8) / 10 ^ 60 ≤ t :=
+  le_trans (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by norm_num))
+    (k33_detection_lower ((Nat.pow_le_pow_right (by norm_num) (by norm_num)).trans hN) A t hA)
+
+/-- The value oracle, with the proposed constant doubled. -/
+example {N : ℕ} (hN : 10 ^ 300 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : QAlg (Sym2 (Fin N)) Bool Bool W) (t : ℕ)
+    (hA : ComputesWithErrorOn A t adjRead (fun G : SimpleGraph (Fin N) => answer K33 G)
+      (1 / 3)) :
+    (N : ℝ) ^ ((9 : ℝ) / 8) / (2 * 10 ^ 60) ≤ t :=
+  le_trans (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by norm_num))
+    (k33_detection_lower_std ((Nat.pow_le_pow_right (by norm_num) (by norm_num)).trans hN) A t hA)
+
+/-- The standard model on the pairs of distinct vertices. -/
+example {N : ℕ} (hN : 10 ^ 300 ≤ N) {W : Type} [Fintype W] [DecidableEq W]
+    (A : PAlg (OffDiag N) Bool W) (t : ℕ)
+    (hA : PlainComputesWithErrorOn A t offRead (fun G : SimpleGraph (Fin N) => answer K33 G)
+      (1 / 3)) :
+    (N : ℝ) ^ ((9 : ℝ) / 8) / 10 ^ 60 ≤ t :=
+  le_trans (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by norm_num))
+    (k33_detection_lower_plain ((Nat.pow_le_pow_right (by norm_num) (by norm_num)).trans hN) A t hA)

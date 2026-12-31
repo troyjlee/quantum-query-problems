@@ -129,11 +129,13 @@ variable {ι W V : Type} [Fintype ι] [DecidableEq ι] [Fintype W] [DecidableEq 
   [Fintype V] [DecidableEq V]
 
 /-- A valid role, one edge at a time. -/
-example (H : SimpleGraph V) (P : Finset V) : RoleValid H P [] := trivial
+example (H : SimpleGraph V) (P : Finset V) : RoleValid H P [] ↔ True := Iff.rfl
 
 example (H : SimpleGraph V) (P : Finset V) (pc : V × V) (ρ : List (V × V)) :
     RoleValid H P (pc :: ρ) ↔ H.Adj pc.1 pc.2 ∧ pc.2 ∉ P ∧ pc.2 ∉ roleVerts ρ ∧ RoleValid H P ρ :=
   Iff.rfl
+
+example : roleVerts ([] : List (V × V)) = ∅ := rfl
 
 example (pc : V × V) (ρ : List (V × V)) :
     roleVerts (pc :: ρ) = insert pc.1 (insert pc.2 (roleVerts ρ)) :=
