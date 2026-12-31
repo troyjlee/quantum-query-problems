@@ -48,6 +48,8 @@ import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.DisjointSum
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Oracle
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Square
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Seeded
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.LabelledOracle
 
 /-!
 # Four-cycle detection
@@ -190,8 +192,8 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `Subgraph.Certificates.certificate_search_queries`) and the plan's form of it in both oracle
   models (`Subgraph.Certificates.certificate_search_lower`, `_lower_std`).
 
-* **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0 and B1
-  of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a two-connected block `B` of a
+* **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1 and
+  B3 of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a two-connected block `B` of a
   pattern `H` to `H` itself. The graph modules of B0 import only Mathlib. `Blocks.Structure`
   holds the separation form `Blocks.NoCut` of two-connectivity, layouts of a copy
   (`Blocks.Layout`), block copies (`Blocks.IsBlock`, `Blocks.MostEdges`), the metric argument
@@ -203,12 +205,23 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   complete); `Blocks.DisjointSum` the cancellation `Blocks.disjoint_cancel`
   (`C ⊕g K ⊑ G ⊕g K ↔ C ⊑ G` for finite `K`). Milestone B1: `Blocks.Oracle` turns the
   deterministic transfer into a query reduction at the same query count
-  (`Blocks.maximum_block_detector`, `Blocks.exact_cost`: `Cost H N t → Cost B n t` for
-  `n |V| ≤ N`) through a known mask and local graph constructions, with the graph finding
-  corollary `Blocks.maximum_block_finding`; `Blocks.Square` gives the first end-to-end endpoint,
-  `Blocks.square_block_lower`: for a connected `H` on `h` vertices with a four-cycle in which no
-  induced `NoCut` subgraph has more edges than a square, and `N ≥ 10²⁰ h`,
-  `⌊N/h⌋^{13/12}/10¹² ≤ t`.
+  (`Blocks.maximum_block_detector`, `Blocks.exact_cost`: for a connected `H` on `|V|` vertices,
+  a nontrivial `NoCut` block `B ⊑ H` of maximum edge count (`Blocks.MostEdges B H`) and
+  `n |V| ≤ N`, `Cost H N t → Cost B n t`, where `Blocks.Cost H N t` says that `t` XOR queries
+  compute `answer H` on all graphs on `Fin N` with error at most `1/3`) through a known mask and
+  local graph constructions, with the graph finding corollary `Blocks.maximum_block_finding`;
+  `Blocks.Square` gives the first end-to-end endpoint, `Blocks.square_block_lower`: for a
+  connected `H` on `h` vertices with a four-cycle in which no induced `NoCut` subgraph has more
+  edges than a square, and `N ≥ 10²⁰ h`, every `t`-query XOR algorithm computing `answer H` on
+  all graphs on `Fin N` with error at most `1/3` has `⌊N/h⌋^{13/12}/10¹² ≤ t`. Milestone B3, for
+  any block: `Blocks.Seeded` compiles seeded deciders, sound on every negative input and complete
+  for at least a `1/M` fraction of the seeds on every positive input, into one decider with
+  `688 s k t` XOR queries, `k = 4M`, `s = ⌊log₂(6k)⌋ + 1` (`Blocks.seeded_cost`), by
+  amplification, a uniform mixture and `k` fresh trials; `Blocks.LabelledOracle` applies it to
+  the labelled gadget (`Blocks.labelled_cost`, and the connected case of the plan's
+  `FiniteTransfer`, `Blocks.connected_finite_transfer`: for a connected `H` and a block copy
+  `e : B.Copy H` of a `NoCut` `B` on `|I| ≥ 3` vertices, `Cost H N t → Cost B n (overhead |I| · t)`
+  for `n |V| ≤ N`, `overhead b = 688 · rounds b · 4 b^b`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs

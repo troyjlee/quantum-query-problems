@@ -8,7 +8,8 @@ set_option linter.style.header false
 
 Milestone B0 of `four-cycle/BLOCK_TRANSFER_PLAN.md`, third part: the version of the transfer for
 any block, not only one of maximum edge count, from the prototype `BlockLabels.lean`. Graph theory
-only; B3 turns the label count into a quantum algorithm.
+only; B3 (`Blocks.Seeded`, `Blocks.LabelledOracle`) turns the label count into a quantum
+algorithm.
 
 Without `MostEdges`, a layout need not have an exposed branch, so the gadget keeps only one
 branch at every input vertex. For a labelling `ρ : X → I`, `Layout.selectBranch b G ρ` is the
@@ -25,7 +26,8 @@ lie in every branch.
   that work are at least a `1/|I|^{|I|}` fraction of all labellings. The injection sends a
   labelling `σ` to the pair of `fixLabel σ` (overwrite the labels on the image of `e` by the
   preimages, a good labelling) and the original labels `σ ∘ e` on that image; the first
-  coordinate alone is not injective. The good labellings may depend on the input graph.
+  coordinate alone need not be injective (it is exactly when `I` is a subsingleton). The good
+  labellings may depend on the input graph.
 * **The statement** (`arbitrary_block_transfer`): for connected `H`, nontrivial `NoCut` `B` and a
   copy `e` with `IsBlock e`, one layout and one root, chosen before the input graph `G`, satisfy
   both properties for every `G` on a finite vertex type. Only the given copy needs to be maximal
