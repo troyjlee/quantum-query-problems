@@ -9,9 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the twenty-two proof modules of the `FourCycle` library
+Every declaration of the thirty-two proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
-`FourCycle/Upper/`, and `FourCycle/PlainEndpoints.lean`) may depend
+`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, and the ten under `FourCycle/Quadratic/`)
+may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
 contributes no declaration also fails, as does a missing pin.
@@ -23,8 +24,15 @@ the degree tail, the interaction counts and the star estimates, the rectangle su
 bound, the parameters and the planted finding bound, the vertex masks and the masked finder, and
 the endpoints of Theorem 1 in both oracle models; and, for the upper bound (Theorem 2), the query
 histories, the extended learning graph and the dual solution, the witness sizes, the degree
-moment and the endpoints of Theorem 2 in both oracle models; and both bounds restated in the
-library's standard XOR model (whose equivalence with the XOR model the library audits).
+moment and the endpoints of Theorem 2 in both oracle models; both bounds restated in the
+library's standard XOR model (whose equivalence with the XOR model the library audits); and, for
+the `Ω(N^{13/12})` bound (`LOWER_BOUND_13_12_PLAN.md`), the second-order calculus of
+milestone Q1 and its hypotheses for the four-star operators, the resolvent comparisons of
+milestone Q2, the quadratic interpolation of milestone Q3, the admissible families of
+milestone Q4, the smoothed state of milestone Q5, the query error of milestone Q6, the query
+bound of milestone Q7, the parameters and the planted finding bound of milestone Q8, and the
+endpoints of milestone Q9 (Theorem 1 of The-Anh Ta's paper) in both oracle models, in the
+standard XOR model and in the paper's existential form.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -51,7 +59,17 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Upper.WitnessCosts,
     QuantumQueryProblems.FourCycle.Upper.DegreeMoment,
     QuantumQueryProblems.FourCycle.Upper.Main,
-    QuantumQueryProblems.FourCycle.PlainEndpoints]
+    QuantumQueryProblems.FourCycle.PlainEndpoints,
+    QuantumQueryProblems.FourCycle.Quadratic.SecondOrder,
+    QuantumQueryProblems.FourCycle.Quadratic.RectHypotheses,
+    QuantumQueryProblems.FourCycle.Quadratic.Resolvents,
+    QuantumQueryProblems.FourCycle.Quadratic.Interpolation,
+    QuantumQueryProblems.FourCycle.Quadratic.Families,
+    QuantumQueryProblems.FourCycle.Quadratic.Smoothing,
+    QuantumQueryProblems.FourCycle.Quadratic.QueryError,
+    QuantumQueryProblems.FourCycle.Quadratic.QueryBound,
+    QuantumQueryProblems.FourCycle.Quadratic.Parameters,
+    QuantumQueryProblems.FourCycle.Quadratic.Main]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -198,4 +216,136 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.walshCoeff_rectMask,
     QuantumQueryProblems.FourCycle.qNormSq_signedRun_sub_le,
     QuantumQueryProblems.FourCycle.maskedFinder_prob,
-    QuantumQueryProblems.FourCycle.maskedFinder_successProbOn]
+    QuantumQueryProblems.FourCycle.maskedFinder_successProbOn,
+    QuantumQueryProblems.FourCycle.Quadratic.zOp_mul_self,
+    QuantumQueryProblems.FourCycle.Quadratic.zOp_sq_le,
+    QuantumQueryProblems.FourCycle.Quadratic.infNormSq_zOp_mul_le,
+    QuantumQueryProblems.FourCycle.Quadratic.condDiff_comm_zOp_sq_le,
+    QuantumQueryProblems.FourCycle.Quadratic.energy_eq,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_interactOp_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_comm_condDiff_le_sum,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_comm_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_comm_condDiff_le',
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_varOp_comm_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.energy_zOp_mul_le,
+    QuantumQueryProblems.FourCycle.Quadratic.varOp_comm_condDiff_mul_condDiff,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_condDiff_comm_varOp_comm_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_comm_condDiff_mul_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.condDiff_comm_condDiff_comm_recordComm_sq_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_partial_le,
+    QuantumQueryProblems.FourCycle.Quadratic.interactionBound_hC,
+    QuantumQueryProblems.FourCycle.Quadratic.resolvent_mul_mul_resolvent_le_resolvent,
+    QuantumQueryProblems.FourCycle.Quadratic.conjTranspose_mul_resolvent_mul_le,
+    QuantumQueryProblems.FourCycle.Quadratic.energy_resolvent_le_re_jInner,
+    QuantumQueryProblems.FourCycle.Quadratic.energy_resolvent_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_mul_resolvent_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_resolvent_mul_le_re_jInner,
+    QuantumQueryProblems.FourCycle.Quadratic.energy_condDiff_resolvent_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_resolvent_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_resolvent_le_partial,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_condDiff_condDiff_resolvent_le,
+    QuantumQueryProblems.FourCycle.Quadratic.energy_condDiff_resolvent_le',
+    QuantumQueryProblems.FourCycle.Quadratic.wvec_elevenMap_mul,
+    QuantumQueryProblems.FourCycle.Quadratic.elevenMap_mul_eq,
+    QuantumQueryProblems.FourCycle.Quadratic.elevenMap_mulVec_ket,
+    QuantumQueryProblems.FourCycle.Quadratic.mixDiff_pair,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_mixDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_mixDiff_le',
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_elevenMap_mul_le_diff,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_elevenMap_mul_le,
+    QuantumQueryProblems.FourCycle.Quadratic.phaseComm_elevenMap_of_not_mem,
+    QuantumQueryProblems.FourCycle.Quadratic.phaseComm_elevenMap_mul_of_mem,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_phaseComm_elevenMap_mul_le,
+    QuantumQueryProblems.FourCycle.Quadratic.AdmFamily.sum_le_sum_star,
+    QuantumQueryProblems.FourCycle.Quadratic.AdmFamily.sum_fst_le,
+    QuantumQueryProblems.FourCycle.Quadratic.AdmFamily.card_le,
+    QuantumQueryProblems.FourCycle.Quadratic.AdmFamily.card_filter_fst_le,
+    QuantumQueryProblems.FourCycle.Quadratic.AdmFamily.snd_injOn,
+    QuantumQueryProblems.FourCycle.Quadratic.AdmFamily.u_mem_rectVerts,
+    QuantumQueryProblems.FourCycle.Quadratic.AdmFamily.v_mem_rectVerts,
+    QuantumQueryProblems.FourCycle.Quadratic.throughFamily_mem,
+    QuantumQueryProblems.FourCycle.Quadratic.oneEndRowFamily_mem,
+    QuantumQueryProblems.FourCycle.Quadratic.oneEndColFamily_mem,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_throughFamily_pairs,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_throughFamily_slots,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_throughFamily_rects,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_oneEndRowFamily_pairs,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_oneEndRowFamily_slots,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_oneEndRowFamily_rects,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_oneEndColFamily_pairs,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_oneEndColFamily_slots,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_oneEndColFamily_rects,
+    QuantumQueryProblems.FourCycle.Quadratic.throughOrder_spec,
+    QuantumQueryProblems.FourCycle.Quadratic.throughOrder_spec_erase,
+    QuantumQueryProblems.FourCycle.Quadratic.rowOrder_spec,
+    QuantumQueryProblems.FourCycle.Quadratic.colOrder_spec,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_powersetCard_throughOrder,
+    QuantumQueryProblems.FourCycle.Quadratic.hC_eq_vertWeight,
+    QuantumQueryProblems.FourCycle.Quadratic.vertWeight_nonneg,
+    QuantumQueryProblems.FourCycle.Quadratic.vertWeight_le_two,
+    QuantumQueryProblems.FourCycle.Quadratic.vertWeight_mono,
+    QuantumQueryProblems.FourCycle.Quadratic.one_le_vertWeight,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_vertWeight,
+    QuantumQueryProblems.FourCycle.Quadratic.varOp_vertWeight,
+    QuantumQueryProblems.FourCycle.Quadratic.vertAvg_le_starAvg,
+    QuantumQueryProblems.FourCycle.Quadratic.interactionBound_vertWeight,
+    QuantumQueryProblems.FourCycle.Quadratic.famNormSq_rectAvg_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famEnergy_rectAvg_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famDiffSq_rectAvg_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famDiffEnergy_rectAvg_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famMixSq_rectAvg_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_re_jInner_rectAvg_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_rectAvg_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_rectAvg_condDiff_condDiff_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famNormSq_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famEnergy_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famDiffSq_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famDiffEnergy_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famMixSq_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.queryErr_eq,
+    QuantumQueryProblems.FourCycle.Quadratic.famNormSq_recordComm_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famDiffSq_recordComm_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famMixSq_recordComm_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famNormSq_recordComm_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famDiffSq_recordComm_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famMixSq_recordComm_smoothed_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_re_jInner_rectAvg_le_famDiffSq,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_rectAvg_le_famMixSq,
+    QuantumQueryProblems.FourCycle.Quadratic.famNormSq_queryErr_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famDiffSq_queryErr_le,
+    QuantumQueryProblems.FourCycle.Quadratic.famMixSq_queryErr_le,
+    QuantumQueryProblems.FourCycle.Quadratic.upsilon_eq_upsilonOf,
+    QuantumQueryProblems.FourCycle.Quadratic.upsilonOf_mulVec_ket,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_phaseComm_upsilonOf,
+    QuantumQueryProblems.FourCycle.Quadratic.upsilon13_mulVec_ket,
+    QuantumQueryProblems.FourCycle.Quadratic.phaseComm_elevenMap_rectAvg,
+    QuantumQueryProblems.FourCycle.Quadratic.phaseComm_elevenMap_rectAvg_mul,
+    QuantumQueryProblems.FourCycle.Quadratic.phaseComm_elevenMap_rectAvg_eq_zero,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_rectThrough_phaseComm_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_oneEndRow_phaseComm_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_oneEndCol_phaseComm_le,
+    QuantumQueryProblems.FourCycle.Quadratic.alpha13_nonneg,
+    QuantumQueryProblems.FourCycle.Quadratic.beta13_nonneg,
+    QuantumQueryProblems.FourCycle.Quadratic.queryBound13,
+    QuantumQueryProblems.FourCycle.Quadratic.one_le_R₁₃,
+    QuantumQueryProblems.FourCycle.Quadratic.R₁₃_le,
+    QuantumQueryProblems.FourCycle.Quadratic.twelve_le_R₁₃_sq,
+    QuantumQueryProblems.FourCycle.Quadratic.n_mul_p_sq_le_R₁₃_cube,
+    QuantumQueryProblems.FourCycle.Quadratic.tail_le13,
+    QuantumQueryProblems.FourCycle.Quadratic.alpha13_add_beta13_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sqrt_alpha13_add_beta13_le,
+    QuantumQueryProblems.FourCycle.Quadratic.sqrt_quadConst_le,
+    QuantumQueryProblems.FourCycle.Quadratic.finding_bound13,
+    QuantumQueryProblems.FourCycle.Quadratic.finding_bound13_std,
+    QuantumQueryProblems.FourCycle.Quadratic.finding_bound13_params,
+    QuantumQueryProblems.FourCycle.Quadratic.finding_bound13_params_std,
+    QuantumQueryProblems.FourCycle.Quadratic.promised_square_bound,
+    QuantumQueryProblems.FourCycle.Quadratic.unique_bipartite_detection_lower,
+    QuantumQueryProblems.FourCycle.Quadratic.unique_bipartite_detection_lower_std,
+    QuantumQueryProblems.FourCycle.Quadratic.detection_lower,
+    QuantumQueryProblems.FourCycle.Quadratic.detection_lower_std,
+    QuantumQueryProblems.FourCycle.Quadratic.detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Quadratic.unique_bipartite_detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Quadratic.unique_bipartite_detection_lower_plain_offDiag,
+    QuantumQueryProblems.FourCycle.Quadratic.theorem_1,
+    QuantumQueryProblems.FourCycle.Quadratic.theorem_1_bipartite]
