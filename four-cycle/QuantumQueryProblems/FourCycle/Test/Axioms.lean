@@ -9,11 +9,11 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the seventy-nine proof modules of the `FourCycle` library
+Every declaration of the eighty-two proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-twenty directly under `FourCycle/Subgraph/`, the ten under `FourCycle/Subgraph/Certificates/`
-and the seventeen under `FourCycle/Subgraph/Blocks/`)
+twenty directly under `FourCycle/Subgraph/`, the thirteen under
+`FourCycle/Subgraph/Certificates/` and the seventeen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -83,7 +83,14 @@ matchings, the post-processed verifier read, the thinning that keeps exactly one
 edge finder and its masked average success, the counting lemma, the moment recursion, the three
 failure bounds of the random host and the good host, the low families and the crossing bound, the
 bound on the square instance and with a public bipartition, and the bicliques' hypotheses, exponents
-and bounds; and, for the block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the graph statements of
+and bounds; and the statements of G3 (a fixed high-girth pattern): the edges of `bipGraph`, the
+expected numbers of edges and of present short closed sequences, the slots of a present sequence,
+the edges lost by deletion, no short cycle after deletion and the girth bound, a bipartite graph of
+girth at least `g` with at least `L` edges per vertex, `e(U) ≤ |U|²`, connectivity from strict
+balance, two edges spanning three vertices, `e(U)` under an embedding, a densest set, the girth,
+colouring, hypotheses of G2, exponent bound and strict 2-balance of the densest pattern, a fixed
+high-girth pattern with exponent above `2 − ε`, and its bound `c N^{2 − ε}` with a public
+bipartition; and, for the block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the graph statements of
 milestone B0: the metric argument, the arc bound for a full copy, the layouts from a block copy and
 from maximum edge count, the farthest copy, the disjoint branches, the deterministic transfer, the
 labelled transfer with its label count, and the cancellation of a common summand; and the query
@@ -181,6 +188,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.RandomHost,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Bicliques,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Girth,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Deletion,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Densest,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.HighGirth,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels,
@@ -746,6 +756,27 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.biclique_bipLowerBound,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.biclique_self_bipLowerBound,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.biclique_K100_7_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.card_edgeFinset_bipGraph,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.sum_bernMass_card_filter,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.sum_bernMass_seqPresent_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.card_seqSlots,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.sum_bernMass_shortCount_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.card_filter_le_delete,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.le_length_of_isCycle,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.le_egirth_delete,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.exists_bipGraph_girth,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.eIn_le_sq,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.connected_of_strictBal,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.three_le_card_support,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.eIn_comap,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.exists_isDensest,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.le_egirth_onFin,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.coloring_onFin,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girthHyp_onFin,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.girthExpo_onFin_ge,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.strictTwoBal_onFin,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.exists_highGirth_pattern,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.highGirth_bipLowerBound,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.no_escape,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.full_copy,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.layout_of_block,

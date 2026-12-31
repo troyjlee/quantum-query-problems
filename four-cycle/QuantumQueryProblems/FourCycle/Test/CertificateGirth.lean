@@ -21,8 +21,8 @@ section pins the new definitions by `rfl`:
   biclique's `α` and `B`;
 * the exponent identity `γ = B(m − (h − 1)Δ + (h − 1)/2)/(m(h + 1))`;
 * König's theorem and its bound `|A| ≤ (h − 1)Δ` on sets without a matching of `h` edges;
-* the post-processed read, the thinning that keeps exactly one certificate with probability
-  `1/4 − W`, the edge finder's success `(9/4)·4^{−v}` and its masked average success;
+* the post-processed read, the thinning that keeps exactly one certificate with probability at
+  least `1/4 − W`, the edge finder's success `(9/4)·4^{−v}` and its masked average success;
 * the counting lemma, the moment recursion, the three failure bounds of the random host and the
   good host;
 * the low families and the crossing bound;
@@ -30,6 +30,11 @@ section pins the new definitions by `rfl`:
   bipartition;
 * the bicliques: the hypotheses for `K_{r,s}`, the exponent of GZ Theorem 5.4, `65821/42800`, and
   the three bounds.
+
+The bounds with a public bipartition are written out with the algorithm, the read and the promise
+(`BipLowerBound` unfolded: an XOR-model algorithm with any finite workspace on the public parts
+`Fin (N/2) × Fin (N − N/2)`, the input read as `bipGraph x`, the promise `PromisedCopies` of at most
+one copy, error `1/3`); `Test/SubgraphStatements.lean` pins this unfolding by `Iff.rfl`.
 -/
 
 -- The workspace of the edge finder nests four layers of products; its `DecidableEq` instance
@@ -342,8 +347,11 @@ example {V : Type} [Fintype V] [DecidableEq V] {H : SimpleGraph V} [DecidableRel
 
 example {V : Type} [Fintype V] [DecidableEq V] {H : SimpleGraph V} [DecidableRel H.Adj]
     {h Δ : ℕ} {B : ℝ} (hH : GirthHyp H h Δ B) {ξ : ℝ} (hξ : 0 < ξ) :
-    ∃ c > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀,
-      BipLowerBound H N (c * (N : ℝ) ^ (girthExpo H h Δ B - ξ)) :=
+    ∃ c > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ {W : Type} [Fintype W] [DecidableEq W]
+      (A : QAlg (Fin (N / 2) × Fin (N - N / 2)) Bool Bool W) (t : ℕ),
+      XorComputesWithErrorOn A t (fun x : PromisedCopies H (N / 2) (N - N / 2) => x.1)
+        (fun x => answer H (bipGraph x.1)) (1 / 3) →
+      c * (N : ℝ) ^ (girthExpo H h Δ B - ξ) ≤ t :=
   girth_bipLowerBound hH hξ
 
 /-- The derived forms: the value-oracle model at half the bound. -/
@@ -375,18 +383,33 @@ example :
   girthExpo_K100_7
 
 example {r s h : ℕ} (hh : 1 ≤ h) (hhr : h < r) (hrs : r ≤ s) {ξ : ℝ} (hξ : 0 < ξ) :
-    ∃ c > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀, BipLowerBound (completeBipartiteGraph (Fin r) (Fin s)) N
-      (c * (N : ℝ) ^ (bicliqueB r s h / ((h : ℝ) + 1)
-        * (1 - ((h : ℝ) - 1) * ((s : ℝ) - 1 / 2) / ((r : ℝ) * s)) - ξ)) :=
+    ∃ c > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ {W : Type} [Fintype W] [DecidableEq W]
+      (A : QAlg (Fin (N / 2) × Fin (N - N / 2)) Bool Bool W) (t : ℕ),
+      XorComputesWithErrorOn A t
+        (fun x : PromisedCopies (completeBipartiteGraph (Fin r) (Fin s)) (N / 2) (N - N / 2) =>
+          x.1)
+        (fun x => answer (completeBipartiteGraph (Fin r) (Fin s)) (bipGraph x.1)) (1 / 3) →
+      c * (N : ℝ) ^ (bicliqueB r s h / ((h : ℝ) + 1)
+        * (1 - ((h : ℝ) - 1) * ((s : ℝ) - 1 / 2) / ((r : ℝ) * s)) - ξ) ≤ t :=
   biclique_bipLowerBound hh hhr hrs hξ
 
 example {r h : ℕ} (hh : 1 ≤ h) (hhr : h < r) {ξ : ℝ} (hξ : 0 < ξ) :
-    ∃ c > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀, BipLowerBound (completeBipartiteGraph (Fin r) (Fin r)) N
-      (c * (N : ℝ) ^ (2 * h * r / (((h : ℝ) + 1) * ((r : ℝ) + h))
-        * (1 - ((h : ℝ) - 1) / r + ((h : ℝ) - 1) / (2 * (r : ℝ) ^ 2)) - ξ)) :=
+    ∃ c > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ {W : Type} [Fintype W] [DecidableEq W]
+      (A : QAlg (Fin (N / 2) × Fin (N - N / 2)) Bool Bool W) (t : ℕ),
+      XorComputesWithErrorOn A t
+        (fun x : PromisedCopies (completeBipartiteGraph (Fin r) (Fin r)) (N / 2) (N - N / 2) =>
+          x.1)
+        (fun x => answer (completeBipartiteGraph (Fin r) (Fin r)) (bipGraph x.1)) (1 / 3) →
+      c * (N : ℝ) ^ (2 * h * r / (((h : ℝ) + 1) * ((r : ℝ) + h))
+        * (1 - ((h : ℝ) - 1) / r + ((h : ℝ) - 1) / (2 * (r : ℝ) ^ 2)) - ξ) ≤ t :=
   biclique_self_bipLowerBound hh hhr hξ
 
 example {ξ : ℝ} (hξ : 0 < ξ) :
-    ∃ c > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀, BipLowerBound (completeBipartiteGraph (Fin 100) (Fin 100)) N
-      (c * (N : ℝ) ^ ((65821 / 42800 : ℝ) - ξ)) :=
+    ∃ c > 0, ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ {W : Type} [Fintype W] [DecidableEq W]
+      (A : QAlg (Fin (N / 2) × Fin (N - N / 2)) Bool Bool W) (t : ℕ),
+      XorComputesWithErrorOn A t
+        (fun x : PromisedCopies (completeBipartiteGraph (Fin 100) (Fin 100)) (N / 2)
+          (N - N / 2) => x.1)
+        (fun x => answer (completeBipartiteGraph (Fin 100) (Fin 100)) (bipGraph x.1)) (1 / 3) →
+      c * (N : ℝ) ^ ((65821 / 42800 : ℝ) - ξ) ≤ t :=
   biclique_K100_7_bipLowerBound hξ

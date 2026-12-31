@@ -54,6 +54,9 @@ import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Uniqueness
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.RandomHost
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Bicliques
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Girth
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Deletion
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Densest
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.HighGirth
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels
@@ -230,13 +233,24 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   condition (1)) and the exponent `γ = girthExpo` of (2), `Subgraph.Certificates.Konig` König's
   theorem for finite bipartite relations, `Subgraph.Certificates.Readout` the post-processed
   verifier read, `Subgraph.Certificates.Uniqueness` the thinning that keeps exactly one
-  certificate with probability `1/4 − W` and the masked edge finder from a promised decider,
+  certificate with probability at least `1/4 − W` and the masked edge finder from a promised
+  decider,
   `Subgraph.Certificates.RandomHost` the random host at density `n^{−α}` and a good host
   (`Subgraph.Certificates.eventually_exists_goodHost`), `Subgraph.Certificates.Bicliques` the
   bicliques `K_{r,s}`, and `Subgraph.Certificates.Girth` the bound `c N^{γ − ξ}` for every
   `ξ > 0` (`Subgraph.Certificates.girth_bipLowerBound`, on the square instance
   `girth_square_lower`) and its biclique cases (`biclique_bipLowerBound`,
-  `biclique_self_bipLowerBound`, `biclique_K100_7_bipLowerBound`, exponent `65821/42800 − ξ`).
+  `biclique_self_bipLowerBound`, `biclique_K100_7_bipLowerBound`, exponent `65821/42800 − ξ`). G3:
+  `Subgraph.Certificates.Deletion` a bipartite graph of girth at least `g` with at least `L` edges
+  per vertex, by deleting the short cycles of a random bipartite graph
+  (`Subgraph.Certificates.exists_bipGraph_girth`), `Subgraph.Certificates.Densest` a densest set
+  `U` of a graph, maximizing `e(U)/(|U| − (2h − 1))`, as a pattern (`GirthHyp` at `B = 2h − 1`,
+  `Subgraph.Certificates.girthHyp_onFin`; strictly 2-balanced, `StrictTwoBal`; connected; the
+  exponent bound `Subgraph.Certificates.girthExpo_onFin_ge`), and
+  `Subgraph.Certificates.HighGirth` a fixed bipartite, connected, strictly 2-balanced pattern of
+  girth at least `g` with the bound `c N^{2 − ε}`, a public bipartition and at most one copy
+  (`Subgraph.Certificates.exists_highGirth_pattern`,
+  `Subgraph.Certificates.highGirth_bipLowerBound`).
 
 * **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1, B2 (with
   A1 folded in), B3, B4a, B4b, B5 and A2 of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from
@@ -317,8 +331,8 @@ of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphQueryBound.lean`,
 `FourCycle/Test/SubgraphFinder.lean`, `FourCycle/Test/SubgraphPowers.lean`,
 `FourCycle/Test/CertificateSearch.lean`, `FourCycle/Test/CertificateGirth.lean`,
-`FourCycle/Test/BlockEndpoints.lean`, `FourCycle/Test/BlockExistence.lean`,
-`FourCycle/Test/BlockComponents.lean`, `FourCycle/Test/BlockTransfer.lean`,
-`FourCycle/Test/BlockUniform.lean` and
+`FourCycle/Test/CertificatePattern.lean`, `FourCycle/Test/BlockEndpoints.lean`,
+`FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean`,
+`FourCycle/Test/BlockTransfer.lean`, `FourCycle/Test/BlockUniform.lean` and
 `FourCycle/Test/Axioms.lean`.
 -/
