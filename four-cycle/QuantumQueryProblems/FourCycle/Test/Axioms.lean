@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the eighty-eight proof modules of the `FourCycle` library
+Every declaration of the ninety-four proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-twenty-five directly under `FourCycle/Subgraph/`, the thirteen under
+thirty-one directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the eighteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -88,7 +88,18 @@ family, the generation step and its iteration, the second estimate of (12), the 
 families as forests, the resolvent identity for `D_J`, one smoothing step for a list and for a
 family, the regrouping of cut sums, the first bound of (14), the iteration of the identity, the
 second bound of (14), the second bound of (13) squared, the query error of a power (`q₁` and the
-recursion, its sup norm), one step of the query error and (15); and the statements of G1
+recursion, its sup norm), one step of the query error and (15); and the statements of milestone S8:
+the roles of a slot in a rooted forest and the role families (their existence and avoidance), the
+forest index counts, the coverage of the copies through a slot and of those meeting an endpoint of
+it and the cover sum, the query bound at degree `d` (constant preservation of `Υ`, the
+nonnegativity of the coefficients, `CompBound`, the bounds on `α` and `∑ₑ β` and the closing
+condition at `R = D^{(d+1)/(d+2)}`), the parameters at degree `d` (the scale, the square root of the
+closing bound, the moment and degree thresholds), the contract at them, the planted finding bound
+in both oracle models and the promised bound on any host and on the square host, the gap, the
+parameters and the constant of `C₆` and of the Heawood graph (with the mask check of its gap),
+their endpoints as `BipLowerBound` and in the four forms of section 2.3, `d + 2 ≤ v` and `v ≤ m`
+under `InterpHyp`, the parameters for large `n`, and the general theorem with its unrestricted
+corollary; and the statements of G1
 (section 7 of the plan, the certificate search
 theorem of Gilani and Zhou): Parseval in the database basis, the moments of the database size, the
 norm of the conditioning map, its normalization and the averaging identity, progress across a
@@ -207,6 +218,12 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.QueryBound,
     QuantumQueryProblems.FourCycle.Subgraph.Parameters,
     QuantumQueryProblems.FourCycle.Subgraph.Main,
+    QuantumQueryProblems.FourCycle.Subgraph.ForestCover,
+    QuantumQueryProblems.FourCycle.Subgraph.QueryBoundD,
+    QuantumQueryProblems.FourCycle.Subgraph.ParametersD,
+    QuantumQueryProblems.FourCycle.Subgraph.Cycles,
+    QuantumQueryProblems.FourCycle.Subgraph.Heawood,
+    QuantumQueryProblems.FourCycle.Subgraph.General,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Database,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Conditioning,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.Search,
@@ -779,6 +796,52 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.infNormSq_queryErrPow_le,
     QuantumQueryProblems.FourCycle.Subgraph.levSum_queryErrPow_step_le,
     QuantumQueryProblems.FourCycle.Subgraph.ForestFamily.famLev_queryErrPow_le,
+    QuantumQueryProblems.FourCycle.Subgraph.exists_role,
+    QuantumQueryProblems.FourCycle.Subgraph.roleFamily_avoid,
+    QuantumQueryProblems.FourCycle.Subgraph.mem_roleFamily_of,
+    QuantumQueryProblems.FourCycle.Subgraph.card_forestIdxA_le,
+    QuantumQueryProblems.FourCycle.Subgraph.card_forestIdxB_le,
+    QuantumQueryProblems.FourCycle.Subgraph.cover_forestA,
+    QuantumQueryProblems.FourCycle.Subgraph.cover_forestB,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_coverForest_le,
+    QuantumQueryProblems.FourCycle.Subgraph.upsilonD_mulVec_ket,
+    QuantumQueryProblems.FourCycle.Subgraph.alphaD_nonneg,
+    QuantumQueryProblems.FourCycle.Subgraph.betaD_nonneg,
+    QuantumQueryProblems.FourCycle.Subgraph.compBound_upsilonD,
+    QuantumQueryProblems.FourCycle.Subgraph.alphaD_le_closing,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_betaD_le_closing,
+    QuantumQueryProblems.FourCycle.Subgraph.queryBoundD_closing,
+    QuantumQueryProblems.FourCycle.Subgraph.scaleD_eq_d,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_closing_eq_d,
+    QuantumQueryProblems.FourCycle.Subgraph.moment_threshold_order,
+    QuantumQueryProblems.FourCycle.Subgraph.degree_threshold_d,
+    QuantumQueryProblems.FourCycle.Subgraph.deg_contract,
+    QuantumQueryProblems.FourCycle.Subgraph.finding_bound_deg,
+    QuantumQueryProblems.FourCycle.Subgraph.finding_bound_deg_std,
+    QuantumQueryProblems.FourCycle.Subgraph.promised_bound_deg,
+    QuantumQueryProblems.FourCycle.Subgraph.promised_square_bound_deg,
+    QuantumQueryProblems.FourCycle.Subgraph.overlapGap_C6,
+    QuantumQueryProblems.FourCycle.Subgraph.degParams_C6,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_degConst_C6_le,
+    QuantumQueryProblems.FourCycle.Subgraph.c6_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.c6_unique_bipartite_detection_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.c6_detection_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.c6_detection_lower_std,
+    QuantumQueryProblems.FourCycle.Subgraph.c6_detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Subgraph.heawood_gap_masks,
+    QuantumQueryProblems.FourCycle.Subgraph.overlapGap_heawood,
+    QuantumQueryProblems.FourCycle.Subgraph.degParams_heawood,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_degConst_heawood_le,
+    QuantumQueryProblems.FourCycle.Subgraph.heawood_bipLowerBound,
+    QuantumQueryProblems.FourCycle.Subgraph.heawood_unique_bipartite_detection_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.heawood_detection_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.heawood_detection_lower_std,
+    QuantumQueryProblems.FourCycle.Subgraph.heawood_detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Subgraph.InterpHyp.add_two_le_card,
+    QuantumQueryProblems.FourCycle.Subgraph.InterpHyp.card_le_card_edgeFinset,
+    QuantumQueryProblems.FourCycle.Subgraph.InterpHyp.exists_degParams,
+    QuantumQueryProblems.FourCycle.Subgraph.interpolation_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.interpolation_detection_lower,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_dbMat_mul,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.dbMoment_jointXorState_le,
     QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_condMat_mul,

@@ -797,7 +797,7 @@ hypotheses of the first bound and of the second estimate of (12),
 `∑_𝔉 ‖D_L F_C^c f‖² ≤ smoothConst a R r c · ‖f‖² + smoothTailB … ‖f‖∞²`. With
 `mixConst a r · a^r ≲ R^{r+2}` (the notes' `R^{d+2} = D^{d+1}`), the coefficient of `‖f‖²`
 divided by `n^r` is `O((R/n)^r)`; the `‖f‖∞²` term is separate. The constant is
-pattern-dependent: at `r = 2` and S4's radius `R⁴ = (np)³` it is at most
+pattern-dependent: at `r = 2`, `c = 1` and S4's radius `R⁴ = (np)³` it is at most
 `(2^25 + 6144 · 24581³ M² (259 + 4M)) R²` when `a ≤ M np` (the driver, with `M = 12v` at the
 copy parameters of S2 and S3). -/
 theorem ForestFamily.sum_jNormSq_ordProd_smooth_le {r : ℕ} (Fm : ForestFamily T H r)
