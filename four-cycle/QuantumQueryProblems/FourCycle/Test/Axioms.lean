@@ -9,11 +9,11 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the sixty-nine proof modules of the `FourCycle` library
+Every declaration of the seventy-two proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
 fifteen directly under `FourCycle/Subgraph/`, the ten under `FourCycle/Subgraph/Certificates/`
-and the twelve under `FourCycle/Subgraph/Blocks/`)
+and the fifteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -92,7 +92,14 @@ labelled transfer of budgets and the connected case of `FiniteTransfer`; and the
 milestone B4a: the addresses of the input beside a fixed graph `K` (the input, the known bits of
 `K`, and `0` across), the appended graph as a local construction and its answer, the exact component
 detector, the budgets for `H ≃ C ⊔ K` at `N = N' + |V(K)|` and `Cost`, invariance of `Cost` under
-isomorphisms of the pattern, and the forms for a component and for the component of a block.
+isomorphisms of the pattern, and the forms for a component and for the component of a block; and the
+statements of milestone B4b: `MostEdges` on an induced subgraph, the budget for every block of every
+finite pattern (`any_block_cost`) and for a maximum-edge block at the same count, and the plan's
+`FiniteTransfer` for every finite and for every connected pattern; and the statements of milestone
+B5: the exponent transfer with the plan's constants and in `LB` form, for an abstract reduction, for
+any block and for a maximum-edge block, Ta's bound for the square as a budget bound and as
+`LB square (13/12)`, and the `13/12` row for every pattern with a square block, in `LB` form and
+explicitly, and for a maximum-edge square without connectivity.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -166,7 +173,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Room,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Seeded,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.LabelledOracle,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.ComponentOracle]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.ComponentOracle,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.AnyBlock,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Transfer,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Applications]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -738,4 +748,20 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.component_cost,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.cost_congr,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.component_cost_supp,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.BlockIn.exists_component_cost]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.BlockIn.exists_component_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.MostEdges.induce,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.any_block_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.maximum_any_block_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.finiteTransfer_of_connected,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.finiteTransfer,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.transfer_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.lower_of_transfer,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.lower_of_block,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.maximum_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.lower_of_maximum_block,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_cost_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_any_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_any_block_lower_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_maximum_block_lower]

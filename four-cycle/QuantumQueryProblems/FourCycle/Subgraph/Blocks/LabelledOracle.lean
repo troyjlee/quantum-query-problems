@@ -32,9 +32,10 @@ and `f` but not on `G`.
 nonempty finite type, and `M = |I|^{|I|}`. The predicate of the seed `ρ` is `answer H` of the
 placed labelled gadget of `G`; by B1's simulation (`LocalConstruction.mem_xorQueryCounts`) every
 `t`-query XOR decider for `answer H` on `Fin N` is a `t`-query XOR decider for it. It need not
-compute `answer B` for that particular seed. On a negative input every seed answers `false`
+compute `answer B` for that particular seed. On a negative input every seed predicate is `false`
 (`Layout.label_backward`, through `arbitrary_block_transfer`), and on a positive input at least a
-`1/|I|^{|I|}` fraction of the seeds answer `true` (`Layout.label_count`), stated with `Nat.card`;
+`1/|I|^{|I|}` fraction of the seed predicates are `true` (`Layout.label_count`), stated with
+`Nat.card`;
 `seeded_cost` casts it to a real fraction once the seed space is known to be nonempty. Hence, for
 a connected `H` on `|V|` vertices, a `NoCut` block copy `e : B.Copy H` (`IsBlock e`) of a
 nontrivial `B` on `|I|` vertices and `n |V| ≤ N`, `Cost H N t → Cost B n (overhead |I| · t)`.

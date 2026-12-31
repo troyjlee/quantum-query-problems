@@ -13,18 +13,22 @@ set_option linter.unusedFintypeInType false
 # Block transfer: compiling a family of seeded deciders
 
 Milestone B3 of `four-cycle/BLOCK_TRANSFER_PLAN.md`, first part, with no graph theory: one
-bounded-error query algorithm from a finite family of seeded deciders, of which on every positive
-input at least a `1/M` fraction answer `1`, and on every negative input none does. The second part,
+bounded-error query algorithm for `f` from a finite family of bounded-error deciders for seed
+predicates `g ω`, where on every negative input of `f` every seed predicate is `0`, and on every
+positive input at least a `1/M` fraction of the seed predicates are `1`. These conditions are on
+the predicates, not on the deciders: a decider for `g ω` may still accept a negative input with
+probability up to `1/3`, and the analysis below accounts for both errors. The second part,
 `Blocks.LabelledOracle`, applies it to the labelled gadget of `Blocks.Labels`.
 
 **The statement** (`seeded_cost`). Let `Ω` be a nonempty finite seed type, `f : X → Bool` and
-`g ω : X → Bool` (`ω : Ω`) predicates on the same input type `X` and the same read
-`read : X → ι → Bool`, and `M ≥ 1`. Suppose that
+`g ω : X → Bool` (`ω : Ω`) predicates on the same **finite** input type `X` (`[Fintype X]`, which
+the library's amplification and conversion lemmas need; every graph input type here is finite) and
+the same read `read : X → ι → Bool`, and `M ≥ 1`. Suppose that
 
 * every seed has a `t`-query XOR decider for its own predicate,
   `t ∈ XorQueryCounts read (g ω) (1/3)`;
-* on a negative input every seed answers `0`: `f x = false → g ω x = false`;
-* on a positive input at least a `1/M` fraction of the seeds answer `1`:
+* on a negative input every seed predicate is `0`: `f x = false → g ω x = false`;
+* on a positive input at least a `1/M` fraction of the seed predicates are `1`:
   `|Ω| ≤ |{ω | g ω x = true}| · M`. The good seeds may depend on `x`.
 
 Put `k = 4M` (`seedTrials`), `s = ⌊log₂(6k)⌋ + 1` (`seedRounds`) and `L = 688 s k`
@@ -246,11 +250,13 @@ end Repeat
 variable {X : Type} [Fintype X]
 
 /-- **Seeded deciders compile into one decider.** Let `Ω` be a nonempty finite seed type, and
-`f` and `g ω` (`ω : Ω`) predicates on the same inputs and the same read. If every seed has a
-`t`-query XOR decider with error `1/3` for its own predicate, on a negative input of `f` every
-seed answers `false`, and on a positive input of `f` at least a `1/M` fraction of the seeds answer
-`true` (`|Ω| ≤ |{ω | g ω x = true}| · M`, with `M ≥ 1`), then `L t` XOR queries suffice to compute
-`f` with error `1/3`, for `L = 688 s k`, `k = 4M` and `s = ⌊log₂(6k)⌋ + 1` (`seedOverhead M`).
+`f` and `g ω` (`ω : Ω`) predicates on the same finite input type `X` and the same read. If every
+seed has a `t`-query XOR decider with error `1/3` for its own predicate, on a negative input of
+`f` every seed predicate is `false`, and on a positive input of `f` at least a `1/M` fraction of
+the seed predicates are `true` (`|Ω| ≤ |{ω | g ω x = true}| · M`, with `M ≥ 1`), then `L t` XOR
+queries suffice to compute `f` with error `1/3`, for `L = 688 s k`, `k = 4M` and
+`s = ⌊log₂(6k)⌋ + 1` (`seedOverhead M`). The conditions are on the predicates; the deciders may
+err on either side.
 Membership in `XorQueryCounts` is one algorithm, on one finite workspace, chosen before the input
 and correct on every input. -/
 theorem seeded_cost {Ω : Type} [Fintype Ω] [Nonempty Ω] {read : X → ι → Bool} {f : X → Bool}

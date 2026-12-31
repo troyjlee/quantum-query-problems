@@ -13,8 +13,8 @@ This is the driver of `four-cycle/BLOCK_TRANSFER_PLAN.md` (its section 6 names i
 theorem, so that a change of statement fails this file. It restates the graph statements of
 milestone B0 (`Subgraph.Blocks.Structure`, `.Attachment`, `.Labels`, `.DisjointSum`), the
 query statements of milestone B1 (`Subgraph.Blocks.Oracle`, `.Square`) and those of milestone B3
-(`Subgraph.Blocks.Seeded`, `.LabelledOracle`); the endpoints of B2, B4 and B5 are added as they
-land:
+(`Subgraph.Blocks.Seeded`, `.LabelledOracle`); those of B2 are in `Test/BlockExistence.lean`,
+those of B4a in `Test/BlockComponents.lean`, and those of B4b and B5 in `Test/BlockTransfer.lean`:
 
 * the definitions, pinned by `rfl`: attached sets, `NoCut`, exposed branches, arcs, `MostEdges`,
   `IsBlock`, the tags, the gadget `Layout.attach` and the labelled gadget `Layout.selectBranch`;
@@ -768,7 +768,7 @@ theorem two_mem_xorQueryCounts_coord (i : Fin 2) :
   rwa [mul_one] at h4
 
 /-- **The OR of two bits** from the two coordinate deciders: the seeds are the coordinates, and
-on a positive input at least half of them answer `1`. -/
+on a positive input at least half of the seed predicates (the coordinates) are `1`. -/
 example : seedOverhead 2 * 2 ∈
     XorQueryCounts (X := Fin 2 → Bool) id (fun x => x 0 || x 1) (1 / 3) := by
   refine seeded_cost (Ω := Fin 2) (g := fun ω x => x ω) (le_refl _ |>.trans (by norm_num))
