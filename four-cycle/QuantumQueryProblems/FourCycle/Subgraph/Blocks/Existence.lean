@@ -35,8 +35,9 @@ maximal vertex set, under inclusion, on which the induced graph is `NoCut`. A pr
 `S` of the image with `NoCut (H.induce S)` would have more arcs, since `full_copy` makes a copy
 with at most as many arcs onto; at the image itself the arc count of `B` forces the copy to be
 induced. The predicate is invariant under isomorphisms of the block (`isBlock_comp_iso`) and of
-the pattern (`IsBlock.map_iso`, `isBlock_map_iso_iff`), and so are the arc count
-(`card_arcs_congr`) and `MostEdges` (`mostEdges_congr`).
+the pattern (`IsBlock.map_iso`, `isBlock_map_iso_iff`). The arc count is invariant under
+isomorphisms (`card_arcs_congr`), and `MostEdges B H` under isomorphisms of the block `B`, with the
+pattern `H` fixed (`mostEdges_congr`).
 
 **Cycles have no cut** (`noCut_cycleGraph`): from `i ∈ U ∖ Z`, step forwards `i, i + 1, …`
 until the vertex of `Z`, and backwards `i, i − 1, …`; the two runs cover every vertex.
@@ -45,15 +46,17 @@ until the vertex of `Z`, and backwards `i, i − 1, …`; the two runs cover eve
 forest, it contains `cycleGraph l` for some `l ≥ 3` (`isAcyclic_iff_free_cycleGraph`); the image is
 a vertex set with a `NoCut` induced graph. Among the finitely many vertex sets with a `NoCut`
 induced graph take one with the most arcs: it is `MostEdges`, and it has at least three
-vertices, because a `NoCut` graph has at least as many arcs as vertices
-(`card_le_card_arcs`) while a graph on at most two vertices has at most two arcs
-(`card_arcs_le_two`). Reindexed over `Fin b` (`Iso.map` along `Finite.equivFin`), it is a block of
-maximum edge count. **`BlockIn B H`** (the interface of section 3 of the plan) says that `B` has at
-least three vertices, is `NoCut`, and has a block copy in `H`; **`HasSize H b`** that some block of
-`H` has `b` vertices. A pattern has a block exactly when it is not a forest
-(`exists_hasSize_iff`; a block contains a cycle, `BlockIn.not_isAcyclic`), so forests, single
-vertices and the empty graph have none. The least block order is attained (`exists_min_hasSize`,
-by `Nat.find`), also against blocks indexed by any finite type (`exists_min_blockIn`).
+vertices, because it has at least as many arcs as the cycle's image, which has at least as many
+arcs as vertices since each of its vertices has a neighbour (`card_le_card_arcs`; a `NoCut` graph
+on at least two vertices has this property, but a single vertex is `NoCut` with no arc), while a
+graph on at most two vertices has at most two arcs (`card_arcs_le_two`). Reindexed over `Fin b`
+(`Iso.map` along `Finite.equivFin`), it is a block of maximum edge count. **`BlockIn B H`** (the
+interface of section 3 of the plan) says that `B` has at least three vertices, is `NoCut`, and
+has a block copy in `H`; **`HasSize H b`** that some block of `H` has `b` vertices. A pattern has a
+block exactly when it is not a forest (`exists_hasSize_iff`; a block contains a cycle,
+`BlockIn.not_isAcyclic`), so forests, single vertices and the empty graph have none. The least
+block order is attained (`exists_min_hasSize`, by `Nat.find`), also against blocks indexed by any
+finite type (`exists_min_blockIn`).
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph.Blocks

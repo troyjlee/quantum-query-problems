@@ -54,6 +54,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Components
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Room
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Seeded
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.LabelledOracle
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.ComponentOracle
 
 /-!
 # Four-cycle detection
@@ -201,8 +202,9 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   models (`Subgraph.Certificates.certificate_search_lower`, `_lower_std`).
 
 * **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1, B2 (with
-  A1 folded in) and B3 of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a two-connected
-  block `B` of a pattern `H` to `H` itself. The graph modules of B0 and B2 import only Mathlib.
+  A1 folded in), B3 and B4a of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from a
+  two-connected block `B` of a pattern `H` to `H` itself. The graph modules of B0 and B2 import only
+  Mathlib.
   `Blocks.Structure` holds the separation form `Blocks.NoCut` of two-connectivity, layouts of a copy
   (`Blocks.Layout`), block copies (`Blocks.IsBlock`, `Blocks.MostEdges`), the metric argument
   `Blocks.no_escape`, `Blocks.layout_of_block` and the farthest copy `Blocks.exposed_layout`;
@@ -237,7 +239,11 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   (`Blocks.labelled_cost`, and the connected case of the plan's `FiniteTransfer`,
   `Blocks.connected_finite_transfer`: for a connected `H` and a block copy `e : B.Copy H` of a
   `NoCut` `B` on `|I| ≥ 3` vertices, `Cost H N t → Cost B n (overhead |I| · t)` for `n |V| ≤ N`,
-  `overhead b = 688 · rounds b · 4 b^b`).
+  `overhead b = 688 · rounds b · 4 b^b`). Milestone B4a: `Blocks.ComponentOracle` reduces a pattern
+  `H ≃ C ⊔ K` with `K` finite to `C` at the same query count, by appending the fixed `K` to an input
+  on `N' = N − |V(K)|` vertices (`Blocks.component_detector`, `Blocks.component_cost`:
+  `Cost H N t → Cost C N' t`), and hence a pattern to the component of any of its blocks
+  (`Blocks.BlockIn.exists_component_cost`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -249,6 +255,7 @@ of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
 `FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphFinder.lean`,
 `FourCycle/Test/SubgraphPowers.lean`, `FourCycle/Test/CertificateSearch.lean`,
-`FourCycle/Test/BlockEndpoints.lean`, `FourCycle/Test/BlockExistence.lean` and
+`FourCycle/Test/BlockEndpoints.lean`, `FourCycle/Test/BlockExistence.lean`,
+`FourCycle/Test/BlockComponents.lean` and
 `FourCycle/Test/Axioms.lean`.
 -/

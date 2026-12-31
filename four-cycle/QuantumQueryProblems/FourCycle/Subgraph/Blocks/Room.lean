@@ -48,13 +48,18 @@ the note's main claim. When `m = v` (a cycle), the two densities agree
 (`half_le_probOf_plantOK`) and S2's moment constant `K = m² 2^{m+v} c` must be at most `1/10`
 (`interactionBound_vertWeight`). The constant `c_B = 1/(10(m² + 1) 2^{m+v+1} v^v)` is positive and
 at most one (`cB_pos`, `cB_le_one`) and meets both (`plant_cB`, `momentConst_cB_le`); with it
-`p d_int ≤ 4K ≤ 2/5` (`p_mul_dInt_le`). At `p ≤ c_B n^{−θ}`, under `OverlapHyp H θ`, planting has
-probability at least `1/2` and `r_C ≤ 4` (`half_le_probOf_plantOK_cB`, `rC_le_four_cB`), and the
-star weights satisfy `InteractionBound` with failure probability `n^{−A}`
-(`interactionBound_cB`), with S2's tail budget, degree event and `d = min(4K/p, vn)` unchanged.
-At the uniform density these hold for every connected pattern of minimum degree two, with the
-gap `1/(v − 1)` in the moment threshold (`uniform_half_le_probOf_plantOK`,
-`uniform_rC_le_four`, `uniform_interactionBound`).
+`p d_int ≤ 4K ≤ 2/5` (`p_mul_dInt_le`). Under `OverlapHyp H θ`, for `n ≥ 1` and
+`p ≤ c_B n^{−θ}`, planting has probability at least `1/2` (`half_le_probOf_plantOK_cB`), and, when
+also `mp ≤ 1/2`, `r_C ≤ 4` (`rC_le_four_cB`). The interaction bound needs more
+(`interactionBound_cB`): under `OverlapHyp H θ` and `OverlapGap H θ γ`, for `n ≥ 2`,
+`p ≤ c_B n^{−θ}`, the moment threshold `(v k)^v ≤ n^γ` with `k = momentOrder A n` and the degree
+threshold `(A + 1) log n + log 4 ≤ np`, the star weights of every set of at most `v` host vertices
+satisfy `InteractionBound` with failure probability `n^{−A}`, with S2's degree event and
+`d = min(4K/p, vn)` unchanged. The thresholds are not automatic: for small `n` they fail, and so
+can the conclusion. At the uniform density `θ = (v − 2)/(v − 1)` the same three statements hold
+for every connected pattern of minimum degree two, with the same hypotheses and the gap
+`γ = 1/(v − 1)` in the moment threshold (`uniform_half_le_probOf_plantOK`, `uniform_rC_le_four`
+with `mp ≤ 1/2`, `uniform_interactionBound`).
 -/
 
 open QuantumQueryComplexity
