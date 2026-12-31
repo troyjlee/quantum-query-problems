@@ -35,6 +35,9 @@ import QuantumQueryProblems.FourCycle.Subgraph.Laws
 import QuantumQueryProblems.FourCycle.Subgraph.Local
 import QuantumQueryProblems.FourCycle.Subgraph.Tails
 import QuantumQueryProblems.FourCycle.Subgraph.Hypotheses
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Database
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Conditioning
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Search
 
 /-!
 # Four-cycle detection
@@ -122,9 +125,9 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
 * **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0, S1 and S2
-  of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the subgraph track and their
-  checks, the laws and the local map, and the tails and the interaction hypotheses; no lower
-  bound for a new pattern is proved yet. A
+  and G1 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the subgraph track and
+  their checks, the laws and the local map, the tails and the interaction hypotheses, and the
+  certificate search theorem; no lower bound for a new pattern is proved yet. A
   graph `G` is a yes input for a pattern `H` when it contains a copy of `H` (`Subgraph.answer`);
   the copies are the distinct image edge sets of the labellings of `H` in `G`
   (`Subgraph.copies`), and the promise allows at most one (`Subgraph.PromisedCopies`).
@@ -152,7 +155,13 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   interaction tail (`Subgraph.negDist_probOf_yCount_gt`); `Subgraph.Hypotheses` the star weights
   (`Subgraph.Host.vertWeight`), the good event (`Subgraph.Good`) and `Quadratic.InteractionBound`
   for the stars of at most `v` vertices (`Subgraph.interactionBound_vertWeight`, and with failure
-  probability `n^{−A}`, `Subgraph.interactionBound_vertWeight_pow`).
+  probability `n^{−A}`, `Subgraph.interactionBound_vertWeight_pow`). G1 (section 7 of the plan):
+  `Subgraph.Certificates.Database` the database basis of Bernoulli bits and the moments of the
+  database size, `Subgraph.Certificates.Conditioning` the conditioning map and the averaging
+  identity, and `Subgraph.Certificates.Search` the certificate search theorem of Gilani and Zhou
+  (arXiv 2609.40263v2, Theorem 3.1 and Corollary 3.2: `Subgraph.Certificates.certificate_search`,
+  `Subgraph.Certificates.certificate_search_queries`) and the plan's form of it in both oracle
+  models (`Subgraph.Certificates.certificate_search_lower`, `_lower_std`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -161,6 +170,6 @@ themselves (`x.1`), or, in the `_offDiag` forms, `Plain.offRead` of the graph th
 `Lower.liftBip` places on `Fin N`. All decide `Lower.fourCycleAnswer` (`FourCycle/Basic.lean`)
 of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
-`FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean` and
-`FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
+`FourCycle/Test/CertificateSearch.lean` and `FourCycle/Test/Axioms.lean`.
 -/

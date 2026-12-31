@@ -693,6 +693,30 @@ bound is positive. QQC has compressed-oracle results for Search
 (`Records/BiasedBudget`), but not this theorem; check its hypotheses against the library model
 first. A result taking the search theorem as a hypothesis is an intermediate step only.
 
+**Done** (loop CERT-G1, 31 December 2026, branch `certificates-g1`). The modules are
+`Subgraph/Certificates/Database`, `Conditioning` and `Search` (namespace
+`Subgraph.Certificates`), the statement driver `Test/CertificateSearch.lean`; they use only the
+library's records and joint states. GZ Theorem 3.1 is `certificate_search` (for $\delta\ge0$, with
+$\mathcal F$ allowed empty) and Corollary 3.2 is `certificate_search_queries` ($\delta>0$), in the
+library's XOR model with the Bernoulli law `FinDist.bern p` and success `Found F` (an output in
+$\mathcal F$ all of whose bits are one). The G1 form is `certificate_search_lower`: for $d_0<m$,
+$h\ge1$ and $\sigma_0>0$ there are $c=\bigl((h-1)!\,\sigma_0/(2^{h+3}\binom{m-1}{d_0})\bigr)^{1/(h+1)}$
+and $p_0=(\sigma_0/2^{m+2})^{1/(m-d_0)}$, chosen before the coordinates, the family, $\delta>0$ and
+the algorithm, such that $\lvert\mathcal F\rvert p^m=1$, $p\le p_0$ and average success at least
+$\sigma_0$ give $t\ge c\,(\delta p^{m-d_0+(h-1)/2})^{-1/(h+1)}$; `certificate_search_lower_std` is
+the value-oracle form, with $2t$ (two value queries per XOR query). The plan's $h\ge2$, $\delta\ge1$
+and $\sigma\le1$ are not needed. The proof is GZ's: the database (record) basis `dbMat` with
+Parseval and the moments $\langle\binom Nk\rangle\le\binom tk(2\sqrt{p(1-p)})^k$ (Lemma 3.4);
+the conditioning map kept on the full input register as the diagonal $p^{-\lvert C\rvert/2}
+1[x_C=1]$ (`condMat`), whose norm is that of GZ's (3.3) on database coefficients (`condDb`), with the
+normalization of Lemma 3.5 and the averaging identity $\sum_C\lVert\Pi_C^{\mathrm{out}}T_Cf\rVert^2
+=\sigma/p^m$; Lemma 3.6 (`sqrt_success_le`, `progress_succ_le`), Lemma 3.7 as an upper bound
+(`jNormSq_condMat_lowProj_le`), and Lemma 3.8 (`sum_jNormSq_boundary_le`). GZ's phase query is the
+Hadamard conjugate of the XOR query on the answer register, a workspace unitary that changes
+neither the progress nor the moments. The hypotheses hold for every family with $i=0$,
+$\delta=\lvert\mathcal F\rvert$ and the sets of at most $d_0$ elements as the low sets
+(`lowFamilies_card_le`, `crossing_card_le_card`).
+
 **G2. Random host and uniqueness.** For a connected, strictly balanced bipartite pattern of
 maximum degree $\Delta$, take $h\ge2$, $2h\le v$, $d_0=(h-1)\Delta<m$, $0<B<v$ and
 $\alpha=(v-B)/m$ (the note's $b$ and $a$). Check ordinary strict balance $v\,e(U)<m\lvert

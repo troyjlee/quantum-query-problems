@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the forty-two proof modules of the `FourCycle` library
+Every declaration of the forty-five proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, and
-the ten under `FourCycle/Subgraph/`)
+the thirteen under `FourCycle/Subgraph/`, three of them under `FourCycle/Subgraph/Certificates/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -47,7 +47,11 @@ the degree tail on a general host with the square-host regression, the interacti
 the interactions, the overlap gap, the prefix sums, the moment recursion, the moment bound and
 the interaction tails, the star weights with the square-host regression, the good event and its
 failure probability, and `InteractionBound` for the star sums with failure bounds
-`n²/2^k + 2n e^{−c₀ np}` and `n^{−A}`.
+`n²/2^k + 2n e^{−c₀ np}` and `n^{−A}`; and the statements of G1 (section 7 of the plan, the
+certificate search theorem of Gilani and Zhou): Parseval in the database basis, the moments of
+the database size, the norm of the conditioning map, its normalization and the averaging
+identity, progress across a threshold (both parts), the conditioning norm below threshold, the
+boundary crossing bound, Theorem 3.1, Corollary 3.2, and the plan's form in both oracle models.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -94,7 +98,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Laws,
     QuantumQueryProblems.FourCycle.Subgraph.Local,
     QuantumQueryProblems.FourCycle.Subgraph.Tails,
-    QuantumQueryProblems.FourCycle.Subgraph.Hypotheses]
+    QuantumQueryProblems.FourCycle.Subgraph.Hypotheses,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Database,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Conditioning,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.Search]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -490,4 +497,17 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight,
     QuantumQueryProblems.FourCycle.Subgraph.sq_div_two_pow_momentOrder_le,
     QuantumQueryProblems.FourCycle.Subgraph.two_mul_exp_le_of_log_le,
-    QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight_pow]
+    QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_dbMat_mul,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.dbMoment_jointXorState_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_condMat_mul,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_condMat_mul_jointXorState,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.sum_jNormSq_outMask_condMat,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.sqrt_success_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.progress_succ_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.jNormSq_condMat_lowProj_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.sum_jNormSq_boundary_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_queries,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Certificates.certificate_search_lower_std]
