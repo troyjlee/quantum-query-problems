@@ -794,10 +794,14 @@ $d\le4$, which covers $C_6$ and Heawood. About 1200 lines.
 **Done** (loop SUB-S6, 31 December 2026, track `subgraph-s6`). The module is `Subgraph/Powers`,
 the statement driver `Test/SubgraphPowers.lean`. The induction holds for every $k$, so the
 stopping point is not needed; the driver evaluates the constants at $k=3,4$. The hypotheses are
-S3's degree event `DegreeBound` (for (6)) and Q1's `InteractionBound` (for (15)), with
-$a=2\Lambda+2pw_{\max}$, $R\ge1$, a growth parameter $\nu\ge1+(a+1)/R$ (the notes' $U_0$) and
+S3's degree event `DegreeBound` (for (6)) and Q1's `InteractionBound` (for the summed commutator
+bound [Ta, (15)], `Quadratic.sum_jNormSq_varOp_comm_condDiff_le`), with
+$a=2\Lambda+2pw_{\max}$, $R\ge1$, a growth parameter $\nu\ge1+(a+1)/R$ and
 the scale conditions $\nu^{k-1}\le R^2$ for (10) at $k$ and for $S_{k+1}$ in (11),
-$\nu^{k-2}\le R^2$ for (9) at $k$, which the notes' (8) gives up to constants. With
+$\nu^{k-2}\le R^2$ for (9) at $k$, which the notes' (8) gives up to constants. This $\nu$ is
+not the notes' $U_0=D/R$ up to an additive $1$: at the copies' parameters $w_{\max}=vn$ and
+$D=np$, so $a=2\Lambda+2vD$, and a suitable $\nu$ is a pattern-dependent constant times $U_0$
+for large $D$ (for example $(12v+2)U_0$, which is at least $1+(a+1)/R$ once $U_0\ge1$). With
 $M=I+B/R$, $F=M^{-1}$, $J_k(h)=\langle h,M^kh\rangle$ (`jPow`) and
 $S_k(h)=\sum_iw_i\langle D_ih,F^kD_ih\rangle$ (`sPow`), and the tail constants $\tau$
 (`degTail`), $\Theta=\nu^2(2+8w_{\max}^2)$ (`powTheta`) and $Z$ (`powZ`):
@@ -820,7 +824,7 @@ from the route above: in place of log-convexity, one power of $F$ costs at most 
 $1+a/R$, $\langle h,F^sh\rangle\le(1+a/R)\langle h,F^{s+1}h\rangle+(c/R)\Vert h\Vert_\infty^2$
 (`re_jInner_resolvent_pow_le_succ`, iterated in `re_jInner_resolvent_pow_le_add`), which needs
 only the energy bound. In (10) the notes bound the commutator error slot by slot by (7); here the
-star sum (15) bounds $\sum_iw_i\Vert A_ig\Vert^2\le\tfrac{12}{25}\mathcal E(g)+16p^2
+star sum [Ta, (15)] bounds $\sum_iw_i\Vert A_ig\Vert^2\le\tfrac{12}{25}\mathcal E(g)+16p^2
 w_{\max}^3b\Vert g\Vert_\infty^2$ directly. The cases $k\le2$ are the earlier ones with
 other constants: (11) at $k=1$ is S3's, $S_2$ is Q2's, (9) at $k=2$ is Q2's Lemma 13′ (constant
 $5$, here $2^8$). `DegreeBound.mono` is a new helper about S3's `DegreeBound`, in `Powers`; no
@@ -832,6 +836,71 @@ Rooted-forest families (gap e), (12) by summing one star at a time with (6), (9)
 the first bound of (13) by the ordered expansion; (14) and (15) by induction on $a\le b$, then
 on $\lvert A\rvert$. Test a two-edge path and two disjoint edges at $r=2$ against S4 before
 $r=3,4$. About 2500 lines.
+
+**Done** (loop SUB-S7, 1 January 2027, track `subgraph-s6`). The modules are `Subgraph/Mixed`,
+`Subgraph/Forests` and `Subgraph/SmoothingD`, the statement driver `Test/SubgraphForests.lean`;
+every estimate has explicit constants and tails and holds on every finite workspace. Notation:
+$a=2\Lambda+2pw_{\max}$, $\tau=$ `mixTail` $=(1+p)p^2d\,(2w_{\max}b')+16p^2w_{\max}^2b$,
+$c_1=(1+p)(pd)^2\le1$, `levSum` the sum over the ordered sublists of one length, `properSum`
+$(L,h)=\sum_{J\sqsubset L,\,J\ne L}p^{\lvert L\rvert-\lvert J\rvert}\Vert D_Jh\Vert^2$.
+Gap e: a `ForestFamily T H r` is a finite set of members $(C,L)$ with $L$ an admissible list of
+length $r$ for a parent map `par : List ι → W` (`admLists`: each new slot is in the star of the
+parent of the list so far, so the parent of a child is a fixed vertex or depends on the earlier
+children), the slots of $L$ distinct slots of $C$, and $C$ determined by $L$; hence at most $n^r$
+members (`ForestFamily.card_le`), the normalization $n^{-r}$ of the notes. `ForestHyp` is S4's
+`StarHyp` with S3's degree events for all $\lvert U\rvert\le v$ (`forestHyp_of_pow` at the
+parameters of S2–S3). The first bound of (13) is proved for the whole commutator,
+$\Vert[B,D_L]h\Vert^2\le3\lvert L\rvert^28^{\lvert L\rvert}(c_1\Vert D_Lh\Vert^2+
+\mathrm{mixConst}(a,\lvert L\rvert)\,\mathrm{properSum}(L,h))+3\lvert L\rvert^24^{\lvert L\rvert}
+\tau\Vert h\Vert_\infty^2$ with $\mathrm{mixConst}(a,s)=1+2a+32s^2$
+(`jNormSq_varOp_comm_ordProd_le`), from Lemma T′ for one $A_i$ behind $D_P$
+(`sqrt_jNormSq_ordProd_varOp_comm_le`) and $W_A^2\le2^{\lvert L\rvert}\sum_{J\sqsubseteq L}
+p^{\lvert L\rvert-\lvert J\rvert}\Vert D_Jg\Vert^2$ (`sq_wA_le`); the term $c_1\Vert D_Lh\Vert^2$ is
+gap g's, absorbed in (14) and (15) under $12r^28^r\le R^2$. (12), first estimate
+(`ForestFamily.sum_levSum_le`): $\sum_{\mathfrak F}\sum_{\lvert J\rvert=s}\Vert D_Jf\Vert^2\le
+\binom rs n^{r-s}a^s\Vert f\Vert^2+\mathrm{levTail}\Vert f\Vert_\infty^2$, from (6) on the
+singletons. (12), second estimate (`ForestFamily.sum_jNormSq_copyAvg_pow_le`): for $r\le v$,
+$r\le2c$, $\nu\ge1+(a+1)/R$ and $\nu^{r-2}\le R^2$, $\sum_{\mathfrak F}\Vert F_C^cD_Lf\Vert^2\le
+2^{r(r+1)(r+2)}R^r\Vert f\Vert^2+\mathrm{forestTail}\Vert f\Vert_\infty^2$: $\Vert F_C^cx\Vert^2\le
+\langle x,F_C^rx\rangle$, (9) from $V(C)$ to the parents, and one generation at a time
+(`sum_admLists_re_jInner_succ_le`) with (11) on the parents and (9) back. (14), first bound
+(`ForestFamily.famLev_smooth_le`): $\mathrm{famLev}(F_C^lf,t)\le\mathrm{smoothY}_r^{\,l+t}
+(2^rn^{r-t}a^t\Vert f\Vert^2+\mathrm{smoothTail}\Vert f\Vert_\infty^2)$, $\mathrm{smoothY}_r=5+
+12r^316^r$, under $1\le n\le w_{\max}$, $R\ge1$, $12r^28^r\le R^2$ and $\mathrm{mixConst}(a,r)\le
+R^2$ (the notes' $\sqrt D/R\le1$); the step is the identity $D_JF=FD_J+R^{-1}F[B,D_J]F$
+(`ordProd_mul_resolvent_eq`, `jNormSq_ordProd_resolvent_mul_le`). (14), second bound
+(`ForestFamily.sum_jNormSq_ordProd_smooth_le`): $\sum_{\mathfrak F}\Vert D_LF_C^cf\Vert^2\le
+\mathrm{smoothConst}\Vert f\Vert^2+\mathrm{smoothTailB}\Vert f\Vert_\infty^2$, with
+$\mathrm{smoothConst}=2\cdot2^{r(r+1)(r+2)}R^r+6c^2r^216^r(1+r\,\mathrm{mixConst}(a,r))
+\mathrm{smoothY}_r^{\,c+r}a^r/R^2$, which is $O(R^r)$ when $\mathrm{mixConst}(a,r)\,a^r\lesssim
+R^{r+2}$ (the notes' $R^{d+2}=D^{d+1}$, with $a=O(np)$). It is stated for the full list of a
+family, which is how the notes use it (the local discrepancy takes the $s=d$ selected edges as
+the children); a sublist is the full list of the family obtained by fixing the other children,
+as in the notes' reduction of (12). (15) (`ForestFamily.famLev_queryErrPow_le`): for
+$q_l=[Q_e,F_C^l]f$ (`queryErrPow`, with $q_1$ S4's `queryErr` and the recursion
+$q_{l+1}=F_C(q_l+(h_C(e)/R)K_eh_{l+1})$, `queryErrPow_succ`) and lists avoiding $e$,
+$\mathrm{famLev}(q_l,t)\le\mathrm{queryY}_r^{\,l+t}(p\cdot128(r+1)16^r\mathrm{smoothY}_r\,
+\Phi_t+48r^28^rn^r\tau\Vert f\Vert_\infty^2)/R^2$, $\Phi_t$ the bracket of the first bound of
+(14) and $\mathrm{queryY}_r=16+24r^316^r$; the second bound of (13) enters squared
+(`jNormSq_ordProd_recordComm_le`). Tests: S4's admissible families are forest families with
+$r=2$ (`AdmFamily.toForest`, lists $[j,i]$); the driver checks the two kinds of second parent
+of S4's labelled families (dependent, `pb = ca`: a two-edge path rooted at an end; fixed,
+`pb ≠ ca`: two disjoint edges, or two edges with a shared root), with concrete members of each
+in the square host with $H=K_{2,2}$; (12) at levels 1 and 2 on S4's `famDiffSq` and `famMixSq`;
+the second estimate of (12) at $r=2$ ($2^{24}R^2$) beside S4's (26′) ($45R^2$); the second
+bound of (14) at $r=2$, $c=1$ beside S4's smoothed `famMixSq` bound at S4's radius
+$R=D^{3/4}$: there the size condition $a^2(1+2\,\mathrm{mixConst}(a,2))\le R^4$ fails
+(`sizeCond_fails`: $a\ge2D$ gives $a^2(259+4a)>32D^3$), and for $a\le MD$, $D\ge1$ the
+constant is at most $(2^{25}+6144\cdot24581^3M^2(259+4M))R^2$ against S4's $2000R^2$ (pattern
+dependent: $M=12v$ at the copy parameters of S2 and S3); (15) applied to every labelled family
+beside S4's `famMixSq_queryErr_le` (main coefficients of order $p^3n^2/R^2$ for $a=O(np)$); and
+the constants and the second estimate of (12) at $r=3,4$. Where the docstrings quote the notes'
+rates for the normalized norms, these are the rates of the coefficient of $\Vert f\Vert^2$
+divided by $n^r$ when $a=O(np)$ (for a unit vector, with the $\Vert f\Vert_\infty^2$ terms
+separate). No existing declaration changed: `Powers.lean` has documentation changes only (the
+SUB-S6 MINORs F1–F5), and the helpers about existing definitions (`DegreeBound.mono_occ`,
+`sum_sublists_cons_eq`, a public copy of a private helper of `TwoSlot`) are in this track's
+modules.
 
 ### S8. The degree-$d$ bound, $C_6$, Heawood and the general theorem
 

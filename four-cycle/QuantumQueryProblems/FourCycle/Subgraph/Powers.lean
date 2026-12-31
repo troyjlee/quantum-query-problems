@@ -22,9 +22,13 @@ constants at `k = 3, 4` (`d = 3, 4`).
 `J_k(h) = jPow R B k h = Re⟨h, M^k h⟩`; `S_k(h) = sPow μ.dist R w k h =
 ∑ᵢ wᵢ Re⟨Dᵢ h, F^k Dᵢ h⟩` (the notes' `∑ᵢ aᵢ ‖F^{k/2} Dᵢ h‖²`); `‖h‖² = jNormSq h`,
 `‖h‖∞² = μ.dist.infNormSq h`; `p = μ.p`, `W = wmax`. The hypotheses are S3's degree event
-`DegreeBound μ w W G' b' Λ` (for (6)) and Q1's `InteractionBound μ w W G b d` (for (15),
-CGZ (4.30)), with `a = 2Λ + 2pW`, the growth parameter `ν ≥ 1 + (a + 1)/R` (the notes' `U₀`,
-up to the additive `1`) and `R ≥ 1`. The scale conditions are `ν^(k−1) ≤ R²` for (10) at `k` and
+`DegreeBound μ w W G' b' Λ` (for (6)) and Q1's `InteractionBound μ w W G b d` (for the summed
+commutator bound [Ta, (15)], `Quadratic.sum_jNormSq_varOp_comm_condDiff_le`), with
+`a = 2Λ + 2pW`, the growth parameter `ν ≥ 1 + (a + 1)/R` and `R ≥ 1`. This `ν` is not the notes'
+`U₀ = D/R` up to an additive `1`: at the copies' parameters `W = vn` and `D = np`, so
+`a = 2Λ + 2vD`, and a suitable `ν` is a pattern-dependent constant times `U₀` for large `D`
+(for example `(12v + 2) U₀`, which is at least `1 + (a + 1)/R` once `U₀ ≥ 1`). The scale
+conditions are `ν^(k−1) ≤ R²` for (10) at `k` and
 for `S_{k+1}` in (11), and `ν^(k−2) ≤ R²` for (9) at `k`; they follow from the notes' (8),
 `U₀^{k+1} ≤ R` for `k ≤ d`, up to constant factors. Every estimate holds on every finite
 workspace and is homogeneous, `≤ C ‖h‖² + T ‖h‖∞²` (gap b of the plan).
@@ -47,7 +51,7 @@ workspace and is homogeneous, `≤ C ‖h‖² + T ‖h‖∞²` (gap b of the p
   + 2^k (k+1) ν₁^k ((32 p² W³ b + c)/R²) ‖h‖∞²` with `ν₁ = 1 + a/R` and `ν₁^(k−1) ≤ R²`. The
   recursion `S_{k+2}(h) ≤ 2 S_k(F h) + (2/R²) ∑ᵢ wᵢ ‖Aᵢ F h‖²` (`sPow_add_two_le`, from
   `F Dᵢ = Dᵢ F − R⁻¹ F Aᵢ F`) starts from `S₁` (S3, `sum_re_jInner_condDiff_resolvent_le`) and
-  `S₂` (Q2, [Ta, Lemma 12] and (21)); (15) with `p d ≤ 2/5` gives
+  `S₂` (Q2, [Ta, Lemma 12] and (21)); [Ta, (15)] with `p d ≤ 2/5` gives
   `∑ᵢ wᵢ ‖Aᵢ g‖² ≤ (12/25) E(g) + 16 p² W³ b ‖g‖∞²`, `E(F h) ≤ R ⟨h, F h⟩`, and the Jensen
   replacement moves `⟨h, F h⟩` to `⟨h, F^(k+2) h⟩`. `sPow_succ_le_of_degreeBound` is the same
   under a degree bound, with `ν` and `c = 2Wb'`.
@@ -59,13 +63,14 @@ workspace and is homogeneous, `≤ C ‖h‖² + T ‖h‖∞²` (gap b of the p
   `J_{2j}(Dᵢ h) = ‖Mʲ Dᵢ h‖²`; for `k = 2j + 1`, `J_{2j+2}(h) − J_{2j+1}(h) =
   R⁻¹ ∑ᵢ wᵢ J₁(Dᵢ g) − R⁻² ∑ᵢ wᵢ Re⟨Dᵢ g, Aᵢ g⟩` (`sum_jPow_one_condDiff_eq`, from
   `‖B g‖² = ∑ᵢ wᵢ (E(Dᵢ g) − Re⟨Dᵢ g, Aᵢ g⟩)`, `jNormSq_varOp_mul_eq`), the cross term being at
-  most `(37/50) J_{2j+1}` plus a tail by Young and (15), and `J_{2j+1}(Dᵢ h) = J₁(Mʲ Dᵢ h)`. In
+  most `(37/50) J_{2j+1}` plus a tail by Young and [Ta, (15)], and
+  `J_{2j+1}(Dᵢ h) = J₁(Mʲ Dᵢ h)`. In
   both parities the two sides differ by the commutators `eᵢ = Mʲ Dᵢ h − Dᵢ Mʲ h`, with
   `e_{t+1} = M eₜ + R⁻¹ Aᵢ Mᵗ h` (`mOp_pow_succ_comm`) and
   `ν² ∑ᵢ wᵢ ‖eᵢ‖² ≤ t 2ᵗ a ν^(2t) R⁻² ‖h‖² + ν² t² 2ᵗ Z Θᵗ ‖h‖∞²` (`sum_jNormSq_commErr_le`),
   from `‖M h‖² ≤ ν² ‖h‖² + 3τ ‖h‖∞²` (`jNormSq_mOp_mul_le`, (6) with `τ = degTail`) and
   `‖M h‖∞² ≤ (2 + 8W²) ‖h‖∞²`. The notes bound this error slot by slot by (7) and
-  `∑ᵢ aᵢ = O(n)`; here the star sum (15) bounds `∑ᵢ wᵢ ‖Aᵢ g‖²` by the energy directly.
+  `∑ᵢ aᵢ = O(n)`; here the star sum [Ta, (15)] bounds `∑ᵢ wᵢ ‖Aᵢ g‖²` by the energy directly.
 * **(9)** (`re_jInner_resolvent_pow_le_partial`): for weights `0 ≤ l ≤ w` (a partial sum `L` of
   `B`), `⟨h, F_B^k h⟩ ≤ 2^(k(k+2)) ⟨h, F_L^k h⟩ + nineTail k ‖h‖∞²` with
   `nineTail k = k³ Z Θ^(2k)`. `jPow_partial_le` is the induction in (10),
@@ -397,7 +402,7 @@ theorem jPow_one (w : ι → ℝ) (h : JVec ρ.Supp A) :
 
 end ResolventPowers
 
-/-! ## Log-convexity in place of spectral Jensen (gap d) -/
+/-! ## One-step comparison in place of spectral Jensen (gap d) -/
 
 section Jensen
 
@@ -534,7 +539,7 @@ section Eleven
 
 variable {σ : Type} [Fintype σ] [DecidableEq σ]
 
-/-- **The notes' `S_k(h)`** (p. 6), `∑ᵢ wᵢ ‖F^{k/2} Dᵢ h‖²`, written without half powers as
+/-- **The notes' `S_k(h)`** (p. 5), `∑ᵢ wᵢ ‖F^{k/2} Dᵢ h‖²`, written without half powers as
 `∑ᵢ wᵢ Re⟨Dᵢ h, F^k Dᵢ h⟩` (`F = resolvent R (varOp w)`). -/
 noncomputable def sPow (ρ : FinDist (ι → σ)) (R : ℝ) (w : ι → ℝ) (k : ℕ) (h : JVec ρ.Supp A) :
     ℝ :=
@@ -843,12 +848,14 @@ end TenAux
 noncomputable def degTail (p wmax b' Λ : ℝ) : ℝ :=
   (2 * Λ + 2 * p * wmax + 1 + 2 * wmax ^ 2) * (2 * wmax * b')
 
-/-- **The growth factor of the tails** `Θ = ν² (2 + 8W²)`: one factor `M` multiplies `‖·‖²` by
-at most `ν²` and `‖·‖∞²` by at most `2 + 8W²`. -/
+/-- **The growth factor of the tails** `Θ = ν² (2 + 8W²)`: one factor `M` gives
+`‖M h‖² ≤ ν² ‖h‖² + 3τ ‖h‖∞²` (`jNormSq_mOp_mul_le`, with the degree tail `τ`) and multiplies
+`‖·‖∞²` by at most `2 + 8W²`. -/
 noncomputable def powTheta (ν wmax : ℝ) : ℝ := ν ^ 2 * (2 + 8 * wmax ^ 2)
 
 /-- **The tail constant of (10)**, `Z = (128 W + 3a + 1) τ + 2κ` with `a = 2Λ + 2pW`,
-`τ = degTail p W b' Λ` and `κ = 16 p² W³ b` (the tail of CGZ (4.30), `(15)`). -/
+`τ = degTail p W b' Λ` and `κ = 16 p² W³ b` (the tail of [Ta, (15)],
+`Quadratic.sum_jNormSq_varOp_comm_condDiff_le`). -/
 noncomputable def powZ (p wmax b' Λ b : ℝ) : ℝ :=
   (128 * wmax + 3 * (2 * Λ + 2 * p * wmax) + 1) * degTail p wmax b' Λ
     + 2 * (16 * p ^ 2 * wmax ^ 3 * b)
@@ -1056,7 +1063,7 @@ theorem infNormSq_commErr_le (ρ : FinDist (ι → Bool)) (hw : ∀ j, 0 ≤ w j
   have k1 := mul_le_mul_of_nonneg_left h3 hσ
   nlinarith
 
-/-- `∑ᵢ wᵢ ‖Aᵢ g‖² ≤ (12/25) E(g) + 16 p² W³ b ‖g‖∞²`: (15) with `p d ≤ 2/5`. -/
+/-- `∑ᵢ wᵢ ‖Aᵢ g‖² ≤ (12/25) E(g) + 16 p² W³ b ‖g‖∞²`: [Ta, (15)] with `p d ≤ 2/5`. -/
 theorem sum_jNormSq_comm_le (hI : InteractionBound μ w wmax G b d) (g : JVec μ.dist.Supp A) :
     ∑ i, w i * jNormSq ((μ.dist.varOp w * μ.dist.condDiff i
         - μ.dist.condDiff i * μ.dist.varOp w) * g)
@@ -1589,7 +1596,7 @@ private lemma odd_err_arith {X N I a ν R Z Θ : ℝ} {j : ℕ} (hR : 1 ≤ R) (
     linarith
   exact le_of_mul_le_mul_left hc hν2
 
-/-- The cross term of the odd step: from `2|C| ≤ R E + R⁻¹ ∑ᵢ wᵢ ‖Aᵢ g‖²`, (15) and
+/-- The cross term of the odd step: from `2|C| ≤ R E + R⁻¹ ∑ᵢ wᵢ ‖Aᵢ g‖²`, [Ta, (15)] and
 `R⁻¹ E ≤ J`, `|R⁻² C| ≤ (37/50) J + (κ/2) s ‖h‖∞²`. -/
 private lemma cross_arith {C E SA Ig J κ s I R : ℝ} (hR : 1 ≤ R) (hE : 0 ≤ E) (hκ : 0 ≤ κ)
     (hIg0 : 0 ≤ Ig) (hC1 : 2 * C ≤ R * E + R⁻¹ * SA) (hC2 : 2 * (-C) ≤ R * E + R⁻¹ * SA)
@@ -1628,7 +1635,7 @@ private lemma cross_arith {C E SA Ig J κ s I R : ℝ} (hR : 1 ≤ R) (hE : 0 �
 /-- **(10) at odd `k = 2j + 1`**, both directions, under the scale condition `ν^(2j) ≤ R²`:
 with `g = Mʲ h`, `J_{2j+2}(h) − J_{2j+1}(h) = R⁻¹ ∑ᵢ wᵢ J₁(Dᵢ g) − R⁻² ∑ᵢ wᵢ Re⟨Dᵢ g, Aᵢ g⟩`
 (`sum_jPow_one_condDiff_eq`) and `J_{2j+1}(Dᵢ h) = J₁(Mʲ Dᵢ h)`; the cross term is at most
-`(37/50) J_{2j+1}` plus a tail by Young and (15). -/
+`(37/50) J_{2j+1}` plus a tail by Young and [Ta, (15)]. -/
 private lemma ten_odd (hD : DegreeBound μ w wmax G' b' Λ)
     (hI : InteractionBound μ w wmax G b d) (hR : 1 ≤ R)
     (hν : 1 + (2 * Λ + 2 * μ.p * wmax + 1) / R ≤ ν) (j : ℕ) (hsc : ν ^ (2 * j) ≤ R ^ 2)
