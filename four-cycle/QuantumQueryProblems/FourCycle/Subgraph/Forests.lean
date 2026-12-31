@@ -62,11 +62,15 @@ occupancy bound `Λ` for all `U`; `forestHyp_of_pow` supplies both from S2 and S
   child to its parent's whole star, apply (11) on the parents with the new parent, then (9) back
   to the old parents.
 * **The S4 families at `r = 2`** (`AdmFamily.toForest`): an admissible family of S4 (a vertex `u`
-  for the first slot, `v(i)` for the second) is a forest family with `r = 2`, the list `[j, i]` and
-  `par [] = u`, `par [i] = v(i)`; `D_{[j,i]} = Dⱼ Dᵢ` (`AdmFamily.sum_toForest`). The second
-  parent is either dependent (`v(i)` the other end of `i`: a two-edge path rooted at an end) or
-  fixed (`v(i)` one vertex: two disjoint edges, or two edges with a shared root); the
-  driver `Test/SubgraphForests.lean` compares (12) at `r = 2` with S4's (26′).
+  for the first slot and a parent function `v` for the second, any vertex `v(i)` depending on the
+  first slot `i`) is a forest family with `r = 2`, the list `[j, i]` and the given parents
+  `par [] = u`, `par [i] = v(i)`; `D_{[j,i]} = Dⱼ Dᵢ` (`AdmFamily.sum_toForest`). For S4's
+  labelled families (`labFamily`) the second parent is dependent (`pb = ca`: `v(i)` the other end
+  of `i`) or fixed (`pb ≠ ca`: `v(i)` one vertex); when the two children of the role are distinct
+  these are a two-edge path rooted at an end, and two disjoint edges or two edges with a shared
+  root (a fixed second parent with a shared child, as the role `(u, x, v, x)`, is allowed by
+  `RoleOK` and excluded by S4's `roleSet`); the driver `Test/SubgraphForests.lean` compares (12)
+  at `r = 2` with S4's (26′).
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph
@@ -976,8 +980,8 @@ of `u`) and `par (i :: _) = v(i)` (the second slot is in the star of `v(i)`). -/
 def AdmFamily.forestPar (J : AdmFamily T H) (L : List ι) : W := L.head?.elim J.u J.v
 
 /-- **An admissible family of S4 is a forest family with `r = 2`**: the member `(C, [j, i])` for
-the triple `(C, i, j)`, with `D_{[j, i]} = Dⱼ Dᵢ` (`i` first), whether the second parent `v(i)`
-is dependent (the other end of `i`) or fixed (two disjoint edges, or a shared root). -/
+the triple `(C, i, j)`, with `D_{[j, i]} = Dⱼ Dᵢ` (`i` first) and the family's own parents
+`par [] = u`, `par [i] = v(i)`, for any parent function `v` of the family. -/
 def AdmFamily.toForest (J : AdmFamily T H) : ForestFamily T H 2 where
   mem := J.triples.image fun t => (t.1, [t.2.2, t.2.1])
   par := J.forestPar

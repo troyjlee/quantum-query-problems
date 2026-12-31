@@ -30,8 +30,9 @@ this file; the first section pins the new definitions with every constant writte
 * (15): the query error of a power (`q₀ = 0`, `q₁` = S4's query error, the recursion, the sup
   norm), the second bound of (13) squared, one step of the query error, and (15);
 * the tests at `r = 2` against S4: sums over `toForest`; the two kinds of second parent of S4's
-  labelled families (dependent, `pb = ca`: a two-edge path rooted at an end; fixed, `pb ≠ ca`:
-  two disjoint edges, or two edges with a shared root) as forest families; (12) at levels `1`
+  labelled families (dependent, `pb = ca`; fixed, `pb ≠ ca`) as forest families (with distinct
+  children: a two-edge path rooted at an end; two disjoint edges, or two edges with a shared
+  root); (12) at levels `1`
   and `2` on S4's `famDiffSq` and `famMixSq`; the second estimate of (12) beside S4's (26′); the
   size condition at S4's radius (it fails as `a² (1 + 2 mixConst a 2) ≤ R⁴`, and is replaced by
   `a ≤ M np`), the constant of the second bound of (14) at S4's radius, and that bound beside
@@ -489,11 +490,14 @@ example {r : ℕ} (Fm : ForestFamily T H r) (hF : ForestHyp T hE q wmax G G' b b
 /-! ## The tests at `r = 2` against S4
 
 The second parent of S4's labelled family with role `(pa, ca, pb, cb)` is of one of two kinds:
-dependent (`pb = ca`: the second slot is at the other end of the first, a two-edge path rooted
-at an end) or fixed (`pb ≠ ca`: the second slot is in the star of the vertex `σ(pb)`; this covers
-two disjoint edges, `pb ∉ {pa, ca}` with four distinct endpoints, and two edges with a shared
-root, `pb = pa`). Both kinds are forest families with `r = 2` (`AdmFamily.toForest`), with the
-lists `[j, i]`; concrete members of each are at the end of this file. -/
+dependent (`pb = ca`: the second slot is at the other end of the first) or fixed (`pb ≠ ca`: the
+second slot is in the star of the vertex `σ(pb)`). When the children `ca` and `cb` are distinct,
+the dependent kind is a two-edge path rooted at an end, and the fixed kind is two disjoint edges
+(`pb ∉ {pa, ca}`, four distinct endpoints) or two edges with a shared root (`pb = pa`); a fixed
+second parent with a shared child (`cb = ca`, as the role `(u, x, v, x)`) is allowed by `RoleOK`
+and excluded by S4's `roleSet`. Both kinds are forest families with `r = 2`
+(`AdmFamily.toForest`), with the lists `[j, i]`; concrete members of each are at the end of this
+file. -/
 
 example (J : AdmFamily T H) (φ : T.Copy H × List ι → ℝ) :
     ∑ m ∈ J.toForest.mem, φ m = ∑ t ∈ J.triples, φ (t.1, [t.2.2, t.2.1]) :=
@@ -666,8 +670,10 @@ example (J : AdmFamily T H) (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hn : 1 
 
 /-- **(15) applied to every labelled family of S4, beside S4's query-error bound**: the lists of
 `labFamily T H e r σ` avoid the queried slot `e`, so (15) at `r = 2`, `t = 2` and `l = 1` (`q₁`
-is S4's `queryErr`) bounds `P₂(q₁)²`, as does S4's `famMixSq_queryErr_le`. With `a = O(np)` both
-main coefficients have the order `p³n²/R²` (S4's also has the terms `p` and `p²n/R`). -/
+is S4's `queryErr`) bounds `P₂(q₁)²`, as does S4's `famMixSq_queryErr_le`. With `a = O(np)` and
+`R = O(np)` (as at S4's radius `R = (np)^{3/4}`, `np ≥ 1`) both main coefficients have the order
+`p³n²/R²`: S4's is `p³n²/R²` times `520000 (R/D)² + 160000 (R/D) + 24000`, `D = np`, which is
+unbounded at larger radii such as `R = D²`. -/
 example (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hn : 1 ≤ (n : ℝ)) (hnw : (n : ℝ) ≤ wmax)
     (hR : 1 ≤ R) (hR12 : 3072 ≤ R ^ 2) (hmix : mixConst (2 * Λ + 2 * q.p * wmax) 2 ≤ R ^ 2)
     (hnp : ((n : ℝ) * q.p) ^ 2 ≤ R ^ 3) (e : ι) (r : Role V) (σ : V → W)

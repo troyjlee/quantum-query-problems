@@ -49,6 +49,11 @@ import QuantumQueryProblems.FourCycle.Subgraph.QueryError
 import QuantumQueryProblems.FourCycle.Subgraph.QueryBound
 import QuantumQueryProblems.FourCycle.Subgraph.Parameters
 import QuantumQueryProblems.FourCycle.Subgraph.Main
+import QuantumQueryProblems.FourCycle.Subgraph.ForestCover
+import QuantumQueryProblems.FourCycle.Subgraph.QueryBoundD
+import QuantumQueryProblems.FourCycle.Subgraph.ParametersD
+import QuantumQueryProblems.FourCycle.Subgraph.Cycles
+import QuantumQueryProblems.FourCycle.Subgraph.Heawood
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Database
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Conditioning
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Search
@@ -81,6 +86,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.Complete
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Affine
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Uniform
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic
+import QuantumQueryProblems.FourCycle.Subgraph.General
 
 /-!
 # Four-cycle detection
@@ -168,7 +174,7 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
 * **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0, S1, S2, S3,
-  S4, S5, S6, S7 and G1 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the
+  S4, S5, S6, S7, S8 and G1 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the
   subgraph track and their checks, the laws and the local map, the tails and the interaction
   hypotheses, the two-slot facts, the quadratic query bound, the comparison of powers, the forests
   and smoothing for degree `d`, the masked finder with its verifier, the lower bounds
@@ -248,7 +254,22 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `Subgraph.ForestFamily.sum_jNormSq_copyAvg_pow_le`), with S4's admissible families as the case
   `r = 2` (`Subgraph.AdmFamily.toForest`), and `Subgraph.SmoothingD` both bounds of (14) and (15)
   (`Subgraph.ForestFamily.famLev_smooth_le`, `Subgraph.ForestFamily.sum_jNormSq_ordProd_smooth_le`,
-  `Subgraph.ForestFamily.famLev_queryErrPow_le`). G1 (section 7 of the plan):
+  `Subgraph.ForestFamily.famLev_queryErrPow_le`). Milestone S8: `Subgraph.ForestCover` the
+  rooted-forest families of the copies through a slot, by the role of the slot among the
+  levels (`Subgraph.sum_coverForest_le`); `Subgraph.QueryBoundD` the comparison bound
+  `CompBound` for `Υ = (P_C F_C^b)_C` at degree `d` (`Subgraph.compBound_upsilonD`) and the
+  closing condition `sup α + ∑ β ≤ K_H n^{−2} D^{−d/(d+2)}` at `R = D^{(d+1)/(d+2)}` with the
+  tail `n^{−(11d+8)}` (`Subgraph.queryBoundD_closing`); `Subgraph.ParametersD` the parameters
+  at degree `d` (`Subgraph.DegParams`) and the promised bound on any host with
+  `M ≥ n^v/(2^v v!)` copies and on the square host (`Subgraph.promised_bound_deg`,
+  `Subgraph.promised_square_bound_deg`); `Subgraph.Cycles` and `Subgraph.Heawood` the
+  endpoints at `d = 4`, `N^{16/15}/10⁵⁴ ≤ t` for `C₆` (`N ≥ 10²²⁷`) and `N^{17/15}/10⁷⁴ ≤ t`
+  for the Heawood graph (`N ≥ 10²⁰⁹`), in the four forms of section 2.3
+  (`Subgraph.c6_unique_bipartite_detection_lower`, `Subgraph.c6_detection_lower`, `_std`,
+  `_plain`, and the same for `heawood`); and `Subgraph.General` the general theorem on the
+  complete host, `c N^{r(H,d)} ≤ t` for every `H` with `InterpHyp H d` under the promise of at
+  most one copy (`Subgraph.interpolation_lower`) and on all graphs
+  (`Subgraph.interpolation_detection_lower`). G1 (section 7 of the plan):
   `Subgraph.Certificates.Database` the database basis of Bernoulli bits and the moments of the
   database size, `Subgraph.Certificates.Conditioning` the conditioning map and the averaging
   identity, and `Subgraph.Certificates.Search` the certificate search theorem of Gilani and Zhou
@@ -374,6 +395,7 @@ of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphQueryBound.lean`,
 `FourCycle/Test/SubgraphFinder.lean`, `FourCycle/Test/SubgraphEndpoints.lean`,
 `FourCycle/Test/SubgraphPowers.lean`, `FourCycle/Test/SubgraphForests.lean`,
+`FourCycle/Test/SubgraphQueryBoundD.lean`,
 `FourCycle/Test/CertificateSearch.lean`, `FourCycle/Test/CertificateGirth.lean`,
 `FourCycle/Test/CertificatePattern.lean`, `FourCycle/Test/BlockEndpoints.lean`,
 `FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean`,

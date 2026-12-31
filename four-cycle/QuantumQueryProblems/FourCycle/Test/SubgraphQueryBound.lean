@@ -14,9 +14,10 @@ with nothing abbreviated, and proves it by the library theorem, so that a change
 fails this file. The analytic definitions the statements use are pinned by `rfl`: the star
 hypothesis, the partial and copy averages, the five family sums (the three squared norms and the
 two energies), the query error, the map `Υ`, the per-copy discrepancy, the family brackets, the
-labelled family of an index, `α`, `β`, the radius and `K_H`. The admissibility and
-labelled-family definitions themselves (`AdmFamily`, `labFamily`, `famIdx`, `classA`, `classB`)
-are not unfolded here; they are checked through the statements about them (the size and star
+labelled family of an index, `α`, `β`, the radius, `K_H` and the two classes of copies
+(`classA`, `classB`, against their `Finset.univ.filter` definitions). The admissibility and
+labelled-family definitions themselves (`AdmFamily`, `labFamily`, `famIdx`) are not unfolded
+here; they are checked through the statements about them (the size and star
 bound of a family, the family counts and the coverage lemmas):
 
 * the families: the size of an admissible family and its star bound (a)–(b), neither slot of a

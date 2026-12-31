@@ -753,11 +753,14 @@ $u=\kappa n^{(1-\theta)/4}$ one has $D=np=u^4$, $R=D^{3/4}=u^3$ and $D^{-1/2}=u^
 $\sqrt{K_Hn^{-2}D^{-1/2}}=\sqrt{K_H}/(\kappa n^{r(H,2)})$ (`sqrt_closing_eq`). On the square host
 $M\ge c_Mn^v$ with $c_M=(2^vv!)^{-1}$ (`card_slotCopies_square_bounds`), so
 $K_H=$ `squareConst H` $=(3\cdot10^7+10^9v^4)2^m2^vv^6\cdot2^vv!$ (`squareConst_eq`). The
-hypotheses at one $n$ are the structure `QuadParams H κ γ n`: $m\ge3$, gap a
+hypotheses at one $n$, beside `InterpHyp H 2` and a proper 2-colouring of $H$ (taken separately
+by the theorems: the colouring gives the copies in the square host, and $C_5$ meets `InterpHyp`
+and `QuadParams` with no copy there), are the structure `QuadParams H κ γ n`: $m\ge3$, gap a
 (`OverlapGap H θ γ`), $\kappa>0$, planting $2^{m+v+1}v^v\kappa^4\le1$, the moment constant
 $K(\kappa^4)\le1/10$, $n\ge2v$, the moment threshold $(v\,q_8)^v\le n^\gamma$ and the degree
 threshold $9\log n+\log4\le u^4$. The thresholds for all large $n$ follow from one value:
-`pow_mul_clog_le` ($(a\lceil\log_2n\rceil)^e\le n$ for $n\ge2^{k_0}$ from the case $k_0$, by
+`pow_mul_clog_le` ($(a\lceil\log_2n\rceil)^e\le n$ for $n\ge2^{k_0}$, given $k_0\ge1$,
+$2e\le k_0$ and $(ak_0)^e\le2^{k_0-1}$, by
 $(k+1)^e\le2k^e$ for $k\ge2e$), `moment_threshold` and `degree_threshold` (from
 $\log n\le n^\rho/\rho$). `quad_contract` gives the contract of section 4 at the parameters
 (constant preservation from S1, $\alpha,\beta\ge0$, `CompBound` on every finite workspace, and
@@ -883,9 +886,10 @@ $\mathrm{famLev}(q_l,t)\le\mathrm{queryY}_r^{\,l+t}(p\cdot128(r+1)16^r\mathrm{sm
 \Phi_t+48r^28^rn^r\tau\Vert f\Vert_\infty^2)/R^2$, $\Phi_t$ the bracket of the first bound of
 (14) and $\mathrm{queryY}_r=16+24r^316^r$; the second bound of (13) enters squared
 (`jNormSq_ordProd_recordComm_le`). Tests: S4's admissible families are forest families with
-$r=2$ (`AdmFamily.toForest`, lists $[j,i]$); the driver checks the two kinds of second parent
-of S4's labelled families (dependent, `pb = ca`: a two-edge path rooted at an end; fixed,
-`pb ≠ ca`: two disjoint edges, or two edges with a shared root), with concrete members of each
+$r=2$ (`AdmFamily.toForest`, lists $[j,i]$, with the family's own parent function); the driver
+checks the two kinds of second parent of S4's labelled families (dependent, `pb = ca`; fixed,
+`pb ≠ ca`; with distinct children a two-edge path rooted at an end, and two disjoint edges or two
+edges with a shared root; a shared child is excluded by S4's `roleSet`), with concrete members of each
 in the square host with $H=K_{2,2}$; (12) at levels 1 and 2 on S4's `famDiffSq` and `famMixSq`;
 the second estimate of (12) at $r=2$ ($2^{24}R^2$) beside S4's (26′) ($45R^2$); the second
 bound of (14) at $r=2$, $c=1$ beside S4's smoothed `famMixSq` bound at S4's radius
@@ -893,7 +897,8 @@ $R=D^{3/4}$: there the size condition $a^2(1+2\,\mathrm{mixConst}(a,2))\le R^4$ 
 (`sizeCond_fails`: $a\ge2D$ gives $a^2(259+4a)>32D^3$), and for $a\le MD$, $D\ge1$ the
 constant is at most $(2^{25}+6144\cdot24581^3M^2(259+4M))R^2$ against S4's $2000R^2$ (pattern
 dependent: $M=12v$ at the copy parameters of S2 and S3); (15) applied to every labelled family
-beside S4's `famMixSq_queryErr_le` (main coefficients of order $p^3n^2/R^2$ for $a=O(np)$); and
+beside S4's `famMixSq_queryErr_le` (main coefficients of order $p^3n^2/R^2$ for $a=O(np)$ and
+$R=O(np)$, as at S4's radius: S4's is $p^3n^2/R^2\cdot(520000(R/D)^2+160000R/D+24000)$); and
 the constants and the second estimate of (12) at $r=3,4$. Where the docstrings quote the notes'
 rates for the normalized norms, these are the rates of the coefficient of $\Vert f\Vert^2$
 divided by $n^r$ when $a=O(np)$ (for a unit vector, with the $\Vert f\Vert_\infty^2$ terms
@@ -911,6 +916,62 @@ $\sup_e\alpha_e+\sum_e\beta_e\le K_Hn^{-2}D^{-d/(d+2)}$ (gap a); endpoints `c6_�
 `heawood_…` at $d=4$ through the finder of S5; the complete host instance (`OffDiag n`,
 labelings into `Fin n`) and `interpolation_lower` with its unrestricted corollary. About 2000
 lines.
+
+**Done** (loop SUB-S8, 1 January 2027, track `subgraph-s6`). The modules are
+`Subgraph/ForestCover`, `Subgraph/QueryBoundD`, `Subgraph/ParametersD`, `Subgraph/Cycles`,
+`Subgraph/Heawood` and `Subgraph/General` (the four planned files, with the forest cover and the
+parameters split out as in S4–S5), and the statement driver `Test/SubgraphQueryBoundD.lean`;
+`Subgraph/Complete.lean` of A2 is the complete host, unchanged. *Forest cover*: for a queried slot
+$e$ and $s\le d$, the copies through $e$ and their $s$-sets of other slots are covered by role
+families (`roleFamily`: the $s$ edges are listed by peeling leaves, so that each new slot lies in
+the star of a parent fixed by the role and the earlier slots, the pins being the ends of $e$; such
+orders exist since every set of at most $d+1$ edges of $H$ is acyclic, `exists_role`), at most $v^{2s+2}2^{s+2}\lvert W\rvert^{v-s-2}$ of the first kind and
+$v^{2s+1}2^{s+1}\lvert W\rvert^{v-s-1}$ of the second (`card_forestIdxA_le`,
+`card_forestIdxB_le`, `cover_forestA`, `cover_forestB`, `sum_coverForest_le`). *Query bound*:
+$\Upsilon=(P_CF_C^b)_C$ with $b=\lceil d/2\rceil$ (`upsilonD`, `resPow`); `CompBound` with
+explicit nonnegative $\alpha,\beta$ (`compBound_upsilonD`, from S7's (12), (14) and (15) summed
+over the role families); at $D=u^{d+2}$, $R=D^{(d+1)/(d+2)}=u^{d+1}$, $a\le12vD$ and
+$M\ge c_Mn^v$: $\alpha_e\le K_1'n^{-2}u^{-d}$ (`alphaD_le_closing`, $K_1'=$ `closingConstD`), and
+for tails at most $n^{-A}$, $A=$ `tailExp d` $=11d+8$, $\sum_e\beta_e\le n^{-(d+2)}$ once
+$n\ge$ `tailConstD` (`sum_betaD_le_closing`; the tails enter through `TailScale`); so
+$\sup_e\alpha_e+\sum_e\beta_e\le(K_1'+1)n^{-2}D^{-d/(d+2)}$ (`queryBoundD_closing`, gap a, at the
+parameters of S2–S3 through `forestHyp_of_pow`). SUB-S7 F1: the size condition of (14) at $r=2$
+is not used; the constant `smoothConst a R d b` is bounded directly at $R=u^{d+1}$
+(`smoothTerm_le`), and the absorption conditions of (14) and (15) hold for
+$u\ge$ `scaleMin d v` $=12d^28^d+32d^2+38v+1$ (`closing_conds`). *Parameters*: `DegParams H d κ γ n`
+(the counterpart of S5's `QuadParams`, with $p=\kappa^{d+2}n^{-\theta}$,
+$u=\kappa n^{(1-\theta)/(d+2)}$, the moment threshold at `tailExp d`, the degree and scale
+thresholds and $n\ge$ `tailConstD`); `deg_contract` on any host with $M\ge n^v/(2^vv!)$ copies,
+`finding_bound_deg`, `finding_bound_deg_std`, `promised_bound_deg` (any host) and
+`promised_square_bound_deg` (square host, with a proper 2-colouring), with
+$K_H=$ `degConst H d` $=K_1'+1$ at $c_M=(2^vv!)^{-1}$. *Endpoints* ($d=4$, through the finder of
+S5; four forms of 2.3 and `BipLowerBound`; numerals fixed by Decision S-D3):
+
+| Pattern | $\kappa$ | $\theta$ | $\gamma$ | $n\ge$ | $\sqrt{K_H}\le$ | $N_0$ | $C$ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| $C_6$ | $2^{-5}$ | $4/5$ | $1/5$ | $2^{750}$ | $5\cdot10^{44}$ | $10^{227}$ | $10^{54}$ |
+| Heawood | $2^{-15}$ | $3/5$ | $2/5$ | $2^{690}$ | $10^{56}$ | $10^{209}$ | $10^{74}$ |
+
+The value-oracle forms divide by $2C$. The proposals of 2.3 ($N_0=10^{400}$, $C=10^{100}$, and
+$2C$ for the value oracle) follow from these and are checked in the driver. The size of $C_6$ is
+set by the scale ($u\ge2^{20}\ge$ `scaleMin 4 6`), that of the Heawood graph by the tails
+(`tailConstD` $\approx2^{688}$) and the moments; the Heawood gap $\gamma=2/5$ of the table in 2.2
+is proved by a kernel check over the $2^{14}$ vertex masks ($3e(U)+9\le5\lvert U\rvert$ for every
+proper $U$ spanning at least two edges, `heawood_gap_masks`), since strict 2-balance and
+integrality give only $1/5$, with which the moment threshold would need $n\ge2^{1410}$. *General*
+(complete host `Host.complete N`, Decision S-D2): `InterpHyp H d` gives $d+2\le v\le m$
+(`InterpHyp.add_two_le_card`: a cycle of $H$ exists by minimum degree two and has at least
+$d+2$ edges; `InterpHyp.card_le_card_edgeFinset`: the handshake lemma), so $0\le\theta<1$ and
+$r(H,d)\ge1$; `InterpHyp.exists_degParams` gives $\kappa$, $\gamma$ and $n_0$ with
+`DegParams H d κ γ n` for all $n\ge n_0$ ($\kappa=(10\cdot2^{m+v+1}v^vm^2)^{-1}$, $\gamma$ from S2,
+$k_0$ from $k^e/2^k\to0$); `interpolation_lower` as stated in 2.4 (constants existential,
+Decision S-D4) and its unrestricted corollary `interpolation_detection_lower`, through
+`promised_bound_deg` on the complete host and `Lower.xorComputes_restrictIdx` along
+`Plain.offIdx`. The driver instantiates the general theorem at $C_6$, Heawood, $K_{2,3}$ and
+$K_{3,3}$. No existing declaration changed; the MINORs of SUB-S5 (F1–F6) and of the second SUB-S7
+audit (F2, F5, F6) are documentation changes in `Parameters.lean`, `Main.lean`, `Verifier.lean`,
+`Forests.lean`, `SmoothingD.lean`, the drivers `Test/SubgraphFinder.lean`,
+`Test/SubgraphQueryBound.lean` and `Test/SubgraphForests.lean`, and the S5 and S7 notes above.
 
 ## 7. Independent track for high-girth patterns
 

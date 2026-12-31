@@ -10,8 +10,9 @@ set_option exponentiation.threshold 1100
 /-!
 # Subgraph detection: the quadratic endpoints for `K₂,₃` and `K₃,₃`
 
-Milestone S5 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the endpoints: the first lower bounds
-for new patterns, `Ω(N^{11/10})` for `K₂,₃` and `Ω(N^{9/8})` for `K₃,₃`, both at degree `d = 2`
+Milestone S5 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the endpoints: the first
+quadratic-interpolation endpoints beyond `C₄`, `Ω(N^{11/10})` for `K₂,₃` and `Ω(N^{9/8})` for
+`K₃,₃`, both at degree `d = 2`
 (the exponents `expo K23 2 = 11/10` and `expo K33 2 = 9/8` of `Subgraph.Patterns`). Each is a
 two-sided bounded-error **decision** bound with explicit constants, in the four forms of section
 2.3 of the plan: the algorithm outputs a bit, which must be `answer H G` (`true` iff `G` contains
@@ -32,7 +33,8 @@ on any finite workspace.
 * `k33_…`: the same four forms for `K₃,₃` with `t ≥ N^{9/8}/10²¹` (value oracle
   `N^{9/8}/(2·10²¹)`) for `N ≥ 10⁵⁰`.
 * `c4_detection_lower`, `c4_detection_lower_std`, `c4_detection_lower_plain`: the other three forms
-  for `C₄ = cycleGraph 4` (`N^{13/12}/10¹²`, `N ≥ 10²⁰`), from S0's restatement
+  for `C₄ = cycleGraph 4` (`N^{13/12}/10¹²`, value oracle `N^{13/12}/(2·10¹²)`, `N ≥ 10²⁰`),
+  from S0's restatement
   `c4_unique_bipartite_detection_lower` of Ta's bound (`Subgraph.Transport`). No new `C₄` proof is
   made; the four `C₄` forms are those of `Quadratic.Main` in the vocabulary of this track.
 
@@ -46,7 +48,8 @@ the host and the analytic hypotheses of S1–S4 do not appear in the statements.
 
 1. *The square instance* (`Subgraph.Parameters`, `promised_square_bound_quad`): on
    `PromisedCopies H n n`, `(3/2)·2^{−v} ≤ (192(v + 2)t + v²) √K_H/(κ n^r)` under
-   `QuadParams H κ γ n`. The parameters (`quadParams_K23`, `quadParams_K33`):
+   `InterpHyp H 2`, a proper 2-colouring of `H` and `QuadParams H κ γ n`. The parameters
+   (`quadParams_K23`, `quadParams_K33`):
    | Pattern | `v` | `m` | `θ` | `γ` | `κ` | `r` | size `n ≥` |
    | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
    | `K₂,₃` | 5 | 6 | `3/5` | `1/5` | `1/100` | `11/10` | `2³⁶⁴` |

@@ -22,7 +22,8 @@ section pins the new definitions by `rfl`:
   and unitarity of the Walsh transform and its coefficient `−2(−1)^{|S|}2^{−|S|}` at `1_S` for
   nonempty `S` (`−1/8` for four vertices);
 * the verifier (`Subgraph.Verifier`): valid outputs on an input with one copy, a slot of a host
-  with a copy, at most `|S|²` slots inside `S`, every one of them queried, acceptance, and the
+  with a copy, at most `|S|²` slots inside `S`, every one of them queried when `|S| ≤ v` (an
+  output with `|S| > v` is rejected whatever the answers), acceptance, and the
   completeness and soundness hypotheses of `theorem_4_1`;
 * the finder (`Subgraph.Finder`): the Walsh transform of the mask register, the query counts
   `48kt`, one mask sector within squared distance `4·2^{−k}`, success `(9/4)·4^{−v}` at

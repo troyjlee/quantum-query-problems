@@ -37,8 +37,11 @@ closing condition is `squareConst H = closingConst H c_M = (3·10⁷ + 10⁹ v�
 **The hypotheses** (`QuadParams H κ γ n`): `m ≥ 3`; the overlap gap `γ` at `θ`
 (`OverlapGap H θ γ`, from which S2's moment bound starts); `κ > 0` with the planting bound
 `2^{m+v+1} v^v κ⁴ ≤ 1` (S1: `μ(G_C) ≥ 1/2` and `r_C ≤ 4`) and the moment constant
-`momentConst H κ⁴ = m² 2^{m+v} κ⁴ ≤ 1/10` (S2); the size `n ≥ 2v` (there is a copy, and
-`M ≥ c_M n^v`); the moment threshold `(v · momentOrder 8 n)^v ≤ n^γ` of S2 at the tail `n^{−8}`
+`momentConst H κ⁴ = m² 2^{m+v} κ⁴ ≤ 1/10` (S2); the size `n ≥ 2v` (for a pattern without
+isolated vertices and with a proper 2-colouring there is a copy in the square host, and
+`M ≥ c_M n^v`; the theorems take `InterpHyp H 2` and the colouring beside `QuadParams`, since
+`C₅` meets `InterpHyp` and `QuadParams` and has no copy there); the moment threshold
+`(v · momentOrder 8 n)^v ≤ n^γ` of S2 at the tail `n^{−8}`
 (`momentOrder 8 n = 11⌈log₂ n⌉`); and the degree threshold `9 log n + log 4 ≤ u⁴ = np` of S2.
 The remaining hypotheses of `queryBound_closing` follow: `0 ≤ κ⁴ ≤ 1`, `p ≤ κ⁴ n^{−θ}`,
 `m p ≤ 1/2` (from the planting bound, as `θ ≥ 0`), `R² = u⁶ ≥ 12` (from the degree threshold,
@@ -119,7 +122,8 @@ structure QuadParams (κ γ : ℝ) (n : ℕ) : Prop where
     * κ ^ 4 ≤ 1
   /-- The moment constant `m² 2^{m+v} κ⁴ ≤ 1/10` (S2). -/
   moment_const : momentConst H (κ ^ 4) ≤ 1 / 10
-  /-- The size `n ≥ 2v` (a copy exists and `M ≥ n^v/(2^v v!)`). -/
+  /-- The size `n ≥ 2v` (with a proper 2-colouring of `H` and no isolated vertex, a copy exists
+  in the square host and `M ≥ n^v/(2^v v!)`). -/
   size : 2 * Fintype.card V ≤ n
   /-- The moment threshold of S2 at the tail `n^{−8}`: `(v · 11⌈log₂ n⌉)^v ≤ n^γ`. -/
   moment : ((Fintype.card V * momentOrder 8 n : ℕ) : ℝ) ^ Fintype.card V ≤ (n : ℝ) ^ γ
@@ -312,7 +316,8 @@ section Bounds
 
 variable {H : SimpleGraph V} [DecidableRel H.Adj]
 
-/-- **The closing step at the parameters**: under `QuadParams`, for `q.p = κ⁴ n^{−θ}`, the
+/-- **The closing step at the parameters**: under `InterpHyp H 2`, a proper 2-colouring of `H`
+and `QuadParams`, for `q.p = κ⁴ n^{−θ}`, the
 comparison map `upsilonS` at `R = D^{3/4}` maps `|μ⟩` to `|ν⟩`, has nonnegative coefficients,
 satisfies `CompBound` on every finite workspace, and `√(sup α + ∑ β) ≤ √K_H/(κ n^r)`. -/
 theorem quad_contract (hH : InterpHyp H 2) (col : H.Coloring Bool) {κ γ : ℝ} {n : ℕ}
