@@ -39,19 +39,25 @@ assignment `σ` that sends the children and `Z` to endpoints of `e` (`pins`). Fo
 * `𝒵 = pinsB V`, the singletons `{z}`: the families of the copies **not through `e` that meet an
   endpoint of `e`** (`classB`), at most `8 v⁵ |W|^{v−3}` of them (`card_famIdx_pinsB_le`).
 
-A copy of the second kind may contain both endpoints of `e`; it is then covered twice, which the
-class sums allow (they are upper bounds).
+A copy of the second kind may contain both endpoints of `e`; its pairs then have covers pinned at
+either endpoint (the two choices of the pinned endpoint). That is not the multiplicity of the
+indexed sums over `famIdx`, which is larger: the values of `σ` at the two children are part of the
+index but are ignored by `labTriples` (the labelling agrees with `σ` off the children), so every
+occupied index of the second kind comes with at least four indices giving the same triples, and
+every family of the first kind also occurs among the indices of the second kind (pin set `{c₁}`
+with the same `σ`). The class sums need only one cover per pair and their terms are nonnegative,
+so these multiplicities only make the upper bounds weaker.
 
 **Coverage** (`cover_classA`, `cover_classB`). Every pair `S` of slots of a copy of `classA e`
 other than `e`, and every pair of slots of a copy of `classB e`, is `{i, j}` for a triple
 `(C, i, j)` of a family of its kind. The orientation of the pair comes from the rooting lemma
-`exists_rooting`: of two distinct edges `α`, `β` of `H` and a pin predicate `Z`, one can be
-the first, with a child outside `Z`, and the other the second, with a child outside `Z` and
-outside the first edge, unless `α = s(a, a')`, `β = s(a, b')` with `a'`, `b'` pinned. For
-`classA` the pins are the endpoints of the edge `ε` of `H` sent to `e`, and the exception is a
-triangle `a a' b'`: this is where `H` must be **triangle-free** (`H.CliqueFree 3`, which
-`InterpHyp H d` gives for `d ≥ 2`: `InterpHyp.cliqueFree_three`). For `classB` the pin is one
-vertex and the exception would force `α = β`.
+`exists_rooting`: of two distinct edges `α`, `β` of `H`, each with an endpoint outside a pin
+predicate `Z`, one can be the first, with a child outside `Z`, and the other the second, with a
+child outside `Z` and outside the first edge, unless `α = s(a, a')`, `β = s(a, b')` with `a'`,
+`b'` pinned. For `classA` the pins are the endpoints of the edge `ε` of `H` sent to `e`, and the
+exception is a triangle `a a' b'`: this is where `H` must be **triangle-free** (`H.CliqueFree 3`,
+which `InterpHyp H d` gives for `d ≥ 2`: `InterpHyp.cliqueFree_three`). For `classB` the pin is
+one vertex and the exception would force `α = β`.
 
 **Summing over the covers** (`sum_cover_le`, `sum_coverPairs_le`, `sum_coverSlots_le`,
 `sum_coverCopies_le`).

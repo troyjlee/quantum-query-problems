@@ -44,6 +44,8 @@ import QuantumQueryProblems.FourCycle.Subgraph.Families
 import QuantumQueryProblems.FourCycle.Subgraph.Smoothing
 import QuantumQueryProblems.FourCycle.Subgraph.QueryError
 import QuantumQueryProblems.FourCycle.Subgraph.QueryBound
+import QuantumQueryProblems.FourCycle.Subgraph.Parameters
+import QuantumQueryProblems.FourCycle.Subgraph.Main
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Database
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Conditioning
 import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Search
@@ -159,11 +161,12 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
 * **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0, S1, S2, S3,
-  S4, S6, the finder part of S5 and G1 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the
-  statements of the subgraph track and their checks, the laws and the local map, the tails and the
-  interaction hypotheses, the two-slot facts, the quadratic query bound, the comparison of powers,
-  the masked finder with its verifier, and the certificate search theorem; no lower bound for a new
-  pattern is proved yet. A
+  S4, S5, S6 and G1 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the subgraph
+  track and their checks, the laws and the local map, the tails and the interaction hypotheses,
+  the two-slot facts, the quadratic query bound, the comparison of powers, the masked finder with
+  its verifier, the lower bounds `N^{11/10}/10¹⁹ ≤ t` for `K₂,₃` and `N^{9/8}/10²¹ ≤ t` for
+  `K₃,₃` under the promise of at most one copy (`Subgraph.k23_unique_bipartite_detection_lower`,
+  `Subgraph.k33_unique_bipartite_detection_lower`), and the certificate search theorem. A
   graph `G` is a yes input for a pattern `H` when it contains a copy of `H` (`Subgraph.answer`);
   the copies are the distinct image edge sets of the labellings of `H` in `G`
   (`Subgraph.copies`), and the promise allows at most one (`Subgraph.PromisedCopies`).
@@ -207,15 +210,27 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   and the closing condition `sup α + ∑ β ≤ K_H n^{−2} D^{−1/2}` at `R = D^{3/4}` with the tail
   `n^{−8}` of S2 (`Subgraph.queryBound_closing`). The finder part of S5, for any pattern with an
   edge in any host: `Subgraph.Masks` the vertex masks, the masked answer and the Walsh
-  coefficient `−2(−1)^{|S|}2^{−|S|}` at `1_S` (`Subgraph.walshCoeff_vertMask`);
+  coefficient `−2(−1)^{|S|}2^{−|S|}` at `1_S` for nonempty `S` (`Subgraph.walshCoeff_vertMask`);
   `Subgraph.Verifier` the `v²`-query verifier of vertex-set outputs (`Subgraph.Host.copyVerifier`);
   `Subgraph.Finder` the masked finder, which turns a promised `t`-query decider into a value-oracle
   algorithm with `96(v + 2)t` queries that outputs the vertex set of the only copy with probability
   at least `(9/4)·4^{−v}` (`Subgraph.Host.maskedFinder_prob`), the stacked comparison map with
   constant preservation (`Subgraph.stackMap_localMap_mulVec_ket`), and the promised bound
-  `(3/2)·2^{−v} ≤ (192(v + 2)t + v²)√(sup α + ∑ β)` for every comparison map satisfying the
-  library's `CompBound` (`Subgraph.promised_finding_bound`). Milestone S6: `Subgraph.Powers` (9),
-  (10) and (11) of the notes for every power `k`, with constants depending on `k` and explicit
+  `(3/2)·2^{−v} ≤ (192(v + 2)t + v²)√(sup α + ∑ β)` for every comparison map `Υ` that maps
+  `|μ⟩` to `|ν⟩` and satisfies the library's `CompBound` with nonnegative coefficients `α`, `β` on
+  the workspace of the verified finder (`Subgraph.promised_finding_bound`). The endpoints of S5:
+  `Subgraph.Parameters` the parameters at `d = 2` (planting exponent `θ = (v − 2)/(m − 1)`,
+  density `p = κ⁴n^{−θ}`, `R = D^{3/4}`, the moment and degree thresholds), the contract of the
+  plan's section 4 on the square host at them (`Subgraph.quad_contract`), the planted finding
+  bound (`Subgraph.finding_bound_quad`) and the promised square bound
+  `(3/2)·2^{−v} ≤ (192(v + 2)t + v²)√K_H/(κ n^{r(H,2)})` (`Subgraph.promised_square_bound_quad`);
+  `Subgraph.Main` the endpoints for `K₂,₃` (`N ≥ 10¹¹⁰`) and `K₃,₃` (`N ≥ 10⁵⁰`) as
+  `Subgraph.BipLowerBound` and in the four forms of the plan's section 2.3 (the promised bipartite
+  bound, all graphs on `Fin N` through `Lower.adjRead`, the value oracle with the constant
+  doubled, and the standard model through `Plain.offRead`: `Subgraph.k23_detection_lower`,
+  `_std`, `_plain`, and the same for `k33`), and the same three derived forms of the `C₄` bound
+  (`Subgraph.c4_detection_lower`, `_std`, `_plain`). Milestone S6: `Subgraph.Powers` (9), (10)
+  and (11) of the notes for every power `k`, with constants depending on `k` and explicit
   tails, on a degree event with `InteractionBound` (`Subgraph.re_jInner_resolvent_pow_le_partial`,
   `Subgraph.jPow_succ_le`, `Subgraph.le_jPow_succ`, `Subgraph.sPow_succ_le`), without half powers or
   the spectral Jensen step, and (9) and (11) for the law of copies. G1 (section 7 of the plan):
@@ -315,7 +330,8 @@ of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
 `FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
 `FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphQueryBound.lean`,
-`FourCycle/Test/SubgraphFinder.lean`, `FourCycle/Test/SubgraphPowers.lean`,
+`FourCycle/Test/SubgraphFinder.lean`, `FourCycle/Test/SubgraphEndpoints.lean`,
+`FourCycle/Test/SubgraphPowers.lean`,
 `FourCycle/Test/CertificateSearch.lean`, `FourCycle/Test/CertificateGirth.lean`,
 `FourCycle/Test/BlockEndpoints.lean`, `FourCycle/Test/BlockExistence.lean`,
 `FourCycle/Test/BlockComponents.lean`, `FourCycle/Test/BlockTransfer.lean`,

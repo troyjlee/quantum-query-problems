@@ -19,16 +19,16 @@ section pins the new definitions by `rfl`:
   the finder's workspace and readout, and the stacked comparison map;
 * masks (`Subgraph.Masks`): the copy of an input with one copy, the padded read, presence and
   copies under masking, the masked answer, the square host's promise, decoding, the orthogonality
-  and unitarity of the Walsh transform and its coefficient `−2(−1)^{|S|}2^{−|S|}` at `1_S`
-  (`−1/8` for four vertices);
+  and unitarity of the Walsh transform and its coefficient `−2(−1)^{|S|}2^{−|S|}` at `1_S` for
+  nonempty `S` (`−1/8` for four vertices);
 * the verifier (`Subgraph.Verifier`): valid outputs on an input with one copy, a slot of a host
   with a copy, at most `|S|²` slots inside `S`, every one of them queried, acceptance, and the
   completeness and soundness hypotheses of `theorem_4_1`;
 * the finder (`Subgraph.Finder`): the Walsh transform of the mask register, the query counts
-  `48kt`, one mask sector within `4·2^{−k}`, success `(9/4)·4^{−v}` at `96(v + 2)t` value queries
-  (pointwise and relationally), the stacked map with constant preservation (also for
-  `P_C F_C^b`), the split of its query error and `CompBound` from per-copy bounds, the planted
-  finding bound in both oracle models, and the promised bound
+  `48kt`, one mask sector within squared distance `4·2^{−k}`, success `(9/4)·4^{−v}` at
+  `96(v + 2)t` value queries (pointwise and relationally), the stacked map with constant
+  preservation (also for `P_C F_C^b`), the split of its query error and `CompBound` from
+  per-copy bounds, the planted finding bound in both oracle models, and the promised bound
   `(3/2)·2^{−v} ≤ (192(v + 2)t + v²)·√(sup α + ∑ β)`.
 -/
 

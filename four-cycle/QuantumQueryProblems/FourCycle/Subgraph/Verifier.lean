@@ -21,7 +21,11 @@ when it is the vertex set `V(C) = T.verts C` of a copy `C` of `H` present in `y`
 
 **The verifier** `T.copyVerifier H` makes `v²` queries. On the output `S` it reads the slots
 inside `S`, those with both endpoints in `S` (`Host.inner`), in a fixed enumeration; past the last
-of them it reads an arbitrary slot, whose bit is ignored. When `|S| ≤ v` the inner slots are at
+of them it reads a fixed padding slot (`Classical.arbitrary ι`). The decision searches every
+position, the padding ones included, for the answers to the slots of a copy; on an oracle transcript
+every position holds the bit of the slot it queries, and every slot of a copy with its vertices in
+`S` is inside `S`, so it is also read at its own inner position with the same answer: the padding
+answers are redundant (`copyVerifier_accepts_iff`). When `|S| ≤ v` the inner slots are at
 most `|S|² ≤ v²` (`card_inner_le`: they inject into the unordered pairs of `S`, by
 `Host.ends_injective`), so every one of them is read (`exists_verQry_eq`). It accepts iff
 `|S| ≤ v` and the bits read contain a copy of `H` whose vertices lie in `S`

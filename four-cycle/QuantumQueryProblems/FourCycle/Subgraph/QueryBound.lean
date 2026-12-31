@@ -53,8 +53,9 @@ for every copy, `H` triangle-free with `m ≥ 3` edges, `np ≥ 1`, `R ≥ 1`, `
 `β = betaS = 10⁹ · 2^m 2^v v⁶ n^{v−1} w⁴ b/M`, `M` the number of copies. At `v = 4` (`H = C₄`,
 `n^{v−4} = 1`) the three monomials of `α` are those of `queryBound13` (`alphaS_card_four`).
 
-**The closing condition** `closing_le`: for `M ≥ c_M n^v`, `D = np ≥ 1`, `R⁴ = D³`, `w = vn` and
-`b ≤ n^{−A}` with `A ≥ 8`, `sup_e α_e + ∑_e β_e ≤ K_H n^{−2} D/R²` with
+**The closing condition** `closing_le`: for a triangle-free `H` with `m ≥ 3` edges (so `v ≥ 4`),
+`M ≥ c_M n^v` with `c_M > 0`, `D = np ≥ 1`, `R > 0` with `R⁴ = D³`, `w = vn` and `0 ≤ b ≤ n^{−A}`
+with `A ≥ 8`, `sup_e α_e + ∑_e β_e ≤ K_H n^{−2} D/R²` with
 `K_H = closingConst H c_M = (3·10⁷ + 10⁹ v⁴) 2^m 2^v v⁶ / c_M`: `α ≤ 3·10⁷ 2^m 2^v v⁶/c_M ·
 n^{−2} D/R²` (`alphaS_le_closing`, from `R²/p² = n² D/R²`, `n²/R ≤ n² D/R²` and
 `n³p/R² = n² D/R²`) and `∑_e β_e ≤ 10⁹ v⁴ 2^m 2^v v⁶/c_M · n^{−2} D/R²` (`sum_betaS_le_closing`:
@@ -220,7 +221,8 @@ private lemma rC_div_le {C : T.Copy H} (hr : rC T H hE q C ≤ 4) (k : ℕ) :
   have := q.pos
   gcongr
 
-/-- `‖∂_∅ h‖² ≤ r_C ‖h‖²`. -/
+/-- `‖∂_∅ h‖² ≤ 4 ‖h‖²` for `r_C ≤ 4` (from the sharper `‖∂_∅ h‖² ≤ r_C ‖h‖²`, (5) of S1 at
+`A = ∅`, `jNormSq_mixDiff_le`). -/
 theorem jNormSq_mixDiff_empty_le (C : T.Copy H) (hm : 1 ≤ H.edgeFinset.card)
     (hr : rC T H hE q C ≤ 4) (h : JVec (negDist T H hE q).Supp A) :
     jNormSq (mixDiff T H hE q C ∅ h) ≤ 4 * jNormSq h := by
@@ -932,13 +934,15 @@ theorem div_radiusS_sq {n : ℕ} (q : Density) (h0 : 0 < (n : ℝ) * q.p) :
     show -(1 : ℝ) / 2 = 1 - (3 / 4 * ((2 : ℕ) : ℝ)) by norm_num, Real.rpow_sub h0, Real.rpow_one]
 
 variable (H) in
-/-- **The constant `K_H`** of the closing condition, for `M ≥ c_M n^v`:
+/-- **The constant `K_H`** of the closing condition, for `M ≥ c_M n^v` with `c_M > 0` (at
+`c_M = 0` Lean's division gives `K_H = 0`, and the closing bounds need `c_M > 0`):
 `K_H = (3·10⁷ + 10⁹ v⁴) 2^m 2^v v⁶ / c_M`. -/
 noncomputable def closingConst (cM : ℝ) : ℝ :=
   (3 * 10 ^ 7 + 10 ^ 9 * (Fintype.card V : ℝ) ^ 4) * 2 ^ H.edgeFinset.card * 2 ^ Fintype.card V
     * (Fintype.card V : ℝ) ^ 6 / cM
 
-/-- **`α` at the closing scale**: for `M ≥ c_M n^v`, `D = np ≥ 1` and `R⁴ = D³`,
+/-- **`α` at the closing scale**: for `v ≥ 4` (the natural subtraction `v − 4` of `alphaS` does
+not truncate), `M ≥ c_M n^v` with `c_M > 0`, `D = np ≥ 1` and `R > 0` with `R⁴ = D³`,
 `α ≤ (3·10⁷ 2^m 2^v v⁶ / c_M) n^{−2} D/R²`. -/
 theorem alphaS_le_closing [Nonempty (T.Copy H)] (hv : 4 ≤ Fintype.card V) {cM : ℝ}
     (hcM : 0 < cM) (hM : cM * (n : ℝ) ^ Fintype.card V ≤ Fintype.card (T.Copy H))
@@ -984,9 +988,9 @@ theorem alphaS_le_closing [Nonempty (T.Copy H)] (hv : 4 ≤ Fintype.card V) {cM 
         rw [hpow]
         field_simp
 
-/-- **`∑ₑ β` at the closing scale**: with `w = vn`, `b ≤ n^{−A}` for `A ≥ 8`, `M ≥ c_M n^v`,
-`D = np ≥ 1` and `R⁴ = D³`, `∑ₑ β ≤ (10⁹ v⁴ 2^m 2^v v⁶ / c_M) n^{−2} D/R²` (gap a: `u = v + 3`,
-`A ≥ u + 5 − v = 8`). -/
+/-- **`∑ₑ β` at the closing scale**: for `v ≥ 4`, with `w = vn`, `0 ≤ b ≤ n^{−A}` for `A ≥ 8`,
+`M ≥ c_M n^v` with `c_M > 0`, `D = np ≥ 1` and `R > 0` with `R⁴ = D³`,
+`∑ₑ β ≤ (10⁹ v⁴ 2^m 2^v v⁶ / c_M) n^{−2} D/R²` (gap a: `u = v + 3`, `A ≥ u + 5 − v = 8`). -/
 theorem sum_betaS_le_closing [Nonempty (T.Copy H)] (hv : 4 ≤ Fintype.card V) {cM : ℝ}
     (hcM : 0 < cM) (hM : cM * (n : ℝ) ^ Fintype.card V ≤ Fintype.card (T.Copy H))
     (h1 : 1 ≤ (n : ℝ) * q.p) {R : ℝ} (hR : 0 < R) (hR4 : R ^ 4 = ((n : ℝ) * q.p) ^ 3)
@@ -1041,8 +1045,9 @@ theorem sum_betaS_le_closing [Nonempty (T.Copy H)] (hv : 4 ≤ Fintype.card V) {
         rw [hc]
         ring
 
-/-- **The closing condition** (the plan's S4): for `M ≥ c_M n^v`, `D = np ≥ 1`, `R⁴ = D³`,
-`w = vn` and `b ≤ n^{−A}` with `A ≥ 8`, `sup_e α_e + ∑_e β_e ≤ K_H n^{−2} D/R²`. -/
+/-- **The closing condition** (the plan's S4): for a triangle-free `H` with `m ≥ 3` edges,
+`M ≥ c_M n^v` with `c_M > 0`, `D = np ≥ 1`, `R > 0` with `R⁴ = D³`, `w = vn` and `0 ≤ b ≤ n^{−A}`
+with `A ≥ 8`, `sup_e α_e + ∑_e β_e ≤ K_H n^{−2} D/R²`. -/
 theorem closing_le [Nonempty (T.Copy H)] (hT : H.CliqueFree 3) (hm : 3 ≤ H.edgeFinset.card)
     {cM : ℝ} (hcM : 0 < cM) (hM : cM * (n : ℝ) ^ Fintype.card V ≤ Fintype.card (T.Copy H))
     (h1 : 1 ≤ (n : ℝ) * q.p) {R : ℝ} (hR : 0 < R) (hR4 : R ^ 4 = ((n : ℝ) * q.p) ^ 3)
@@ -1089,7 +1094,7 @@ under the hypotheses of S2 (`starHyp_of_pow` at `A = 8`: `OverlapHyp`, `OverlapG
 `p ≤ c n^{−θ}`, `K ≤ 1/10`, the moment threshold `(v q₈)^v ≤ n^γ` and
 `9 log n + log 4 ≤ np`), the planting condition of `rC_le_four_of` (`2^{m+v+1} v^v c ≤ 1`,
 `mp ≤ 1/2`), a triangle-free pattern with `m ≥ 3` edges, `R = D^{3/4}` with `D = np` and
-`R² ≥ 12`, and `M ≥ c_M n^v` copies, on every finite workspace `Y`:
+`R² ≥ 12`, and `M ≥ c_M n^v` copies with `c_M > 0`, on every finite workspace `Y`:
 * `Υ = upsilonS T hE q R` satisfies `CompBound` with `αₑ = alphaS T H q R` and
   `βₑ = betaS T H (vn) n^{−8}` for every queried slot;
 * **the closing condition** `sup_e α_e + ∑_e β_e ≤ K_H n^{−2} D^{−1/2}`, with

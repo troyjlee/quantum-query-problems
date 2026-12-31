@@ -11,7 +11,13 @@ directly on every CI run:
 Each `example` restates a statement of milestone S4 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`
 (the quadratic query bound: `Subgraph.Families`, `Smoothing`, `QueryError`, `QueryBound`) in full,
 with nothing abbreviated, and proves it by the library theorem, so that a change of statement
-fails this file; the definitions the statements use are pinned by `rfl`:
+fails this file. The analytic definitions the statements use are pinned by `rfl`: the star
+hypothesis, the partial and copy averages, the five family sums (the three squared norms and the
+two energies), the query error, the map `Υ`, the per-copy discrepancy, the family brackets, the
+labelled family of an index, `α`, `β`, the radius and `K_H`. The admissibility and
+labelled-family definitions themselves (`AdmFamily`, `labFamily`, `famIdx`, `classA`, `classB`)
+are not unfolded here; they are checked through the statements about them (the size and star
+bound of a family, the family counts and the coverage lemmas):
 
 * the families: the size of an admissible family and its star bound (a)–(b), neither slot of a
   labelled family is the query, the two family counts, `v ≥ 4` for a triangle-free pattern with
@@ -32,7 +38,7 @@ fails this file; the definitions the statements use are pinned by `rfl`:
 open QuantumQueryComplexity
 open QuantumQueryProblems.FourCycle.Subgraph
 open QuantumQueryProblems.FourCycle (Density Rect)
-open QuantumQueryProblems.FourCycle.Quadratic (InteractionBound)
+open QuantumQueryProblems.FourCycle.Quadratic (InteractionBound energy)
 open scoped Matrix MatrixOrder ComplexOrder
 
 /-! ## The families -/
@@ -135,6 +141,19 @@ example {ι W V A : Type} [Fintype ι] [DecidableEq ι] [Fintype W] [DecidableEq
       ∧ famMixSq hE q J y = ∑ t ∈ J.triples, jNormSq ((negDist T H hE q).condDiff t.2.2
           * ((negDist T H hE q).condDiff t.2.1 * y t.1)) :=
   ⟨rfl, rfl, rfl⟩
+
+example {ι W V A : Type} [Fintype ι] [DecidableEq ι] [Fintype W] [DecidableEq W] {n : ℕ}
+    [Fintype V] [DecidableEq V] [Fintype A] [DecidableEq A] {T : Host ι W n} {H : SimpleGraph V}
+    [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty) (q : Density) (J : AdmFamily T H)
+    (y : T.Copy H → JVec (negDist T H hE q).Supp A) :
+    famEnergy hE q J y
+        = ∑ t ∈ J.triples, energy (negDist T H hE q) (T.vertWeight (T.verts t.1.1)) (y t.1)
+      ∧ famDiffEnergy hE q J y
+        = ∑ t ∈ J.triples, (energy (negDist T H hE q) (T.vertWeight (T.verts t.1.1))
+              ((negDist T H hE q).condDiff t.2.1 * y t.1)
+            + energy (negDist T H hE q) (T.vertWeight (T.verts t.1.1))
+              ((negDist T H hE q).condDiff t.2.2 * y t.1)) :=
+  ⟨rfl, rfl⟩
 
 example {ι W V : Type} [Fintype ι] [DecidableEq ι] [Fintype W] [DecidableEq W] {n : ℕ}
     [Fintype V] [DecidableEq V] {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj]
