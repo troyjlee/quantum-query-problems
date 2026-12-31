@@ -38,9 +38,12 @@ threshold `4K/p ≤ v n` that the field `d ≤ w_max` would otherwise need.
 (`momentOrder`), `n²/2^k ≤ n^{−A}/2` for `n ≥ 2` (`sq_div_two_pow_momentOrder_le`), and
 `2n e^{−c₀ np} ≤ n^{−A}/2` once `(A + 1) log n + log 4 ≤ np` (`two_mul_exp_le_of_log_le`), so
 `InteractionBound` holds with failure bound `n^{−A}` (`interactionBound_vertWeight_pow`). Its
-hypotheses are the moment threshold `(vk)^v ≤ n^γ` and this degree threshold, both true for large
-`n` at `p = c n^{−θ}` with `θ < 1`; they are discharged when the parameters are fixed (S4, S5,
-S8).
+hypotheses are the moment threshold `(vk)^v ≤ n^γ` and this degree threshold. For fixed `c > 0`,
+`A` and a fixed positive gap `γ > 0` (such as the one `OverlapHyp.exists_overlapGap` supplies),
+both hold for large `n` at `p = c n^{−θ}` with `θ < 1`. A positive gap is needed: `OverlapGap`
+also admits `γ = 0` (`OverlapGap K23 (3/5) 0` holds), and then the moment threshold fails for
+every `n ≥ 2` and every `A`, as `vk ≥ 3`. The thresholds are discharged when the parameters are
+fixed (S4, S5, S8).
 -/
 
 open QuantumQueryComplexity Finset

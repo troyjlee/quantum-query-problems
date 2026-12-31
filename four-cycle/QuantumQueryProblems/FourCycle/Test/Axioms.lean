@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the forty-six proof modules of the `FourCycle` library
+Every declaration of the forty-seven proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-ten directly under `FourCycle/Subgraph/`, and the four under `FourCycle/Subgraph/Blocks/`)
+eleven directly under `FourCycle/Subgraph/`, and the four under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -47,11 +47,16 @@ the degree tail on a general host with the square-host regression, the interacti
 the interactions, the overlap gap, the prefix sums, the moment recursion, the moment bound and
 the interaction tails, the star weights with the square-host regression, the good event and its
 failure probability, and `InteractionBound` for the star sums with failure bounds
-`n²/2^k + 2n e^{−c₀ np}` and `n^{−A}`; and, for the block-transfer track
-(`BLOCK_TRANSFER_PLAN.md`), the graph statements of milestone B0: the metric argument, the arc
-bound for a full copy, the layouts from a block copy and from maximum edge count, the farthest
-copy, the disjoint branches, the deterministic transfer, the labelled transfer with its label
-count, and the cancellation of a common summand.
+`n²/2^k + 2n e^{−c₀ np}` and `n^{−A}`; and the statements of milestone S3: (6) on a degree event
+(the occupancy, the energy bound, the sup norm of `H h` and `‖H h‖² ≲ D² ‖h‖²`), (7) in the form
+of CGZ (4.29), the `X/Z` expansion of ordered products and its reverse, the sublist count and
+the comparability of `W_A` with its `X` form, the second bound of (13), (11) at `k = 1`, and
+their instances for the law of copies (the degree event alone and on the good event, (6) and
+(11) at `k = 1`); and, for the block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the graph
+statements of milestone B0: the metric argument, the arc bound for a full copy, the layouts from
+a block copy and from maximum edge count, the farthest copy, the disjoint branches, the
+deterministic transfer, the labelled transfer with its label count, and the cancellation of a
+common summand.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -99,6 +104,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Local,
     QuantumQueryProblems.FourCycle.Subgraph.Tails,
     QuantumQueryProblems.FourCycle.Subgraph.Hypotheses,
+    QuantumQueryProblems.FourCycle.Subgraph.TwoSlot,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels,
@@ -499,6 +505,27 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.sq_div_two_pow_momentOrder_le,
     QuantumQueryProblems.FourCycle.Subgraph.two_mul_exp_le_of_log_le,
     QuantumQueryProblems.FourCycle.Subgraph.interactionBound_vertWeight_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_jNormSq_xOp_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.energy_le_of_degreeBound,
+    QuantumQueryProblems.FourCycle.Subgraph.infNormSq_varOp_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_mul_le_of_degreeBound,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_comm_condDiff_le_of_degreeBound,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_jNormSq_ordProd_condDiff_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_jNormSq_ordProd_xOp_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_sublists_sublists_le,
+    QuantumQueryProblems.FourCycle.Subgraph.wA_le_wAX,
+    QuantumQueryProblems.FourCycle.Subgraph.wAX_le_wA,
+    QuantumQueryProblems.FourCycle.Subgraph.commute_xOp_recordComm,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_jNormSq_ordProd_recordComm_le_wAX,
+    QuantumQueryProblems.FourCycle.Subgraph.sqrt_jNormSq_ordProd_recordComm_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_re_jInner_condDiff_resolvent_le,
+    QuantumQueryProblems.FourCycle.Subgraph.condDiffs_eq_ordProd,
+    QuantumQueryProblems.FourCycle.Subgraph.vertWeight_singleton,
+    QuantumQueryProblems.FourCycle.Subgraph.degreeBound_vertWeight,
+    QuantumQueryProblems.FourCycle.Subgraph.degreeBound_vertWeight_good,
+    QuantumQueryProblems.FourCycle.Subgraph.energy_vertWeight_le,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_vertWeight_mul_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_re_jInner_condDiff_resolvent_vertWeight_le,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.no_escape,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.full_copy,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.layout_of_block,

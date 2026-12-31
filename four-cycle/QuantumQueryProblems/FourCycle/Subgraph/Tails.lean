@@ -343,8 +343,10 @@ variable (H : SimpleGraph V) [DecidableRel H.Adj]
 
 /-- **The overlap gap** `γ` at planting exponent `θ`: every proper edge set `J` of `H` with
 `ℓ = |J| ≥ 2` edges and `a` endpoints has `(v − a) + γ ≤ θ(m − ℓ)`. Under `OverlapHyp H θ` some
-`γ > 0` works (`OverlapHyp.exists_overlapGap`); at `θ = (v − 2)/(m − 1)` the largest such `γ` is
-the gap `γ_H` of the plan. -/
+`γ > 0` works (`OverlapHyp.exists_overlapGap`). When such sets `J` exist, that is `m ≥ 3` (as
+under `InterpHyp`), the largest such `γ` is the least slack `θ(m − ℓ) − (v − a)` over them, and
+at `θ = (v − 2)/(m − 1)` it is the gap `γ_H` of the plan. When there are none (`m ≤ 2`, for
+instance the two-edge path), the condition is empty and every real `γ` satisfies it. -/
 def OverlapGap (θ γ : ℝ) : Prop :=
   ∀ J ⊂ H.edgeFinset, 2 ≤ J.card →
     (Fintype.card V : ℝ) - (support J).card + γ ≤ θ * ((H.edgeFinset.card : ℝ) - J.card)
@@ -352,7 +354,8 @@ def OverlapGap (θ γ : ℝ) : Prop :=
 variable {H}
 
 /-- **The overlap hypothesis has a positive gap**: the least slack over the finitely many proper
-edge sets with at least two edges. -/
+edge sets with at least two edges when there are some (`m ≥ 3`, as under `InterpHyp`), and `1`
+when there are none (`m ≤ 2`, for instance the two-edge path, where every `γ` works). -/
 theorem OverlapHyp.exists_overlapGap {θ : ℝ} (hθ : OverlapHyp H θ) :
     ∃ γ, 0 < γ ∧ OverlapGap H θ γ := by
   set S := H.edgeFinset.ssubsets.filter fun J => 2 ≤ J.card with hS

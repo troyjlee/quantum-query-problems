@@ -184,10 +184,12 @@ The value-oracle forms divide by $2C$; the standard-model forms keep $C$, as in
 `Quadratic.Main`. **The numerals are proposals** (Decision S-D3). They are sized from the two
 thresholds the proof imposes, with an assumed combinatorial constant $K_\circ=10^{10}$ (a count
 of overlap types, not the small moment constant $K$ of S2) and $c_H=10^{-6}$:
-- the moment tail (S2) needs $K_\circ q^v\le n^{\gamma_H}$ with $q=\lceil A'\log_2n\rceil$
-  moments (gap a); at the illustrative $A'=2v+22$ this gives about
+- the moment tail (S2) needs $K_\circ q^v\le n^{\gamma_H}$ with about $A'\log_2n$ moments; at
+  the illustrative $A'=2v+22$ and $q=\lceil A'\log_2n\rceil$ this gives about
   $n\ge10^{156}$ for $K_{2,3}$, $10^{67}$ for $K_{3,3}$, $10^{180}$ for $C_6$ and $10^{182}$
-  for Heawood;
+  for Heawood (an illustrative estimate written before S2: the moment count of S2 is
+  $q=(A+3)\lceil\log_2n\rceil$, `momentOrder`, and its threshold is $(vq)^v\le n^\gamma$;
+  see gap a);
 - absorbing the errors $D^{(k-d)/(d+2)}$, $k<d$, of (8) against constants of size $10^6$ needs
   $D^{1/(d+2)}\ge10^6$ with $D=c_Hn^{1-\theta}$: about $10^{75}$, $10^{60}$, $10^{210}$ and
   $10^{105}$.
@@ -434,10 +436,11 @@ a. **Tails.** Replace $n^{-\omega(1)}$ by a failure probability $\delta\le n^{-A
    at most $(K_2'/c_M)n^{-3}\le(K_2'/c_M)n^{-2}D^{-d/(d+2)}$ once $A\ge u+5-v$ (as $D\le n$).
    Prove S2 for every requested $A$ and instantiate it after the exponents $u$ are tracked (the
    $13/12$ proof used $\delta\le n^{-20}$, `tail_le13`). Split the budget:
-   $q=\lceil(A+3)\log_2n\rceil$ moments and the union bound over at most $n^2$ slots use at
-   most $n^{-A}/2$ for the $Y_i$, which leaves $n^{-A}/2$ for the degree tail, a union bound over
-   at most $2n$ vertices of Chernoff bounds $e^{-\Omega(D)}$ (a threshold on $n$); the moment
-   threshold is $K_\circ q^v\le n^{\gamma_H}$.
+   $q=(A+3)\lceil\log_2n\rceil$ moments (`momentOrder`, as S2 implements it) and the union
+   bound over at most $n^2$ slots use at most $n^{-A}/2$ for the $Y_i$, which leaves
+   $n^{-A}/2$ for the degree tail, a union bound over at most $2n$ vertices of Chernoff bounds
+   $e^{-\Omega(D)}$ (a threshold on $n$); the moment threshold is $K_\circ q^v\le n^{\gamma_H}$,
+   in S2 $(vq)^v\le n^\gamma$ ($K_\circ=v^v$).
 b. **Bookkeeping.** Every estimate is homogeneous, $\le a\Vert f\Vert^2+b'\Vert f\Vert_\infty^2$,
    with the bad-event terms $K'n^u\delta\Vert f\Vert_\infty^2$ in a separate column, as Q5–Q7 did.
    There is no normalization $\Vert f\Vert^2+n^{-10}\Vert f\Vert_\infty^2\le1$.
@@ -610,6 +613,31 @@ generic form of section 3, from `InteractionBound`, `sum_jNormSq_varOp_comm_cond
 $16p^2w_{\max}^3\delta R^{-2}\Vert f\Vert_\infty^2$: S4 uses it in place of Q5's
 `starAvg_block`, and S6 starts from it. For (7), either CGZ (4.29) as it is or the pivotal-edge
 proof with $\Lambda_{ij}$ (S-D6). About 900 lines.
+
+**Done** (loop SUB-S3, 31 December 2026). The module is `Subgraph/TwoSlot`, the statement driver
+`Test/SubgraphTwoSlot.lean`. (6) is stated on a degree event `DegreeBound` (weights $w\ge0$ of
+total at most $w_{\max}$, an event failing with probability at most $b$, and on it the occupancy
+$\sum_jw_jx_j\le\Lambda$): $\mathcal E_H(h)\le(2\Lambda+2pw_{\max})\Vert h\Vert^2+
+2w_{\max}b\Vert h\Vert_\infty^2$ (`energy_le_of_degreeBound`) and, with
+$a=2\Lambda+2pw_{\max}$ and $c=2w_{\max}b$, $\Vert Hh\Vert^2\le(a+1)^2\Vert h\Vert^2+
+((a+1)c+2w_{\max}^2c)\Vert h\Vert_\infty^2$ (`jNormSq_varOp_mul_le_of_degreeBound`). For the stars
+of a set $U$ of at most $v$ vertices, $\Lambda=\lvert U\rvert D$ with $D=\lceil4np\rceil$ and
+$b=2ne^{-c_0np}$ (`degreeBound_vertWeight`), or the good event of S2 with its failure bound
+(`degreeBound_vertWeight_good`). (7) is CGZ (4.29) with the energy bounded by (6)
+(`jNormSq_varOp_comm_condDiff_le_of_degreeBound`, S-D6). The ordered products `ordProd` (head
+leftmost, as `condDiffs`) give `wA`, the notes' $W_A$, and `wAX`, its $X$ form: for distinct slots
+$\Vert D_Lg\Vert\le W^X_L(g)$ and $\Vert X_Lg\Vert\le W_L(g)$, hence
+$W_L\le2^{\lvert L\rvert}W^X_L$ and $W^X_L\le2^{\lvert L\rvert}W_L$ (`wA_le_wAX`, `wAX_le_wA`),
+and the second bound of (13), $\Vert D_LK_eh\Vert\le2^{\lvert L\rvert+1}\sqrt p\,W_L(h)$ for $L$
+avoiding $e$, with no event (`sqrt_jNormSq_ordProd_recordComm_le`). (11) at $k=1$ follows from
+`InteractionBound` alone: $\sum_iw_i\,\mathrm{Re}\langle D_if,FD_if\rangle\le3R\Vert f\Vert^2+
+16p^2w_{\max}^3bR^{-2}\Vert f\Vert_\infty^2$ for $R\ge1$ (`sum_re_jInner_condDiff_resolvent_le`),
+and on the law of copies for the stars of every $U$ with $\lvert U\rvert\le v$ under the
+hypotheses of S2 (`sum_re_jInner_condDiff_resolvent_vertWeight_le`); for $U=\{w\}$ the weights
+are the indicator of the star (`vertWeight_singleton`), the case of `starAvg_block`. The four
+documentation MINORs of SUB-S2 are folded in: the mass identity off $G_C$ (`Laws`), the moment
+count of gap a and the illustrative estimate of 2.3, the positive gap the thresholds need
+(`Hypotheses`), and the empty family of `OverlapGap` (`Tails`).
 
 ### S4. The quadratic query bound — `Families`, `Smoothing`, `QueryError`, `QueryBound`
 

@@ -35,6 +35,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.Laws
 import QuantumQueryProblems.FourCycle.Subgraph.Local
 import QuantumQueryProblems.FourCycle.Subgraph.Tails
 import QuantumQueryProblems.FourCycle.Subgraph.Hypotheses
+import QuantumQueryProblems.FourCycle.Subgraph.TwoSlot
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels
@@ -125,10 +126,10 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `R = n^{1/4}`, the degree tail `n^{-20}`, `α₁₃ + n²β₁₃ ≤ quadConst·n^{-13/6}`, and
   `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
-* **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0, S1 and S2
-  of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the subgraph track and their
-  checks, the laws and the local map, and the tails and the interaction hypotheses; no lower
-  bound for a new pattern is proved yet. A
+* **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0, S1, S2 and
+  S3 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`, the statements of the subgraph track and
+  their checks, the laws and the local map, the tails and the interaction hypotheses, and the
+  two-slot facts; no lower bound for a new pattern is proved yet. A
   graph `G` is a yes input for a pattern `H` when it contains a copy of `H` (`Subgraph.answer`);
   the copies are the distinct image edge sets of the labellings of `H` in `G`
   (`Subgraph.copies`), and the promise allows at most one (`Subgraph.PromisedCopies`).
@@ -156,7 +157,14 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   interaction tail (`Subgraph.negDist_probOf_yCount_gt`); `Subgraph.Hypotheses` the star weights
   (`Subgraph.Host.vertWeight`), the good event (`Subgraph.Good`) and `Quadratic.InteractionBound`
   for the stars of at most `v` vertices (`Subgraph.interactionBound_vertWeight`, and with failure
-  probability `n^{−A}`, `Subgraph.interactionBound_vertWeight_pow`).
+  probability `n^{−A}`, `Subgraph.interactionBound_vertWeight_pow`). Milestone S3:
+  `Subgraph.TwoSlot` (6) of the notes on a degree event (`Subgraph.DegreeBound`,
+  `Subgraph.energy_le_of_degreeBound`, `Subgraph.jNormSq_varOp_mul_le_of_degreeBound`), (7) in the
+  form of CGZ (4.29), the `X/Z` expansion of ordered products of differences and its reverse
+  (`Subgraph.wA_le_wAX`, `Subgraph.wAX_le_wA`), the second bound of (13)
+  (`Subgraph.sqrt_jNormSq_ordProd_recordComm_le`) and (11) at `k = 1` from `InteractionBound`
+  alone (`Subgraph.sum_re_jInner_condDiff_resolvent_le`), with their instances for the law of
+  copies.
 
 * **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestone B0 of
   `four-cycle/BLOCK_TRANSFER_PLAN.md`, the graph proofs of the reductions from a two-connected
@@ -179,5 +187,6 @@ themselves (`x.1`), or, in the `_offDiag` forms, `Plain.offRead` of the graph th
 of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
 `FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
-`FourCycle/Test/BlockEndpoints.lean` and `FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/BlockEndpoints.lean` and
+`FourCycle/Test/Axioms.lean`.
 -/

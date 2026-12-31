@@ -33,9 +33,11 @@ pp. 2–3): `π` the product law, `μ` its conditioning on no copy, `ν_C` the p
   `0` off that event); every proper `U ⊊ C` gives a negative input `(z, U)`
   (`mass_pos_negDist_setC`) with mass `μ(z, U) = (∏_{i∈C} p^{[i∈U]}(1 − p)^{[i∉U]})
   (∏_{i∉C} π_i(z_i)) / Z` (`negDist_mass_setC`); and the **mass identity**
-  `ν_C(z, C) = r_C μ(z, ∅)` holds (`posDist_mass_eq`). For an exterior that fails `G_C` it fails:
-  filling `C` then creates a further copy, so `ν_C(z, C) = 0`, while emptying `C` may still give a
-  negative input of positive mass.
+  `ν_C(z, C) = r_C μ(z, ∅)` holds (`posDist_mass_eq`). For an exterior that fails `G_C` it can
+  fail: filling `C` then creates a further copy, so `ν_C(z, C) = 0`, while emptying `C` may still
+  give a negative input of positive mass. It need not fail: on `square 4`, take two disjoint
+  rectangles and the all-ones exterior of the first; emptying the first keeps the second, so both
+  masses are `0` and the identity holds although `G_C` fails.
 
 **Planting.** `one_sub_plantErr_le`: for every copy `C`,
 `μ(G_C) ≥ 1 − ∑_J v^{a_J} |W|^{v − a_J} p^{m − ℓ_J}` (`plantErr`), the sum over the nonempty
