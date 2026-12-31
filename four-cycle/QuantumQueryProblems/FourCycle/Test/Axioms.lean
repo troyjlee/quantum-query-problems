@@ -9,11 +9,11 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the fifty-three proof modules of the `FourCycle` library
+Every declaration of the fifty-five proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
 fourteen directly under `FourCycle/Subgraph/`, the three under `FourCycle/Subgraph/Certificates/`
-and the four under `FourCycle/Subgraph/Blocks/`)
+and the six under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -66,7 +66,11 @@ bound, Theorem 3.1, Corollary 3.2, and the plan's form in both oracle models; an
 block-transfer track (`BLOCK_TRANSFER_PLAN.md`), the graph statements of milestone B0: the metric
 argument, the arc bound for a full copy, the layouts from a block copy and from maximum edge
 count, the farthest copy, the disjoint branches, the deterministic transfer, the labelled transfer
-with its label count, and the cancellation of a common summand.
+with its label count, and the cancellation of a common summand; and the query statements of
+milestone B1: the masked success, the exact simulation of a local construction and its budgets,
+the placed gadget as a local construction and its answer, the exact block detector and
+`exact_cost`, the graph finding corollaries, the square and its link to four-cycles, and the
+endpoint `square_block_lower` with its `Cost` form.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -124,7 +128,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.DisjointSum]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.DisjointSum,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Oracle,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Square]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -602,4 +608,17 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.label_backward,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.label_count,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.arbitrary_block_transfer,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.disjoint_cancel]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.disjoint_cancel,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.xorSuccessProbOn_maskAlg,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.LocalConstruction.exists_alg,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.LocalConstruction.mem_xorQueryCounts,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.localConstruction_attach,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.answer_attach_map,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.maximum_block_detector,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.exact_cost,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Layout.exists_copy_of_attach,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.maximum_block_finding,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_no_cut,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.contains_square_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.square_block_lower_cost]

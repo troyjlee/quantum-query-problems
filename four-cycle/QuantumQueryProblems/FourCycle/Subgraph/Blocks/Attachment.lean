@@ -44,8 +44,8 @@ contradiction is direct.
 connected and finite, `B` is `NoCut` on a nontrivial vertex type and the branch `b` is exposed,
 then `H ⊑ L.attach b G ↔ B ⊑ G` for every `G`. With `MostEdges B H` every copy is the core of a
 layout (`layout_of_most_edges`), `exposed_layout` supplies an exposed layout, and
-`maximum_block_transfer` states the reduction with the layout and the root chosen **before** the
-input graph `G` and the input vertex type `X`.
+`maximum_block_transfer` states the reduction with the input vertex type `X` fixed first and the
+layout and the root chosen **before** the input graph `G` on `X`.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph.Blocks

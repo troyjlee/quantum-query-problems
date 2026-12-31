@@ -8,22 +8,27 @@ set_option linter.style.header false
 # Block transfer: cancelling a common finite summand
 
 Milestone B0 of `four-cycle/BLOCK_TRANSFER_PLAN.md`, fourth part, from the prototype
-`DisjointSum.lean`. Graph theory only; B4 uses it to reduce a disconnected pattern `C ⊔ K` to
-its component `C` by appending the fixed graph `K` to the input.
+`DisjointSum.lean`. Graph theory only. B4 uses it to reduce **detecting `C` to detecting
+`C ⊕g K`**: the input map `G ↦ G ⊕g K` appends the fixed graph `K`, so a detector for `C ⊕g K`
+run on `G ⊕g K` decides `C ⊑ G` (plan, B4a).
 
 **`disjoint_cancel`**: for any graphs `C`, `G` and a graph `K` on a finite vertex type,
-`C ⊕g K ⊑ G ⊕g K ↔ C ⊑ G` (`⊕g` is Mathlib's disjoint sum `SimpleGraph.Sum`). No connectivity
+`C ⊕g K ⊑ G ⊕g K ↔ C ⊑ G` (`⊕g` is Mathlib's disjoint sum `SimpleGraph.sum`). No connectivity
 is assumed, and `C`, `G` need not be finite.
 
 The forward direction follows an embedding `f` of `C ⊕g K` through `K` until it lands in `G`:
 starting from `f (inl u)`, as long as the current vertex is `inr w`, step to `f (inr w)`
-(`Visits`). Distinct starting points never meet (`origin`), because `f` is injective; the
-walk from `u` reaches the left summand (`reaches_left`), because otherwise the visited vertices of
-`K` would be mapped injectively into themselves and onto them, so the starting vertex
-`f (inl u)` would also be some `f (inr w)`; and the first vertex reached on the left is unique
-(`left_unique`). Endpoints of every edge of `C` leave together (`follows`): the walks from `u`
-and `v` move along edges of `G ⊕g K`, which stay in one summand, so the vertices reached on the
-left are adjacent in `G`.
+(`Visits`). These are iterates of `f`, not walks: successive points need not be adjacent.
+Distinct starting points never meet (`origin`), because `f` is injective; the sequence from `u`
+reaches the left summand (`reaches_left`), because otherwise the visited vertices of `K` would be
+mapped injectively into themselves and onto them, so the starting vertex `f (inl u)` would also
+be some `f (inr w)`; and the first vertex reached on the left is unique (`left_unique`).
+Endpoints of every edge `u ~ v` of `C` leave together (`follows`): the points reached from `u`
+and from `v` **at the same step** are adjacent in `G ⊕g K` (at the start because `f` maps the
+edge `inl u ~ inl v` to an edge; at each later step because an edge of `G ⊕g K` between right
+vertices is an edge of `K`, which `f` maps to an edge). An edge of `G ⊕g K` stays within one
+summand, so the two sequences reach the left summand at the same step, in adjacent vertices of
+`G`.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph.Blocks

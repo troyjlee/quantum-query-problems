@@ -22,13 +22,15 @@ lie in every branch.
   `Layout.disjoint_branches` with this `ρ`.
 * **Completeness on a fraction** (`Layout.label_forward`, `Layout.label_count`): if `e` is a copy
   of `B` in `G` and `ρ (e i) = i` for every `i`, then `H ⊑ selectBranch b G ρ`; so the labellings
-  that work are at least a `1/|I|^{|I|}` fraction of all labellings, because forgetting the labels
-  on the image of `e` is injective from all labellings into the good ones times `I → I`. The good
-  labellings may depend on the input graph.
+  that work are at least a `1/|I|^{|I|}` fraction of all labellings. The injection sends a
+  labelling `σ` to the pair of `fixLabel σ` (overwrite the labels on the image of `e` by the
+  preimages, a good labelling) and the original labels `σ ∘ e` on that image; the first
+  coordinate alone is not injective. The good labellings may depend on the input graph.
 * **The statement** (`arbitrary_block_transfer`): for connected `H`, nontrivial `NoCut` `B` and a
   copy `e` with `IsBlock e`, one layout and one root, chosen before the input graph `G`, satisfy
   both properties for every `G` on a finite vertex type. Only the given copy needs to be maximal
-  (`layout_of_block`); there is no exposed branch and no condition on other copies.
+  (`layout_of_block`); no exposed branch is required (one may exist) and no condition is put on
+  other copies.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph.Blocks
