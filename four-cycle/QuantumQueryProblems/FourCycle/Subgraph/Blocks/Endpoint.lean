@@ -19,8 +19,11 @@ existing declaration changes.
 `r = expoTheta (thetaP B) (g − 2) = 1 + (1 − θ_P(B))(g − 2)/(2g)` (`expoTheta_girth_sub_two`), and
 the block transfer carries it to `H` (`endpoint_block_lower`), as `girth_block_lower_uniform`
 does at the uniform density `θ = (b − 2)/(b − 1)`. Since `θ_P(B) ≤ (b − 2)/(b − 1)`
-(`thetaP_le_uniformTheta`), the exponent at `θ_P` is at least the uniform one. The maximum over
-the blocks of the notes is this bound at a maximizing block; no separate statement is needed.
+(`thetaP_le_uniformTheta`), the exponent at `θ_P` is at least the uniform one. The working notes
+`cyclic-patterns.tex` state this exponent for a connected pattern of minimum degree two (p. 1 and
+(7) on the page `powers`), which every block is; the passage from a block to the whole pattern is
+the block transfer (`block-transfer.tex`, `lower_of_block`). The best bound over the blocks is
+this bound at a maximizing block, so no separate statement is needed.
 
 **2-balanced blocks** (`balanced_block_lower`). When `B` is 2-balanced with ties allowed
 (`(b − 2)(|J| − 1) ≤ (m_B − 1)(v(J) − 2)` for every proper `J` with at least two edges),

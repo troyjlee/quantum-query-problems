@@ -10,8 +10,10 @@ directly on every CI run:
 
 Sub-milestone E6d of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md` (modules `Subgraph.Endpoint` and
 `Subgraph.Blocks.Endpoint`) proves the six statements of section 1 of the plan marked E6: the
-interpolation theorem at the critical planting density `θ_P` (the proposition `prop:endpoint` of
-the notes' page "At the critical planting density") and its block rows. This file checks, with
+interpolation theorem at the critical planting density `θ_P` (the working notes
+`cyclic-patterns.tex`: the laws of the page "At the critical planting density", bookmarked
+`critical`, and the exponent (7) of the next page, `powers`, at `θ = θ_P`) and its block rows.
+This file checks, with
 every statement written out in full:
 
 * **the hypotheses and the exponent**: `EndpointHyp H d` field by field (connected, minimum degree
@@ -26,7 +28,8 @@ every statement written out in full:
 * **the relation to the theorem at `θ`**: the statements at `θ_P` have the form of those of
   `Subgraph.GeneralTheta` with `EndpointHyp H d` for `InterpHypTheta H d θ` and `θ_P` for `θ`
   (both written here as one template in the hypothesis and the exponent), and imply them for every
-  admissible `θ`; the block row at `θ_P` is at least the uniform row `girth_block_lower_uniform`;
+  admissible `θ`; the block row at `θ_P` has an exponent at least that of the uniform row, and
+  gives the conclusion of `girth_block_lower_uniform` (by `LB.mono`);
   `balanced_block_lower` gives the conclusion of `girth_block_lower` under its strict hypothesis;
 * **what the proofs use**: the closing step and parameters at `θ_P` (E6b, E6c), not those at `θ`;
   and, walking from the six statements through every declaration of the two packages whose
@@ -293,6 +296,17 @@ example {V I : Type} {H : SimpleGraph V} {B : SimpleGraph I} [Fintype I] [Decida
   have hpos : (0 : ℝ) < 2 * (((B.girth - 2 : ℕ) : ℝ) + 2) := by positivity
   rw [add_le_add_iff_left, div_le_div_iff_of_pos_right hpos]
   exact mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg _)
+
+/-- **The uniform row from the row at `θ_P`**: `endpoint_block_lower` and the comparison of the
+exponents give the conclusion of `girth_block_lower_uniform`, as it states it, by `LB.mono`. -/
+example {V I : Type} [Fintype V] [Fintype I] [DecidableEq I] {H : SimpleGraph V}
+    {B : SimpleGraph I} [DecidableRel B.Adj] (hB : Blocks.BlockIn B H) :
+    Blocks.LB H (1 + ((B.girth : ℝ) - 2) / (2 * B.girth * ((Fintype.card I : ℝ) - 1))) := by
+  apply (Blocks.endpoint_block_lower hB).mono
+  have hcy := hB.2.1.not_isAcyclic hB.1
+  rw [← Blocks.expoTheta_uniform_girth hB.endpointHyp.three_le_card
+    (SimpleGraph.three_le_girth hcy), ← expoTheta_girth_sub_two hcy]
+  exact hB.endpointHyp.interpHypTheta_uniform.expoTheta_le_thetaP
 
 /-- **`balanced_block_lower` under the strict hypothesis of `girth_block_lower`** gives its
 conclusion, written as `girth_block_lower` states it. -/

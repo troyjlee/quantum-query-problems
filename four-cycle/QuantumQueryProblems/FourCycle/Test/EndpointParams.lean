@@ -22,7 +22,8 @@ checks, with every statement written out in full:
 * **two squares sharing an edge** (`squaresSharingEdge`, `d = g − 2 = 2`, `v = 6`, `m = 7`,
   `θ_P = 2/3`): the critical gap `1/3`, the structure in numbers (density
   `p = κ^4 n^{−2/3}`, scale `u = κ n^{1/12}`, moment order `39⌈log₂ n⌉`, `scaleMin 2 6 = 3429`,
-  `b = 1`, `c_M = 1/46080`), the constant `κ = 2^{−16}` (planting and `p d ≤ 2/5`), the parameters
+  `b = 1`, `c_M = 1/46080`), the constant `κ = 2^{−16}` (planting and E5's pivot condition
+  `pivotConst H κ^4 ≤ 2/5`), the parameters
   at it for all large `n`, and the point of the new structure: **no `DegParamsTheta` at `θ_P`** for
   any `κ`, `γ`, `n` (its gap would make the overlap condition strict at a square).
 -/
@@ -290,7 +291,9 @@ theorem constants_squaresSharingEdge (c : ℝ) (n : ℕ) :
 
 /-- **The structure in numbers for two squares sharing an edge** at `d = g − 2 = 2`: density
 `p = κ^4 n^{−2/3}`, scale `u = κ n^{1/12}`, so `np = u^4 = κ^4 n^{1/3}`; the fields are the
-planting condition, `p d ≤ 2/5`, `n ≥ 12`, the moment threshold `(234⌈log₂ n⌉)^6 ≤ n^{1/3}` (the
+planting condition, E5's condition `pivotConst H κ^4 ≤ 2/5` (which gives `p d_I ≤ 2/5` for E5's
+interaction bound `d_I`, and is stronger; here `d = 2` is the degree, not `d_I`), `n ≥ 12`, the
+moment threshold `(234⌈log₂ n⌉)^6 ≤ n^{1/3}` (the
 critical gap is `1/3`), `2^{13} · 49 ≤ n³`, the degree threshold `31 log n + log 4 ≤ u^4`, the scale
 `u ≥ 3429` and `n ≥ tailConstD H 2 1 (1/46080)`; `d + 2 ≤ v` and `d < m` hold. -/
 theorem degParamsEndpoint_squaresSharingEdge_iff (κ : ℝ) (n : ℕ) :
@@ -365,8 +368,12 @@ example : ∃ n₀ : ℕ, ∀ n, n₀ ≤ n →
     (degParamsEndpoint_squaresSharingEdge_iff _ n).1 (h n hn)
   exact ⟨h4, h5, h6, h7, h8, h9⟩
 
-/-- **The closing hypotheses for two squares sharing an edge**, at `κ = 2^{−16}` and the density
-`p = 2^{−64} n^{−2/3}`, for all large `n`: the list of E6b, with `θ_P = 2/3` and `c = 2^{−64}`. -/
+/-- **The density-dependent closing hypotheses for two squares sharing an edge**, at
+`κ = 2^{−16}` and the density `p = 2^{−64} n^{−2/3}`, for all large `n`: the part of E6b's list
+that reads the density (the density itself, `m q.p ≤ 1/2`, the degree threshold, `np ≥ 1` and the
+scale), with `θ_P = 2/3` and `c = 2^{−64}`. The other numerical hypotheses of the list are fields of
+the structure, checked in numbers by `degParamsEndpoint_squaresSharingEdge_iff` above, and the host
+hypotheses come from `copies_complete` and `copies_square`. -/
 example : ∃ n₀ : ℕ, ∀ n, n₀ ≤ n → ∃ q : Density,
     q.p = (1 / 65536 : ℝ) ^ 4 * (n : ℝ) ^ (-(2 / 3 : ℝ))
       ∧ 7 * q.p ≤ 1 / 2

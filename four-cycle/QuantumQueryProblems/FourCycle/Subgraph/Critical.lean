@@ -35,17 +35,19 @@ allowed (`thetaP_eq_thetaS_iff`, `thetaP_eq_of_balanced`); strictly 2-balanced p
 
 **Critical sets** (`weight`, `Critical`). The weight is `w(J) = v(J) − θ|J|`. An edge set `P` of
 `H` is critical when it is nonempty and `w(P) = w(H)` at `θ = θ_P`, where `w(H) = w(E(H))`; `H`
-itself is critical (`critical_edgeFinset`). At `θ_P`, `w(J) ≥ w(H)` for every nonempty edge set
-`J` of `H` (`weight_edgeFinset_le`). When `H` has no isolated vertex, `w(H) = v − θm`
+itself is critical when it has an edge (`critical_edgeFinset`, hypothesis
+`H.edgeFinset.Nonempty`). At `θ_P`, `w(J) ≥ w(H)` for every nonempty edge set `J` of `H`
+(`weight_edgeFinset_le`). When `H` has no isolated vertex, `w(H) = v − θm`
 (`weight_edgeFinset_eq`), a proper `J` is critical exactly when the weak overlap inequality is
-tight (`critical_iff_of_ssubset`), some proper set is critical (`exists_critical_ssubset`, a
-maximizer), and the strict half of `OverlapHyp H θ_P` fails exactly at the critical proper sets
-with at least two edges (`overlapHyp_thetaP_iff`).
+tight (`critical_iff_of_ssubset`), some proper set is critical when `m ≥ 2`
+(`exists_critical_ssubset`, a maximizer), and the strict half of `OverlapHyp H θ_P` fails exactly
+at the critical proper sets with at least two edges (`overlapHyp_thetaP_iff`).
 
 **The critical gap** (`criticalGap`): the least `w(J) − w(H)` over the finitely many nonempty
 proper noncritical `J`, and `1` if there are none. It is positive (`criticalGap_pos`), and
 `w(J) ≥ w(H) + γ` for every nonempty noncritical `J` (`weight_add_criticalGap_le`); in the form of
-`OverlapGap`, `v − v(J) + γ ≤ θ_P (m − |J|)` (`add_criticalGap_le`). The cap of the notes is
+`OverlapGap`, `v − v(J) + γ ≤ θ_P (m − |J|)` for every nonempty proper noncritical `J` when `H` has
+no isolated vertex (`add_criticalGap_le`, which reads `w(H) = v − θ_P m`). The cap of the notes is
 `L_* = 2^m` (`Lstar`), the number of edge sets of `H` (`card_powerset_edgeFinset`), so at most
 `L_*` of them are critical (`card_critical_le`).
 
@@ -358,7 +360,7 @@ theorem critical_iff_of_ssubset (h : ∀ u, ∃ w, H.Adj u w) {J : Finset (Sym2 
   · intro he
     exact ⟨hJ.subset, hne, by linarith⟩
 
-/-- **The strict half of `OverlapHyp` fails at `θ_P` exactly at the critical `J` with
+/-- **The strict half of `OverlapHyp` fails at `θ_P` exactly at the proper critical `J` with
 `|J| ≥ 2`**: `OverlapHyp H θ_P` holds exactly when no proper edge set with at least two edges is
 critical, when `H` has no isolated vertex. -/
 theorem overlapHyp_thetaP_iff (h : ∀ u, ∃ w, H.Adj u w) :

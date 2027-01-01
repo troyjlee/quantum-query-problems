@@ -28,7 +28,10 @@ written out in full:
   `L_* = 128`): the two kinds of root set. For the whole pattern with the shared edge `0 1` in the
   role of `a` and the edge `1 2` of the square `0, 1, 2, 3` in the role of `j`, the root set is the
   other square `0, 1, 4, 5`: its placements through `a` are squares through `a`, which only the
-  cap bounds, and the remaining edges cost a factor `n^{−γ}` by the critical gap. With the roles
+  cap bounds. A completion type `J` with `R₀ ⊊ J` costs a further factor `n^{−γ}` by the critical
+  gap; the type `J = R₀` (no required edge sent into `U`) has only the weak inequality
+  `w(R₀) ≥ w(H)`, and costs `O(1/p)` (for one placement in `K_{n,n}`, `(n − 2)² p² = Θ(1/p)` at
+  `p = c n^{−2/3}`). With the roles
   exchanged the root set is the single edge `1 2`. The constants are `K_c = 2^{13} c` and
   `K_T = 2^{34} · 3^6 · 49 · c`.
 -/
@@ -79,6 +82,13 @@ example (P : Finset (Sym2 V)) (F : V → Option W) :
 
 example (F : V → Option W) (Q : Finset (Sym2 V)) (k : ι) :
     k ∈ labSlots T F Q ↔ ∃ g ∈ Q, Sends T F g k := mem_labSlots
+
+/-- The partial map of a map on the support, and the restriction to the support of `R`. -/
+example (P : Finset (Sym2 V)) (f : support P → W) (u : V) :
+    optLab f u = if h : u ∈ support P then some (f ⟨u, h⟩) else none := rfl
+
+example (R : Finset (Sym2 V)) (F : V → Option W) (u : V) :
+    restrictLab R F u = if u ∈ support R then F u else none := rfl
 
 /-- **The copies of the graph of an edge set are the slot sets of its partial labellings.** -/
 example (P : Finset (Sym2 V)) (hP : ∀ e ∈ P, ¬ e.IsDiag) (S : Finset ι) :
@@ -133,6 +143,13 @@ example (r : Finset (Sym2 V) × Sym2 V × Sym2 V) (F : V → Option W) :
 example (r : Finset (Sym2 V) × Sym2 V × Sym2 V) (Φ : V → Option W) (x : ι → Bool) :
     compCount T H r Φ x =
       ((completions T H r Φ).filter fun F => Present (compReq T H r F) x).card := rfl
+
+/-- **The type of a completion** against `U`: the root set and the required edges (those of
+`P ∖ (R₀ ∪ {e'})`) that `F` sends into `U`; `e'` never counts, even when its slot is in `U`. -/
+example (r : Finset (Sym2 V) × Sym2 V × Sym2 V) (U : Finset ι) (F : V → Option W) :
+    compType T H r U F = rootSet H r.1 r.2.1 r.2.2 ∪
+      (r.1 \ insert r.2.2 (rootSet H r.1 r.2.1 r.2.2)).filter fun g => ∃ k ∈ U, Sends T F g k :=
+  rfl
 
 example (c : ℝ) : completionConst H c = 2 ^ (H.edgeFinset.card + Fintype.card V) * c := rfl
 

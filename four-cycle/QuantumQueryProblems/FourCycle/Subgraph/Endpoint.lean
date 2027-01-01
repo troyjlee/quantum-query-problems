@@ -11,10 +11,14 @@ set_option linter.unusedFintypeInType false
 
 Sub-milestone E6d of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md` (section 4, "E6d. The
 statements"): the general interpolation theorem of `Subgraph.GeneralTheta` at the critical
-planting density `θ_P = thetaP H`, the largest admissible planting exponent, at which the overlap
-condition holds only with equality for the critical edge sets (the proposition `prop:endpoint` of
-the page "At the critical planting density" of the working notes `cyclic-patterns.tex`).
-Additive: no existing declaration changes.
+planting density `θ_P = thetaP H`. It is the least planting exponent with the weak overlap
+condition (`thetaP_le_iff`), so at a fixed prefactor the largest planting density
+`p = c n^{−θ}`, and at it the overlap condition holds only with equality for the critical edge
+sets. The source is the working notes `cyclic-patterns.tex`: the page "At the critical planting
+density" (bookmarked `critical`) builds the laws at `θ_P` and proves the affine case, exponent
+`1 + (1 − θ_P)/6`; the next page, "Higher degrees and partial stars" (bookmarked `powers`), gives
+the exponent (7), `1 + (1 − θ)d/(2(d + 2))` for either law, which at `θ = θ_P` is the exponent
+here. Additive: no existing declaration changes.
 
 **The hypotheses** (`EndpointHyp H d`, milestone E0): `H` connected, of minimum degree at least
 two, `1 ≤ d`, and every set of at most `d + 1` edges acyclic. That is `InterpHypTheta H d θ`
@@ -163,8 +167,9 @@ end Bounds
 
 section Endpoint
 
-/-- **The interpolation theorem at the critical planting density** (Theorem 7 of the paper at
-`θ = θ_P`, with the promise; `prop:endpoint` of the notes): under `EndpointHyp H d` there are
+/-- **The interpolation theorem at the critical planting density** (the exponent (7) of the
+working notes `cyclic-patterns.tex`, page `powers`, at `θ = θ_P`, with the laws of page
+`critical`; with the promise): under `EndpointHyp H d` there are
 `c > 0` and `N₀` such that for `N ≥ N₀`, every XOR decider on `Fin N` with error at most `1/3` on
 the graphs with at most one copy of `H` makes `t ≥ c N^{r}` queries,
 `r = expoTheta (thetaP H) d = 1 + (1 − θ_P) d/(2(d + 2))`. -/
@@ -228,8 +233,9 @@ theorem interpolation_detection_lower_endpoint {V : Type} [Fintype V] [Decidable
   intro N hN W _ _ A t hA
   exact h hN A t fun G => hA G.1
 
-/-- **The bipartite form at the critical planting density** (Theorem 7 of the paper at
-`θ = θ_P`, known bipartition): for `H` with a proper 2-colouring and `EndpointHyp H d` there are
+/-- **The bipartite form at the critical planting density** (the exponent (7) of the working
+notes at `θ = θ_P`, known bipartition): for `H` with a proper 2-colouring and `EndpointHyp H d`
+there are
 `c > 0` and `N₀` such that for `N ≥ N₀`, every XOR decider for the graphs on the public parts
 `Fin (N / 2)` and `Fin (N − N / 2)` with at most one copy of `H` makes at least `c N^{r}` queries
 (`BipLowerBound H N (c N^r)`), `r = expoTheta (thetaP H) d`. -/

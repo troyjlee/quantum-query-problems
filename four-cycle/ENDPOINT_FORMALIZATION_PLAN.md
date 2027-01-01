@@ -3,8 +3,9 @@
 **1 January 2027 · FourCycle library · baseline `91303a4` (main, after PR #14)**
 
 This plan extends the general interpolation theorem `Subgraph.interpolation_lower_theta`
-(`Subgraph/GeneralTheta.lean`) to the critical planting density: the largest admissible θ,
-at which the overlap condition holds only with equality for some edge sets. The source is the page
+(`Subgraph/GeneralTheta.lean`) to the critical planting density: the least planting exponent θ
+with the weak overlap condition (at a fixed prefactor, the largest planting density), at which the
+overlap condition holds only with equality for some edge sets. The source is the page
 "At the critical planting density" of the working notes `cyclic-patterns.tex` (label
 `critical`, in `output/pdf/` beside the checkout). Keep every merged statement unchanged: the
 work here adds new statements, and generalizes the input laws so that the present ones become
@@ -22,17 +23,22 @@ $$
 
 At `θ = θ_P` every nonempty proper `J` has `w(J) ≥ w(H)`, which is the weak half of
 `OverlapHyp H θ`; an edge set is **critical** when equality holds (`H` itself included). The
-strict half of `OverlapHyp` fails exactly at critical `J` with `|J| ≥ 2`.
+strict half of `OverlapHyp` fails exactly at the proper critical `J` with `|J| ≥ 2`.
 
-| Result | Public Lean target | Milestone |
-| --- | --- | --- |
-| `0 < θ_P < 1`, the weak overlap condition at `θ_P`, `θ_P ≤ θ` under `OverlapHyp H θ`, `θ_P = (v−2)/(m−1)` for 2-balanced `H` | `thetaP_pos`, `thetaP_lt_one`, `weakOverlap_thetaP`, `thetaP_le_of_overlapHyp`, `thetaP_eq_of_balanced` | E0 |
-| Theorem 7 at `θ = θ_P`, at most one copy | `interpolation_lower_endpoint` | E6 |
-| The same on all graphs | `interpolation_detection_lower_endpoint` | E6 |
-| The same with a known bipartition | `interpolation_bipartite_lower_endpoint` | E6 |
-| Every block `B` of a pattern: exponent `1 + (1 − θ_P(B))(g(B) − 2)/(2g(B))` | `Blocks.endpoint_block_lower` | E6 |
-| 2-balanced blocks (ties in 2-density allowed), exponent `1 + (1 − (b−2)/(m_B−1))(g−2)/(2g)` | `Blocks.balanced_block_lower` | E6 |
-| Two squares sharing an edge: `13/12` | `Blocks.two_squares_lower` | E6 |
+Every row is done (the **Done** notes of section 5; the statements are restated in full in
+`Test/EndpointCritical.lean` and `Test/Endpoint.lean`). The source of the E6 rows is the working
+notes `cyclic-patterns.tex`: the laws of the page bookmarked `critical` and the exponent (7) of the
+next page, `powers`, at `θ = θ_P`.
+
+| Result | Public Lean target | Milestone | Status |
+| --- | --- | --- | --- |
+| `0 < θ_P < 1`, the weak overlap condition at `θ_P`, `θ_P ≤ θ` under `OverlapHyp H θ`, `θ_P = (v−2)/(m−1)` for 2-balanced `H` | `thetaP_pos`, `thetaP_lt_one`, `weakOverlap_thetaP`, `thetaP_le_of_overlapHyp`, `thetaP_eq_of_balanced` | E0 | Done |
+| The exponent (7) of the notes at `θ = θ_P`, at most one copy | `interpolation_lower_endpoint` | E6 (E6d) | Done |
+| The same on all graphs | `interpolation_detection_lower_endpoint` | E6 (E6d) | Done |
+| The same with a known bipartition | `interpolation_bipartite_lower_endpoint` | E6 (E6d) | Done |
+| Every block `B` of a pattern: exponent `1 + (1 − θ_P(B))(g(B) − 2)/(2g(B))` | `Blocks.endpoint_block_lower` | E6 (E6d) | Done |
+| 2-balanced blocks (ties in 2-density allowed), exponent `1 + (1 − (b−2)/(m_B−1))(g−2)/(2g)` | `Blocks.balanced_block_lower` | E6 (E6d) | Done |
+| Two squares sharing an edge: `13/12` | `Blocks.two_squares_lower` | E6 (E6d) | Done |
 
 The hypothesis structure for E6 is
 
@@ -45,8 +51,10 @@ structure EndpointHyp (H : SimpleGraph V) [DecidableRel H.Adj] (d : ℕ) : Prop 
     (SimpleGraph.fromEdgeSet (J : Set (Sym2 V))).IsAcyclic
 ```
 
-and the exponent is `expoTheta (thetaP H) d`, as in `GeneralTheta`. The maximum over blocks in the
-notes is the block bound applied to a maximizing block; no separate statement is needed.
+and the exponent is `expoTheta (thetaP H) d`, as in `GeneralTheta`. The notes state the exponent
+for a connected pattern of minimum degree two; the block rows pass to any pattern through a block
+by the block transfer (`block-transfer.tex`, `Blocks.lower_of_block`). The best bound over the
+blocks is the block bound applied to a maximizing block; no separate statement is needed.
 
 ## 2. What already works, and the one obstacle
 
@@ -74,8 +82,9 @@ A read-only survey (1 January 2027, at `8742db2`) found:
   `Λ_ij`. At `θ_P` the `Interact` count is heuristically `Θ(k/p)` with
   `k ≈ log n / log log n` (two squares sharing an edge: a vacant slot can carry `k` present
   squares, each completing to `Θ(1/p)` copies through one missing slot), so it cannot be
-  `O(1/p)`. The library's `NonProd` (`Records/Interaction.lean:167`, private) is `Λ_ij`. The
-  fix is to rebuild the interaction bound on `NonProd`; only the total bound `O(1/p)` is needed.
+  `O(1/p)` (E3's Done note replaces this heuristic by a proof for one fixed slot). The library's
+  `NonProd` (`Records/Interaction.lean:167`, private) is `Λ_ij`. The fix is to rebuild the
+  interaction bound on `NonProd`; only the total bound `O(1/p)` is needed.
 
 ## 3. Decisions
 
@@ -169,15 +178,19 @@ driver of E6a, `Test/EndpointCalculus.lean`) from the statements at `θ`
 declaration whose statement does not reach `CondBern.Interact`, `CondBern.interactOp`,
 `InteractionBound`, `Extra.StarHyp` or `Extra.ForestHyp`, finds one declaration that uses the count:
 `queryBoundD_closing`, through `Subgraph.ForestHyp`, `forestHyp_of_pow` and
-`Subgraph.compBound_upsilonD` (S4's forest hypotheses, their producer and S8's `CompBound`, all at
-the empty family). The parameters (`DegParamsTheta`, `exists_degParams`), the finder
-(`Extra.promised_finding_bound_of_forall`, for every extra family), the map
-(`Extra.upsilonD_mulVec_ket`), the coefficients `alphaD`, `betaD` and the closing bounds
+`Subgraph.compBound_upsilonD` (S7's forest hypotheses, their producer and S8's `CompBound`, all at
+the empty family). The finder (`Extra.promised_finding_bound_of_forall`, for every extra family),
+the map (`Extra.upsilonD_mulVec_ket`), the coefficients `alphaD`, `betaD` and the closing bounds
 (`closing_conds`, `alphaD_le_closing`, `sum_betaD_le_closing`, `TailScale`) and the block transfer
 (`Blocks.lower_of_block`) do not depend on the count, and hold at the cap family as they are. The
+parameters (`DegParamsTheta`, `exists_degParams`) do not depend on the count either, but they are
+not usable at `θ_P` as they are: `DegParamsTheta` implies the strict overlap condition, so at `θ_P`
+it fails whenever a proper critical set with at least two edges exists (for two squares sharing an
+edge, for every `κ`, `γ` and `n`; E6a's audit). E6c's `DegParamsEndpoint` replaces them. The
 proof of `Extra.compBound_upsilonD` reaches the count through 33 theorems (listed in E6a's Done
 note) in `Quadratic/SecondOrder` ([Ta, (15)]), `Quadratic/Resolvents` ([Ta, (22)]),
-`Subgraph/TwoSlot` ((11)), `Subgraph/Mixed` ((13)), `Subgraph/Powers` ((9), (10), (11)),
+`Subgraph/TwoSlot` ((11)), `Subgraph/Mixed` ((13)), `Subgraph/Powers` ((9), (10) and its
+partial-sum consequence, (11)),
 `Subgraph/SmoothingD` ((14), (15)), `Subgraph/Forests` ((12)) and `Subgraph/QueryBoundD`; they read
 it only through the fields of the hypotheses and six leaf lemmas whose proofs inspect `Aᵢⱼ`:
 (13), the first step of (16), (14), (4.18) in norm form, S3's (7) and `interactOp_comm`. E3
@@ -203,7 +216,9 @@ dictionary whose type mentions a source). `Subgraph/EndpointCalculus.lean`: `not
 `nonProdOp_symm` (the form of `interactOp_comm`), the dictionary (the indicator, the hypotheses,
 the leaves) and the 33 translations. Public targets: `Quadratic.nonProdOp_symm`, the
 translations of [Ta, (15)] and [Ta, (22)], (11) at `k = 1`, the first bound of (13), `S_{k+1}`,
-(10), (9), (11) under a degree bound, one smoothing step, (12), (14), (15), (15) at the
+the partial-sum consequence of (10) (`jPow_partial_le`; the two directions of (10),
+`jPow_succ_le` and `le_jPow_succ`, are translated too), (9), (11) under a degree bound, one
+smoothing step, (12), (14), (15), (15) at the
 coefficients, and `Extra.compBound_upsilonD_pivot` (`CompBound` for `Υ` at degree `d` for every
 extra family under `Extra.ForestPivotHyp`). Driver `Test/EndpointCalculus.lean`.
 
@@ -284,8 +299,8 @@ two; `θ_P < 1` through `θ_P ≤ (v − 2)/(v − 1)`, `thetaP_le_uniformTheta`
 `InterpHyp.thetaP_eq`). `weight θ J = v(J) − θ|J|`; `Critical H P` asks `P ⊆ E(H)`, `P` nonempty
 and `w(P) = w(E(H))` at `θ_P`, which is `v − θ_P m` when `H` has no isolated vertex
 (`weight_edgeFinset_eq`). `weight_edgeFinset_le` is `w(J) ≥ w(H)` for every nonempty `J ⊆ E(H)`;
-`overlapHyp_thetaP_iff` says the strict half of `OverlapHyp` fails at `θ_P` exactly at critical
-sets with at least two edges. `criticalGap` is the least `w(J) − w(H)` over the nonempty proper
+`overlapHyp_thetaP_iff` says the strict half of `OverlapHyp` fails at `θ_P` exactly at proper
+critical sets with at least two edges (for `H` without isolated vertices). `criticalGap` is the least `w(J) − w(H)` over the nonempty proper
 noncritical `J` (`1` if none), with `criticalGap_pos`, `weight_add_criticalGap_le` and the
 `OverlapGap` form `add_criticalGap_le`. `Lstar H = 2 ^ m`. `EndpointHyp` is the structure of
 section 1; `EndpointHyp.interpHypTheta_uniform` gives `InterpHypTheta` at the uniform density and
@@ -306,13 +321,19 @@ edge sets of `Sym2 (Fin 6)` did not finish (over two minutes and a heartbeat tim
 obstacle, more sharply than the heuristic there. For two squares sharing an edge
 (`θ_P = 2/3`, `p = c n^{−2/3}`) every copy is a minimal forbidden set of any family with the
 same legal strings, so `Interact(i, j, x)` holds whenever a copy through `i` and `j` is present
-elsewhere in `x`, whether or not `x + i` is legal. A vacant slot `i = ab` carries `Θ(c³)`
-partial squares `a w y b` on average, and some slot carries `k ≈ log n / log log n` of them (the
-cap `L_*` limits present critical copies, not these); each completes through its slot `wa` to
-`Θ(c³/p)` near-copies missing only `i` and a slot `j = ar` at the endpoint `a`, so the count
-over the star of `a` alone is about `k c³/p`, and a good event of failure `n^{−A}` cannot exclude
-such slots. `NonProd` with `j` vacant requires `x + i` legal, which caps these partial copies;
-the notes bound that count. The argument is recorded in the docstring of `Quadratic/Pivot.lean`.
+elsewhere in `x`, whether or not `x + i` is legal. A vacant slot `i = ab` can carry several
+partial squares `a w y b` (the cap `L_*` limits present critical copies, not these); each
+completes through its slot `wa` to about `c³/p` near-copies missing only `i` and a slot `j = ar`
+at the endpoint `a`. The first version of this note argued heuristically that some slot carries
+`k ≈ log n / log log n` of them. The audit of EP-E3 replaced this by a proof for one fixed slot
+(its note `Critical.md`, kept with the audit records outside the repository): with
+`B_i(x) = #{r ≠ b : Interact(i, ar, x)}`, the count over the star of `a` alone, for every fixed
+`D > 0` the probability `μ[p B_i > D]` is bounded below by a positive constant independent of `n`
+(`liminf_n μ[p B_i > D] > 0`), by planting `k` disjoint paths `a w y b` and counting their
+completions `a w s r`. So a good event of failure `n^{−A}` cannot give `p d ≤ 2/5`, even for one
+vertex star at one slot. `NonProd` with `j` vacant requires `x + i` legal, which caps these
+partial copies; the notes bound that count. The argument is recorded in the docstring of
+`Quadratic/Pivot.lean`.
 What landed, all additive and in three new modules (the plan named two):
 `Quadratic/NonProd.lean` (the fibre points `fibrePt`, `NonProd`, `nonProdOp`,
 `interact_of_nonProd`, `nonProdOp_comm`, commutation with `Dᵢ`, `Dⱼ`, and Lemma 4.3 for `Nᵢⱼ`,
@@ -434,8 +455,12 @@ contains a minimal illegal support that is a cap witness and not a copy. Adding 
 `(0, 0)` to `L_*` of its critical copies gives a cap witness that is not a minimal illegal support
 (`exists_capWitness_not_mem_legalFamily`). Departure: the host
 checks are proved, not kernel-evaluated. The copies in a host are noncomputable, criticality is
-decided through `θ_P : ℝ`, and the cap needs `129` columns; the only kernel evaluation is E0's
-classification over numbered edges. The cap example is stated for a variable `n ≥ 129`, because
+decided through `θ_P : ℝ`, and the copy-free input on which the cap binds, `K_{2,n}` on rows `0`
+and `1`, needs `129` columns; the only kernel evaluation is E0's classification over numbered
+edges. (The `129` columns are needed for this copy-free example only: cap witnesses exist in
+smaller hosts, for instance in `K_{4,4}`, where the slot `(0, 0)` lies in `136 > L_*` critical
+copies, `1 + 9 + 126`, so the all-ones input contains cap witnesses; each contains a copy, so none
+is a minimal illegal support.) The cap example is stated for a variable `n ≥ 129`, because
 the literal `Host.square 129` exceeds Lean's default recursion depth in unification. Eleven new
 protected statements are pinned in `Test/Axioms.lean`, which audits `Subgraph/Legal` as its
 hundred-and-second module.
@@ -460,8 +485,9 @@ largest size, or `{e}` if there is none; largest size gives inclusion-maximality
 any labelling of `R₀` (at most `(2n)^v`, `card_placements_le`: all placements are taken before
 the ones present are selected, as E-D4 says); the required slots of a completion are those of
 `P ∖ (R₀ ∪ {e'})`. The prefix sums of the completions are at most `K_c/p`, `K_c = 2^{m+v} c`
-(`prefixSum_completions_le`), by grouping the completions by their type `J = R₀ ∪ (edges sent into
-U)`: at most `L^{v(J)−v(R₀)} (2n)^{v(P)−v(J)}` of each type, each costing
+(`prefixSum_completions_le`), by grouping the completions `F` by their type
+`J = R₀ ∪ {g ∈ P ∖ (R₀ ∪ {e'}) : F(g) ∈ U}` (`compType`: only the required edges sent into `U`
+count, never `e'`): at most `L^{v(J)−v(R₀)} (2n)^{v(P)−v(J)}` of each type, each costing
 `p^{|P|−1−|J|}`, and the product is at most `2^v c/p`. Then the moment bound
 (`prior_moment_compCount_le`), Markov at `2K_c/p`, domination, and the union bound
 (`Extra.negDist_probOf_not_compGood_le`: failure at most `2^m m² (2n)^v / 2^k` for every extra
@@ -471,7 +497,7 @@ placements through `a` present) and `card_critPartners_le_of_compGood`.
 **The form E5 uses.** `critPartners T H y a` is `T_a(y)` of the notes, and `PartnersGood T H κ x`
 says `|T_a(y)| ≤ κ` for **every `y ≤ x`** and every slot `a` with `Function.update y a true`
 legal. The vacant case of the notes reads it at `z = x ∖ {i}` (`T_i(z)` with `z + i` legal, and
-`T_a(z)` for `a ∈ x`, where `z + a = z`); the driver checks both readings. The level is
+`T_a(z)` for `a ∈ x` with `a ≠ i`, where `z + a = z`); the driver checks both readings. The level is
 `K_T/p` with `K_T = partnerConst H c = 2 · 2^m m² · L_* v^v · K_c`. The headline tail is
 `Extra.negDist_probOf_not_partnersGood_le_pow`: under `Extra.negDist T H hE Fc q`, for
 `1 ≤ n`, `0 ≤ c ≤ 1`, `q.p ≤ c n^{−θ_P}` and the moment threshold
@@ -484,7 +510,9 @@ discharges it for all large `n`, as the driver checks.
 `card_critPartners_le_of_compGood` takes only the cap at `a` (`critCount T H (y + a) a ≤ L_*`),
 not full legality.
 
-The driver restates every definition and headline statement in full. For two squares sharing an
+The driver restates every headline statement and every definition in full, except `rootSet`, a
+choice that it characterizes by its properties (`optLab`, `restrictLab` and `compType` were added
+to it by the documentation pass EP-DOCS). For two squares sharing an
 edge it computes both kinds of root set: for the whole pattern with the shared edge `0 1` as `e`
 and `1 2` as `e'` the root set is the square `0, 1, 4, 5` (its placements through a slot are
 squares, which only the cap bounds), and with the roles exchanged it is the edge `1 2`; and it
@@ -630,7 +658,8 @@ then the 33 translations, in dependency order: `Quadratic.sum_jNormSq_varOp_comm
 `sqrt_jNormSq_varOp_comm_condDiff_le`, `sqrt_jNormSq_ordProd_varOp_comm_le`, `jNormSq_split_le`,
 `jNormSq_varOp_comm_ordProd_le` ((13)); `sPow_one_le`, `sPow_two_le` (private), `sPow_succ_le`,
 `sum_jNormSq_comm_le`, `sum_jNormSq_commErr_le`, `ten_even`, `ten_odd` (private), `jPow_succ_le`,
-`le_jPow_succ`, `jPow_partial_le` ((10)), `re_jInner_resolvent_pow_le_partial` ((9)),
+`le_jPow_succ` (the two directions of (10)), `jPow_partial_le` (its partial-sum consequence),
+`re_jInner_resolvent_pow_le_partial` ((9)),
 `sPow_succ_le_of_degreeBound` ((11)); `c1_le_one`, `jNormSq_ordProd_resolvent_mul_le`;
 `Extra.sum_admLists_re_jInner_succ_le`, `Extra.sum_admLists_re_jInner_le`,
 `Extra.ForestFamily.sum_jNormSq_copyAvg_pow_le` ((12)); `Extra.levSum_copyAvg_step_le`,
@@ -651,7 +680,7 @@ section 4 from the statements at `θ`, whose only meeting point with the count i
 `queryBoundD_closing`; `Extra.compBound_upsilonD` and [Ta, (15)] again from their translations
 by `toPivot`; a new theorem (a field, a case analysis on `InteractionBound`, [Ta, (15)])
 translated; and the refusals (a mismatched pair, a repeated source, a definition, a proof through
-(25)). A theorem with an indicator-free statement is used as it is, whatever its proof reads: for
+(25); a source used at a universe its counterpart does not have was added by EP-DOCS). A theorem with an indicator-free statement is used as it is, whatever its proof reads: for
 example `Quadratic.jNormSq_xOp_comm_varOp_comm_le` (`‖[Xⱼ, Aᵢ] g‖² ≤ 16p²‖g‖²` for every
 `CondBern`), used in `sqrt_jNormSq_ordProd_varOp_comm_le`, is proved through `interactOp`. Fifteen new protected statements are pinned in
 `Test/Axioms.lean`, which audits `Quadratic/PivotTranslate` and `Subgraph/EndpointCalculus` as its
@@ -665,8 +694,11 @@ no existing declaration changes. `betaParEndpoint T H q c d b` is S8's `betaPar`
 changed: the count `min(4K/p, v n)`, `K = momentConst H c`, of `forestHyp_of_pow` becomes E5's
 `min(2 · pivotCount H (partnerConst H c / q.p), v n)`; `wmax = v n`, the degree tail
 `2n e^{−c₀ np}`, the moment tail `n^{−tailExp d}`, the occupancy `v ⌈4np⌉` and `ν = nuD` are those
-of `betaPar`, and they are exactly the parameters of `forestPivotHyp_partnersGood_pow` at
-`A = tailExp d`. `α` is S8's `alphaPar`, unchanged (E5's producer has the same `wmax` and `Λ`, so
+of `betaPar`. All of them but `ν` are exactly the parameters of `forestPivotHyp_partnersGood_pow`
+at `A = tailExp d` (the weight bound, the two tails, the count and the occupancy); the growth
+factor `ν = nuD` is the one `Extra.compBound_upsilonD_pivot` asks for, which the closing proof
+chooses itself and whose conditions it proves, as S8's does. `α` is S8's `alphaPar`, unchanged
+(E5's producer has the same `wmax` and `Λ`, so
 the occupancy sum is `aD v n q`). `queryBoundD_closing_endpoint` has **the hypothesis list of
 section 4 as it stands**, in that order (`q` after `hH`), and its conclusion as stated there; the
 proof is S8's with the three replacements of section 4 (`Extra.compBound_upsilonD_pivot`,
@@ -685,7 +717,7 @@ tail and scale in the forms `n * q.p` and `scaleD n q d` (by `n_mul_p_eq_d` and 
 in `deg_contract_theta`). The driver restates every statement in full; checks by `rfl` that
 `betaPar` and `betaParEndpoint` are one function of the count at two values, that `alphaPar` is
 the `α` of `Extra.compBound_upsilonD_pivot` at E5's `Λ` and `wmax`, and that E5's producer at
-`A = tailExp d` has the parameters of `betaParEndpoint`; derives the conclusions of
+`A = tailExp d` has the parameters of `betaParEndpoint` other than `ν`; derives the conclusions of
 `queryBoundD_closing` and `queryBoundD_closing_endpoint` as one template at the empty family and at
 `capFamily T H`; checks that the proof calls the three replacements and none of the three
 declarations they replace, nor `queryBoundD_closing`, `OverlapHyp` or `OverlapGap`; walks from
@@ -772,8 +804,10 @@ and `thetaP_squaresSharingEdge`); added: `Blocks.endpointHyp_lower` (the theorem
 for every pattern with that block). **The driver** restates all of them in full (`LB`,
 `BipLowerBound` and `Cost` written out); writes the theorems at `θ` and at `θ_P` as one template in
 the hypothesis and the exponent; derives the conclusion at every admissible `θ` from the theorem at
-`θ_P` (`InterpHypTheta.expoTheta_le_thetaP`), the uniform block row from the block row at `θ_P`
-(`thetaP_le_uniformTheta`) and `girth_block_lower`'s conclusion from `balanced_block_lower`; checks
+`θ_P` (`InterpHypTheta.expoTheta_le_thetaP`) and `girth_block_lower`'s conclusion from
+`balanced_block_lower`; compares the exponents of the block row at `θ_P` and of the uniform block
+row (`thetaP_le_uniformTheta`; the derivation of the uniform row's conclusion from
+`endpoint_block_lower` by `LB.mono` was added by EP-DOCS); checks
 which declarations the proofs call (the inputs at `θ_P`, none of those at `θ`); walks from the six
 statements through every declaration of the two packages whose statement reaches no count
 hypothesis and finds none that uses one (about 2900 visited; from the statements at `θ` and
@@ -787,3 +821,62 @@ the axioms of the six statements and the three bounds. Six new protected stateme
 `Test/Axioms.lean`, which audits `Subgraph/Endpoint` and `Subgraph/Blocks/Endpoint` as its
 hundred-and-tenth and hundred-and-eleventh modules. **Departures:** none in the statements; the
 modules are about 400 lines, not 900, since the proofs at `θ` apply nearly verbatim.
+
+**Done EP-DOCS** (loop EP-DOCS, 2 January 2027, branch `endpoint-e1`). The documentation pass:
+no new module, no new target, no protected statement changed, and no proof changed except the
+tool `pivot_translate` (items EP-E6A F2 and F3). **The to-do list**, item by item.
+EP-E0 F1 / EP-E3 F3 were done in the E3 merge (`Test/Axioms.lean` lists both modules; it now
+audits 111). EP-E0 F2: the summaries of `overlapHyp_thetaP_iff` (its docstring, the root
+docstring, `Test/Axioms.lean`, the E0 Done note and section 1) say "proper critical sets with at
+least two edges". EP-E0 F3: the `Critical.lean` module docstring states the boundary hypotheses
+(`H.edgeFinset.Nonempty` for `critical_edgeFinset`, `m ≥ 2` for the proper critical set, no
+isolated vertex for the gap in the form `w(H) = v − θ_P m`). EP-E3 F1 and F2: the docstring of
+`Quadratic/Pivot.lean` and the E3 Done note credit the every-slot quantifier to
+`InteractionBound` (Lemma 4.6 moves one fixed slot) and replace the heuristic by a summary of the
+E3 auditor's fixed-slot argument (`liminf_n μ[p B_i > D] > 0`), cited as the audit's note, which is
+kept with the audit records outside the repository. EP-E1B F1: the docstring of
+`plantOK_capFamily_iff` says that for `C` not a copy, `UniqueCopy` means that no copy is present.
+EP-E1B F2: the remark on 129 columns (`Test/EndpointLegal.lean`, the E1b Done note) is restricted
+to the copy-free `twoRows` input; cap witnesses exist in `K₄,₄` (136 critical copies through one
+slot against `L_* = 128`: 1 single edge, 9 squares and 126 copies of the pattern, counted by
+script), and each contains a copy, so none is a minimal illegal support. EP-E4 F1: `compType` is
+`R₀ ∪ {g ∈ P ∖ (R₀ ∪ {e'}) : F(g) ∈ U}` in the module overview and the E4 Done note. EP-E4 F2: the
+two-squares remark of `Test/EndpointTails.lean` charges the gap `n^{−γ}` to types `J ⊋ R₀` only
+(`J = R₀` has the weak inequality and costs `O(1/p)`). EP-E4 F3: the root docstring describes
+`rootSet` with its fallback `{e}`. EP-E4 F4: the overview and the E4 Done note take `a ∈ x` with
+`a ≠ i`. EP-E4 F5: the driver now restates `optLab`, `restrictLab` and `compType` by `rfl`, and the
+E4 Done note says so. EP-E6A F1: the E6 survey of section 4 says that `DegParamsTheta` implies the
+strict overlap condition and is replaced by E6c's `DegParamsEndpoint`. **EP-E6A F2, fixed:**
+`translate` computes the universe levels of the counterpart (`tgtLevels`) before it chooses
+between the adapter and the constant, so a source used at a universe its counterpart lacks is
+refused on both branches; `Test/EndpointCalculus.lean` checks the refusal and a translation at
+universe `0`. **EP-E6A F3, fixed:** a translated declaration's docstring opens with its own
+paragraph (the translated statement, its hypotheses those of its type, the proof checked by the
+kernel), and the source's docstring follows under a heading that says it describes the source
+with the source's hypotheses. Every translation of `Subgraph/EndpointCalculus.lean` elaborates
+again; their statements are unchanged. EP-E6A F4: `jPow_partial_le_pivot` is the partial-sum
+consequence of (10) in the module docstring, the driver, `Test/Axioms.lean` and the E6a notes.
+EP-E6A F5: E3 proved five of the six leaves, the sixth (the symmetry) is `nonProdOp_symm` of E6a,
+since `nonProdOp_comm` asks `i ≠ j`; the forest hypotheses are S7's. EP-E6B F1: the old count *can*
+be too large at `θ_P` (for a strictly 2-balanced pattern `InteractionBound` is still available
+there). EP-E6B F2: the driver's description of `qNormSq_wvec_diffComm_le_nonProd` has both
+branches (`wvecAt_comm_eq_zero` when `Nᵢⱼ` fails). EP-E6B F3: the E6b Done note, the module and
+the driver say that `ν = nuD` is chosen by the closing proof, not by E5's producer. EP-E6C F1: the
+root docstring says that `DegParamsTheta` cannot be used at `θ_P` when a proper critical set has
+at least two edges. EP-E6C F2: `pivotConst H c ≤ 2/5` is described as strictly stronger than
+`p d_I ≤ 2/5`. EP-E6C F3: the example of `Test/EndpointParams.lean` checks the density-dependent
+part of E6b's list, and says where the rest is checked. EP-E6D F1: `θ_P` is the least planting
+exponent with the weak overlap condition (`thetaP_le_iff`), the largest density at a fixed
+prefactor. EP-E6D F2: the docstrings cite the working notes' page `critical` and (7) on page
+`powers`. EP-E6D F3: the E6d Done note says the driver compares exponents; the derivation of
+`girth_block_lower_uniform`'s conclusion from `endpoint_block_lower` (by `LB.mono`) is added to
+`Test/Endpoint.lean`. No item was wrong on inspection. **Also fixed** (rule 5): the docstrings of
+`Subgraph/GeneralTheta.lean` and `Subgraph/Blocks/GirthUniform.lean` cited Theorem 7 of the Lee–Ta
+manuscript and "the paper's Theorem 4"; they cite the working notes' (7), as section 1 now does.
+**The public documentation:** `PAPER_CORRESPONDENCE.md` has a new section, "The critical planting
+density: the working note", with the six statements against `cyclic-patterns.tex` (pages 6, 7 and
+9), five changes of proof, and a table of pages 6–9; the rows of pages 1 and 6–9 in the table of
+pages 1–5 point to it. The README's four-cycle row lists the six statements after the block
+transfer, with `Test/Endpoint.lean` among the check commands. The root docstring's paragraph is one
+summary, the six statements first and then the proof. Section 1's table has a status column, all
+done. `docs/` lists no four-cycle result, so nothing changed there.

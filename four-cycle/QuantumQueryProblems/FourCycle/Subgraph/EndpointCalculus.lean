@@ -25,7 +25,9 @@ bound of (13) and its steps in `Subgraph.Mixed`; the forms `S_k`, `J_k` and (9),
 `Subgraph.Powers`; one smoothing step, (14) and (15) in `Subgraph.SmoothingD`; (12) in
 `Subgraph.Forests`; and (15) at the coefficients and `CompBound` in `Subgraph.QueryBoundD`. Their
 proofs read the count only through the fields of the hypotheses and through six leaf lemmas, whose
-own proofs inspect `Aᵢⱼ`; E3 proved those six again with `Nᵢⱼ`.
+own proofs inspect `Aᵢⱼ`. E3 proved five of them again with `Nᵢⱼ` ((13), the first step of (16),
+(14), (4.18) in norm form and S3's (7)); the sixth, the symmetry `Aᵢⱼ = Aⱼᵢ`, is `nonProdOp_symm`
+of this module, since E3's `nonProdOp_comm` asks `i ≠ j`.
 
 **The dictionary** (`pivot_map`, `Quadratic.PivotTranslate`), in three groups:
 * **the indicator**: `CondBern.Interact ↦ NonProd`, with its decidability instance, and its
@@ -42,8 +44,9 @@ own proofs inspect `Aᵢⱼ`; E3 proved those six again with `Nᵢⱼ`.
   sum_jNormSq_nonProdOp_le`; the first step of (16) and (14) (`jNormSq_varOp_comm_condDiff_le_sum`
   and `jNormSq_varOp_comm_condDiff_le` `↦ …_pivot`); (4.18) in norm form (the private
   `jNormSq_diffComm_le_two` of `Quadratic.SecondOrder` `↦ jNormSq_diffComm_le_nonProd_condDiff`);
-  the symmetry `interactOp_comm ↦ nonProdOp_symm` (new here: `Nᵢᵢ` never holds,
-  `not_nonProd_self`, so `nonProdOp_comm` needs no `i ≠ j`); and S3's (7)
+  the symmetry `interactOp_comm ↦ nonProdOp_symm` (new here: E3's `nonProdOp_comm` asks `i ≠ j`;
+  on the diagonal both sides are the same operator, so `nonProdOp_symm` holds for all `i, j`, as
+  `interactOp_comm` does; `not_nonProd_self` adds that `Nᵢᵢ` never holds); and S3's (7)
   `jNormSq_varOp_comm_condDiff_le_of_degreeBound ↦ …_pivot`, through an adapter (E3 declares the
   workspace type after the instances of `ι`).
 
@@ -54,8 +57,9 @@ proof is that of `c`, translated; the kernel checks each. The headline ones:
   `Quadratic.sum_jNormSq_resolvent_condDiff_le_pivot` ([Ta, (22)]);
 * `sum_re_jInner_condDiff_resolvent_le_pivot` ((11) at `k = 1`);
 * `jNormSq_varOp_comm_ordProd_le_pivot` (the first bound of (13));
-* `sPow_succ_le_pivot`, `sPow_succ_le_of_degreeBound_pivot` ((11)), `jPow_partial_le_pivot`
-  ((10)) and `re_jInner_resolvent_pow_le_partial_pivot` ((9));
+* `sPow_succ_le_pivot`, `sPow_succ_le_of_degreeBound_pivot` ((11)), `jPow_succ_le_pivot` and
+  `le_jPow_succ_pivot` (the two directions of (10)), `jPow_partial_le_pivot` (the partial-sum
+  consequence of (10), by induction) and `re_jInner_resolvent_pow_le_partial_pivot` ((9));
 * `jNormSq_ordProd_resolvent_mul_le_pivot` (one smoothing step);
 * `Extra.ForestFamily.sum_jNormSq_copyAvg_pow_le_pivot` ((12), second estimate),
   `Extra.ForestFamily.sum_jNormSq_ordProd_smooth_le_pivot` ((14)),

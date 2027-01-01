@@ -25,7 +25,8 @@ primitive projection `Expr.proj S k e` of a source structure `S` by the projecti
 index of the counterpart structure. `pivot_map` checks each entry:
 * the counterpart's type is the translation of the source's type, up to the order of the binders
   (see the adapters below); for a source with universe parameters and a counterpart with none, at
-  universe `0`, and the translation then accepts the source only at universe `0`;
+  universe `0`, and the translation then accepts the source only at universe `0`, through an
+  adapter too (`tgtLevels` runs on both branches of `translate`);
 * for a structure, the counterpart is a structure with the same number of parameters and fields;
   the constructor and the `k`-th projection of the source are entered against the constructor and
   the `k`-th projection of the counterpart, each with the same check on its type, so that the
@@ -45,8 +46,11 @@ theorem `src_pivot` (the last component of the name gains `_pivot`; a private `s
 and enters `src ↦ src_pivot`. Before the kernel check it fails if a constant of the translated type
 or proof that is not in the dictionary mentions a source in its type: a consumer on the path that
 is not translated yet (translate them in dependency order). Then the kernel checks the new theorem:
-the command never trusts its own output. The new theorem carries the docstring of `src` after a
-first paragraph naming `src`.
+the command never trusts its own output. The docstring of the new theorem is a first paragraph
+naming `src` and saying how it was made, then the docstring of `src` under the heading
+"Documentation of the source", unchanged: that text describes `src` (it may name, for example,
+`InteractionBound` or `ForestHyp`), and the hypotheses of the new theorem are those of its type,
+with every source replaced by its counterpart.
 
 So a translated statement is, symbol for symbol, the statement of its source with every source
 constant replaced by its counterpart; `#pivot_dict` lists the entries.
@@ -99,9 +103,13 @@ def translate (d : NameMap Entry) (e : Expr) : MetaM Expr :=
         match d.find? n with
         | none => return .continue
         | some ent =>
+          -- The universe levels are checked on both branches: an adapter is built at universe
+          -- `0` for a counterpart without universe parameters, so `tgtLevels` accepts the source
+          -- there only at universe `0`.
+          let ls ← tgtLevels n ent.tgt us
           match ent.adapter with
           | some a => return .done a
-          | none => return .done (.const ent.tgt (← tgtLevels n ent.tgt us))
+          | none => return .done (.const ent.tgt ls)
       | .proj s k x =>
         match d.find? s with
         | some ent => return .continue (some (.proj ent.tgt k x))
@@ -247,11 +255,12 @@ private def translateOne (ref : Syntax) (src : Name) : CommandElabM Unit := do
     addDecl <| .thmDecl { name := tgt, levelParams := ci.levelParams, type := ty, value := val }
     modifyEnv (pivotExt.addEntry · { src, tgt, translated := true })
     let head := s!"**Translated** from `{privateToUserName src}` by `pivot_translate` \
-      (`Quadratic.PivotTranslate`): the statement of that declaration with the count of the \
-      interaction indicator replaced by that of the non-product indicator, and its proof, \
-      translated and checked by the kernel."
+      (`Quadratic.PivotTranslate`): the statement of that declaration with every source constant \
+      of the dictionary (`#pivot_dict`) replaced by its counterpart, and its proof, translated \
+      and checked by the kernel. The hypotheses are those of this declaration's type."
     let doc := match ← findDocString? (← getEnv) src with
-      | some s => head ++ "\n\n" ++ s
+      | some s => head ++ s!"\n\n**Documentation of the source** `{privateToUserName src}`, \
+          unchanged (it describes the source, with the source's hypotheses):\n\n" ++ s
       | none => head
     addDocStringCore tgt doc
   addDeclarationRangesFromSyntax tgt ref

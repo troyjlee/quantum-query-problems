@@ -8,12 +8,14 @@ set_option linter.unusedDecidableInType false
 set_option linter.unusedFintypeInType false
 
 /-!
-# The first bound of the paper's Theorem 4 for every girth
+# The uniform block bound for every girth
 
 For a block `B` of `H` on `b` vertices with girth `g`, `Q(H; N) = Ω(N^{1 + (g − 2)/(2g(b − 1))})`
-(`girth_block_lower_uniform`). The proof is the paper's: the uniform planting exponent
-`θ = (b − 2)/(b − 1)` satisfies the overlap condition for every connected graph of minimum
-degree at least two (`overlapHyp_uniform`), so the general interpolation theorem at planting
+(`girth_block_lower_uniform`): the exponent (7) of the working notes `cyclic-patterns.tex` (page
+`powers`) at the uniform density and `d = g − 2`, carried to `H` by the block transfer. The
+uniform planting exponent `θ = (b − 2)/(b − 1)` satisfies the overlap condition for every
+connected graph of minimum degree at least two (`overlapHyp_uniform`), so the general
+interpolation theorem at planting
 exponent `θ` (`Subgraph.GeneralTheta`) applies to `B` at `d = g − 2`, and the block transfer
 (`lower_of_block`) carries the bound to `H`. At `g = 3` this is `block_uniform_lower`'s exponent.
 -/

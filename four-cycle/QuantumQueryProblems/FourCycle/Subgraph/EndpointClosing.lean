@@ -17,12 +17,15 @@ copy of `H`, and at most `L_* = 2^m` present critical copies through every slot)
 law keeps the caps. Additive: no existing declaration changes.
 
 **What changes from S8, and what does not.** The closing step at `θ` reads the count of
-interactions in one place, S4's forest hypotheses: their producer `forestHyp_of_pow` needs the
+interactions in one place, S7's forest hypotheses: their producer `forestHyp_of_pow` needs the
 strict overlap condition `OverlapHyp H θ` and its gap, and the strict half of `OverlapHyp` fails
 at `θ_P` as soon as a proper edge set of at least two edges is critical
 (`overlapHyp_thetaP_iff`; for two squares sharing an edge, the two squares); and at `θ_P` the
-count it bounds is too large (`Quadratic/Pivot.lean`). Three declarations of the old proof are
-replaced:
+count it bounds can be too large. It is for two squares sharing an edge (`Quadratic/Pivot.lean`),
+the example that motivates the change; for a strictly 2-balanced pattern (`InterpHyp`), where
+`θ_P = thetaS H` and `OverlapHyp H θ_P` holds, the old `InteractionBound` is still available at
+`θ_P` for large hosts (E6b's audit checked this at `K₂,₃`). Three declarations of the old proof
+are replaced:
 * `compBound_upsilonD` (S8's `CompBound` at the empty family) by
   `Extra.compBound_upsilonD_pivot` (milestone E6a: the same bound for every extra family, under
   `Extra.ForestPivotHyp`, the forest hypotheses with the count of the non-product indicator
@@ -70,11 +73,13 @@ section Closing
 
 variable (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj]
 
-/-- **`β` at the parameters at `θ_P`** (those of `forestPivotHyp_partnersGood_pow` at
-`A = tailExp d`): S8's `betaPar` with E5's count. `wmax = vn`, the degree tail
-`bd = 2n e^{−c₀ np}` with S2's constant `c₀ = cTail = 4 log 4 − 3` (not the density constant
-`c`), the moment tail `bm = n^{−A}`, the non-product count `min (2 · pivotCount H (K_T/p)) (vn)`
-with `K_T = partnerConst H c`, the occupancy `v ⌈4np⌉` and `ν = nuD`. -/
+/-- **`β` at the parameters at `θ_P`**: S8's `betaPar` with E5's count. The arguments other than
+`ν` are the parameters of `forestPivotHyp_partnersGood_pow` at `A = tailExp d`: `wmax = vn`, the
+degree tail `bd = 2n e^{−c₀ np}` with S2's constant `c₀ = cTail = 4 log 4 − 3` (not the density
+constant `c`), the moment tail `bm = n^{−A}`, the non-product count
+`min (2 · pivotCount H (K_T/p)) (vn)` with `K_T = partnerConst H c`, and the occupancy
+`v ⌈4np⌉`. The growth factor `ν = nuD` is not E5's: it is the one `Extra.compBound_upsilonD_pivot`
+asks for, chosen by the closing proof as in S8. -/
 noncomputable def betaParEndpoint (q : Density) (c : ℝ) (d b : ℕ) : ℝ :=
   betaD T H q (radiusD n q d) d b ((Fintype.card V : ℝ) * n)
     (2 * n * Real.exp (-(cTail * n * q.p))) ((n : ℝ) ^ tailExp d)⁻¹

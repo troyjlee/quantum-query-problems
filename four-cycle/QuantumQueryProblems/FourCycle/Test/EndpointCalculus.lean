@@ -36,7 +36,9 @@ their proofs (`pivot_translate`). This file checks, with every statement written
   translations and `Extra.ForestHyp.toPivot`, `InteractionBound.toPivot`;
 * **the tool on new input**: a theorem written here, with a field and a projection of
   `InteractionBound`, translates, and the tool refuses a mismatched pair, a repeated source, a
-  definition and a proof that uses an untranslated theorem ((25), `jNormSq_varOp_partial_le`).
+  definition, a proof that uses an untranslated theorem ((25), `jNormSq_varOp_partial_le`), and a
+  source with a universe parameter, paired through an adapter with a counterpart without one,
+  used above universe `0` (it translates at universe `0`).
 -/
 
 open QuantumQueryComplexity
@@ -101,7 +103,8 @@ example (hI : PivotBound μ w wmax G b d) (hR : 1 ≤ R) (ha : 0 ≤ a) (hc : 0 
           * ((32 * μ.p ^ 2 * wmax ^ 3 * b + c) / R ^ 2) * μ.dist.infNormSq h :=
   sPow_succ_le_pivot hI hR ha hc hE k hscale h
 
-/-- (10), the forms `J_k` of a partial sum, under `PivotBound`. -/
+/-- The partial-sum consequence of (10) (the forms `J_k` of a partial sum, by induction from the
+two directions of (10), `jPow_succ_le_pivot` and `le_jPow_succ_pivot`), under `PivotBound`. -/
 example (hD : DegreeBound μ w wmax G' b' Λ) (hI : PivotBound μ w wmax G b d)
     (hl : ∀ i, 0 ≤ l i) (hlw : ∀ i, l i ≤ w i) (hR : 1 ≤ R)
     (hν : 1 + (2 * Λ + 2 * μ.p * wmax + 1) / R ≤ ν) (k : ℕ) (hsc : ν ^ (k - 2) ≤ R ^ 2)
@@ -466,7 +469,7 @@ run_cmd liftTermElabM do
 Walking from the statements at `θ` of `Subgraph.GeneralTheta` and from the block bound of
 `Subgraph.Blocks.GirthUniform` through every declaration of the two packages whose statement
 reaches no carrier (stopping at the dictionary): exactly one of them uses declarations that reach
-a carrier, the closing step `queryBoundD_closing`, and those are S4's forest hypotheses at the
+a carrier, the closing step `queryBoundD_closing`, and those are S7's forest hypotheses at the
 empty family, their producer and S8's `CompBound` at the empty family. These are what E6b replaces
 (by `forestPivotHyp_partnersGood_pow` of E5 and `Extra.compBound_upsilonD_pivot` at the cap
 family); nothing else on the way to the statements of section 1 of the plan depends on the
@@ -593,6 +596,35 @@ dictionary and are not in it: translate them first
 -/
 #guard_msgs (whitespace := lax) in
 pivot_translate QuantumQueryProblems.FourCycle.Quadratic.jNormSq_resolvent_le_partial
+
+/-! A source with a universe parameter, paired through an adapter with a counterpart without one:
+the adapter is built at universe `0`, and a use of the source at universe `0` translates, while a
+use at universe `1` is refused (the universe check runs on the adapter branch too). -/
+
+namespace EndpointCalculusTest
+
+theorem polySrc.{u} {_α : Type u} (P : Prop) (h : P) : P := h
+
+theorem monoTgt (P : Prop) (h : P) : P := h
+
+theorem usesPolyZero : True := @polySrc.{0} Nat True True.intro
+
+theorem usesPolyOne : True := @polySrc.{1} Type True True.intro
+
+end EndpointCalculusTest
+
+pivot_map EndpointCalculusTest.polySrc => EndpointCalculusTest.monoTgt
+
+pivot_translate EndpointCalculusTest.usesPolyZero
+
+example : True := EndpointCalculusTest.usesPolyZero_pivot
+
+/--
+error: pivot_translate: `EndpointCalculusTest.polySrc` is used at universes [1], but its
+counterpart `EndpointCalculusTest.monoTgt` has universe parameters []
+-/
+#guard_msgs (whitespace := lax) in
+pivot_translate EndpointCalculusTest.usesPolyOne
 
 /-! ## Axioms -/
 

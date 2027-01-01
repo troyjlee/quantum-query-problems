@@ -43,8 +43,12 @@ with every statement written out in full:
 The critical sets come from E0's classification, which is checked by kernel evaluation over the
 numbered edges (`Subgraph.Critical`, `squares_critical_check`). The host statements are proved,
 not evaluated: the copies in a host are noncomputable, criticality is decided through real
-numbers, and the cap needs a host with at least `129` columns, whose cap witnesses are sets of
-`129` slot sets. The statements are for a variable `n` in the stated range: with the literal
+numbers, and the copy-free input on which the cap binds, `twoRows n`, needs `n ≥ 129` columns
+(its slot `(0, 0)` needs `L_* = 128` rectangles on rows `0, 1` besides itself), with cap witnesses
+that are unions of `129` slot sets. Cap witnesses as such exist in smaller hosts: in `K_{4,4}` the
+slot `(0, 0)` lies in `136 > L_*` critical copies (itself, `9` rectangles and `126` copies of the
+pattern), so the all-ones input contains cap witnesses; each contains a copy, so none is a
+minimal illegal support. The statements are for a variable `n` in the stated range: with the literal
 `n = 129`, elaborating the copies of `Host.square 129` exceeds Lean's default recursion depth.
 -/
 

@@ -31,7 +31,9 @@ The fields:
 * `verts : d + 2 ≤ v`, `edges : d < m`, `pos : 0 < κ`, `size : 2v ≤ n`;
 * `plant : 2^{2m+v+1} v^v κ^{d+2} ≤ 1`, E2's planting condition
   (`half_le_probOf_plantOK_capFamily`, `rC_le_four_capFamily`);
-* `pivot : pivotConst H (κ^{d+2}) ≤ 2/5`, E5's condition `p d ≤ 2/5`;
+* `pivot : pivotConst H (κ^{d+2}) ≤ 2/5`, E5's smallness condition on `c`. It gives `p d_I ≤ 2/5`
+  for E5's interaction bound `d_I = min(2 · pivotCount H (K_T/p), v n)` (not the degree `d`), since
+  `p d_I ≤ pivotConst H c`, and it is strictly stronger than `p d_I ≤ 2/5`;
 * `moment : (v · momentOrder (tailExp d + v) n)^v ≤ n^{criticalGap H}`, E4's moment threshold at
   the tail `n^{−A}`, `A = tailExp d = 11d + 8`, at the moment order of decision E-D4;
 * `cube : 2^{m+v} m² ≤ n³`, E4's threshold for the failure bound `n^{−A}`
@@ -93,7 +95,8 @@ structure DegParamsEndpoint (d : ℕ) (κ : ℝ) (n : ℕ) : Prop where
   /-- The planting condition of E2, `2^{2m+v+1} v^v κ^{d+2} ≤ 1`. -/
   plant : 2 ^ (2 * H.edgeFinset.card + Fintype.card V + 1)
     * (Fintype.card V : ℝ) ^ Fintype.card V * κ ^ (d + 2) ≤ 1
-  /-- The condition `p d ≤ 2/5` of E5, `pivotConst H (κ^{d+2}) ≤ 2/5`. -/
+  /-- E5's smallness condition `pivotConst H (κ^{d+2}) ≤ 2/5`, which gives `p d_I ≤ 2/5` for E5's
+  interaction bound `d_I` (strictly stronger than that; `d_I` is not the degree `d`). -/
   pivot : pivotConst H (κ ^ (d + 2)) ≤ 2 / 5
   /-- The size `n ≥ 2v` (with it, the complete host has a copy and `M ≥ n^v/(2^v v!)` when `H` has
   no isolated vertex, and so has the square host for such an `H` with a proper 2-colouring;

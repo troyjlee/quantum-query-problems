@@ -432,140 +432,68 @@ block of `H` to `H` itself.
   (`LB H (uniformExp |V|)`) and the corollary `Blocks.cyclic_superlinear_lower`
   (`¬ H.IsAcyclic → ∃ ε > 0, LB H (1 + ε)`), with no hypothesis beyond the graph.
 
-* **The critical planting density** (`four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`), milestone E0:
-  `Subgraph.Critical` the planting parameter `Subgraph.thetaP`, the largest
-  `(v − v(J))/(m − |J|)` over the nonempty proper edge sets `J`, with `0 < θ_P < 1` for a
-  connected pattern of minimum degree two (`Subgraph.thetaP_pos`, `Subgraph.thetaP_lt_one`), the
-  weak half of `OverlapHyp` at `θ_P` (`Subgraph.weakOverlap_thetaP`), `θ_P ≤ θ` under
-  `OverlapHyp H θ` (`Subgraph.thetaP_le_of_overlapHyp`) and `θ_P = (v − 2)/(m − 1)` for 2-balanced
-  patterns (`Subgraph.thetaP_eq_of_balanced`); the weight `w(J) = v(J) − θ|J|`, the critical sets
-  (`Subgraph.Critical`: `w(P) = w(H)` at `θ_P`), `w(J) ≥ w(H)` (`Subgraph.weight_edgeFinset_le`),
-  the failure of the strict half of `OverlapHyp` exactly at the critical sets with at least two
-  edges (`Subgraph.overlapHyp_thetaP_iff`), the positive critical gap
-  (`Subgraph.criticalGap_pos`, `Subgraph.weight_add_criticalGap_le`) and the cap
-  `Subgraph.Lstar = 2^m`; the hypotheses `Subgraph.EndpointHyp H d` of the interpolation theorem at
-  the critical density, with `EndpointHyp B (g(B) − 2)` for every block
-  (`Subgraph.Blocks.BlockIn.endpointHyp`); and two squares sharing an edge
-  (`Subgraph.squaresSharingEdge`), with `θ_P = 2/3`, exactly the two squares and the whole pattern
-  critical among the edge sets with at least two edges (checked by kernel evaluation), and the
-  exponent `13/12` at `d = g − 2 = 2`.
-  Milestone E3,
-  the non-product interface: `Quadratic.NonProd` a public copy of the library's non-product
-  indicator `Nᵢⱼ` (`Quadratic.NonProd`, `Quadratic.nonProdOp`; `Nᵢⱼ` implies
-  `CondBern.Interact`, `Quadratic.interact_of_nonProd`) and CGZ Lemma 4.3 for it
-  (`Quadratic.lemma_4_3_nonProd`); `Quadratic.Pivot` Lemma 4.6 with the count of `Nᵢⱼ`
-  (`Quadratic.lemma_4_6_nonProd`), the hypothesis `Quadratic.PivotBound` (`InteractionBound` with
-  that count, `Quadratic.InteractionBound.toPivot`) and the gateways (13), [Ta, (16)] and
-  CGZ (4.29) under it; `Subgraph.Pivot` the star and forest hypotheses `Subgraph.StarPivotHyp`,
-  `Subgraph.ForestPivotHyp` and their producers (`Subgraph.starPivotHyp_of_pow`,
-  `Subgraph.forestPivotHyp_of_pow`), the single-slot estimate `Subgraph.copyAvg_move_pivot` and
-  (7) in the form of CGZ (4.29) under `PivotBound`.
-  Milestone E1a, the extra forbidden family: `Subgraph.ExtraFamily` holds the extra forbidden
-  families `ExtraFamily T H` (nonempty slot sets, none inside a copy of `H`) and the command
-  `empty_family`. The laws of `Subgraph.Laws` and the pipeline built on them (the local map, the
-  tails under `μ`, the two-slot facts, the smoothing, the query error, the forests, the finder and
-  the comparison map of degree `d`) are stated in the namespace `Subgraph.Extra` for such a family
-  `Fc`: the negative law forbids the copies and the sets of `Fc`
-  (`Subgraph.Extra.mass_pos_negDist_iff`), the planted law of `C` conditions the prior on "`C` is
-  the only copy and no set of `Fc` is present" (`Subgraph.Extra.mass_pos_posDist_iff`), the mass
-  identity holds on that event (`Subgraph.Extra.posDist_mass_eq`), planting costs the further
-  `famErr = ∑_{S ∈ Fc, S ∩ C ≠ ∅} p^{|S ∖ C|}` (`Subgraph.Extra.one_sub_plantErr_le`), and the
-  comparison bound and the finding bound carry over (`Subgraph.Extra.compBound_upsilonD`,
-  `Subgraph.Extra.promised_finding_bound_of_forall`). The names of S1–S8 are the case `Fc = ∅`,
-  with their statements unchanged.
-  Milestone E1b, critical copies in the host: `Subgraph.Legal` the graph of an edge set on its
-  support (`Subgraph.edgeGraph`), the critical copies (`Subgraph.critCopies`: the copies in the
-  host of the critical edge sets of `H`, taken together as slot sets) and the critical count
-  `Subgraph.critCount`, the legal event `Subgraph.Legal` of the notes (no copy of `H`, and every
-  slot in at most `L_*` present critical copies; `Subgraph.legal_iff`), the cap witnesses
-  (`L_* + 1` critical copies through one slot: nonempty, inside no copy, at most `(L_* + 1) m`
-  slots) as the extra family `Subgraph.capFamily`, the legal family `Subgraph.legalFamily` of
-  minimal illegal supports (legality is avoiding it, `Subgraph.avoids_legalFamily_iff`; each is a
-  copy or a cap witness, of at most `(L_* + 1) m` slots), the combined identity
-  `Subgraph.avoids_slotCopies_union_capFamily_iff`, and the negative law at the cap witnesses as
-  the prior conditioned on legality (`Subgraph.mass_pos_negDist_capFamily_iff`).
-  Milestone E4, the completion tails: `Subgraph.EndpointTails` the moment bound for an arbitrary
-  family of required sets (`Subgraph.moment_le_of_reqPrefixSum_le`), the partial labellings of an
-  edge set (the copies of `Subgraph.edgeGraph P` are their slot sets,
-  `Subgraph.mem_slotCopies_edgeGraph_iff`), the roles `(P, e, e')` and their inclusion-maximal
-  critical root sets (`Subgraph.rootSet`, `Subgraph.eq_rootSet_of_critical`), the prefix sums of
-  the completions of a placement (`Subgraph.prefixSum_completions_le`) and their moments under the
-  product law (`Subgraph.prior_moment_compCount_le`), the union bound over placements under the
-  negative law with any extra family (`Subgraph.Extra.negDist_probOf_not_compGood_le`), the cap
-  bound on the placements through a slot (`Subgraph.card_placementsAt_le`), the partner bound
-  `|T_a(y)| ≤ K_T/p` on that event (`Subgraph.card_critPartners_le_of_compGood`), and the partner
-  tail for every `y ≤ x` and every slot `a` with `y + a` legal, with failure probability
-  `2^{m+v} m² / n^{A+3}` at the moment order `Subgraph.momentOrder (A + v) n`
-  (`Subgraph.Extra.negDist_probOf_not_partnersGood_le_pow`, at the cap witnesses
-  `Subgraph.negDist_capFamily_probOf_not_partnersGood_le_pow`).
-  Milestone E2, planting at the critical density: `Subgraph.EndpointPlant` the overlap count of
-  any pattern against any slot set (`Subgraph.sum_slotCopies_meet_le`,
-  `Subgraph.sum_slotCopies_cross_le`) and the cost `O(c)` of one crossing type under weak density
-  (`Subgraph.overlapTerm_le`, `Subgraph.weakDense_edgeGraph` for the critical patterns at `θ_P`,
-  and `O(c n^{−γ})` for a noncritical type with E0's gap, `Subgraph.overlapTerm_le_gap`), the
-  safety of filling a copy from a legal input when no critical copy crosses it
-  (`Subgraph.critCount_setC_le`, `Subgraph.plantOK_capFamily_of_noCross`), the planting bound
-  `μ(G'_C) ≥ 1 − crossErr` for the laws at the cap witnesses (`Subgraph.one_sub_crossErr_le`,
-  `Subgraph.crossErr_le`), `μ(G'_C) ≥ 1/2` for `n ≥ 1`, `p ≤ c n^{−θ_P}` and
-  `2^{2m+v+1} v^v c ≤ 1` (`Subgraph.half_le_probOf_plantOK_capFamily`), `r_C ≤ 4` when also
-  `mp ≤ 1/2` (`Subgraph.rC_le_four_capFamily`), for `H` with an edge and no isolated vertex, and the
-  bound `O(c)` on E1a's term `Extra.famErr` at the cap family (`Subgraph.famErr_capFamily_le`,
-  `Subgraph.famErr_capFamily_le_of`).
-  Milestone E5, the interaction multiplicities: `Subgraph.EndpointPivot` the three-setting event
-  `Nᵢⱼ` at the cap witnesses in terms of legality (`Subgraph.nonProd_capFamily_iff`), the occupied
-  case (at most `(L_* + 1) m` occupied non-product slots, all in one witness,
-  `Subgraph.card_nonProd_occupied_le`), the vacant case through `T_i(z)` and `T_a(z)` at
-  `z = x ∖ {i}` with at most `L_* m` choices of `a` (`Subgraph.nonProd_vacant_mem`,
-  `Subgraph.card_capSlots_le`, `Subgraph.card_nonProd_vacant_le`), the count
-  `#{j ≠ i : Nᵢⱼ(x)} ≤ (L_* + 1) m + (1 + L_* m) κ` on the partner event
-  (`Subgraph.card_nonProd_le`), the `PivotBound` instance for the star weights of the law
-  conditioned on legality with `p d ≤ 2/5` on E4's partner event
-  (`Subgraph.pivotBound_vertWeight_partnersGood`, `Subgraph.pivotBound_vertWeight_partnersGood_pow`)
-  and on the good event `Subgraph.PivotGood` (partners and degrees; its failure probability
-  `Subgraph.Extra.negDist_probOf_not_pivotGood_le`; `Subgraph.pivotBound_vertWeight_capFamily`,
-  `Subgraph.pivotBound_vertWeight_capFamily_pow`), `DegreeBound` on the latter
-  (`Subgraph.Extra.degreeBound_vertWeight_pivotGood`), the star and forest pivot hypotheses with an
-  extra family (`Subgraph.Extra.StarPivotHyp`, `Subgraph.Extra.ForestPivotHyp`, the single-slot
-  estimate `Subgraph.Extra.copyAvg_move_pivot`) and their producers at the cap witnesses
-  (`Subgraph.starPivotHyp_partnersGood_pow`, `Subgraph.forestPivotHyp_partnersGood_pow`,
-  `Subgraph.starPivotHyp_capFamily_pow`, `Subgraph.forestPivotHyp_capFamily_pow`).
-  Milestone E6a, the calculus under the non-product count: `Quadratic.PivotTranslate` the command
-  `pivot_translate`, which copies a proof written under `InteractionBound` into the same proof
-  under `PivotBound`, the kernel checking each copy, from a checked dictionary (`pivot_map`);
-  `Subgraph.EndpointCalculus` the dictionary (the indicator `Aᵢⱼ ↦ Nᵢⱼ`, the hypotheses
-  `InteractionBound`, `Extra.StarHyp`, `Extra.ForestHyp` `↦` `PivotBound`, `Extra.StarPivotHyp`,
-  `Extra.ForestPivotHyp`, and E3's leaves) and the 33 theorems of S3–S8 on the path to the
-  comparison bound of `Υ` translated, ending with `Subgraph.Extra.compBound_upsilonD_pivot` for
-  every extra family.
-  Milestone E6b, the closing step at the critical planting density: `Subgraph.EndpointClosing`
-  the coefficient `Subgraph.betaParEndpoint` (S8's `β` with E5's non-product count) and
-  `Subgraph.queryBoundD_closing_endpoint` (S8's closing step at `θ_P` for the laws at the cap
-  witnesses: `CompBound` for `Υ` and the closing condition, through
-  `Subgraph.Extra.compBound_upsilonD_pivot`, `Subgraph.forestPivotHyp_partnersGood_pow` and
-  `Subgraph.rC_le_four_capFamily`), with its form under `Subgraph.EndpointHyp`
-  (`Subgraph.EndpointHyp.closing_endpoint`).
-  Sub-milestone E6c, the parameters at the critical density: `Subgraph.EndpointParams` the
-  structure `Subgraph.DegParamsEndpoint H d κ n` (density `p = κ^{d+2} n^{−θ_P}`; E2's planting
-  condition, E5's `pivotConst H (κ^{d+2}) ≤ 2/5`, E4's moment threshold against the critical gap at
-  the tail `n^{−A}`, `A = tailExp d`, E4's `2^{m+v} m² ≤ n³`, and the size, degree, scale and tail
-  conditions of `DegParamsTheta`, which cannot be used at `θ_P` since it implies the strict
-  overlap condition), its consequences (`κ^{d+2} ≤ 1/2`, `m κ^{d+2} ≤ 1/2`, the numerical
-  hypotheses of the closing step at `θ_P`, `Subgraph.DegParamsEndpoint.closing_hyps`, the copies of
-  the complete and square hosts, E5's forest pivot hypotheses and E2's `r_C ≤ 4` at the
-  parameters), and the parameters for all large `n` (`Subgraph.EndpointHyp.exists_degParams`).
-  Sub-milestone E6d, the statements: `Subgraph.Endpoint` the interpolation theorem at the critical
-  planting density under `Subgraph.EndpointHyp H d`, exponent `expoTheta (thetaP H) d`, at most
-  one copy (`Subgraph.interpolation_lower_endpoint`), on all graphs
+* **The critical planting density** (`four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`, milestones
+  E0–E5 and E6a–E6d): the general interpolation theorem at the planting parameter
+  `θ_P = Subgraph.thetaP H`, the largest `(v − v(J))/(m − |J|)` over the nonempty proper edge sets
+  `J`, for every pattern with `Subgraph.EndpointHyp H d` (connected, minimum degree at least two,
+  `1 ≤ d`, every set of at most `d + 1` edges a forest, that is `d + 2 ≤ g(H)`,
+  `Subgraph.endpointHyp_iff_girth`), with no balance or overlap condition. `Subgraph.Endpoint`
+  proves `c N^r ≤ t` for `N ≥ N₀`, `r = expoTheta (thetaP H) d = 1 + (1 − θ_P)d/(2(d + 2))`, with
+  existential `c > 0` and `N₀`: under the promise of at most one copy
+  (`Subgraph.interpolation_lower_endpoint`), on all graphs
   (`Subgraph.interpolation_detection_lower_endpoint`) and with a known bipartition
-  (`Subgraph.interpolation_bipartite_lower_endpoint`), through the closing step and the promised
-  bounds at the parameters (`Subgraph.deg_contract_endpoint`, `Subgraph.promised_bound_endpoint`,
-  `Subgraph.promised_square_bound_endpoint`), for the laws at the cap witnesses;
-  `Subgraph.Blocks.Endpoint` its block rows: every block `B` gives the exponent
-  `1 + (1 − θ_P(B))(g(B) − 2)/(2g(B))` (`Subgraph.Blocks.endpoint_block_lower`), a 2-balanced block
-  with ties the exponent `1 + (1 − (b − 2)/(m_B − 1))(g − 2)/(2g)`
-  (`Subgraph.Blocks.balanced_block_lower`), and two squares sharing an edge `13/12`
-  (`Subgraph.Blocks.two_squares_lower`, and for every pattern with that block,
-  `Subgraph.Blocks.two_squares_any_block_lower`).
+  (`Subgraph.interpolation_bipartite_lower_endpoint`, in `BipLowerBound` form).
+  `Subgraph.Blocks.Endpoint` has the block rows, for every finite `H`: a block `B` of `H` gives
+  `LB H (1 + (1 − θ_P(B))(g(B) − 2)/(2g(B)))` (`Subgraph.Blocks.endpoint_block_lower`, since
+  `EndpointHyp B (g(B) − 2)` holds for every block, `Subgraph.Blocks.BlockIn.endpointHyp`), a block
+  that is 2-balanced with ties allowed gives `1 + (1 − (b − 2)/(m_B − 1))(g − 2)/(2g)`
+  (`Subgraph.Blocks.balanced_block_lower`), and two squares sharing an edge
+  (`Subgraph.squaresSharingEdge`, `θ_P = 2/3`) give `13/12` (`Subgraph.Blocks.two_squares_lower`;
+  for every pattern with that block, `Subgraph.Blocks.two_squares_any_block_lower`). These contain
+  the earlier general theorems: `θ_P = (v − 2)/(m − 1)` for a 2-balanced pattern
+  (`Subgraph.thetaP_eq_of_balanced`), and `θ_P ≤ θ` whenever the overlap condition
+  `OverlapHyp H θ` holds (`Subgraph.thetaP_le_of_overlapHyp`), so the exponent at `θ_P` is at least
+  that of the theorem at every admissible `θ` (`Subgraph.GeneralTheta`:
+  `Subgraph.interpolation_lower_theta` and its two companions under
+  `Subgraph.InterpHypTheta H d θ`; `Subgraph.Blocks.girth_block_lower_uniform` at the uniform
+  density). For two squares sharing an edge no admissible `θ` reaches `13/12`, since two squares
+  are critical there and the overlap condition fails at `θ_P`
+  (`Subgraph.not_overlapHyp_thetaP_squaresSharingEdge`).
+  The proof is S8's, run at `θ_P`. `Subgraph.Critical` has the weight `w(J) = v(J) − θ|J|`, the weak
+  overlap condition at `θ_P` (`Subgraph.weakOverlap_thetaP`), the critical sets
+  (`Subgraph.Critical`: `w(P) = w(H)` at `θ_P`, `H` included), the failure of the strict condition
+  exactly at the proper critical sets with at least two edges (`Subgraph.overlapHyp_thetaP_iff`),
+  the positive gap `Subgraph.criticalGap` over the noncritical sets and the cap
+  `Subgraph.Lstar = 2^m`. The laws of S1 take an extra forbidden family (`Subgraph.ExtraFamily`),
+  and the pipeline of S1–S8 is restated in `Subgraph.Extra` for such a family `Fc`, with the names
+  of S1–S8 as the case `Fc = ∅`. At the cap witnesses `Subgraph.capFamily` (`L_* + 1` critical
+  copies through one slot; `Subgraph.Legal`) the negative law is the prior conditioned on legality
+  (`Subgraph.mass_pos_negDist_capFamily_iff`), and planting at `p ≤ c n^{−θ_P}` costs `O(c)` per
+  crossing type (`Subgraph.EndpointPlant`: `Subgraph.half_le_probOf_plantOK_capFamily`,
+  `Subgraph.rC_le_four_capFamily`). The partial copies through a slot are counted from root sets
+  (`Subgraph.rootSet`: a critical set of largest size containing one role and avoiding the other,
+  inclusion-maximal among them, or the single edge `{e}` when there is none) by moments against
+  the critical gap (`Subgraph.EndpointTails`): `|T_a(y)| ≤ K_T/p` for every `y ≤ x` and every slot
+  `a` with `y + a` legal, with failure probability `2^{m+v} m²/n^{A+3}`
+  (`Subgraph.negDist_capFamily_probOf_not_partnersGood_le_pow`). The count of `CondBern.Interact`
+  that S2's `InteractionBound` bounds can be too large at `θ_P` (`Quadratic.Pivot`), so the
+  interaction count is that of the library's non-product indicator `Nᵢⱼ` (`Quadratic.NonProd`;
+  the hypothesis `Quadratic.PivotBound`, `Quadratic.lemma_4_6_nonProd`, and CGZ (4.29) under it),
+  at most `(L_* + 1) m + (1 + L_* m) κ` on the partner event (`Subgraph.EndpointPivot`:
+  `Subgraph.card_nonProd_le`, `Subgraph.forestPivotHyp_partnersGood_pow`). The calculus of S3–S8
+  is restated under `PivotBound` by the command `pivot_translate` (`Quadratic.PivotTranslate`),
+  which translates a proof through a checked dictionary (`pivot_map`) and has the kernel check the
+  result: `Subgraph.EndpointCalculus` translates the 33 theorems on the path to
+  `Subgraph.Extra.compBound_upsilonD_pivot`. `Subgraph.EndpointClosing` is S8's closing step at
+  `θ_P` (`Subgraph.queryBoundD_closing_endpoint`, with `Subgraph.betaParEndpoint`), and
+  `Subgraph.EndpointParams` its parameters `Subgraph.DegParamsEndpoint H d κ n` at
+  `p = κ^{d+2} n^{−θ_P}`, which exist for all large `n` (`Subgraph.EndpointHyp.exists_degParams`).
+  The parameters of the theorem at `θ` (`DegParamsTheta`) imply the strict overlap condition, so
+  they cannot be used at `θ_P` when a proper critical set has at least two edges, as for two
+  squares sharing an edge. The statements follow through the promised bounds at the parameters
+  (`Subgraph.deg_contract_endpoint`, `Subgraph.promised_bound_endpoint`,
+  `Subgraph.promised_square_bound_endpoint`) and the final step of S8. The six statements are
+  restated in full in `FourCycle/Test/Endpoint.lean`.
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -574,7 +502,8 @@ themselves (`x.1`), or, in the `_offDiag` forms, `Plain.offRead` of the graph th
 `Lower.liftBip` places on `Fin N`. All decide `Lower.fourCycleAnswer` (`FourCycle/Basic.lean`)
 of the graph they read. The subgraph and block bounds read graphs in the same ways (the promised
 bipartite forms, `Subgraph.BipLowerBound`, the cross-edge bits of two public parts; the general
-theorem and the block rows `Lower.adjRead` of a graph on `Fin N`) and decide `Subgraph.answer H`.
+theorems, at `θ = (v − 2)/(m − 1)`, at every admissible `θ` and at `θ_P`, and the block rows
+`Lower.adjRead` of a graph on `Fin N`) and decide `Subgraph.answer H`.
 The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
 `FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
@@ -582,17 +511,15 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/SubgraphFinder.lean`, `FourCycle/Test/SubgraphEndpoints.lean`,
 `FourCycle/Test/SubgraphPowers.lean`, `FourCycle/Test/SubgraphForests.lean`,
 `FourCycle/Test/SubgraphQueryBoundD.lean`,
-`FourCycle/Test/EndpointLaws.lean`,
 `FourCycle/Test/CertificateSearch.lean`, `FourCycle/Test/CertificateGirth.lean`,
 `FourCycle/Test/CertificatePattern.lean`, `FourCycle/Test/BlockEndpoints.lean`,
 `FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean`,
 `FourCycle/Test/BlockTransfer.lean`, `FourCycle/Test/BlockUniform.lean`,
 `FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean`,
-`FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointPivot.lean`,
-`FourCycle/Test/EndpointLegal.lean`, `FourCycle/Test/EndpointTails.lean`,
-`FourCycle/Test/EndpointPlant.lean`,
+`FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointLaws.lean`,
+`FourCycle/Test/EndpointLegal.lean`, `FourCycle/Test/EndpointPlant.lean`,
+`FourCycle/Test/EndpointPivot.lean`, `FourCycle/Test/EndpointTails.lean`,
 `FourCycle/Test/EndpointMultiplicities.lean`, `FourCycle/Test/EndpointCalculus.lean`,
-`FourCycle/Test/EndpointClosing.lean`,
-`FourCycle/Test/EndpointParams.lean`, `FourCycle/Test/Endpoint.lean` and
-`FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/EndpointClosing.lean`, `FourCycle/Test/EndpointParams.lean`,
+`FourCycle/Test/Endpoint.lean` and `FourCycle/Test/Axioms.lean`.
 -/

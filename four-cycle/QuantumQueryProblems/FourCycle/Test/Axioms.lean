@@ -167,8 +167,9 @@ order of the pattern and the `1 + ε` corollary; and, for the critical planting 
 (`ENDPOINT_FORMALIZATION_PLAN.md`), the statements of milestone E0: `0 < θ_P < 1`, the weak overlap
 condition at `θ_P`, `θ_P ≤ θ` under `OverlapHyp H θ`, `θ_P = (v − 2)/(m − 1)` for 2-balanced
 patterns, `w(J) ≥ w(H)` at `θ_P`, the failure of the strict overlap condition exactly at the
-critical sets with at least two edges, the positive critical gap, `EndpointHyp B (g(B) − 2)` for
-every block, and `θ_P = 2/3` with its critical sets for two squares sharing an edge;
+proper critical sets with at least two edges, the positive critical gap,
+`EndpointHyp B (g(B) − 2)` for every block, and `θ_P = 2/3` with its critical sets for two squares
+sharing an edge;
 and of milestone E3: the non-product indicator
 against the interaction indicator, Lemma 4.3 and Lemma 4.6 with it, `InteractionBound.toPivot`,
 Lemma 4.6 and CGZ (4.29) under `PivotBound`, the star hypotheses from the old ones and from S2,
@@ -204,8 +205,9 @@ on that event, the single-slot estimate under the star pivot hypotheses with an 
 the star and forest pivot hypotheses at the cap witnesses on both events;
 and of milestone E6a: the symmetry of the non-product operator, and the bounds of S3–S8 on the
 path to the comparison bound of `Υ` translated to `PivotBound` by `pivot_translate` ([Ta, (15)]
-and (22), (11) at `k = 1`, the first bound of (13), (9), (10) and (11) with their forms `S_k`, one
-smoothing step, (12), (14), (15), (15) at the coefficients, and `CompBound` for every extra family);
+and (22), (11) at `k = 1`, the first bound of (13), (9), the partial-sum consequence of (10), (11)
+with its forms `S_k`, one smoothing step, (12), (14), (15), (15) at the coefficients, and
+`CompBound` for every extra family);
 and of milestone E6b: the coefficient `β` at the critical planting density and the closing step
 there (`CompBound` for `Υ` at the cap witnesses and the closing condition);
 and of sub-milestone E6c: the parameters at the critical density (the structure through its

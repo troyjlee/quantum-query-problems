@@ -47,8 +47,10 @@ of a role is a labelling of `R₀`; a completion of a placement `Φ` is a labell
 with `Φ` on the support of `R₀`, and its required slots are those of `P ∖ (R₀ ∪ {e'})`. The
 completion count `compCount T H r Φ x` counts the completions of `Φ` whose required slots are
 present in `x`; it increases with `x`. Grouping the completions by their type
-`J = R₀ ∪ {edges sent into U}` (`compType`, `card_compReq_sdiff`) and bounding the number of each
-type (`card_completions_type_le`) and its cost (`completion_cost_le`), the prefix sums are at most
+`J = R₀ ∪ {g ∈ P ∖ (R₀ ∪ {e'}) : F(g) ∈ U}` (`compType`: the root set and the required edges that
+`F` sends into `U`; `e'` never counts, even when its slot lies in `U`; `card_compReq_sdiff`) and
+bounding the number of each type (`card_completions_type_le`) and its cost
+(`completion_cost_le`), the prefix sums are at most
 `K_c/p`, `K_c = completionConst H c = 2^{m+v} c`, for `0 < p ≤ c n^{−θ_P}`, `0 ≤ c ≤ 1`, `n ≥ 1`
 and `U` spanning at most `L` vertices with `L^v ≤ n^γ` (`prefixSum_completions_le`: the moment
 proof of the notes with `H` replaced by `P` and `J` by `R₀ ∪ S`).
@@ -82,7 +84,8 @@ prior conditioned on legality.
 
 **The form milestone E5 uses.** The event quantifies over every `y ≤ x`, not only over `x`: the
 vacant case of the notes ("The cap can create additional interactions") reads `T_i(z)` and
-`T_a(z)` at `z = x ∖ {i}`, with `z + i` legal and, for `a ∈ x`, `z + a = z` legal. Legality of
+`T_a(z)` at `z = x ∖ {i}`, with `z + i` legal and, for `a ∈ x` with `a ≠ i`, `z + a = z` legal
+(for `a = i` the input `z + a` is `z + i`, which need not be `z`). Legality of
 `y + a` is used only through the cap at `a` (`card_critPartners_le_of_compGood` takes just that).
 The moment threshold `(vk)^v ≤ n^γ` is a hypothesis, in the form of
 `interactionBound_vertWeight_pow` (`Subgraph.Hypotheses`, there with the order `momentOrder A n`

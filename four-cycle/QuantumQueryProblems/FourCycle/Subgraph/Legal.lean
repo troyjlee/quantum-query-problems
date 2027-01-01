@@ -647,8 +647,9 @@ theorem mass_pos_negDist_capFamily_iff {x : ι → Bool} :
     0 < (Extra.negDist T H hE (capFamily T H) q).mass x ↔ Legal T H x := by
   rw [Extra.mass_pos_negDist_iff, legal_iff, capFamily_sets, avoids_capWitnesses_iff]
 
-/-- **The event `G_C` at the cap witnesses**: filling in `C` leaves `C` the only copy, and every
-slot then lies in at most `L_*` present critical copies. -/
+/-- **The event `G_C` at the cap witnesses**: after filling in `C`, `UniqueCopy` holds (the
+present copies are exactly `C`: when `C` is a copy, `C` is the only copy; when `C` is not a copy,
+no copy is present), and every slot then lies in at most `L_*` present critical copies. -/
 theorem plantOK_capFamily_iff (C : Finset ι) (x : ι → Bool) :
     Extra.PlantOK T H (capFamily T H) C x ↔
       UniqueCopy T H C (setC C C x) ∧ ∀ a, critCount T H (setC C C x) a ≤ Lstar H :=

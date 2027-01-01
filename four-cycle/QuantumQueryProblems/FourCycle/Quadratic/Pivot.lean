@@ -16,26 +16,33 @@ interaction indicator `Aᵢⱼ = CondBern.Interact`; the hypothesis structure `P
 `InteractionBound` with that count; and the bridge `InteractionBound.toPivot`. For any
 `μ : CondBern ι`. Additive: every consumer of `InteractionBound` is unchanged.
 
-**Why (the check of section 2 of the plan).** The library's Lemma 4.6, and every bound of
-`Quadratic.SecondOrder` built on `InteractionBound`, needs `∑_{j ≠ i} wⱼ Aᵢⱼ(x) ≤ d` with
-`pd ≤ 2/5` at every support point `x` of the good event and for every slot `i`, vacant slots
-whose insertion is illegal included. `Aᵢⱼ(x)` asks only for a forbidden set through `i` and `j`
-that is one elsewhere in `x`; it ignores whether `x + i` is allowed. At the critical planting
-density `θ_P` this count is too large. Take two squares sharing an edge (`θ_P = 2/3`,
-`p = c n^{−2/3}`), whose copies are minimal forbidden sets of the legality family (a proper
-subset of the `m = 7` slots of a copy contains no copy and at most `2^m` critical copies, so any
-family with the same allowed strings contains every copy). A vacant slot `i = ab` carries
-`Θ(c³)` partial squares `a w y b` (the other three slots present) on average, and some slot
-carries `k ≈ log n / log log n` of them; the cap of the notes limits present critical copies
-only, so it does not limit these. Each partial square `a w y b` completes through its slot `wa`
-to `(np)² = Θ(c³/p)` near-copies `a w y b ∪ a w s r`, present except for `i` and the slot
-`j = ar`, all at the endpoint `a` of `i`. So already for the star of the single vertex `a`,
-`∑_{j ∋ a} Aᵢⱼ(x) ≈ k c³/p`, and a good event of failure probability `n^{−A}` cannot exclude
-slots with `k` of order `A log n / log log n`: `p d` is unbounded. `Nᵢⱼ` excludes them, since for
-vacant `j` it requires `x + i` to be allowed, which caps the partial critical copies at `i` by the
-cap `L_* = 2^m`; the notes bound exactly this count (`cyclic-patterns.tex`, page "At the critical
-planting density", "The cap can create additional interactions"). Milestone E5 of the plan proves
-`PivotBound` at `θ_P`.
+**Why (the check of section 2 of the plan).** The library's Lemma 4.6 moves one fixed slot `i`
+and needs `∑_{j ≠ i} wⱼ Aᵢⱼ(x) ≤ d` with `pd ≤ 2/5` at every support point `x` of the good event.
+`InteractionBound`, on which every bound of `Quadratic.SecondOrder` is built, asks this for every
+slot `i` at once (its field `interact_le`), vacant slots whose insertion is illegal included.
+`Aᵢⱼ(x)` asks only for a forbidden set through `i` and `j` that is one elsewhere in `x`; it ignores
+whether `x + i` is allowed. At the critical planting density `θ_P` this count can be too large.
+Take two squares sharing an edge (`θ_P = 2/3`, `p = c n^{−2/3}` with a fixed `0 < c ≤ 1`) in the
+square host, whose copies are minimal forbidden sets of the legality family (a proper subset of
+the `m = 7` slots of a copy contains no copy and at most `2^m` critical copies, so any family with
+the same allowed strings contains every copy). A vacant slot `i = ab` can carry several partial
+squares `a w y b` (the other three slots present); the cap of the notes limits present critical
+copies only, so it does not limit these. Each completes through its slot `wa` to about
+`(np)² = c³/p` near-copies `a w y b ∪ a w s r`, present except for `i` and the slot `j = ar` at
+the endpoint `a` of `i`. The audit of loop EP-E3 makes this a proof for one fixed slot (its note
+`Critical.md`, kept with the audit records outside the repository). Let
+`B_i(x) = #{r ≠ b : Aᵢⱼ(x) with j = ar}`, the count over the star of `a` alone (the weights of a
+one-vertex set). For every fixed `D > 0`, `μ[p B_i > D]` is at least a positive constant
+independent of `n` for all large `n`, that is `liminf_n μ[p B_i > D] > 0`. The proof plants `k`
+internally disjoint paths `a w y b` as the only paths of length three from `a` to `b` (probability
+at least `p^{3k} e^{−86k}` under the law conditioned on legality, which then forces `i` vacant),
+counts the distinct completions `a w s r` by a second-moment bound, and takes a fixed integer
+`k > 16 D e^{54}/c³`. So no good event of failure probability `n^{−A}` gives `p d ≤ 2/5`, even for
+one vertex star at one fixed slot. `Nᵢⱼ` excludes these pairs, since for vacant `j` it requires
+`x + i` to be allowed (here adding `i` alone already completes a copy), which caps the partial
+critical copies at `i` by the cap `L_* = 2^m`. The notes bound exactly this count
+(`cyclic-patterns.tex`, page "At the critical planting density", "The cap can create additional
+interactions"). Milestone E5 of the plan proves `PivotBound` at `θ_P`.
 
 ## Main results
 

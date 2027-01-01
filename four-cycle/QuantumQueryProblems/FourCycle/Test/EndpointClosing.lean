@@ -18,8 +18,10 @@ witnesses as extra family. This file checks, with every statement written out in
 * **the coefficients**: `β` at `θ_P` is S8's `betaPar` with one argument changed, the count
   `min (4K/p) (vn)` of `forestHyp_of_pow` replaced by E5's `min (2 · pivotCount H (K_T/p)) (vn)`;
   `α` is S8's `alphaPar`, unchanged, and equals the `α` of `Extra.compBound_upsilonD_pivot` at
-  the occupancy and total weight of E5's producer; and the arguments of `betaParEndpoint` are
-  exactly the parameters of E5's forest pivot hypotheses at `A = tailExp d`;
+  the occupancy and total weight of E5's producer; and the arguments of `betaParEndpoint` other
+  than the growth factor `ν = nuD` are exactly the parameters of E5's forest pivot hypotheses at
+  `A = tailExp d` (`ν` is the one `Extra.compBound_upsilonD_pivot` asks for, chosen by the closing
+  proof as in S8);
 * **the conclusion is S8's at another family**: both `queryBoundD_closing` (at the empty family,
   `β = betaPar`) and `queryBoundD_closing_endpoint` (at `capFamily T H`,
   `β = betaParEndpoint`) conclude one template, written here as a function of the extra family
@@ -168,9 +170,11 @@ example (q : Density) (d b : ℕ) :
           (2 * ((Fintype.card V : ℝ) * (dThr n q : ℝ)) + 2 * q.p * ((Fintype.card V : ℝ) * n)) :=
   rfl
 
-/-- **The arguments of `betaParEndpoint` are the parameters of E5's forest pivot hypotheses at
-`A = tailExp d`**: the producer gives `Extra.ForestPivotHyp … wmax G G' bm bd dI Λ` with these
-`wmax, bm, bd, dI, Λ`, and `betaParEndpoint = betaD … wmax bd bm dI Λ ν` at the same ones. -/
+/-- **The arguments of `betaParEndpoint` other than `ν` are the parameters of E5's forest pivot
+hypotheses at `A = tailExp d`**: the producer gives `Extra.ForestPivotHyp … wmax G G' bm bd dI Λ`
+with these `wmax, bm, bd, dI, Λ`, and `betaParEndpoint = betaD … wmax bd bm dI Λ ν` at the same
+ones, with `ν = nuD`, which the producer does not give (the closing proof chooses it for
+`Extra.compBound_upsilonD_pivot`, as S8's does). -/
 example (hE : H.edgeFinset.Nonempty) (q : Density) (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n)
     {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
     (hK : pivotConst H c ≤ 2 / 5) (d b : ℕ)
@@ -447,7 +451,7 @@ declaration of the two packages whose statement reaches no count hypothesis, no 
 reaches one: the closing step at `θ_P` assumes no bound on the interaction count, directly or
 through any lemma on the way. The walk is not vacuous: it visits more than a thousand
 declarations, and from S8's `queryBoundD_closing` it stops at exactly the three dependencies that
-read the count (S4's forest hypotheses, their producer and S8's `CompBound`, at the empty family),
+read the count (S7's forest hypotheses, their producer and S8's `CompBound`, at the empty family),
 which E6b replaces. -/
 
 run_cmd liftTermElabM do
@@ -471,9 +475,11 @@ counted as well, the walk from `queryBoundD_closing_endpoint` finds exactly two 
 them, and neither statement mentions them (so each holds whatever its proof reads):
 * `Quadratic.jNormSq_diffComm_le` (a norm bound on the commutator of two conditional
   differences, for every law), proved through `interactOp`;
-* `Quadratic.qNormSq_wvec_diffComm_le_nonProd` (E3, the bound weighted by `Nᵢⱼ`), proved from the
-  library's bound weighted by `Aᵢⱼ` (`CondBern.qNormSq_wvec_diffComm_le`) and `Nᵢⱼ ⇒ Aᵢⱼ`
-  (`interact_of_nonProd`). -/
+* `Quadratic.qNormSq_wvec_diffComm_le_nonProd` (E3, the bound weighted by `Nᵢⱼ`), proved by cases:
+  where `Nᵢⱼ(x)` holds, from the library's bound weighted by `Aᵢⱼ`
+  (`CondBern.qNormSq_wvec_diffComm_le`) and `Nᵢⱼ ⇒ Aᵢⱼ` (`interact_of_nonProd`); where it fails
+  (`Aᵢⱼ(x)` may still hold there, even on the support), the commutator vanishes at `x`
+  (`wvecAt_comm_eq_zero`). -/
 
 run_cmd liftTermElabM do
   let (b, _) ← walk allCarriers
