@@ -1,0 +1,226 @@
+\section{Conditional resampling and commutators}\label{sec:comm}
+
+We need estimates that hold even when the difference projections do
+not commute. First we identify the two-coordinate fibers responsible for
+noncommutation. Then we sum over interacting slots. The first-order
+calculus is related to the resampling estimates in
+\cite[Section~4]{CGZ26}. We give the details since the order of the
+differences and the localization of the error both matter at second order.
+
+\subsection{Two-coordinate fibers}
+
+Let \(X_i\) be multiplication by \(x_i\), so \(Q_i=\id-2X_i\).
+For \(i\ne j\), \(D_i\) commutes with \(X_j\), since conditioning at \(i\)
+leaves slot \(j\) fixed. We use \([A,B]=AB-BA\).
+Fix the bits outside \(i,j\) and consider the permitted settings of
+\((x_i,x_j)\) in \(\supp\mu\). Let \(\Lambda_{ij}\) be multiplication by
+the indicator that this set is exactly \(\{00,10,01\}\). It is symmetric
+in \(i,j\) and commutes with both \(D_i,D_j\).
+
+\begin{lemma}[Two-slot estimates]\label{lem:two}
+Set \(Z_i=D_i-X_i\). Then \(\norm{Z_i}_{\op}\le\sqrt p\).
+For \(i\ne j\), the commutator \([D_i,D_j]\) vanishes off
+\(\Lambda_{ij}\), has operator norm at most \(p\), and satisfies
+\begin{align}
+ \norm{[D_i,D_j]g}^2
+ &\le 2p^2\bigl(\norm{\Lambda_{ij}D_i g}^2+
+                  \norm{\Lambda_{ij}D_j g}^2\bigr), \label{eq:comm-local}\\
+ D_iD_j+D_jD_i &\succeq -p\Lambda_{ij}(D_i+D_j).\label{eq:anti}
+\end{align}
+Here \(\succeq\) is the order of self-adjoint operators.
+\end{lemma}
+
+\begin{proof}
+Represent a function on a conditional fiber by its values multiplied
+by the square roots of their conditional probabilities. This is an
+isometry to Euclidean space tensored with \(\cK\). On a free one-bit
+fiber in the order \(0,1\),
+\[
+ D_i=\begin{pmatrix}p&-\sqrt{p(1-p)}\\
+          -\sqrt{p(1-p)}&1-p\end{pmatrix},
+ \qquad
+ Z_i=\begin{pmatrix}p&-\sqrt{p(1-p)}\\
+         -\sqrt{p(1-p)}&-p\end{pmatrix}.
+\]
+Thus \(Z_i^2=p\id\) there. On a forced-zero fiber both matrices vanish.
+
+The permitted settings of two bits form a nonempty decreasing set.
+On a full square the conditional law is a product. On a one-point or
+two-point fiber at least one difference vanishes. These cases give
+commuting projections. In the only remaining case, in the order
+\(00,10,01\), the projections are \(uu^*,vv^*\) on the input factor,
+where
+\[
+ u=(-\sqrt p,\sqrt{1-p},0)^{\mathsf T},\qquad
+ v=(-\sqrt p,0,\sqrt{1-p})^{\mathsf T}.
+\]
+In particular \(u^*v=p\). The commutator is
+\(p(uv^*-vu^*)\). On the span of \(u,v\), the matrix in parentheses
+has norm \(\sqrt{1-p^2}\), as is seen in the orthonormal basis
+\(u,(v-pu)/\sqrt{1-p^2}\). The triangle inequality followed by
+\((a+b)^2\le2a^2+2b^2\) proves \eqref{eq:comm-local}. For the
+anticommutator use
+\(uv^*+vu^*\succeq-uu^*-vv^*\), which follows by expanding
+\((u+v)(u+v)^*\). Sum the orthogonal fiber restrictions.
+\end{proof}
+
+\subsection{Interactions and exceptional inputs}
+
+Put
+\begin{equation}\label{eq:cutoff}
+ \Delta=\lceil 8np\rceil,\qquad d=3\Delta^2,\qquad
+ b=2n\exp(-(8\log 8-7)np),\qquad \err=n^4\sqrt b.
+\end{equation}
+Let \(\cG\) be the event that the maximum graph degree is at most
+\(\Delta\). Since \(np=n^{1/3}/100\), we have \(pd=O(1)\) and
+\(n^k\err\to0\) for every fixed \(k\).
+
+\begin{lemma}[Counting interactions]\label{lem:interact}
+We have \(\mu(\cG^c)\le b\). For every \(x\in\cG\cap\supp\mu\) and
+every \(i\), \(\sum_{j\ne i}\Lambda_{ij}(x)\le d\).
+\end{lemma}
+\begin{proof}
+For one vertex of degree \(D\), \(\E_\pi 8^D=(1+7p)^n\le e^{7np}\).
+Markov's inequality at \(8^{8np}\), a union bound over all \(2n\) vertices
+and \cref{lem:domination} give the first assertion.
+
+On a fiber selected by \(\Lambda_{ij}\), the setting \(11\) creates a
+rectangle that neither \(10\) nor \(01\) creates. It uses \(i,j\) and
+two other occupied slots. Take \(i=(u,v)\). If \(j=(u,b')\) is in the
+same row, there is a row \(r\ne u\) with \((r,v),(r,b')\) occupied.
+There are at most \(\Delta\) choices of \(r\) and then at most \(\Delta\)
+choices of \(b'\). The column case is symmetric. For an opposite slot
+\(j=(r,b')\), both \((u,b')\) and \((r,v)\) must be occupied, again
+giving at most \(\Delta^2\) choices. This is the rectangle count of
+\cite[Lemma~17]{Lee26} applied to the interacting fibers.
+\end{proof}
+
+For the rest of this section let \(H=\sum_k w_kD_k\) with
+\(0\le w_k\le2\) and \(\sum_k w_k\le4n\). This includes any sum of a
+subset of the stars of one rectangle. Define
+\[
+ \cE_H(g)=\ip g{Hg}=\sum_k w_k\norm{D_k g}^2,\qquad A_i=[H,D_i].
+\]
+The explicit remainder \(\err\) avoids any assumption on how much
+\(L^2\) mass \(g\) places on high-degree inputs. For example, for any
+fixed \(i\) and function \(h\), \cref{lem:interact} implies
+\begin{equation}\label{eq:localized}
+ \sum_{\ell\ne i}w_\ell\norm{\Lambda_{i\ell}h}^2
+ \le 2d\norm h^2+4nb\norm h_\infty^2 .
+\end{equation}
+We apply this inequality to the function actually present in a summand,
+including after taking a difference.
+
+\subsection{Moving one or two differences}
+
+\begin{lemma}[Single and summed commutators]\label{lem:firstcomm}
+For every \(g\) and every slot \(i\),
+\begin{align}
+ \norm{A_i g}^2
+ &\lesssim \norm{D_i g}^2+p\cE_H(g)+\err^2\norm g_\infty^2,
+ \label{eq:single}\\
+ \sum_i w_i\norm{A_i g}^2
+ &\lesssim \cE_H(g)+\err^2\norm g_\infty^2 .
+ \label{eq:summed}
+\end{align}
+\end{lemma}
+\begin{proof}
+Write \(A_i g=\sum_{\ell\ne i}w_\ell[D_\ell,D_i]g\).
+On \(\cG\) the total weight of nonzero terms at a point is at most
+\(2d\). On \(\cG^c\) we use
+\(\norm{A_i g}_\infty\le32n\norm g_\infty\), since each \(D_k\)
+has supremum norm at most \(2\). Weighted Cauchy--Schwarz on \(\cG\),
+followed by extension of the resulting nonnegative integrals to the full
+space and \eqref{eq:comm-local}, gives
+\begin{align}
+ \norm{A_i g}^2\lesssim {}&
+ dp^2\sum_{\ell\ne i} w_\ell
+ \big(\norm{\Lambda_{i\ell}D_i g}^2+
+      \norm{\Lambda_{i\ell}D_\ell g}^2\big)
+ +n^2b\norm g_\infty^2 . \label{eq:double}
+\end{align}
+For \eqref{eq:single} apply \eqref{eq:localized} to the first sum and
+discard \(\Lambda_{i\ell}\) in the second. The coefficients on the two
+main terms are \(O(d^2p^2)\) and \(O(dp^2)\), respectively.
+
+For \eqref{eq:summed} retain both indicators in \eqref{eq:double}.
+After multiplication by \(w_i\) and summation the two double sums agree
+by symmetry. Each is bounded by
+\[
+ 2d\cE_H(g)+4nb\sum_iw_i\norm{D_i g}_\infty^2
+ \le 2d\cE_H(g)+64n^2b\norm g_\infty^2 .
+\]
+Now \(dp=O(1)\) and the remaining errors are
+\(O(n^3 b)\norm g_\infty^2\), absorbed by \(\err^2\norm g_\infty^2\).
+\end{proof}
+
+\begin{lemma}[Two differences]\label{lem:secondcomm}
+For \(i\ne j\),
+\begin{align}
+ \norm{[H,D_jD_i]g}\lesssim {}&
+ \norm{D_jD_i g}+\sqrt p\bigl(\norm{D_i g}+\norm{D_j g}\bigr)
+       +p\norm g+p\sqrt{\cE_H(g)} \notag\\
+ &+\sqrt{p\cE_H(D_i g)}+\sqrt{p\cE_H(D_j g)}
+       +\err\norm g_\infty .\label{eq:second}
+\end{align}
+\end{lemma}
+\begin{proof}
+First we control the energy of \(Z_jg=(D_j-X_j)g\). Expanding
+\(D_\ell Z_j=Z_jD_\ell+[D_\ell,Z_j]\) gives
+\[
+ \cE_H(Z_jg)\le2p\cE_H(g)+
+          2\sum_\ell w_\ell\norm{[D_\ell,Z_j]g}^2.
+\]
+For \(\ell\ne j\) the commutator is \([D_\ell,D_j]\), supported on
+\(\Lambda_{\ell j}\) on both sides. Its norm on \(g\) is at most
+\(p\norm{\Lambda_{\ell j}g}\) by \cref{lem:two}.
+For \(\ell=j\) use \(\norm{[D_j,Z_j]}_{\op}\le2\sqrt p\).
+Equation~\eqref{eq:localized} and \(dp^2=O(p)\) now give
+\begin{equation}\label{eq:Zenergy}
+ \cE_H(Z_j g)\lesssim
+ p\bigl(\cE_H(g)+\norm g^2\bigr)+\err^2\norm g_\infty^2 .
+\end{equation}
+
+We use the exact identity
+\begin{equation}\label{eq:splitcomm}
+ [H,D_jD_i]=A_jD_i+A_iD_j+[D_j,A_i].
+\end{equation}
+By \eqref{eq:single}, the first two terms are bounded by the two
+first-difference energies on the right of \eqref{eq:second}, the norms
+of \(D_jD_i g,D_iD_j g\), and \(O(\err)\norm g_\infty\).
+The second product can be put in the first order at additional cost
+\(p\norm g\) by \cref{lem:two}.
+
+In the final commutator of \eqref{eq:splitcomm}, the \(X_j\) part
+is \(w_j[X_j,[D_j,D_i]]\), of operator norm at most \(4p\).
+For the \(Z_j\) part, apply \eqref{eq:single} to \(g\) and \(Z_jg\).
+Using \(\norm{Z_jg}_\infty\le3\norm g_\infty\), we obtain
+\begin{align*}
+ \norm{[Z_j,A_i]g}
+ &\le \sqrt p\,\norm{A_i g}+\norm{A_i Z_jg}\\
+ &\lesssim \sqrt p\,\norm{D_i g}+p\sqrt{\cE_H(g)}
+ +\norm{D_i Z_jg}+\sqrt{p\cE_H(Z_jg)}+\err\norm g_\infty .
+\end{align*}
+Finally \(D_iZ_j=Z_jD_i+[D_i,D_j]\), so
+\(\norm{D_i Z_jg}\le\sqrt p\,\norm{D_i g}+p\norm g\).
+Insert \eqref{eq:Zenergy} and combine the bounds.
+\end{proof}
+
+\begin{lemma}[Commutators of the query phase]\label{lem:K}
+Let \(K_e=[D_e,Q_e]\). For pairwise distinct \(e,i,j\),
+\begin{equation}\label{eq:K}
+ \norm{K_e}_{\op}\le2\sqrt p,\qquad
+ \norm{[D_i,K_e]}_{\op}\le2p,\qquad
+ \norm{[D_j,[D_i,K_e]]}_{\op}\le4p^{3/2}.
+\end{equation}
+The first two bounds require only the indices appearing in them to be
+distinct.
+\end{lemma}
+\begin{proof}
+Since \(X_e\) commutes with \(Q_e\), the first commutator is
+\([Z_e,Q_e]\). The second equals \([[D_i,D_e],Q_e]\) since \(D_i\)
+commutes with \(Q_e\). Apply \cref{lem:two} to each. For the third,
+\(X_j\) commutes with \(D_i,D_e,Q_e\). Replacing the outer \(D_j\)
+by \(Z_j\) therefore leaves the commutator unchanged and gains the
+additional factor \(2\sqrt p\).
+\end{proof}

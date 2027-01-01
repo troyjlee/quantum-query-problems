@@ -1,0 +1,222 @@
+\section{The query bound}\label{sec:query}
+
+Fix a slot \(e=(u,v)\). We use \cref{prop:heat,prop:qheat} on a
+constant number of families for rectangles through \(e\), and on
+\(O(n)\) families for rectangles meeting exactly one endpoint.
+All norms of \(h_C=h_C(T)\) and \(q_C=q_C(T)\) in this section use
+the negative law. A local map \(T_C\) takes these functions to the
+space with law \(\nu_C\).
+
+\subsection{Organizing the pairs}
+
+Let \(\cA\) consist of rectangles containing \(e\). Let \(\cB_u\) consist
+of rectangles whose vertices include \(u\) but not \(v\), and let
+\(\cB_v\) denote the other one-endpoint class. A rectangle containing
+both \(u,v\) contains the slot \(e\). Thus these classes and the
+rectangles meeting neither endpoint form a partition.
+
+\begin{lemma}[Families for a fixed query]\label{lem:partition}
+The unordered pairs of slots, recorded together with their rectangle,
+can be oriented and partitioned as follows.
+\begin{enumerate}
+ \item For \(C\in\cA\) the pairs from \(C\setminus\{e\}\) form three
+ admissible families.
+ \item For \(C\in\cB_u\cup\cB_v\) the pairs from \(C\) form at most
+ \(12n\) admissible families.
+\end{enumerate}
+None of these ordered pairs contains \(e\).
+\end{lemma}
+
+\begin{proof}
+For \(C=\{u,r\}\times\{v,b\}\in\cA\), name the other slots
+\(a=(u,b)\), \(a'=(r,v)\), \(a''=(r,b)\). Take the orders
+\[
+ (a,a'),\qquad(a,a''),\qquad(a',a'').
+\]
+Their first and second vertices in \cref{def:family} may be taken as
+\((u,v),(u,b),(v,r)\), respectively. In the latter two cases the second
+vertex is determined by the first slot. With \(e\) fixed, each slot
+pair determines \(r,b\) and hence \(C\).
+
+For \(C\in\cB_u\), write \(C=\{u,r\}\times\{b,c\}\), with
+\(b<c\), \(v\notin\{b,c\}\), and set
+\[
+ \begin{array}{c|cc}
+   & b & c\\\hline
+ u & A & B\\
+ r & D & E
+ \end{array}
+ \qquad
+ A=(u,b),\quad B=(u,c),\quad D=(r,b),\quad E=(r,c).
+\]
+Use \cref{tab:families}, forming a separate family for each value of the
+fixed parameter in each row. For example, in the third row fix \(c\).
+The slot \(A\) gives \(b\), so the second slot \(D\) lies in a column
+determined by the first slot. Together \(A,D\) give \(r,b\), and the fixed
+\(c\) completes the rectangle. In the fifth row \(A,E\) have no common
+endpoint. Fixing \(c\) makes the second star common to all \(E\)'s.
+The last column records the remaining data in all cases, proving
+injectivity. Each row yields at most \(n\) families. Transpose for
+\(\cB_v\).
+\end{proof}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Ordered pair & Fixed parameter & First star & Second star
+ & Recovered from pair\\
+\midrule
+\((A,B)\) & \(r\) & \(u\) & \(u\) & \(b,c\)\\
+\((D,E)\) & \(r\) & \(r\) & \(r\) & \(b,c\)\\
+\((A,D)\) & \(c\) & \(u\) & \(b\) & \(r,b\)\\
+\((B,E)\) & \(b\) & \(u\) & \(c\) & \(r,c\)\\
+\((A,E)\) & \(c\) & \(u\) & \(c\) & \(r,b\)\\
+\((B,D)\) & \(b\) & \(u\) & \(b\) & \(r,c\)\\
+\bottomrule
+\end{tabular}
+\caption{Families for rectangles meeting the row endpoint \(u\) alone.
+The fixed parameter and the two entries in the last column give all
+three free parameters.}
+\label{tab:families}
+\end{table}
+
+\newpage
+\subsection{Summing the discrepancy}
+
+Define \(U\) on the negative input space by
+\((Uf)(C,y)=(T_C S_C(T)f)(y)\). The heat operator is stochastic, and
+\cref{prop:local} gives \(U1=1\) and absolute row sums at most \(17\).
+Partition the discrepancy as
+\begin{equation}\label{eq:split-final}
+ \big((Q_e^+U-UQ_e)f\big)(C,y)
+ =\big((Q_e^+T_C-T_CQ_e)h_C\big)(y)+(T_Cq_C)(y),
+\end{equation}
+where the left side denotes evaluation of the resulting function at
+\((C,y)\). For rectangles meeting neither endpoint both terms vanish
+by \cref{prop:local} and \eqref{eq:qode}.
+
+\begin{proposition}[Simultaneous query estimate]\label{prop:query}
+For every finite-dimensional workspace, every \(f\) on \(\supp\mu\)
+and every slot \(e\),
+\begin{equation}\label{eq:finalbound}
+ \norm{(Q_e^+U-UQ_e)f}_\nu^2
+ \lesssim n^{-13/6}
+       \bigl(\norm f_\mu^2+n^{-10}\norm f_\infty^2\bigr).
+\end{equation}
+\end{proposition}
+\begin{proof}
+We assume \(\nstar f\le1\) first. All sums below are taken before
+division by \(M\).
+
+\paragraph{Local discrepancy.}
+Only \(\cA\) contributes to the first term of \eqref{eq:split-final}.
+By \eqref{eq:through} and the three families of
+\cref{lem:partition}(a), its sum of squared norms is at most
+\begin{equation}\label{eq:part-local}
+ O(p^{-2})\sum_{C\in\cA}\sum_{\{i,j\}\subset C\setminus\{e\}}
+             \norm{D_jD_i h_C}^2
+ \lesssim p^{-2}n^{1/2}=O(n^{11/6}).
+\end{equation}
+We used \cref{prop:heat} with the indicated orientations.
+
+\paragraph{Query error through the slot.}
+For the second term of \eqref{eq:split-final} on \(\cA\), each rectangle
+occurs in the three families, and every slot other than \(e\) occurs in
+two of its recorded pairs. Thus \cref{prop:qheat} gives
+\begin{align*}
+ \sum_{C\in\cA}\norm{q_C}^2&\lesssim n^{5/6},\\
+ \sum_{C\in\cA}\sum_{i\in C\setminus\{e\}}\norm{D_iq_C}^2
+       &\lesssim n^{1/6},\\
+ \sum_{C\in\cA}\sum_{\{i,j\}\subset C\setminus\{e\}}\norm{D_jD_iq_C}^2
+       &\lesssim n^{-1/2}.
+\end{align*}
+The restrictions in \cref{prop:qheat} exclude differences at \(e\).
+Use \(\norm{D_e q_C}\le\norm{q_C}\). For pairs containing \(e\),
+choose the product \(D_eD_i\) in \eqref{eq:local-bound} and use
+\(\norm{D_eD_iq_C}\le\norm{D_iq_C}\). This choice uses the local
+four-point identity of \cref{lem:fibers}. We obtain
+\begin{align}
+ \sum_{C\in\cA}\norm{T_C q_C}_{\nu_C}^2
+ &\lesssim n^{5/6}+p^{-1}(n^{5/6}+n^{1/6})
+                   +p^{-2}(n^{1/6}+n^{-1/2})\notag\\
+ &=O(n^{3/2}).\label{eq:part-inside}
+\end{align}
+
+\paragraph{Query error at one endpoint.}
+Here all four slots differ from \(e\). By \cref{lem:partition}(b),
+each of the six pairs per rectangle is accounted for in one of at most
+\(12n\) admissible families. The order-zero sums over triples count
+each rectangle six times, and the order-one sums count each of its
+slots three times. In particular they dominate the corresponding sums
+in \eqref{eq:local-bound}. Apply \cref{prop:qheat} on each family to obtain
+\begin{align}
+ \sum_{C\in\cB_u\cup\cB_v}\norm{T_C q_C}_{\nu_C}^2
+ &\lesssim n\bigl(n^{5/6}+p^{-1}n^{1/6}+p^{-2}n^{-1/2}\bigr)
+ =O(n^{11/6}).\label{eq:part-outside}
+\end{align}
+The three terms have equal powers of \(n\) at the chosen density.
+
+\paragraph{Normalization.}
+Bound the square of the norm of \eqref{eq:split-final} by twice the sum
+of the squared norms. Equations
+\eqref{eq:part-local}, \eqref{eq:part-inside} and \eqref{eq:part-outside}
+give the contributions in \cref{tab:exponents}. The positive norm
+averages over \(M=\binom n2^2\ge n^4/16\) rectangles, giving
+\(O(n^{11/6-4})=O(n^{-13/6})\) for \(\nstar f\le1\).
+For nonzero \(f\) apply this estimate to \(f/\nstar f\) and rescale.
+The assertion for zero is immediate.
+\end{proof}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lllc@{}}
+\toprule
+Rectangles & Term & Bound before averaging & Order\\
+\midrule
+Through \(e\)& Local mixed difference & \(p^{-2}n^{1/2}\) & \(n^{11/6}\)\\
+Through \(e\)& Query error & \(p^{-1}n^{5/6}+p^{-2}n^{1/6}\) & \(n^{3/2}\)\\
+One endpoint & Order zero & \(n\cdot n^{5/6}\) & \(n^{11/6}\)\\
+One endpoint & First differences & \(n p^{-1} n^{1/6}\) & \(n^{11/6}\)\\
+One endpoint & Mixed differences & \(n p^{-2} n^{-1/2}\) & \(n^{11/6}\)\\
+Neither endpoint & All terms & \(0\) & \(0\)\\
+\bottomrule
+\end{tabular}
+\caption{Upper bounds up to absolute constants for a fixed query and
+\(\nstar f\le1\). The factor \(n\) in the one-endpoint rows counts
+families, each containing at most \(n^2\) triples.}
+\label{tab:exponents}
+\end{table}
+
+\subsection{From the query estimate to detection}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Suppose an algorithm uses \(q\) queries and has error at most \(1/3\)
+on every graph with the stated bipartition and promise.
+Put \(n=\lfloor N/2\rfloor\). Encode an \(n\times n\) Boolean matrix
+as the cross edges, adding an isolated vertex in the larger part when
+\(N\) is odd. A query within a part or touching the extra vertex reads
+a known zero and can be simulated in a single query step by the inactive
+answer state of \cref{sec:comparison}. This embedding preserves the
+number of four-cycles. The algorithm therefore distinguishes the two
+supports used in \cref{sec:plant}.
+
+Reduce the error to \(\eps=10^{-4}\) by taking the majority of a fixed
+odd number \(k\) of independent runs. Indeed, if \(X\) counts incorrect
+answers then \(\E 2^X\le(4/3)^k\) and
+\(\Pr(X\ge k/2)\le(4/(3\sqrt2))^k\). The base is strictly less than
+one, so an absolute \(k\) suffices. The resulting algorithm uses \(kq\)
+queries.
+
+By \cref{prop:query} take \(\alpha=K n^{-13/6}\) for an absolute
+constant \(K\) and \(\beta=n^{-10}\alpha\). There are \(m=n^2\)
+addresses, and the absolute row bound is \(17\). Thus
+\cref{lem:decision} gives
+\[
+ 0.82<\sqrt{1-\eps}-17\sqrt{\eps}
+       \le kq\sqrt{K(1+n^{-8})}\,n^{-13/12}.
+\]
+It follows that \(q=\Omega(n^{13/12})=\Omega(N^{13/12})\).
+An algorithm correct on all graphs is correct on this subclass, proving
+the unrestricted assertion as well.
+\end{proof}

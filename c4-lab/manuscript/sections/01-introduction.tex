@@ -1,0 +1,99 @@
+\section{Introduction}\label{sec:intro}
+
+A four-cycle in a simple undirected graph consists of four distinct
+vertices \(a,b,c,d\) and the edges \(ab,bc,cd,da\). The two diagonals may
+be present. Thus the decision problem asks whether two distinct vertices
+have two distinct common neighbors. We count quantum queries to individual
+entries of the adjacency matrix. We write \(Q(C_4;N)\) for the minimum
+worst-case number of queries sufficient to answer correctly with
+probability at least \(2/3\) on every \(N\)-vertex input.
+
+The four-cycle is the smallest bipartite graph containing a cycle. Its
+absence imposes a strong sparsity condition. If \(d_v\) denotes the degree
+of \(v\), counting paths of length two by their middle vertex gives
+\(\sum_v\binom{d_v}{2}\le\binom N2\) on every negative input. Each pair
+of endpoints accounts for at most one path. Consequently
+\(\sum_v d_v^2\le 2N(N-1)\), using \(\sum_v d_v\le N(N-1)\).
+This restriction on negative inputs helps in designing algorithms.
+Childs and Kothari~\cite{CK12} gave an algorithm using
+\(\widetilde O(N^{5/4})\) queries, and Lee~\cite{Lee26}
+obtained \(O(N^{5/4})\) queries by a learning graph whose cost depends
+on the second degree moment.
+
+For lower bounds, Cornelissen, Gilani and Zhou~\cite{CGZ26} proved an
+\(\Omega(N^{13/12})\) bound for triangles and, by reduction, for detecting
+any fixed connected non-bipartite graph. The reduction does not cover
+four-cycles. Lee~\cite{Lee26} adapted their comparison of computations to
+four-cycles and proved an \(\Omega(N^{19/18})\) lower bound, including
+under the promise in \cref{thm:main}. Senge~\cite[Section~10.33.14]{Sen26}
+reports the same exponent for four-cycles as a special case of a bound for
+two-connected graphs. We study how much one can gain by changing the
+local interpolation in the comparison argument.
+
+\par\medskip\noindent
+\begingroup
+\setlength{\fboxsep}{9pt}%
+\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+\begin{theorem}[Four-cycle detection]\label{thm:main}
+There are constants \(a>0\) and \(N_0\) such that for every \(N\ge N_0\),
+a quantum algorithm deciding four-cycle detection with error at most
+\(1/3\) on every input requires at least \(aN^{13/12}\) adjacency-matrix
+queries in the worst case. The same lower bound holds if the graph has a
+known bipartition of sizes \(\lfloor N/2\rfloor,\lceil N/2\rceil\) and
+contains at most one four-cycle.
+\end{theorem}
+\end{minipage}}%
+\endgroup
+\par\medskip
+
+In particular \(Q(C_4;N)=\Omega(N^{13/12})\), a gain of \(1/36\) in the exponent over \(19/18\). Our argument
+keeps the input density used by Lee. The gain comes from controlling
+changes in pairs of edges simultaneously.
+
+\paragraph{Why pairs matter.}
+Consider a positive bipartite input with a unique four-cycle. Delete all
+four edges of that cycle, then restore a subset of them. Every proper
+subset gives a negative input. How well can we predict the algorithm's
+state on the positive graph from its states on these negative graphs?
+The affine map used in~\cite{Lee26} uses the empty set and the four
+singletons. A function recording whether two particular edges are both
+present vanishes on all five of these inputs. By including the six pairs
+we can reproduce every quadratic function on the four bits.
+
+This observation concerns interpolation of functions of four bits. A
+quantum state after many queries can have much higher degree. We apply
+the interpolation to a locally averaged state and bound the discrepancy
+of \emph{one query} on arbitrary workspace-valued functions. The
+quadratic map makes that discrepancy depend on second differences when
+the queried edge belongs to the planted cycle. It also creates a difficulty
+when only one endpoint belongs to the cycle. In that case the averaging
+can still change the queried bit, and we must apply the full quadratic map
+to the resulting error.
+
+\paragraph{Two estimates.}
+For a rectangle \(C\) let \(S_C(t)\) average by conditional resampling
+on its four vertex stars for time \(t\). Write \(D_i\) for the conditional
+difference at slot \(i\), and \(Q_e\) for the query phase at \(e\).
+The main estimates sum over a family \(\cJ\) of triples \((C,i,j)\) in
+which the first slots share a star and the second slots share a star once
+the first is fixed. At \(T=n^{-1/4}\), for a normalized function \(f\),
+we prove
+\[
+ \sum_{\cJ}\norm{D_jD_iS_C(T)f}^2=O(n^{1/2}),\qquad
+ \sum_{\cJ}\norm{D_jD_i[Q_e,S_C(T)]f}^2=O(n^{-1/2}).
+\]
+The second bound requires \(i,j\ne e\). The operators \(D_i,D_j\) generally
+fail to commute. Moreover \(S_C(T)\) changes with the summand. We address
+these two issues separately by comparing with resolvents on shared stars
+and then estimating the evolution of the differences under resampling.
+
+\paragraph{Organization.}
+\Cref{sec:overview} explains the choice of parameters.
+\Cref{sec:comparison,sec:plant} give the quantum comparison and the
+interpolation on a single rectangle.
+\Cref{sec:comm,sec:stars} develop the local operator inequalities and the
+two successive sums over stars.
+\Cref{sec:heat} proves the two estimates above.
+\Cref{sec:query} counts the families needed for a fixed query and concludes
+the proof. We include proofs of all the comparison and resampling facts
+used in the lower bound.

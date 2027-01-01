@@ -1,0 +1,98 @@
+\section{Comparing decision algorithms}\label{sec:comparison}
+
+We give the quantum argument in a form that allows a small exceptional
+term. It uses the comparison principle of Cornelissen, Gilani and
+Zhou~\cite[Theorem~4.1]{CGZ26}, in the transfer framework of
+Belovs~\cite{Bel26}. Here an absolute row bound yields a direct
+conclusion for decision problems.
+
+\paragraph{Model.}
+An input is a bit string \(x\) indexed by a finite set \(\cI\) of size
+\(m\). The oracle maps
+\[
+ O_x\ket{e,b,w}=\ket{e,b\oplus x_e,w}.
+\]
+A \(q\)-query algorithm starts in a fixed state, interleaves \(q\)
+applications of \(O_x\) with input-independent unitaries, and measures
+an output bit. Work registers are unrestricted. Random choices and
+intermediate measurement outcomes may be stored coherently in additional
+registers and subsequent operations controlled on the stored values.
+Branches using fewer queries can be padded with the answer register in
+\(\ket{+}=(\ket0+\ket1)/\sqrt2\), on which a bit flip acts trivially.
+The same device handles any address known to be zero. In particular this
+model applies to a promised set of graphs with the address set of
+unordered vertex pairs and to its restriction to possible cross edges.
+If ordered pairs are used, the order can be stored in the workspace.
+
+For measures \(\mu,\nu\) on negative and positive inputs respectively,
+allow \(\nu\) to carry a hidden label \(a\) in addition to the string
+\(y\). An algorithm has access only to \(y\). For a finite-dimensional
+complex Hilbert space \(\cK\), write
+\[
+ \ip fg_\mu=\E_{x\sim\mu}\ip{f(x)}{g(x)},\qquad
+ \norm f_\mu^2=\ip ff_\mu,\qquad
+ \norm f_\infty=\max_{x\in\supp\mu}\norm{f(x)}_{\cK}.
+\]
+We use the analogous conventions for \(\nu\). On these spaces define
+\(Q_e f(x)=(-1)^{x_e}f(x)\) and \(Q_e^+g(a,y)=(-1)^{y_e}g(a,y)\).
+These are the active phases of the XOR oracle in the basis \(\ket{+}\),
+\(\ket{-}=(\ket0-\ket1)/\sqrt2\).
+
+\begin{lemma}[Decision comparison]\label{lem:decision}
+Let \(U\) be defined by scalar coefficients
+\((Uf)(a,y)=\sum_x u_{a,y,x}f(x)\) with
+\(\sum_xu_{a,y,x}=1\) and \(\sum_x\abs{u_{a,y,x}}\le B\) in every row.
+Suppose that for every \(e\in\cI\), finite-dimensional workspace and
+function \(f\) on \(\supp\mu\),
+\begin{equation}\label{eq:criterion}
+ \norm{(Q_e^+U-UQ_e)f}_\nu^2
+       \le \alpha\norm f_\mu^2+\beta\norm f_\infty^2 .
+\end{equation}
+Every \(q\)-query decision algorithm with error at most \(\eps\) on both
+supports satisfies
+\begin{equation}\label{eq:decision}
+ \sqrt{1-\eps}-B\sqrt{\eps}\le q\sqrt{\alpha+m\beta}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let \(\psi^-\) and \(\psi^+\) be the families of states at the same point
+of the two computations. Track
+\(\delta=\norm{\psi^+-U\psi^-}_\nu\).
+The initial value is zero since \(U\) preserves constants.
+Every input-independent unitary commutes with the scalar map on the input
+index, so it preserves \(\delta\).
+
+For a query, write \(f_e(x)\) for the workspace component of
+\(\psi^-(x)\) at address \(e\) with answer qubit \(\ket{-}\).
+Orthogonality gives \(\sum_e\norm{f_e(x)}^2\le1\) for every \(x\).
+In particular
+\[
+ \sum_e\norm{f_e}_\mu^2\le1,\qquad
+ \sum_e\norm{f_e}_\infty^2\le m.
+\]
+Writing \(\mathcal O^\pm\) for the full oracles acting pointwise, the
+\(\ket{+}\) components cancel, and \eqref{eq:criterion} gives
+\[
+ \norm{(\mathcal O^+U-U\mathcal O^-)\psi^-}_\nu^2
+ =\sum_e\norm{(Q_e^+U-UQ_e)f_e}_\nu^2
+ \le\alpha+m\beta.
+\]
+Insert and subtract \(\mathcal O^+U\psi^-\) after the query. Unitarity
+and the triangle inequality bound the increase in \(\delta\) by
+\(\sqrt{\alpha+m\beta}\).
+
+At the end let \(\Pi\) be the accepting projection. For each negative
+input, \(\norm{\Pi\psi^-(x)}\le\sqrt\eps\). Thus
+\(\norm{\Pi U\psi^-}_\nu=\norm{U\Pi\psi^-}_\nu\le B\sqrt\eps\) by the
+absolute row bound. The analogous norm of the true positive computation
+is at least \(\sqrt{1-\eps}\). Projecting the final discrepancy onto
+acceptance and using the reverse triangle inequality proves
+\eqref{eq:decision}.
+\end{proof}
+
+A distinction in \cref{lem:decision} will matter later. The query
+estimate acts on arbitrary functions, including components of states
+at individual addresses. We use the uniform error bound on complete
+inputs only to obtain the final separation. In particular, the proof
+does not require \(U\) to be a contraction in the mean-square norm.

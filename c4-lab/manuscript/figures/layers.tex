@@ -1,0 +1,42 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=0.36cm,y=0.36cm,font=\small]
+% The four flags are in row-major order.
+\newcommand{\tilebits}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \ifnum#3=1\fill[deep] (0,1) rectangle (1,2);\fi
+    \ifnum#4=1\fill[deep] (1,1) rectangle (2,2);\fi
+    \ifnum#5=1\fill[deep] (0,0) rectangle (1,1);\fi
+    \ifnum#6=1\fill[deep] (1,0) rectangle (2,1);\fi
+    \draw[step=0.36cm,muted,line width=.35pt] (0,0) grid (2,2);
+    \draw[deep,line width=.5pt] (0,0) rectangle (2,2);
+    \draw[muted,line width=.35pt] (1,0)--(1,2) (0,1)--(2,1);
+  \end{scope}}
+\node[anchor=east] at (0,7) {\(\lvert J\rvert=0\)};
+\node[anchor=east] at (0,4) {\(\lvert J\rvert=1\)};
+\node[anchor=east] at (0,1) {\(\lvert J\rvert=2\)};
+\tilebits{1}{6}{0}{0}{0}{0}
+\tilebits{1}{3}{1}{0}{0}{0}
+\tilebits{4}{3}{0}{1}{0}{0}
+\tilebits{7}{3}{0}{0}{1}{0}
+\tilebits{10}{3}{0}{0}{0}{1}
+\tilebits{1}{0}{1}{1}{0}{0}
+\tilebits{4}{0}{0}{0}{1}{1}
+\tilebits{7}{0}{1}{0}{1}{0}
+\tilebits{10}{0}{0}{1}{0}{1}
+\tilebits{13}{0}{1}{0}{0}{1}
+\tilebits{16}{0}{0}{1}{1}{0}
+\draw[muted!45] (19,-.1)--(19,9.5);
+\node[font=\footnotesize\sffamily,text=muted] at (22,9.1) {Affine};
+\node[font=\footnotesize\sffamily,text=sea] at (27,9.1) {Quadratic};
+\foreach \y/\aff/\quadcoef in {7/-3/+3,4/+1/-2,1/0/+1}{
+  \node at (22,\y) {\(\aff\)};
+  \node[text=sea] at (27,\y) {\(\quadcoef\)};
+}
+\end{tikzpicture}
+\caption{The negative inputs used to predict the state at a filled rectangle.
+Dark cells are occupied. All eleven inputs have the same exterior. Each
+coefficient applies to every configuration in its row. The last row
+contains two horizontal, two vertical and two diagonal pairs.}
+\label{fig:layers}
+\end{figure}

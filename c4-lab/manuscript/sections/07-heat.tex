@@ -1,0 +1,293 @@
+\section{Mixed differences after resampling}\label{sec:heat}
+
+The estimate \eqref{eq:before2} has the order \(S_C(t)D_jD_i\), whereas
+\eqref{eq:through} requires \(D_jD_i S_C(t)\). We first justify exchanging
+this order at the level of the joint estimates. Then we repeat the
+argument for the error made by querying across the heat operator.
+In both calculations the time integral of the first-difference energy
+controls the cost of taking a second difference.
+
+\subsection{Direct sums and a time integration estimate}
+
+Throughout this section, fix an admissible family \(\cJ\) and normalize
+\begin{equation}\label{eq:normal}
+ \nstar f^2:=\norm f^2+n^{-10}\norm f_\infty^2\le1.
+\end{equation}
+In particular \(\norm f\le1\) and \(\norm f_\infty\le n^5\).
+For a family \(g=(g_C)\) write \(\cD_0g,\cD_1g,\cD_2g\) for the arrays
+whose entries at \((C,i,j)\) are, respectively,
+\[
+ g_C,\qquad (D_i g_C,D_j g_C),\qquad D_jD_i g_C .
+\]
+All direct sums have the unweighted Hilbert sum norm with \(L^2(\mu)\)
+on each component. Denote by \(\mathbf H_r\) the direct sum of the
+\(H_C\)'s on the corresponding array, acting on both coordinates when
+\(r=1\). Put
+\[
+ P_r(g)=\norm{\cD_r g},\qquad
+ \cE_r(g)=\norm{\mathbf H_r^{1/2}\cD_r g}^2.
+\]
+For time-dependent families we suppress \(t\) inside integrals. For
+example \(\int_0^T P_1(g)\dd t\) uses \(g_C=g_C(t)\) throughout.
+Each \(P_r\) measures the norm of the whole array.
+
+Define
+\[
+ h_C(t)=S_C(t)f,\qquad
+ q_C(t)=[Q_e,S_C(t)]f,\qquad 0\le t\le T .
+\]
+Uniformly over this interval their supremum norms are at most \(n^5\)
+and \(2n^5\), respectively, since a phase is an isometry and \(S_C(t)\)
+is stochastic. We now state explicitly how the errors from
+\cref{sec:comm,sec:stars} enter the proof. In either commutator bound,
+the remainder after taking the direct sum norm is
+\(O(n\err\max_C\norm{g_C}_\infty)=O(n^6\err)\), for \(g=h,q\).
+In \eqref{eq:before1} and \eqref{eq:before2}, for \(t\ge1/n\) the square root
+of the remainder is also \(O(n^6\err)\). By \eqref{eq:cutoff}, all
+these terms are \(O(n^{-20})\). We use
+\(\xi=n^{-20}\) below. For \(t<1/n\) we use contractions to handle
+the initial data instead of the bounds containing \(t^{-1}\).
+
+Suppose \(g_C'=-H_Cg_C+a_C\). Then
+\begin{equation}\label{eq:forced}
+ (\cD_r g)'=-\mathbf H_r\cD_r g+R_r(g)+\cD_r a,
+\end{equation}
+where \(R_0=0\), and \(R_1,R_2\) contain the commutators of \(H_C\)
+with the indicated products of differences. For \(g=h,q\),
+\cref{lem:firstcomm,lem:secondcomm} and the triangle inequality in the
+direct sum give
+\begin{align}
+ \norm{R_1(g)}&\lesssim P_1(g)+\sqrt{p\cE_0(g)}+\xi,
+       \label{eq:R1}\\
+ \norm{R_2(g)}&\lesssim P_2(g)+\sqrt p\,P_1(g)+pP_0(g)
+   +p\sqrt{\cE_0(g)}+\sqrt{p\cE_1(g)}+\xi.
+       \label{eq:R2}
+\end{align}
+
+For clarity, if \(y'=-Ay+r\) and \(A\succeq0\) is constant in time,
+then differentiating \(e^{tA}y(t)\) and using the product rule for
+\(\norm y^2\) gives
+\begin{align}
+ y(t)&=e^{-tA}y(0)+\int_0^t e^{-(t-s)A}r(s)\dd s,\label{eq:duhamel}\\
+ \tfrac12(\norm y^2)' +\norm{A^{1/2}y}^2
+     &=\operatorname{Re}\ip y r .\label{eq:energy}
+\end{align}
+We will also use the following integral observation. If a nonnegative
+continuous \(u\) satisfies
+\(u(t)\le b_0(t)+K\int_0^t u(s)\dd s\) with integrable
+\(b_0\ge0\), then
+\begin{equation}\label{eq:gronwall}
+ \int_0^t u(s)\dd s\le e^{Kt}\int_0^t b_0(s)\dd s.
+\end{equation}
+Indeed multiply the differential inequality for \(\int_0^t u(s)\dd s\)
+by \(e^{-Kt}\) and integrate. All our uses have \(K=O(1)\) and \(t\le1\).
+
+\subsection{The smoothed state}
+
+\begin{proposition}[Mixed differences of the heat operator]\label{prop:heat}
+For every admissible \(\cJ\) and every \(f\) satisfying
+\eqref{eq:normal}, we have
+\begin{align}
+ P_1(h(t))&\lesssim \min\{n,\sqrt{n/t}\}\qquad (0<t\le T),\label{eq:Y}\\
+ \int_0^T P_2(h(t))\dd t&\lesssim\log n,\qquad
+ P_2(h(T))\lesssim n^{1/4}.\label{eq:X}
+\end{align}
+In particular the sum of squared mixed differences at time \(T\) is
+\(O(n^{1/2})\).
+\end{proposition}
+
+\begin{proof}
+Since \(h_C'=-H_Ch_C\), equation \eqref{eq:energy} at order zero gives
+\begin{equation}
+ P_0(h(t))\le n,\qquad
+ \int_0^t\cE_0(h)\dd s\le\tfrac12\abs{\cJ}\norm f^2\le n^2/2 .
+ \label{eq:h0}
+\end{equation}
+Here and below the sum is over triples, so repetitions of \(C\) have
+already been counted.
+
+\paragraph{First differences.}
+For \(t\ge1/n\), \eqref{eq:before1} bounds the norm of the initial
+term \(e^{-t\mathbf H_1}\cD_1h(0)\) by \(O(\sqrt{n/t}+\xi)\).
+For smaller times its norm is at most \(\sqrt2\,n\).
+Use \eqref{eq:forced}, \eqref{eq:R1} and \eqref{eq:duhamel}, then
+Cauchy--Schwarz in time with \eqref{eq:h0}, to get
+\[
+ P_1(h(t))\lesssim \sqrt{n/t}+\int_0^tP_1(h)\dd s+n\sqrt{pt}.
+\]
+The last term divided by \(\sqrt{n/t}\) is \(\sqrt{np}\,t\),
+bounded for \(t\le T\). Apply \eqref{eq:gronwall} and substitute back,
+using \(\int_0^t\sqrt{n/s}\dd s=2\sqrt{nt}\). This gives the
+second bound in \eqref{eq:Y}, and the first follows by contraction.
+
+\paragraph{First-difference energy.}
+The term \(\sqrt{p\cE_1(h)}\) in \eqref{eq:R2} requires a separate
+estimate. Set \(V(t)=P_1(h(t))^2\). Equations
+\eqref{eq:energy} and \eqref{eq:R1}, with \(2ab\le a^2+b^2\), give
+\[
+ V'(t)+2\cE_1(h(t))
+ \lesssim V(t)+p\cE_0(h(t))+\xi^2 ,
+\]
+where the inequality means an upper bound by a constant times the
+nonnegative right side. Multiply by \(\omega(t)=t+1/n\) and integrate
+by parts, dropping the nonpositive boundary term \(-\omega(T)V(T)\)
+on the resulting right side. We have
+\(\omega(0)V(0)\le2n\), \(\omega(T)\le2T\), and
+\(\int_0^T V(t)\dd t\lesssim n\log n\) by splitting
+\eqref{eq:Y} at \(1/n\). Hence
+\begin{align*}
+ \int_0^T\omega(t)\cE_1(h(t))\dd t
+ &\lesssim n+\int_0^T(1+\omega(t))V(t)\dd t
+       +p\omega(T)\int_0^T\cE_0(h)\dd t+\xi^2\\
+ &\lesssim n\log n+pn^2T .
+\end{align*}
+As \(\int_0^T\omega(t)^{-1}\dd t=\log(1+nT)\), Cauchy--Schwarz yields
+\begin{align}
+ \int_0^T\sqrt{p\cE_1(h)}\dd t
+ &\lesssim \sqrt{p\log(1+nT)\,(n\log n+pn^2T)}\notag\\
+ &\lesssim n^{1/6}\log n+n^{5/24}\sqrt{\log n}
+       =o(n^{1/4}).\label{eq:h1energy}
+\end{align}
+
+\paragraph{Mixed differences.}
+Use \eqref{eq:before2} for \(t\ge 1/n\) and the bound \(n\) below
+that time. The initial term in \eqref{eq:duhamel} at order two
+therefore has norm \(O(\min\{n,t^{-1}\}+\xi)\).
+The integrals of the terms of \eqref{eq:R2} other than \(P_2(h)\)
+and the energy in \eqref{eq:h1energy} satisfy
+\begin{align*}
+ \sqrt p\int_0^T P_1(h)\dd t&\lesssim\sqrt{npT}=O(n^{1/24}),\\
+ p\int_0^T P_0(h)\dd t&\le npT=O(n^{1/12}),\\
+ p\int_0^T\sqrt{\cE_0(h)}\dd t&\le np\sqrt T=O(n^{5/24}).
+\end{align*}
+Consequently for every \(0<t\le T\),
+\[
+ P_2(h(t))\lesssim\min\{n,t^{-1}\}+n^{1/4}+\int_0^t P_2(h)\dd s .
+\]
+In \eqref{eq:gronwall} the integral of the first term is \(1+\log(nT)\)
+at \(T\), and that of \(n^{1/4}\) is one. We obtain the integral
+estimate of \eqref{eq:X}. Substitution at \(T\) proves the endpoint
+estimate, since \(T^{-1}=n^{1/4}\).
+\end{proof}
+
+\subsection{The error from commuting a query through the heat operator}
+
+Fix a query slot \(e\). Only the summand \(w_C(e)D_e\) of \(H_C\)
+can fail to commute with \(Q_e\). Differentiating
+\(q_C(t)=Q_eS_C(t)f-S_C(t)Q_e f\) gives
+\begin{equation}\label{eq:qode}
+ q_C'=-H_Cq_C+a_C,\qquad a_C=w_C(e)K_e h_C,\qquad q_C(0)=0.
+\end{equation}
+In particular \(q_C(t)=0\) if \(w_C(e)=0\).
+
+\begin{proposition}[Mixed differences of the query error]\label{prop:qheat}
+Suppose \(i,j\ne e\) for every \((C,i,j)\in\cJ\), with \(\cJ\)
+admissible and \(\nstar f\le1\). Then
+\begin{equation}\label{eq:qfinal}
+ P_0(q(T))^2\lesssim n^{5/6},\qquad
+ P_1(q(T))^2\lesssim n^{1/6},\qquad
+ P_2(q(T))^2\lesssim n^{-1/2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For the source in \eqref{eq:qode} the estimates of \cref{lem:K}
+imply
+\begin{align}
+ P_0(a)&\lesssim n\sqrt p,\notag\\
+ P_1(a)&\lesssim\sqrt p\,P_1(h)+np,\notag\\
+ P_2(a)&\lesssim\sqrt p\,P_2(h)+pP_1(h)+np^{3/2}.\label{eq:sources}
+\end{align}
+Indeed \(w_C(e)\le2\) and \(P_0(h)\le n\). For one difference
+expand \(D_iK_e=K_eD_i+[D_i,K_e]\). For two use
+\[
+ D_jD_iK_e=K_eD_jD_i+[D_j,K_e]D_i
+               +[D_i,K_e]D_j+[D_j,[D_i,K_e]].
+\]
+This is the only use of the bound on the double commutator in
+\eqref{eq:K}. It explains why the restriction \(i,j\ne e\) is needed.
+
+\paragraph{Order zero.}
+By \eqref{eq:duhamel} and the first source bound,
+\(P_0(q(t))\lesssim n\sqrt p\,t\). Integrating \eqref{eq:energy}
+with this bound gives, for every \(0\le t\le T\),
+\begin{equation}\label{eq:qzero}
+ \int_0^t\cE_0(q)\dd s
+ \le \int_0^t P_0(q)P_0(a)\dd s\lesssim n^2pt^2 .
+\end{equation}
+In particular \(P_0(q(T))^2=O(n^2pT^2)=O(n^{5/6})\).
+
+\paragraph{Order one.}
+Use \eqref{eq:forced} at \(r=1\), \eqref{eq:R1} and
+\eqref{eq:sources}. All initial terms vanish. We get
+\begin{align*}
+ P_1(q(t))\lesssim{}&\int_0^t P_1(q)\dd s
+ +\sqrt p\int_0^t\sqrt{\cE_0(q)}\dd s
+ +\sqrt p\int_0^t P_1(h)\dd s+npt+t\xi\\
+ \lesssim{}&\int_0^t P_1(q)\dd s
+       +np t^{3/2}+\sqrt{npt}+npt+t\xi ,
+\end{align*}
+where the last line uses \eqref{eq:qzero} and \eqref{eq:Y}. At \(T\) the three
+powers of \(n\) in the forcing terms are \(-1/24,1/24,1/12\).
+Thus \eqref{eq:gronwall} yields
+\begin{equation}\label{eq:qone}
+ \sup_{0\le t\le T}P_1(q(t))\lesssim n^{1/12},\qquad
+ \int_0^T\norm{R_1(q)+\cD_1a}\dd t\lesssim n^{1/12}.
+\end{equation}
+For the second inequality use \eqref{eq:R1} and \eqref{eq:sources} once more,
+bounding \(\int_0^T P_1(q)\dd t\) by \(T\) times the supremum.
+Apply \eqref{eq:energy} with \(y=\cD_1q\), discard the final nonnegative
+squared norm and use \eqref{eq:qone} to obtain
+\begin{equation}\label{eq:qoneenergy}
+ \int_0^T\cE_1(q)\dd t
+ \le \sup_{t\le T}P_1(q(t))
+          \int_0^T\norm{R_1(q)+\cD_1a}\dd t
+ \lesssim n^{1/6}.
+\end{equation}
+
+\paragraph{Order two.}
+We now use \eqref{eq:R2} for \(q\) and the last line of
+\eqref{eq:sources}. Apart from \(P_2(q)\) itself and the error \(O(\xi)\),
+all terms integrated up to \(T\) are listed in \cref{tab:forcing}.
+The two energy integrals use Cauchy--Schwarz with
+\eqref{eq:qzero} and \eqref{eq:qoneenergy}. The last three rows come from the source.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Integrated term & Bound up to constants & Order\\
+\midrule
+\(\sqrt p\int_0^T P_1(q)\dd t\)
+ & \(\sqrt p\,T n^{1/12}\) & \(n^{-1/2}\)\\
+\(p\int_0^T P_0(q)\dd t\)
+ & \(np^{3/2}T^2\) & \(n^{-1/2}\)\\
+\(p\int_0^T\sqrt{\cE_0(q)}\dd t\)
+ & \(np^{3/2}T^{3/2}\) & \(n^{-3/8}\)\\
+\(\sqrt p\int_0^T\sqrt{\cE_1(q)}\dd t\)
+ & \(\sqrt{pT}\,n^{1/12}\) & \(n^{-3/8}\)\\
+\midrule
+\(\sqrt p\int_0^T P_2(h)\dd t\)
+ & \(\sqrt p\log n\) & \(n^{-1/3}\log n\)\\
+\(p\int_0^T P_1(h)\dd t\)
+ & \(p\sqrt{nT}\) & \(n^{-7/24}\)\\
+\(\int_0^T np^{3/2}\dd t\)
+ & \(np^{3/2}T\) & \(n^{-1/4}\)\\
+\bottomrule
+\end{tabular}
+\caption{The forcing terms for the norm of the array of mixed differences
+of \(q\). The only logarithm occurs with a power smaller than \(-1/4\).}
+\label{tab:forcing}
+\end{table}
+
+Every row is \(O(n^{-1/4})\), including
+\(n^{-1/3}\log n=o(n^{-1/4})\). The terms are nonnegative, so the
+same upper bounds apply up to any earlier time \(t\). Equation
+\eqref{eq:duhamel} gives
+\[
+ P_2(q(t))\lesssim n^{-1/4}+\int_0^t P_2(q)\dd s .
+\]
+Apply \eqref{eq:gronwall} and substitute back at \(T\) to obtain
+\(P_2(q(T))=O(n^{-1/4})\). Squaring proves the last part of
+\eqref{eq:qfinal}.
+\end{proof}

@@ -1,0 +1,149 @@
+\section{Overview of the proof}\label{sec:overview}
+
+\paragraph{Two computations.}
+Let \(n=\lfloor N/2\rfloor\) and use an \(n\times n\) Boolean matrix to
+describe the cross edges of a bipartite graph. A \emph{slot} is an entry,
+occupied or empty. A \emph{rectangle} consists of the four slots at the
+intersections of two rows and two columns. A filled rectangle is exactly
+a four-cycle. There are \(m=n^2\) slots and \(M=\binom n2^2\) rectangles.
+
+Following Lee~\cite{Lee26}, take independent Bernoulli bits of density
+\(p\) and condition on no filled rectangle to get the negative law \(\mu\).
+For the positive law \(\nu\), choose a rectangle \(C\) uniformly and
+condition the Bernoulli input on \(C\) being its unique filled rectangle.
+The choice of \(C\) is hidden from the algorithm.
+
+A state for each negative input is a single function \(f\) from inputs
+to workspace vectors. A linear map \(U\) acting on the input variable
+predicts functions on the positive inputs. We want \(U\) to preserve
+constants, to have bounded absolute row sums, and to satisfy
+\begin{equation}\label{eq:goal}
+ \norm{(Q_e^+U-UQ_e)f}_\nu^2
+ \lesssim n^{-13/6}\bigl(\norm f_\mu^2+n^{-10}\norm f_\infty^2\bigr).
+\end{equation}
+Here \(Q_e\) and \(Q_e^+\) multiply the state by \((-1)^{x_e}\) in the
+two input spaces. The difference measures how much it matters whether
+we apply the query before or after \(U\). Distinct query addresses occupy
+orthogonal subspaces, so we can sum their squared errors. The first squared norm on the right sums to at most one for a quantum state. The second squared norm sums to at most \(m\) before its factor \(n^{-10}\). Thus one query changes
+the comparison by at most \(O(n^{-13/12})\) in norm.
+
+\paragraph{From five inputs to eleven.}
+Fix \(C\) and an exterior \(z\) for which filling \(C\) gives a unique
+cycle. Write \(f_J\) for the vector on the input with that exterior and
+precisely \(J\subsetneq C\) occupied inside the rectangle. Use \(f_0,f_i,f_{ij}\)
+for the empty set, singleton and pair values. The differences at the
+empty set are
+\[
+ \partial_i f=f_i-f_0,\qquad
+ \partial_{ij}f=f_{ij}-f_i-f_j+f_0.
+\]
+The affine interpolant gives \(f_0+\sum_i\partial_i f\) at the all-ones
+point. Add the pair differences to obtain
+\begin{equation}\label{eq:overview-map}
+ T_C f=f_0+\sum_{i\in C}\partial_i f+
+              \sum_{\{i,j\}\subset C}\partial_{ij}f
+       =3f_0-2\sum_{i\in C}f_i+\sum_{\{i,j\}\subset C} f_{ij}.
+\end{equation}
+All sums over \(\{i,j\}\) count unordered pairs once.
+\Cref{fig:layers} shows the coefficients.
+
+\input{figures/layers}
+
+Suppose \(e\in C\). Applying the query after \(T_C\) puts a minus sign
+on its entire value. Applying it before \(T_C\) changes the sign of precisely
+the terms containing \(e\). These terms cancel upon subtraction.
+Of the other three slots, each occurs in two of the three remaining
+pairs. Therefore
+\begin{equation}\label{eq:overview-cancel}
+ (Q_e^+T_C-T_CQ_e)f
+ =-2\bigg(3f_0-2\sum_{i\in C\setminus\{e\}}f_i+
+                   \sum_{\{i,j\}\subset C\setminus\{e\}}f_{ij}\bigg)
+ =-2\sum_{\{i,j\}\subset C\setminus\{e\}}\partial_{ij}f .
+\end{equation}
+For \(e\notin C\), all the inputs agree at \(e\), and the discrepancy is
+zero. The affine map would leave a sum of first differences in
+\eqref{eq:overview-cancel}.
+
+\paragraph{The cost of a second difference.}
+Write \(D_i f\) for \(f\) minus its conditional mean given every bit except
+\(i\). On the negative inputs used to measure \(\partial_{ij}f\), the
+other two bits of \(C\) are empty. Conditional on this event and a good
+exterior, \(i\) and \(j\) are independent Bernoulli bits. A mixed
+difference thus costs \(O(p^{-2})\) in squared norm relative to
+\(\norm{D_jD_i f}^2\). The factor is large because a specified pair of
+bits is rarely occupied. We must gain enough in the sum over rectangles
+to pay for this factor.
+
+\paragraph{Why average over stars?}
+A star consists of all the slots in one row or one column. Put
+\[
+ L_u=\sum_{i\in\starv{u}}D_i,\qquad H_C=\sum_{u\in V(C)}L_u,
+ \qquad S_C(t)=\exp(-tH_C).
+\]
+Starting at a negative input, resample each slot at rate equal to its
+number of endpoints in the four vertices \(V(C)\). Each resampling uses
+the conditional law of that bit. The expectation at time \(t\) is
+\(S_C(t)f\), which remains a function on negative inputs. We set
+\[
+ (Uf)(C,y)=(T_CS_C(T)f)(y).
+\]
+For one rectangle the query discrepancy now has two terms,
+\begin{equation}\label{eq:overview-split}
+ (Q_e^+T_C-T_CQ_e)S_C(T)f
+       + T_C[Q_e,S_C(T)]f.
+\end{equation}
+Only the first requires \(e\in C\). The second may be nonzero when a
+single endpoint of \(e\) is in \(V(C)\), as shown in \cref{fig:types}.
+
+\input{figures/types}
+
+\paragraph{Summing two differences.}
+For a query \(e=(u,v)\) consider, for example, the pair
+\(i=(u,b),j=(r,b)\) from a rectangle through \(e\). The first slot varies
+in the row of \(u\). Once \(i\) is fixed the second varies in column
+\(b\), and the two slots together determine the rectangle. We first
+sum over the second star and then over the first. A resolvent for the
+two stars can be compared to the resolvent for the first one alone in
+positive semidefinite order. Each sum costs \(O(1/T)\) in squared norm.
+This controls the sum of \(\norm{S_C(T)D_jD_i f}^2\). To obtain the
+order \(D_jD_iS_C(T)\) needed in \eqref{eq:overview-cancel}, we use the
+heat equation to move the differences through the averaging. The cost
+of moving them is controlled by the sparsity of interactions under
+the negative law.
+
+\paragraph{Density and time.}
+At maximum degree \(\Delta=O(np)\), a slot has \(O(\Delta^2)\) possible
+partners in a rectangle whose other two edges are present. The overlap
+of the two conditional difference projections on a noncommuting fiber
+is \(p\). The bounds below use \(p\Delta^2=O(1)\), which suggests
+\(p=cn^{-2/3}\). This density also makes the cost of conditioning on a
+good exterior bounded for small fixed \(c\).
+
+In Lee's affine argument the leading upper bounds before division by
+\(M\) are \(nR/p\) and \(n^3p/R^2\), where \(R\) is the inverse averaging
+scale~\cite[Sections~2.1 and 6]{Lee26}. Their balance gives
+\(R\asymp n^{2/9}\) and a total of order \(n^{17/9}\).
+With pair differences the first contribution we aim for is
+\(p^{-2}T^{-2}\). On the \(O(n^3)\) rectangles meeting just one endpoint,
+the undifferentiated commutator costs \(O(pT^2)\) per rectangle.
+Balancing the two expressions gives
+\[
+ p^{-2}T^{-2}=n^3pT^2
+ \quad\Longleftrightarrow\quad T=(np)^{-3/4}\asymp n^{-1/4}.
+\]
+We take \(T=n^{-1/4}\). Both bounds are then \(O(n^{11/6})\).
+There is a further obligation. The second term in
+\eqref{eq:overview-split} applies \(T_C\) to the commutator, so the
+first and mixed differences of that commutator must also fit within
+\(O(n^{11/6})\). We prove this in \cref{sec:heat,sec:query}. Division
+by \(M=\Theta(n^4)\) gives the exponent \(11/6-4=-13/6\)
+in \eqref{eq:goal}.
+
+\paragraph{Direct comparison of decisions.}
+The sum of absolute coefficients in \eqref{eq:overview-map} is \(17\), and
+the averaging preserves this upper bound. If every negative input has
+accepting amplitude of norm at most \(\sqrt\eps\), its image under \(U\)
+has accepting amplitude of norm at most \(17\sqrt\eps\) pointwise.
+A constant number of repetitions makes this smaller than the positive
+accepting norm by a constant. This lets us work directly with a decision
+algorithm throughout.
