@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the one hundred and one proof modules of the `FourCycle` library
+Every declaration of the one hundred and two proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the twelve under `FourCycle/Quadratic/`, the
-thirty-five directly under `FourCycle/Subgraph/`, the thirteen under
+thirty-six directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the nineteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -178,7 +178,11 @@ and of milestone E1a: the laws with an extra
 forbidden family `Fc` (the allowed inputs, the supports of `μ` and `ν_C`, the masses, the mass
 identity, the formula for `μ(G_C)` and planting with the extra error `famErr`), and the fibre
 calculation, the bound (5), the comparison bound at degree `d` and the finding bound carried to
-the extra family.
+the extra family;
+and of milestone E1b: legality in terms of the copies, the cap witnesses (avoiding them is the
+count restriction; nonempty, inside no copy, at most `(L_* + 1) m` slots), the minimal illegal
+supports (legality is avoiding them; each is a copy or a cap witness, every copy is one, at most
+`(L_* + 1) m` slots), the combined identity, and the negative law at the cap witnesses.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -284,7 +288,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.GirthUniform,
     QuantumQueryProblems.FourCycle.Quadratic.NonProd,
     QuantumQueryProblems.FourCycle.Quadratic.Pivot,
-    QuantumQueryProblems.FourCycle.Subgraph.Pivot]
+    QuantumQueryProblems.FourCycle.Subgraph.Pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Legal]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -1169,4 +1174,15 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Extra.wvecAt_condDiffs_setC,
     QuantumQueryProblems.FourCycle.Subgraph.Extra.jNormSq_mixDiff_le,
     QuantumQueryProblems.FourCycle.Subgraph.Extra.compBound_upsilonD,
-    QuantumQueryProblems.FourCycle.Subgraph.Extra.promised_finding_bound_of_forall]
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.promised_finding_bound_of_forall,
+    QuantumQueryProblems.FourCycle.Subgraph.legal_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.avoids_capWitnesses_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.nonempty_of_mem_capWitnesses,
+    QuantumQueryProblems.FourCycle.Subgraph.not_subset_of_mem_capWitnesses,
+    QuantumQueryProblems.FourCycle.Subgraph.card_le_of_mem_capWitnesses,
+    QuantumQueryProblems.FourCycle.Subgraph.avoids_legalFamily_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.legalFamily_subset,
+    QuantumQueryProblems.FourCycle.Subgraph.slotCopies_subset_legalFamily,
+    QuantumQueryProblems.FourCycle.Subgraph.card_le_of_mem_legalFamily,
+    QuantumQueryProblems.FourCycle.Subgraph.avoids_slotCopies_union_capFamily_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.mass_pos_negDist_capFamily_iff]

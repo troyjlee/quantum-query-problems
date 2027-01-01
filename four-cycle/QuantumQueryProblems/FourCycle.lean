@@ -94,6 +94,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.Critical
 import QuantumQueryProblems.FourCycle.Quadratic.NonProd
 import QuantumQueryProblems.FourCycle.Quadratic.Pivot
 import QuantumQueryProblems.FourCycle.Subgraph.Pivot
+import QuantumQueryProblems.FourCycle.Subgraph.Legal
 
 /-!
 # Four-cycle detection
@@ -463,6 +464,17 @@ block of `H` to `H` itself.
   comparison bound and the finding bound carry over (`Subgraph.Extra.compBound_upsilonD`,
   `Subgraph.Extra.promised_finding_bound_of_forall`). The names of S1–S8 are the case `Fc = ∅`,
   with their statements unchanged.
+  Milestone E1b, critical copies in the host: `Subgraph.Legal` the graph of an edge set on its
+  support (`Subgraph.edgeGraph`), the critical copies (`Subgraph.critCopies`: the copies in the
+  host of the critical edge sets of `H`, taken together as slot sets) and the critical count
+  `Subgraph.critCount`, the legal event `Subgraph.Legal` of the notes (no copy of `H`, and every
+  slot in at most `L_*` present critical copies; `Subgraph.legal_iff`), the cap witnesses
+  (`L_* + 1` critical copies through one slot: nonempty, inside no copy, at most `(L_* + 1) m`
+  slots) as the extra family `Subgraph.capFamily`, the legal family `Subgraph.legalFamily` of
+  minimal illegal supports (legality is avoiding it, `Subgraph.avoids_legalFamily_iff`; each is a
+  copy or a cap witness, of at most `(L_* + 1) m` slots), the combined identity
+  `Subgraph.avoids_slotCopies_union_capFamily_iff`, and the negative law at the cap witnesses as
+  the prior conditioned on legality (`Subgraph.mass_pos_negDist_capFamily_iff`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -485,6 +497,6 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean`,
 `FourCycle/Test/BlockTransfer.lean`, `FourCycle/Test/BlockUniform.lean`,
 `FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean`,
-`FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointPivot.lean` and
-`FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointPivot.lean`,
+`FourCycle/Test/EndpointLegal.lean` and `FourCycle/Test/Axioms.lean`.
 -/

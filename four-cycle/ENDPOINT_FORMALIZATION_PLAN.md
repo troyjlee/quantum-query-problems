@@ -290,3 +290,53 @@ eliminators), the general laws in full, and a nonempty family. The family is the
 three rows, so it lies inside no rectangle. Its indicator has no four-cycle, has positive mass
 under S1's law and mass `0` with the diagonal forbidden. Thirteen new protected statements are
 pinned in `Test/Axioms.lean`, which audits `Subgraph/ExtraFamily` as its ninety-fifth module.
+
+**Done E1b** (loop EP-E1B, 1 January 2027, branch `endpoint-e1`). One new module,
+`Subgraph/Legal.lean` (namespace `Subgraph`), and the driver `Test/EndpointLegal.lean`. A critical
+edge set `P` is the graph `edgeGraph P` on `support P` (E-D3); its edges are those of `P`, so each
+copy has `|P|` slots. A **critical copy** is the slot set of a copy of `edgeGraph P` in the full
+host graph for a critical `P` (`critCopies`, over `critSets H`, the critical edge sets). The copies
+of all critical patterns form one finset of slot sets, so a slot set counts once, as in the notes
+("counted together by their image edge sets"). A critical copy need not extend to a copy of `H`.
+Every copy of `H` is critical (`slotCopies_subset_critCopies`, through
+`Host.slotCopies_edgeGraph_edgeFinset`), and when single edges are critical so is every slot
+(`Host.slotCopies_edgeGraph_singleton`). `critCount T H x a` counts the present critical copies
+through `a`. `Legal T H x` says that no copy is present and `critCount ≤ L_*` at every slot;
+`legal_iff` is the form with `copies H (T.graph x) = ∅`.
+
+The **cap witnesses** (`capWitnesses`) are the unions of `L_* + 1` distinct critical copies through
+one slot. They are nonempty, lie inside no copy (a copy has only `2^m = L_*` subsets), have at most
+`(L_* + 1) m` slots, and avoiding them is the count restriction (`avoids_capWitnesses_iff`). They
+form the `ExtraFamily` `capFamily T H`. The family keeps every cap witness, also those that contain
+a copy or a smaller witness (the point of E1a's open MINOR F8). **`legalFamily`** is literally the
+family of minimal illegal supports (`mem_legalFamily`). Legality is avoiding it
+(`avoids_legalFamily_iff`). Each member is a copy or a cap witness (`legalFamily_subset`), every
+copy is one (`slotCopies_subset_legalFamily`), so each has at most `(L_* + 1) m` slots
+(`card_le_of_mem_legalFamily`). The witness lemma of E5 is already here
+(`exists_witness_of_not_legal`). The combined identity is one of events, not of families:
+`avoids_slotCopies_union_capFamily_iff` says that forbidding `slotCopies H ∪ (capFamily T H).sets`
+is avoiding `legalFamily`. The two families differ (the driver exhibits a cap witness that
+strictly contains a copy), and `legalFamily` is not an `ExtraFamily` once the host has a copy. At `Fc = capFamily T H` the laws of E1a read: the negative
+law is the prior conditioned on legality (`mass_pos_negDist_capFamily_iff`, with
+`avoids_subCB_capFamily_iff`), `G_C` is "`C` is the only copy after filling and every cap holds"
+(`plantOK_capFamily_iff`), and `mass_pos_posDist_capFamily_iff` gives the support of `ν_C`. General
+tools added on the way: `edgeGraphIso`, `copies_eq_of_iso`, `Host.slotCopies_eq_of_iso` and
+`copyOf_edgeGraph`.
+
+The driver restates every statement in full and checks two squares sharing an edge
+(`L_* = 128`). By E0's classification its critical sets are the seven edges, the two squares and the
+whole pattern (`critSets_squaresSharingEdge`). In every host its critical copies are the single
+slots, the copies of `C₄` and the copies of the pattern; in `K_{n,n}` they are the slots, the
+rectangles and the copies. In a small host, `K_{n,n}` with `n ≤ 12`, the cap never binds:
+legality is "no copy" and `legalFamily` is exactly the copies. For `n ≥ 129` the cap binds. The
+input `K_{2,n}` (rows `0` and `1`) has no copy, yet its slot `(0, 0)` lies in `n > 128` present
+critical copies. It has positive mass under S1's law and mass `0` under the new law, and it
+contains a minimal illegal support that is a cap witness and not a copy. Adding a copy through
+`(0, 0)` to `L_*` of its critical copies gives a cap witness that is not a minimal illegal support
+(`exists_capWitness_not_mem_legalFamily`). Departure: the host
+checks are proved, not kernel-evaluated. The copies in a host are noncomputable, criticality is
+decided through `θ_P : ℝ`, and the cap needs `129` columns; the only kernel evaluation is E0's
+classification over numbered edges. The cap example is stated for a variable `n ≥ 129`, because
+the literal `Host.square 129` exceeds Lean's default recursion depth in unification. Eleven new
+protected statements are pinned in `Test/Axioms.lean`, which audits `Subgraph/Legal` as its
+hundred-and-second module.
