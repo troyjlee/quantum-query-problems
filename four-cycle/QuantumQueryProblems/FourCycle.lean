@@ -87,6 +87,8 @@ import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Affine
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Uniform
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic
 import QuantumQueryProblems.FourCycle.Subgraph.General
+import QuantumQueryProblems.FourCycle.Subgraph.GeneralTheta
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.GirthUniform
 
 /-!
 # Four-cycle detection

@@ -46,6 +46,11 @@ a pattern contained where it was not (`Test/BlockComponents` shows this for `K�
   induced `NoCut` subgraph of `H` has more arcs than `B` (`MostEdges B H`), then
   `Cost H N t → Cost B n t`, with no overhead. `MostEdges.induce` passes the hypothesis to the
   component.
+* `component_maximum_block_cost`: the same deterministic bound under the weaker hypothesis
+  `MostEdgesNear B H c`, which compares `B` only with the `NoCut` induced subgraphs in the
+  component of the block copy `c`: blocks of other components may have more edges. This is the
+  paper's Theorem 2 with `c_b = 1` as stated. `MostEdges.near` shows it is weaker than
+  `MostEdges`.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph.Blocks
@@ -114,5 +119,54 @@ theorem maximum_any_block_cost [Fintype V] (hB : BlockIn B H) (hm : MostEdges B 
   obtain ⟨hk, hN'⟩ := sizes hn hN
   exact exact_cost hconn hb ⟨e⟩ (hm.induce C.supp) (by rwa [← Nat.card_eq_fintype_card])
     (hcost hk ht)
+
+/-- **Most edges within the component of a block copy.** No `NoCut` induced subgraph of `H`
+that reaches the image of `c` (that is, lies in the component of `c`) has more arcs than `B`.
+Subgraphs in other components are not compared. -/
+def MostEdgesNear (B : SimpleGraph I) (H : SimpleGraph V) (c : B.Copy H) : Prop :=
+  ∀ S : Set V, NoCut (H.induce S) → (∃ s ∈ S, ∃ i, H.Reachable s (c i)) →
+    Nat.card (Arcs (H.induce S)) ≤ Nat.card (Arcs B)
+
+/-- `MostEdges B H` implies `MostEdgesNear B H c` for every copy `c`. -/
+theorem MostEdges.near (hm : MostEdges B H) (c : B.Copy H) : MostEdgesNear B H c :=
+  fun S hn _ => hm S hn
+
+/-- `MostEdgesNear` gives `MostEdges` for the component that contains the copy. -/
+theorem MostEdgesNear.induce_supp {c : B.Copy H} (hm : MostEdgesNear B H c)
+    (C : H.ConnectedComponent) (hC : ∀ i, c i ∈ C.supp) [Nonempty I] :
+    MostEdges B (H.induce C.supp) := by
+  intro S' hn
+  rw [card_arcs_congr (induceImageIso C.supp S')]
+  by_cases hne : S'.Nonempty
+  · obtain ⟨s, hs⟩ := hne
+    obtain ⟨i₀⟩ := (inferInstance : Nonempty I)
+    refine hm _ ((noCut_congr (induceImageIso C.supp S')).1 hn) ⟨s.1, ⟨s, hs, rfl⟩, i₀, ?_⟩
+    have h1 : H.connectedComponentMk s.1 = C := s.2
+    have h2 : H.connectedComponentMk (c i₀) = C := hC i₀
+    exact SimpleGraph.ConnectedComponent.exact (h1.trans h2.symm)
+  · have hS : (Subtype.val '' S' : Set V) = ∅ := by
+      rw [Set.not_nonempty_iff_eq_empty] at hne
+      simp [hne]
+    have : IsEmpty (Arcs (H.induce (Subtype.val '' S'))) := by
+      rw [hS]
+      exact ⟨fun a => a.1.1.2⟩
+    rw [Nat.card_of_isEmpty]
+    exact Nat.zero_le _
+
+/-- **The paper's Theorem 2 with `c_b = 1`, component form.** For finite `V`, a block copy `c`
+of `B` in `H` (`3 ≤ |I|`, `NoCut B`, `IsBlock c`) such that no `NoCut` induced subgraph of `H`
+in the component of `c` has more arcs than `B` (`MostEdgesNear B H c`), `1 ≤ n` and
+`n |V| ≤ N`: `Cost H N t → Cost B n t`. Blocks in other components may have more edges. -/
+theorem component_maximum_block_cost [Fintype V] (h3 : 3 ≤ Nat.card I) (hb : NoCut B)
+    {c : B.Copy H} (hc : IsBlock c) (hm : MostEdgesNear B H c) {n N t : ℕ}
+    (hn : 1 ≤ n) (hN : n * Fintype.card V ≤ N) (ht : Cost H N t) : Cost B n t := by
+  classical
+  have : Nontrivial I := nontrivial_of_three_le_card h3
+  obtain ⟨C, hC, hconn, -⟩ := hc.exists_component hb
+  have hcard := card_eq_card_supp_add C
+  rw [← Nat.card_eq_fintype_card, hcard] at hN
+  obtain ⟨hk, hN'⟩ := sizes hn hN
+  exact exact_cost hconn hb ⟨copyInduce c C.supp hC⟩ (hm.induce_supp C hC)
+    (by rwa [← Nat.card_eq_fintype_card]) (component_cost_supp C hk ht)
 
 end QuantumQueryProblems.FourCycle.Subgraph.Blocks
