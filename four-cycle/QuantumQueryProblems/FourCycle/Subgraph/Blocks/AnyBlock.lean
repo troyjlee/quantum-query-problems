@@ -49,8 +49,8 @@ a pattern contained where it was not (`Test/BlockComponents` shows this for `K�
 * `component_maximum_block_cost`: the same deterministic bound under the weaker hypothesis
   `MostEdgesNear B H c`, which compares `B` only with the `NoCut` induced subgraphs in the
   component of the block copy `c`: blocks of other components may have more edges. This is the
-  paper's Theorem 2 with `c_b = 1` as stated. `MostEdges.near` shows it is weaker than
-  `MostEdges`.
+  case `c_B = 1` of the working note `block-transfer.tex` (p. 4: a block with the most edges in
+  its component). `MostEdges.near` shows it is weaker than `MostEdges`.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph.Blocks
@@ -153,9 +153,9 @@ theorem MostEdgesNear.induce_supp {c : B.Copy H} (hm : MostEdgesNear B H c)
     rw [Nat.card_of_isEmpty]
     exact Nat.zero_le _
 
-/-- **The paper's Theorem 2 with `c_b = 1`, component form.** For finite `V`, a block copy `c`
-of `B` in `H` (`3 ≤ |I|`, `NoCut B`, `IsBlock c`) such that no `NoCut` induced subgraph of `H`
-in the component of `c` has more arcs than `B` (`MostEdgesNear B H c`), `1 ≤ n` and
+/-- **The reduction with `c_B = 1`, component form** (`block-transfer.tex`, p. 4). For finite `V`,
+a block copy `c` of `B` in `H` (`3 ≤ |I|`, `NoCut B`, `IsBlock c`) such that no `NoCut` induced
+subgraph of `H` in the component of `c` has more arcs than `B` (`MostEdgesNear B H c`), `1 ≤ n` and
 `n |V| ≤ N`: `Cost H N t → Cost B n t`. Blocks in other components may have more edges. -/
 theorem component_maximum_block_cost [Fintype V] (h3 : 3 ≤ Nat.card I) (hb : NoCut B)
     {c : B.Copy H} (hc : IsBlock c) (hm : MostEdgesNear B H c) {n N t : ℕ}

@@ -35,7 +35,7 @@ next page, `powers`, at `θ = θ_P`.
 | `0 < θ_P < 1`, the weak overlap condition at `θ_P`, `θ_P ≤ θ` under `OverlapHyp H θ`, `θ_P = (v−2)/(m−1)` for 2-balanced `H` | `thetaP_pos`, `thetaP_lt_one`, `weakOverlap_thetaP`, `thetaP_le_of_overlapHyp`, `thetaP_eq_of_balanced` | E0 | Done |
 | The exponent (7) of the notes at `θ = θ_P`, at most one copy | `interpolation_lower_endpoint` | E6 (E6d) | Done |
 | The same on all graphs | `interpolation_detection_lower_endpoint` | E6 (E6d) | Done |
-| The same with a known bipartition | `interpolation_bipartite_lower_endpoint` | E6 (E6d) | Done |
+| The same with a known bipartition, for bipartite `H` (a proper 2-colouring), at most one copy | `interpolation_bipartite_lower_endpoint` | E6 (E6d) | Done |
 | Every block `B` of a pattern: exponent `1 + (1 − θ_P(B))(g(B) − 2)/(2g(B))` | `Blocks.endpoint_block_lower` | E6 (E6d) | Done |
 | 2-balanced blocks (ties in 2-density allowed), exponent `1 + (1 − (b−2)/(m_B−1))(g−2)/(2g)` | `Blocks.balanced_block_lower` | E6 (E6d) | Done |
 | Two squares sharing an edge: `13/12` | `Blocks.two_squares_lower` | E6 (E6d) | Done |
@@ -160,7 +160,8 @@ Generalize `moment_le_of_prefixSum_le` (`Tails.lean:767`) to arbitrary families 
 sets. For each critical `P` and roles of `i, j`, choose an inclusion-maximal critical
 `R_0 ⊂ P` containing the role of `i` and avoiding that of `j` (or `{i}` if none); prove the
 prefix-sum bound with the critical gap of E0, the union bound over placements (E-D4), and
-`|T_i(x)| = O(1/p)` simultaneously for all `i` except with probability `n^{−ω(1)}`.
+`|T_a(y)| = O(1/p)` simultaneously for every `y ≤ x` and every slot `a` with `y + a` legal (the
+notes' slots `a` with `x + a` legal, at every `y ≤ x`), except with probability `n^{−ω(1)}`.
 
 ### E5. The interaction multiplicities (about 500 lines)
 
@@ -510,9 +511,10 @@ discharges it for all large `n`, as the driver checks.
 `card_critPartners_le_of_compGood` takes only the cap at `a` (`critCount T H (y + a) a ≤ L_*`),
 not full legality.
 
-The driver restates every headline statement and every definition in full, except `rootSet`, a
-choice that it characterizes by its properties (`optLab`, `restrictLab` and `compType` were added
-to it by the documentation pass EP-DOCS). For two squares sharing an
+The driver restates every headline statement in full, and every definition except `rootSet` (a
+choice, which it characterizes by its properties), the abbreviation `roleRoot` of the root set of
+a role, and the auxiliary maps `optLab`, `restrictLab` and `compType` (it checks `restrictLab`
+through its properties only, and the other two not at all). For two squares sharing an
 edge it computes both kinds of root set: for the whole pattern with the shared edge `0 1` as `e`
 and `1 2` as `e'` the root set is the square `0, 1, 4, 5` (its placements through a slot are
 squares, which only the cap bounds), and with the roles exchanged it is the edge `1 2`; and it
@@ -806,8 +808,7 @@ for every pattern with that block). **The driver** restates all of them in full 
 the hypothesis and the exponent; derives the conclusion at every admissible `θ` from the theorem at
 `θ_P` (`InterpHypTheta.expoTheta_le_thetaP`) and `girth_block_lower`'s conclusion from
 `balanced_block_lower`; compares the exponents of the block row at `θ_P` and of the uniform block
-row (`thetaP_le_uniformTheta`; the derivation of the uniform row's conclusion from
-`endpoint_block_lower` by `LB.mono` was added by EP-DOCS); checks
+row (`thetaP_le_uniformTheta`; the exponents only, not the two `LB` conclusions); checks
 which declarations the proofs call (the inputs at `θ_P`, none of those at `θ`); walks from the six
 statements through every declaration of the two packages whose statement reaches no count
 hypothesis and finds none that uses one (about 2900 visited; from the statements at `θ` and
@@ -868,11 +869,15 @@ at least two edges. EP-E6C F2: `pivotConst H c ≤ 2/5` is described as strictly
 part of E6b's list, and says where the rest is checked. EP-E6D F1: `θ_P` is the least planting
 exponent with the weak overlap condition (`thetaP_le_iff`), the largest density at a fixed
 prefactor. EP-E6D F2: the docstrings cite the working notes' page `critical` and (7) on page
-`powers`. EP-E6D F3: the E6d Done note says the driver compares exponents; the derivation of
-`girth_block_lower_uniform`'s conclusion from `endpoint_block_lower` (by `LB.mono`) is added to
-`Test/Endpoint.lean`. No item was wrong on inspection. **Also fixed** (rule 5): the docstrings of
-`Subgraph/GeneralTheta.lean` and `Subgraph/Blocks/GirthUniform.lean` cited Theorem 7 of the Lee–Ta
-manuscript and "the paper's Theorem 4"; they cite the working notes' (7), as section 1 now does.
+`powers`. EP-E6D F3: the E6d Done note and the driver say that the driver compares the exponents
+only. EP-E4 F5 and EP-E6D F3 are fixed in the descriptions, not by new checks: this pass adds no
+proof to the drivers except the two translator tests of EP-E6A F2. No item was wrong on
+inspection. **Also fixed** (rule 5): the docstrings of `Subgraph/GeneralTheta.lean`,
+`Subgraph/Blocks/GirthUniform.lean` and `Subgraph/Blocks/AnyBlock.lean` and section 1 of this
+plan cited the numbering of a manuscript that no public document cites; they cite the working
+notes instead: the exponent (7) of `cyclic-patterns.tex` at `θ` and, for the uniform block row, at
+the uniform density and `d = g − 2` with the block transfer, and `block-transfer.tex`, p. 4, for
+the reduction with `c_B = 1`.
 **The public documentation:** `PAPER_CORRESPONDENCE.md` has a new section, "The critical planting
 density: the working note", with the six statements against `cyclic-patterns.tex` (pages 6, 7 and
 9), five changes of proof, and a table of pages 6–9; the rows of pages 1 and 6–9 in the table of

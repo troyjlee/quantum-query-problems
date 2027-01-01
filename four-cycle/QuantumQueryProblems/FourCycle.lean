@@ -441,7 +441,8 @@ block of `H` to `H` itself.
   proves `c N^r ≤ t` for `N ≥ N₀`, `r = expoTheta (thetaP H) d = 1 + (1 − θ_P)d/(2(d + 2))`, with
   existential `c > 0` and `N₀`: under the promise of at most one copy
   (`Subgraph.interpolation_lower_endpoint`), on all graphs
-  (`Subgraph.interpolation_detection_lower_endpoint`) and with a known bipartition
+  (`Subgraph.interpolation_detection_lower_endpoint`) and, for a bipartite `H` (a proper
+  2-colouring `col : H.Coloring Bool`), with two public parts and at most one copy
   (`Subgraph.interpolation_bipartite_lower_endpoint`, in `BipLowerBound` form).
   `Subgraph.Blocks.Endpoint` has the block rows, for every finite `H`: a block `B` of `H` gives
   `LB H (1 + (1 − θ_P(B))(g(B) − 2)/(2g(B)))` (`Subgraph.Blocks.endpoint_block_lower`, since

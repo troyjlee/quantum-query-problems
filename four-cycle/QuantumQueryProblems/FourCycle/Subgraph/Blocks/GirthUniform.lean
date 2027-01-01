@@ -55,8 +55,10 @@ theorem expoTheta_uniform_girth {b g : ℕ} (hb : 3 ≤ b) (hg : 3 ≤ g) :
   field_simp
   ring
 
-/-- **The first bound of Theorem 4**: for finite `V`, a block `B` of `H` (`BlockIn B H`) on `b`
-vertices with girth `g` gives `LB H (1 + (g − 2)/(2g(b − 1)))`. -/
+/-- **The uniform block bound**: for finite `V`, a block `B` of `H` (`BlockIn B H`) on `b`
+vertices with girth `g` gives `LB H (1 + (g − 2)/(2g(b − 1)))`, the exponent (7) of the working
+notes (`cyclic-patterns.tex`, page `powers`) at the uniform density `θ = (b − 2)/(b − 1)` and
+`d = g − 2`, carried to `H` by the block transfer. -/
 theorem girth_block_lower_uniform [Fintype V] (hB : BlockIn B H) :
     LB H (1 + ((B.girth : ℝ) - 2) / (2 * B.girth * ((Fintype.card I : ℝ) - 1))) := by
   have h3 : 3 ≤ Fintype.card I := by rw [← Nat.card_eq_fintype_card]; exact hB.1

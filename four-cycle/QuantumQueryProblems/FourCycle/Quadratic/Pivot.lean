@@ -18,8 +18,8 @@ interaction indicator `Aᵢⱼ = CondBern.Interact`; the hypothesis structure `P
 
 **Why (the check of section 2 of the plan).** The library's Lemma 4.6 moves one fixed slot `i`
 and needs `∑_{j ≠ i} wⱼ Aᵢⱼ(x) ≤ d` with `pd ≤ 2/5` at every support point `x` of the good event.
-`InteractionBound`, on which every bound of `Quadratic.SecondOrder` is built, asks this for every
-slot `i` at once (its field `interact_le`), vacant slots whose insertion is illegal included.
+`InteractionBound` asks this for every slot `i` at once (its field `interact_le`), vacant slots
+whose insertion is illegal included.
 `Aᵢⱼ(x)` asks only for a forbidden set through `i` and `j` that is one elsewhere in `x`; it ignores
 whether `x + i` is allowed. At the critical planting density `θ_P` this count can be too large.
 Take two squares sharing an edge (`θ_P = 2/3`, `p = c n^{−2/3}` with a fixed `0 < c ≤ 1`) in the
@@ -37,8 +37,10 @@ independent of `n` for all large `n`, that is `liminf_n μ[p B_i > D] > 0`. The 
 internally disjoint paths `a w y b` as the only paths of length three from `a` to `b` (probability
 at least `p^{3k} e^{−86k}` under the law conditioned on legality, which then forces `i` vacant),
 counts the distinct completions `a w s r` by a second-moment bound, and takes a fixed integer
-`k > 16 D e^{54}/c³`. So no good event of failure probability `n^{−A}` gives `p d ≤ 2/5`, even for
-one vertex star at one fixed slot. `Nᵢⱼ` excludes these pairs, since for vacant `j` it requires
+`k > max(2, 16 D e^{54}/c³)` (at least two paths, so that the planted paths make adding `i`
+illegal, however small `D` is). So no good event of failure probability `n^{−A}` gives
+`p d ≤ 2/5`, even for one vertex star at one fixed slot. `Nᵢⱼ` excludes these pairs, since for
+vacant `j` it requires
 `x + i` to be allowed (here adding `i` alone already completes a copy), which caps the partial
 critical copies at `i` by the cap `L_* = 2^m`. The notes bound exactly this count
 (`cyclic-patterns.tex`, page "At the critical planting density", "The cap can create additional

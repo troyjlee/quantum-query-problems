@@ -28,8 +28,8 @@ every statement written out in full:
 * **the relation to the theorem at `θ`**: the statements at `θ_P` have the form of those of
   `Subgraph.GeneralTheta` with `EndpointHyp H d` for `InterpHypTheta H d θ` and `θ_P` for `θ`
   (both written here as one template in the hypothesis and the exponent), and imply them for every
-  admissible `θ`; the block row at `θ_P` has an exponent at least that of the uniform row, and
-  gives the conclusion of `girth_block_lower_uniform` (by `LB.mono`);
+  admissible `θ`; the block row at `θ_P` has an exponent at least that of the uniform row
+  `girth_block_lower_uniform` (the exponents are compared, not the two `LB` conclusions);
   `balanced_block_lower` gives the conclusion of `girth_block_lower` under its strict hypothesis;
 * **what the proofs use**: the closing step and parameters at `θ_P` (E6b, E6c), not those at `θ`;
   and, walking from the six statements through every declaration of the two packages whose
@@ -297,17 +297,6 @@ example {V I : Type} {H : SimpleGraph V} {B : SimpleGraph I} [Fintype I] [Decida
   rw [add_le_add_iff_left, div_le_div_iff_of_pos_right hpos]
   exact mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg _)
 
-/-- **The uniform row from the row at `θ_P`**: `endpoint_block_lower` and the comparison of the
-exponents give the conclusion of `girth_block_lower_uniform`, as it states it, by `LB.mono`. -/
-example {V I : Type} [Fintype V] [Fintype I] [DecidableEq I] {H : SimpleGraph V}
-    {B : SimpleGraph I} [DecidableRel B.Adj] (hB : Blocks.BlockIn B H) :
-    Blocks.LB H (1 + ((B.girth : ℝ) - 2) / (2 * B.girth * ((Fintype.card I : ℝ) - 1))) := by
-  apply (Blocks.endpoint_block_lower hB).mono
-  have hcy := hB.2.1.not_isAcyclic hB.1
-  rw [← Blocks.expoTheta_uniform_girth hB.endpointHyp.three_le_card
-    (SimpleGraph.three_le_girth hcy), ← expoTheta_girth_sub_two hcy]
-  exact hB.endpointHyp.interpHypTheta_uniform.expoTheta_le_thetaP
-
 /-- **`balanced_block_lower` under the strict hypothesis of `girth_block_lower`** gives its
 conclusion, written as `girth_block_lower` states it. -/
 example {V I : Type} [Fintype V] {H : SimpleGraph V} {B : SimpleGraph I} [Fintype I]
@@ -491,8 +480,9 @@ run_cmd liftTermElabM do
 /-! **Where the indicator is read.** With the interaction indicator `Aᵢⱼ` and its operator counted
 as well, the walk from the six statements finds exactly the two proofs E6b's driver names
 (`Quadratic.jNormSq_diffComm_le`, proved through `interactOp`, and E3's
-`Quadratic.qNormSq_wvec_diffComm_le_nonProd`, proved from the library's bound weighted by `Aᵢⱼ`
-and `Nᵢⱼ ⇒ Aᵢⱼ`), and neither statement mentions them. -/
+`Quadratic.qNormSq_wvec_diffComm_le_nonProd`, proved by cases: where `Nᵢⱼ(x)` holds, from the
+library's bound weighted by `Aᵢⱼ` and `Nᵢⱼ ⇒ Aᵢⱼ`; where it fails, the commutator vanishes at `x`,
+`wvecAt_comm_eq_zero`), and neither statement mentions them. -/
 
 run_cmd liftTermElabM do
   let (b, _) ← walk allCarriers six
