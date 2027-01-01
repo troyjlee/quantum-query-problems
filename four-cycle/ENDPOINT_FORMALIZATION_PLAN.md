@@ -202,3 +202,35 @@ and `expoTheta_thetaP_squaresSharingEdge` (`13/12`). Departure from the plan: ke
 edge sets of `Sym2 (Fin 6)` did not finish (over two minutes and a heartbeat timeout for the
 `2⁷` subsets), so the checks run over numbered edges, `Finset (Fin 7)`, with the bridge
 `exists_eq_image_listedEdge` and `support_image_listedEdge`; they take well under a second.
+
+**E3 (loop `EP-E3`, branch `endpoint-e3`).** The check of section 2 came first and confirms the
+obstacle, more sharply than the heuristic there. For two squares sharing an edge
+(`θ_P = 2/3`, `p = c n^{−2/3}`) every copy is a minimal forbidden set of any family with the
+same legal strings, so `Interact(i, j, x)` holds whenever a copy through `i` and `j` is present
+elsewhere in `x`, whether or not `x + i` is legal. A vacant slot `i = ab` carries `Θ(c³)`
+partial squares `a w y b` on average, and some slot carries `k ≈ log n / log log n` of them (the
+cap `L_*` limits present critical copies, not these); each completes through its slot `wa` to
+`Θ(c³/p)` near-copies missing only `i` and a slot `j = ar` at the endpoint `a`, so the count
+over the star of `a` alone is about `k c³/p`, and a good event of failure `n^{−A}` cannot exclude
+such slots. `NonProd` with `j` vacant requires `x + i` legal, which caps these partial copies;
+the notes bound that count. The argument is recorded in the docstring of `Quadratic/Pivot.lean`.
+What landed, all additive and in three new modules (the plan named two):
+`Quadratic/NonProd.lean` (the fibre points `fibrePt`, `NonProd`, `nonProdOp`,
+`interact_of_nonProd`, `nonProdOp_comm`, commutation with `Dᵢ`, `Dⱼ`, and Lemma 4.3 for `Nᵢⱼ`,
+`lemma_4_3_nonProd`, with the library's sum-of-squares identities re-derived with `Nᵢⱼ`, whose
+correction terms vanish); `Quadratic/Pivot.lean` (`lemma_4_6_nonProd`, `PivotBound` with
+`b_nonneg`, `wmax_nonneg`, `mono`, `lemma_4_6`, `InteractionBound.toPivot`, and the gateways (13)
+`sum_jNormSq_nonProdOp_le`, the first step of [Ta, (16)]
+`jNormSq_varOp_comm_condDiff_le_sum_pivot` and CGZ (4.29)
+`jNormSq_varOp_comm_condDiff_le_pivot`); `Subgraph/Pivot.lean` (`StarPivotHyp`,
+`StarHyp.toPivot`, `starPivotHyp_of_pow`, `copyAvg_move_pivot`, `DegreeBound.of_pivotBound`,
+`jNormSq_varOp_comm_condDiff_le_of_degreeBound_pivot`, `ForestPivotHyp`, `ForestHyp.toPivot`,
+`forestPivotHyp_of_pow`); driver `Test/EndpointPivot.lean`, with a kernel-checked law on three
+coordinates where `Interact` holds and `NonProd` does not. Departures: the gateways (13) and
+(16) were not in the plan's list; they are there because **E6 is larger than section 4 says**.
+`InteractionBound` feeds far more than the single-slot estimate: SecondOrder's (13), (14), (15),
+Lemma 10 and (25), TwoSlot's (7) and (11), Powers, Mixed, SmoothingD, Forests, QueryError,
+QueryBoundD and `Blocks/Affine` all take it. They read the count only through (13), the first
+step of (16) and Lemma 4.6, with Lemma 4.3 for `Aᵢⱼ` beside them, and E3 restates all four for
+`Nᵢⱼ`; E6 must still restate each consumer on the path to `queryBoundD_closing` with
+`PivotBound`, or generalize them over the indicator.
