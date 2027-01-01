@@ -92,6 +92,14 @@ expansions are inductions on the list (`List.reverseRecOn` for the reverse one),
 **Provenance.** `two_mul_re_jInner_le` and `re_jInner_ofReal_smul_neg` copy private helpers of
 `Quadratic.Resolvents`; `sqrt_qNormSq_sum_le` repeats a private helper of `Quadratic.SecondOrder`.
 No existing statement changes.
+
+**The extra family** (milestone E1a of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`). The ordered
+products of the differences, the degree events and the energy bounds hold for the law with an extra
+forbidden family `Fc` (`Extra.condDiffs_eq_ordProd`, `Extra.degreeBound_vertWeight`,
+`Extra.energy_vertWeight_le`, `Extra.jNormSq_varOp_vertWeight_mul_le`). The names above are the case
+`Fc = ∅`, made by `empty_family` (`Subgraph.ExtraFamily`), with the statements they had before. The
+forms on the good event (`degreeBound_vertWeight_good`,
+`sum_re_jInner_condDiff_resolvent_vertWeight_le`) stay with the law of copies.
 -/
 
 open QuantumQueryComplexity
@@ -935,11 +943,6 @@ variable {W V : Type} [Fintype W] [DecidableEq W] {n : ℕ} [Fintype V] [Decidab
   (T : Host ι W n) {H : SimpleGraph V} [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
   (q : Density)
 
-/-- The iterated differences `condDiffs` of `Subgraph.Local` are the ordered products of the
-conditional differences of the law of copies. -/
-theorem condDiffs_eq_ordProd (L : List ι) :
-    condDiffs T H hE q L = ordProd (negDist T H hE q).condDiff L := rfl
-
 /-- The star weights of a single vertex are the indicator of its star. -/
 theorem vertWeight_singleton (w : W) (j : ι) :
     T.vertWeight {w} j = if j ∈ T.star w then 1 else 0 := by
@@ -948,29 +951,6 @@ theorem vertWeight_singleton (w : W) (j : ι) :
   · simp [h, T.mem_star.1 h]
   · have h' : w ∉ T.ends j := fun h' => h (T.mem_star.2 h')
     simp [h, h']
-
-/-- **The degree event for the star weights** of a set `U` of at most `v` host vertices: weights
-`vertWeight U` of total at most `v n`, the event that every vertex degree is at most
-`D = dThr n q = ⌈4np⌉`, failing with `μ`-probability at most `2n e^{−c₀ np}`
-(`negDist_probOf_degIn_gt`), and on it the occupancy `∑ⱼ vertWeight U j · xⱼ ≤ |U| D`. -/
-theorem degreeBound_vertWeight {U : Finset W} (hU : U.card ≤ Fintype.card V) :
-    DegreeBound (subCB T H hE q) (T.vertWeight U) (Fintype.card V * n)
-      (fun x => ∀ w, T.degIn x w ≤ dThr n q) (2 * n * Real.exp (-(cTail * n * q.p)))
-      (U.card * dThr n q) where
-  weight_nonneg := T.vertWeight_nonneg U
-  sum_weight_le := (T.sum_vertWeight_le U).trans (by gcongr)
-  prob_le := by
-    rw [FinDist.prob_filter_eq_probOf _ (fun x => ¬ ∀ w, T.degIn x w ≤ dThr n q)]
-    refine le_trans (FinDist.probOf_le_of_imp _ fun x _ hx => ?_)
-      (negDist_probOf_degIn_gt T H hE q)
-    obtain ⟨w, hw⟩ := not_forall.1 hx
-    exact ⟨w, not_le.1 hw⟩
-  occ_nonneg := by positivity
-  occ_le x hx := by
-    rw [T.sum_vertWeight_mul_eq U x.1]
-    calc ∑ w ∈ U, (T.degIn x.1 w : ℝ) ≤ ∑ _w ∈ U, (dThr n q : ℝ) :=
-          Finset.sum_le_sum fun w _ => by exact_mod_cast hx w
-      _ = U.card * dThr n q := by rw [Finset.sum_const, nsmul_eq_mul]
 
 /-- **The degree event on the good event of S2**: under the hypotheses of
 `interactionBound_vertWeight`, the star weights of a set `U` of at most `v` host vertices satisfy
@@ -987,31 +967,6 @@ theorem degreeBound_vertWeight_good {θ γ : ℝ} (hθ : OverlapHyp H θ) (hγ :
   DegreeBound.of_interactionBound
     (interactionBound_vertWeight (T := T) hE q hθ hγ hn hc0 hc1 hp hK k hk hU) (by positivity)
     fun x hx => sum_vertWeight_mul_le_of_good hx U
-
-/-- **(6) of the notes on the law of copies**, first part: for the stars of a set `U` of at most
-`v` host vertices, with `D = ⌈4np⌉`,
-`E_B(h) ≤ (2|U|D + 2p v n) ‖h‖² + 4 v n² e^{−c₀ np} ‖h‖∞²`. -/
-theorem energy_vertWeight_le {U : Finset W} (hU : U.card ≤ Fintype.card V)
-    (h : JVec (negDist T H hE q).Supp A) :
-    energy (negDist T H hE q) (T.vertWeight U) h
-      ≤ (2 * (U.card * dThr n q) + 2 * q.p * (Fintype.card V * n)) * jNormSq h
-        + 2 * (Fintype.card V * n) * (2 * n * Real.exp (-(cTail * n * q.p)))
-          * (negDist T H hE q).infNormSq h :=
-  energy_le_of_degreeBound (degreeBound_vertWeight T hE q hU) h
-
-/-- **(6) of the notes on the law of copies**, second part: with `a = 2|U|D + 2p v n` and
-`c = 4 v n² e^{−c₀ np}` the constants of `energy_vertWeight_le`,
-`‖B h‖² ≤ (a + 1)² ‖h‖² + ((a + 1) c + 2 (v n)² c) ‖h‖∞²`. -/
-theorem jNormSq_varOp_vertWeight_mul_le {U : Finset W} (hU : U.card ≤ Fintype.card V)
-    (h : JVec (negDist T H hE q).Supp A) :
-    jNormSq ((negDist T H hE q).varOp (T.vertWeight U) * h)
-      ≤ (2 * (U.card * dThr n q) + 2 * q.p * (Fintype.card V * n) + 1) ^ 2 * jNormSq h
-        + ((2 * (U.card * dThr n q) + 2 * q.p * (Fintype.card V * n) + 1)
-            * (2 * (Fintype.card V * n) * (2 * n * Real.exp (-(cTail * n * q.p))))
-          + 2 * (Fintype.card V * n) ^ 2
-            * (2 * (Fintype.card V * n) * (2 * n * Real.exp (-(cTail * n * q.p)))))
-          * (negDist T H hE q).infNormSq h :=
-  jNormSq_varOp_mul_le_of_degreeBound (degreeBound_vertWeight T hE q hU) h
 
 /-- **(11) at `k = 1` on the law of copies**: under the hypotheses of
 `interactionBound_vertWeight` (S2), for every set `U` of at most `v` host vertices and `R ≥ 1`,
@@ -1035,5 +990,73 @@ theorem sum_re_jInner_condDiff_resolvent_vertWeight_le {θ γ : ℝ} (hθ : Over
     (interactionBound_vertWeight (T := T) hE q hθ hγ hn hc0 hc1 hp hK k hk hU) hR f
 
 end Copies
+
+namespace Extra
+
+section Copies
+
+variable {W V : Type} [Fintype W] [DecidableEq W] {n : ℕ} [Fintype V] [DecidableEq V]
+  (T : Host ι W n) {H : SimpleGraph V} [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
+  (Fc : ExtraFamily T H) (q : Density)
+
+/-- The iterated differences `condDiffs` of `Subgraph.Local` are the ordered products of the
+conditional differences of the law of copies. -/
+theorem condDiffs_eq_ordProd (L : List ι) :
+    condDiffs T H hE Fc q L = ordProd (negDist T H hE Fc q).condDiff L := rfl
+
+/-- **The degree event for the star weights** of a set `U` of at most `v` host vertices: weights
+`vertWeight U` of total at most `v n`, the event that every vertex degree is at most
+`D = dThr n q = ⌈4np⌉`, failing with `μ`-probability at most `2n e^{−c₀ np}`
+(`negDist_probOf_degIn_gt`), and on it the occupancy `∑ⱼ vertWeight U j · xⱼ ≤ |U| D`. -/
+theorem degreeBound_vertWeight {U : Finset W} (hU : U.card ≤ Fintype.card V) :
+    DegreeBound (subCB T H hE Fc q) (T.vertWeight U) (Fintype.card V * n)
+      (fun x => ∀ w, T.degIn x w ≤ dThr n q) (2 * n * Real.exp (-(cTail * n * q.p)))
+      (U.card * dThr n q) where
+  weight_nonneg := T.vertWeight_nonneg U
+  sum_weight_le := (T.sum_vertWeight_le U).trans (by gcongr)
+  prob_le := by
+    rw [FinDist.prob_filter_eq_probOf _ (fun x => ¬ ∀ w, T.degIn x w ≤ dThr n q)]
+    refine le_trans (FinDist.probOf_le_of_imp _ fun x _ hx => ?_)
+      (negDist_probOf_degIn_gt T H hE Fc q)
+    obtain ⟨w, hw⟩ := not_forall.1 hx
+    exact ⟨w, not_le.1 hw⟩
+  occ_nonneg := by positivity
+  occ_le x hx := by
+    rw [T.sum_vertWeight_mul_eq U x.1]
+    calc ∑ w ∈ U, (T.degIn x.1 w : ℝ) ≤ ∑ _w ∈ U, (dThr n q : ℝ) :=
+          Finset.sum_le_sum fun w _ => by exact_mod_cast hx w
+      _ = U.card * dThr n q := by rw [Finset.sum_const, nsmul_eq_mul]
+
+/-- **(6) of the notes on the law of copies**, first part: for the stars of a set `U` of at most
+`v` host vertices, with `D = ⌈4np⌉`,
+`E_B(h) ≤ (2|U|D + 2p v n) ‖h‖² + 4 v n² e^{−c₀ np} ‖h‖∞²`. -/
+theorem energy_vertWeight_le {U : Finset W} (hU : U.card ≤ Fintype.card V)
+    (h : JVec (negDist T H hE Fc q).Supp A) :
+    energy (negDist T H hE Fc q) (T.vertWeight U) h
+      ≤ (2 * (U.card * dThr n q) + 2 * q.p * (Fintype.card V * n)) * jNormSq h
+        + 2 * (Fintype.card V * n) * (2 * n * Real.exp (-(cTail * n * q.p)))
+          * (negDist T H hE Fc q).infNormSq h :=
+  energy_le_of_degreeBound (degreeBound_vertWeight T hE Fc q hU) h
+
+/-- **(6) of the notes on the law of copies**, second part: with `a = 2|U|D + 2p v n` and
+`c = 4 v n² e^{−c₀ np}` the constants of `energy_vertWeight_le`,
+`‖B h‖² ≤ (a + 1)² ‖h‖² + ((a + 1) c + 2 (v n)² c) ‖h‖∞²`. -/
+theorem jNormSq_varOp_vertWeight_mul_le {U : Finset W} (hU : U.card ≤ Fintype.card V)
+    (h : JVec (negDist T H hE Fc q).Supp A) :
+    jNormSq ((negDist T H hE Fc q).varOp (T.vertWeight U) * h)
+      ≤ (2 * (U.card * dThr n q) + 2 * q.p * (Fintype.card V * n) + 1) ^ 2 * jNormSq h
+        + ((2 * (U.card * dThr n q) + 2 * q.p * (Fintype.card V * n) + 1)
+            * (2 * (Fintype.card V * n) * (2 * n * Real.exp (-(cTail * n * q.p))))
+          + 2 * (Fintype.card V * n) ^ 2
+            * (2 * (Fintype.card V * n) * (2 * n * Real.exp (-(cTail * n * q.p)))))
+          * (negDist T H hE Fc q).infNormSq h :=
+  jNormSq_varOp_mul_le_of_degreeBound (degreeBound_vertWeight T hE Fc q hU) h
+
+end Copies
+
+end Extra
+
+empty_family condDiffs_eq_ordProd degreeBound_vertWeight energy_vertWeight_le
+  jNormSq_varOp_vertWeight_mul_le
 
 end QuantumQueryProblems.FourCycle.Subgraph

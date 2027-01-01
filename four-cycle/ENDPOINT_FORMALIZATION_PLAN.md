@@ -234,3 +234,59 @@ QueryBoundD and `Blocks/Affine` all take it. They read the count only through (1
 step of (16) and Lemma 4.6, with Lemma 4.3 for `Aᵢⱼ` beside them, and E3 restates all four for
 `Nᵢⱼ`; E6 must still restate each consumer on the path to `queryBoundD_closing` with
 `PivotBound`, or generalize them over the indicator.
+
+**Done E1a** (loop EP-E1A, 1 January 2027, branch `endpoint-e1`). The family is the structure
+`ExtraFamily T H` of the new module `Subgraph/ExtraFamily`, not a bare `Finset (Finset ι)`: its
+sets (`sets`) must be nonempty (the library's `CondBern` asks this of every forbidden set) and
+must not lie inside a copy (`not_subset`). The second condition makes every planted law defined
+(the indicator of a copy avoids the family, `ExtraFamily.avoids_indicator`), and it is also
+necessary for that, since the planted event is decreasing inside the completion of `C`. So `Fc`
+cannot be E1b's whole `legalFamily` once the host has a copy: it holds the cap witnesses only
+(`L_* + 1` critical copies through one slot), which E1b must show are nonempty and lie inside no
+copy. The negative law forbids `slotCopies H ∪ Fc`, the whole legal family, and the planted law
+keeps the cap (`Avoids Fc`). `∅ : ExtraFamily T H` is the empty family.
+
+The general declarations are in the namespace `Subgraph.Extra`, with `Fc` after `hE` and before
+`q` (`Extra.negDist T H hE Fc q`, `Extra.copyAvg T hE Fc q R C`, …). `Extra.subCB` forbids
+`slotCopies H ∪ Fc.sets`. `Extra.PlantOK` and `Extra.posDist` use `UniqueCopy ∧ Avoids Fc.sets`.
+Planting gains the term `Extra.famErr Fc C p = ∑_{S ∈ Fc, S ∩ C ≠ ∅} p^{|S ∖ C|}`:
+`1 − plantErr − famErr ≤ μ(G_C)` (`Extra.one_sub_plantErr_le`). E2 bounds `famErr`.
+
+The old names come from the command `empty_family` (in `Subgraph/ExtraFamily`). It declares `c`
+as `Extra.c` at `Fc = ∅`. Its type is written back to the old names, so each statement is symbol
+for symbol what it was. For a definition, the value is the general body at `∅`, so `unfold` and
+`simp only [c]` behave as before, except for `subCB`, `PlantOK` and `posDist`, whose bodies keep
+`∪ ∅.sets` or `∧ Avoids ∅.sets`. `subCB_forbidden`, `plantOK_iff_uniqueCopy` and
+`posDist_eq_condOn` rewrite those three to the forms of S1. The kernel checks every generated
+declaration. Ten lemmas have a different general form. Nine gain a conjunct with `Fc`:
+`avoids_subCB_iff`, `mass_pos_negDist_iff`, `uniqueCopy_iff`, `mass_pos_posDist_iff`,
+`probOf_uniqueCopy_eq`, `posDist_mass`, `mass_pos_negDist_setC`, `negDist_mass_setC` and
+`posDist_mass_eq`. `one_sub_plantErr_le` gains the term `famErr`. Their old forms are written by
+hand from the general ones, in `Laws.lean`, section `Empty`; `probOf_uniqueCopy_pos` keeps its
+own proof. The structure `ForestHyp` becomes a definition at `∅`. Its projections come from
+`empty_family`. Its constructor `ForestHyp.mk` (a `match_pattern` abbreviation, so still a
+pattern) and its eliminators `rec`, `recOn` and `casesOn` (`elab_as_elim`) are written by hand.
+`ExtraFamily` asks for no decision procedure for `H.Adj`, so `PlantOK` keeps its signature.
+
+The gate found all 784 protected statements unchanged. Each of the 644 public names of the 14
+edited modules is still declared. The original headers of their theorems and definitions elaborate
+to the same types against the new build (the audit's comparison, 412 theorems and 109
+definitions).
+
+`Fc` is threaded through `Local`, `Tails` (the two tails under `μ`), `Hypotheses` (the failure of
+the good event), `TwoSlot` (the degree events and the energy bounds), `Smoothing`, `QueryError`,
+`Forests`, `SmoothingD`, `Verifier`, `Finder` and, in `QueryBound`, constant preservation
+(`copyAvg_mulVec_ket`) only. It also reaches `QueryBoundD` up to `compBound_upsilonD`. Some
+consumers stay with the law of copies because they need only the old law. These are the
+interaction count of S2 (`card_interact_le_yCount`, `sum_weight_interact_le`,
+`interactionBound_vertWeight(_pow)`), the good-event forms of S3, `starHyp_of_pow`,
+`forestHyp_of_pow`, `Powers`, the quadratic map of `QueryBound`, and `queryBoundD_closing`,
+whose endpoint form is E6's. `Blocks/Affine`, the parameters and the endpoints are unchanged.
+
+The driver is `Test/EndpointLaws.lean`. It checks by `rfl` that each of the 28 definitions made by
+`empty_family` is its general form at `Fc = ∅`. It also checks the interface before E1a
+(`PlantOK` without `DecidableRel H.Adj`, and `ForestHyp` as a pattern and through its
+eliminators), the general laws in full, and a nonempty family. The family is the diagonal of `square 3` for `C₄`: it meets
+three rows, so it lies inside no rectangle. Its indicator has no four-cycle, has positive mass
+under S1's law and mass `0` with the diagonal forbidden. Thirteen new protected statements are
+pinned in `Test/Axioms.lean`, which audits `Subgraph/ExtraFamily` as its ninety-fifth module.

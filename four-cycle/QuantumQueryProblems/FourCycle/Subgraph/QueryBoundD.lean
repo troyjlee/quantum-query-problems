@@ -73,6 +73,14 @@ with `D = np = u^{d+2}` and `R = u^{d+1}` (so `R = D^{(d+1)/(d+2)}` and `D^{−d
 planting condition and `n ≥ tailConstD H d b c_M` the map `upsilonD T hE q R d b` satisfies
 `CompBound` with `αₑ = alphaPar T H q d b`, `βₑ = betaPar T H q c d b`, and
 `sup_e α_e + ∑_e β_e ≤ (closingConstD H d b c_M + 1) n^{−2} D^{−d/(d+2)}`.
+
+**The extra family** (milestone E1a of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`). The map `Υ` at
+degree `d`, its per-copy and class bounds and `CompBound` (`Extra.compBound_upsilonD`) are stated in
+the namespace `Extra` for the law with an extra forbidden family `Fc`. The names above are the case
+`Fc = ∅`, made by `empty_family` (`Subgraph.ExtraFamily`), with the statements they had before. The
+closing condition `queryBoundD_closing` stays with the law of copies (it takes the forest
+hypotheses from S2 and S3 by `forestHyp_of_pow`); milestone E6 states its endpoint form in a new
+module.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph
@@ -132,49 +140,75 @@ theorem sum_powerset_le_insert {s : Finset ι} {e : ι} (he : e ∉ s) (d : ℕ)
 
 end Sets
 
+/-! ## The labelled forest families -/
+
+/-- The labelled forest family of index `x` and length `s` for the slot `e`. -/
+noncomputable abbrev forestOf (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj] (e : ι)
+    (s : ℕ) (x : Σ _ : List (V × V) × Finset V, V → W) : ForestFamily T H s :=
+  roleFamily (T := T) (H := H) e s x.1.1 x.2
+
+/-! ## Copies -/
+
+section Copies
+
+variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj]
+
+/-- A set of fewer than `m` slots of a copy is a proper subset. -/
+theorem ssubset_copy_of_card_lt (C : T.Copy H) {S : Finset ι} (hSC : S ⊆ C.1)
+    (hS : S.card < H.edgeFinset.card) : S ⊂ C.1 :=
+  Finset.ssubset_iff_subset_ne.2 ⟨hSC, fun h => by
+    rw [h, Host.card_of_mem_slotCopies C.2] at hS
+    exact lt_irrefl _ hS⟩
+
+end Copies
+
 /-! ## The comparison map and the per-copy discrepancy -/
+
+namespace Extra
 
 section Map
 
 variable (T : Host ι W n) {H : SimpleGraph V} [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
-  (q : Density)
+  (Fc : ExtraFamily T H) (q : Density)
 
 /-- **The comparison map** `Υ = (P_C F_C^b)_C` of the notes at degree `d` with `b` resolvent
 powers: the stacked map of `f ↦ (P_C^{(d)} F_C^b f)_C`. -/
 noncomputable def upsilonD [Nonempty (T.Copy H)] (R : ℝ) (d b : ℕ) :
-    Matrix (posMix T H hE q).Supp (negDist T H hE q).Supp ℂ :=
-  stackMap T H hE q fun C => localMap T H hE q C d * copyAvg T hE q R C ^ b
+    Matrix (posMix T H hE Fc q).Supp (negDist T H hE Fc q).Supp ℂ :=
+  stackMap T H hE Fc q fun C => localMap T H hE Fc q C d * copyAvg T hE Fc q R C ^ b
 
 /-- **The per-copy discrepancy** `(Q⁺ₑ P_C F_C^b − P_C F_C^b Qₑ) f` at degree `d`. -/
-noncomputable def copyErrD (R : ℝ) (d b : ℕ) (e : ι) (f : JVec (negDist T H hE q).Supp A)
-    (C : T.Copy H) : JVec (posDist T H hE q C).Supp A :=
-  phaseComm (fun y : (posDist T H hE q C).Supp => y.1) (fun x : (negDist T H hE q).Supp => x.1)
-    (localMap T H hE q C d * copyAvg T hE q R C ^ b) e * f
+noncomputable def copyErrD (R : ℝ) (d b : ℕ) (e : ι) (f : JVec (negDist T H hE Fc q).Supp A)
+    (C : T.Copy H) : JVec (posDist T H hE Fc q C).Supp A :=
+  phaseComm (fun y : (posDist T H hE Fc q C).Supp => y.1)
+      (fun x : (negDist T H hE Fc q).Supp => x.1)
+    (localMap T H hE Fc q C d * copyAvg T hE Fc q R C ^ b) e * f
 
-variable {T hE q}
+variable {T hE Fc q}
 
 /-- **Constant preservation**: for `d < m` and `R > 0`, `Υ |μ⟩ = |ν⟩`. -/
 theorem upsilonD_mulVec_ket [Nonempty (T.Copy H)] {d : ℕ} (hd : d < H.edgeFinset.card) {R : ℝ}
     (hR : 0 < R) (b : ℕ) :
-    upsilonD T hE q R d b *ᵥ (negDist T H hE q).ket = (posMix T H hE q).ket :=
-  stackMap_localMap_mulVec_ket T H hE q hd (copyAvg T hE q R) (fun C => copyAvg_mulVec_ket hR C) b
+    upsilonD T hE Fc q R d b *ᵥ (negDist T H hE Fc q).ket = (posMix T H hE Fc q).ket :=
+  stackMap_localMap_mulVec_ket T H hE Fc q hd (copyAvg T hE Fc q R)
+      (fun C => copyAvg_mulVec_ket hR C) b
 
 /-- **The split**: `(Q⁺ₑ P_C F_C^b − P_C F_C^b Qₑ) f = (Q⁺ₑ P_C − P_C Qₑ) h_C + P_C y_C` with
 `h_C = F_C^b f` and `y_C = [Qₑ, F_C^b] f`. -/
-theorem copyErrD_eq (R : ℝ) (d b : ℕ) (e : ι) (f : JVec (negDist T H hE q).Supp A)
+theorem copyErrD_eq (R : ℝ) (d b : ℕ) (e : ι) (f : JVec (negDist T H hE Fc q).Supp A)
     (C : T.Copy H) :
-    copyErrD T hE q R d b e f C
-      = phaseComm (fun y : (posDist T H hE q C).Supp => y.1)
-          (fun x : (negDist T H hE q).Supp => x.1) (localMap T H hE q C d) e
-          * (copyAvg T hE q R C ^ b * f)
-        + localMap T H hE q C d * queryErrPow T hE q R e b f C := by
+    copyErrD T hE Fc q R d b e f C
+      = phaseComm (fun y : (posDist T H hE Fc q C).Supp => y.1)
+          (fun x : (negDist T H hE Fc q).Supp => x.1) (localMap T H hE Fc q C d) e
+          * (copyAvg T hE Fc q R C ^ b * f)
+        + localMap T H hE Fc q C d * queryErrPow T hE Fc q R e b f C := by
   simp only [copyErrD, queryErrPow, phaseComm, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_assoc]
   abel
 
 /-- The query errors of all powers vanish when the weight of the copy at `e` is zero. -/
 theorem queryErrPow_eq_zero_of_weight {R : ℝ} (hR : 0 < R) {e : ι}
-    (f : JVec (negDist T H hE q).Supp A) {C : T.Copy H}
-    (h0 : T.vertWeight (T.verts C.1) e = 0) : ∀ l, queryErrPow T hE q R e l f C = 0
+    (f : JVec (negDist T H hE Fc q).Supp A) {C : T.Copy H}
+    (h0 : T.vertWeight (T.verts C.1) e = 0) : ∀ l, queryErrPow T hE Fc q R e l f C = 0
   | 0 => queryErrPow_zero R e f C
   | l + 1 => by
     rw [queryErrPow_succ hR, queryErrPow_eq_zero_of_weight hR f h0 l, h0, zero_div,
@@ -183,13 +217,13 @@ theorem queryErrPow_eq_zero_of_weight {R : ℝ} (hR : 0 < R) {e : ι}
 /-- **No discrepancy away from the query**: if `e ∉ C` and no endpoint of `e` is a vertex of `C`,
 the per-copy discrepancy vanishes. -/
 theorem copyErrD_eq_zero {R : ℝ} (hR : 0 < R) (d b : ℕ) {e : ι}
-    (f : JVec (negDist T H hE q).Supp A) {C : T.Copy H} (heC : e ∉ C.1)
-    (hw : ∀ w ∈ T.ends e, w ∉ T.verts C.1) : copyErrD T hE q R d b e f C = 0 := by
+    (f : JVec (negDist T H hE Fc q).Supp A) {C : T.Copy H} (heC : e ∉ C.1)
+    (hw : ∀ w ∈ T.ends e, w ∉ T.verts C.1) : copyErrD T hE Fc q R d b e f C = 0 := by
   have h0 : T.vertWeight (T.verts C.1) e = 0 := by
     unfold Host.vertWeight
     rw [Nat.cast_eq_zero, card_eq_zero, filter_eq_empty_iff]
     exact fun w hwC hwe => hw w hwe hwC
-  rw [copyErrD_eq, phaseComm_localMap_of_not_mem T H hE q C d heC,
+  rw [copyErrD_eq, phaseComm_localMap_of_not_mem T H hE Fc q C d heC,
     queryErrPow_eq_zero_of_weight hR f h0, Matrix.zero_mul, Matrix.mul_zero, zero_add]
 
 end Map
@@ -199,13 +233,13 @@ end Map
 section PerCopy
 
 variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty}
-  {q : Density}
+  {Fc : ExtraFamily T H} {q : Density}
 
 /-- **The local map in norm** at degree `d`: `‖P_C h‖² ≤ 2^m ∑_{S ⊆ C, |S| ≤ d} ‖∂_S h‖²`. -/
-theorem jNormSq_localMapD_le_sum (C : T.Copy H) (d : ℕ) (h : JVec (negDist T H hE q).Supp A) :
-    jNormSq (localMap T H hE q C d * h)
+theorem jNormSq_localMapD_le_sum (C : T.Copy H) (d : ℕ) (h : JVec (negDist T H hE Fc q).Supp A) :
+    jNormSq (localMap T H hE Fc q C d * h)
       ≤ 2 ^ H.edgeFinset.card * ∑ S ∈ C.1.powerset.filter (fun S => S.card ≤ d),
-          jNormSq (mixDiff T H hE q C S h) := by
+          jNormSq (mixDiff T H hE Fc q C S h) := by
   rw [localMap_mul_eq]
   refine (jNormSq_finsetSum_le _ _).trans (mul_le_mul_of_nonneg_right ?_
     (sum_nonneg fun _ _ => jNormSq_nonneg _))
@@ -217,12 +251,12 @@ theorem jNormSq_localMapD_le_sum (C : T.Copy H) (d : ℕ) (h : JVec (negDist T H
 /-- **(16) in norm** at degree `d`: for `e ∈ C`,
 `‖(Q⁺ₑP_C − P_CQₑ) h‖² ≤ 4 · 2^m ∑_{S ⊆ C∖e, |S| = d} ‖∂_S h‖²`. -/
 theorem jNormSq_phaseCommD_le (C : T.Copy H) (d : ℕ) {e : ι} (he : e ∈ C.1)
-    (h : JVec (negDist T H hE q).Supp A) :
-    jNormSq (phaseComm (fun y : (posDist T H hE q C).Supp => y.1)
-        (fun x : (negDist T H hE q).Supp => x.1) (localMap T H hE q C d) e * h)
+    (h : JVec (negDist T H hE Fc q).Supp A) :
+    jNormSq (phaseComm (fun y : (posDist T H hE Fc q C).Supp => y.1)
+        (fun x : (negDist T H hE Fc q).Supp => x.1) (localMap T H hE Fc q C d) e * h)
       ≤ 4 * 2 ^ H.edgeFinset.card
-          * ∑ S ∈ (C.1.erase e).powersetCard d, jNormSq (mixDiff T H hE q C S h) := by
-  rw [phaseComm_localMap_mul_of_mem T H hE q C d he h, jNormSq_smul]
+          * ∑ S ∈ (C.1.erase e).powersetCard d, jNormSq (mixDiff T H hE Fc q C S h) := by
+  rw [phaseComm_localMap_mul_of_mem T H hE Fc q C d he h, jNormSq_smul]
   have h4 : Complex.normSq (-2) = 4 := by norm_num [Complex.normSq_apply]
   rw [h4, mul_assoc]
   refine mul_le_mul_of_nonneg_left ((jNormSq_finsetSum_le _ _).trans
@@ -236,24 +270,17 @@ theorem jNormSq_phaseCommD_le (C : T.Copy H) (d : ℕ) {e : ι} (he : e ∈ C.1)
           exact Nat.pow_le_pow_right (by norm_num) (Nat.sub_le _ _)
   exact_mod_cast h1
 
-/-- A set of fewer than `m` slots of a copy is a proper subset. -/
-theorem ssubset_copy_of_card_lt (C : T.Copy H) {S : Finset ι} (hSC : S ⊆ C.1)
-    (hS : S.card < H.edgeFinset.card) : S ⊂ C.1 :=
-  Finset.ssubset_iff_subset_ne.2 ⟨hSC, fun h => by
-    rw [h, Host.card_of_mem_slotCopies C.2] at hS
-    exact lt_irrefl _ hS⟩
-
 /-- **(5) along a list**: for a list `L` of distinct slots of `C`, fewer than `m`, with
 `L.toFinset = S`, `‖∂_S z‖² ≤ (4/p^{|L|}) ‖D_L z‖²` when `r_C ≤ 4`. -/
-theorem jNormSq_mixDiff_list_le (C : T.Copy H) (hr : rC T H hE q C ≤ 4) {L : List ι}
+theorem jNormSq_mixDiff_list_le (C : T.Copy H) (hr : rC T H hE Fc q C ≤ 4) {L : List ι}
     (hL : L.Nodup) (hLC : ∀ i ∈ L, i ∈ C.1) (hlen : L.length < H.edgeFinset.card)
-    (z : JVec (negDist T H hE q).Supp A) :
-    jNormSq (mixDiff T H hE q C L.toFinset z)
-      ≤ 4 / q.p ^ L.length * jNormSq (ordProd (negDist T H hE q).condDiff L * z) := by
+    (z : JVec (negDist T H hE Fc q).Supp A) :
+    jNormSq (mixDiff T H hE Fc q C L.toFinset z)
+      ≤ 4 / q.p ^ L.length * jNormSq (ordProd (negDist T H hE Fc q).condDiff L * z) := by
   have hp := q.pos
   have hcard : L.toFinset.card = L.length := List.toFinset_card_of_nodup hL
   have hsub : L.toFinset ⊆ C.1 := fun i hi => hLC i (List.mem_toFinset.1 hi)
-  have h := jNormSq_mixDiff_le T H hE q C (ssubset_copy_of_card_lt C hsub (by omega)) hL rfl z
+  have h := jNormSq_mixDiff_le T H hE Fc q C (ssubset_copy_of_card_lt C hsub (by omega)) hL rfl z
   rw [hcard, condDiffs_eq_ordProd] at h
   refine h.trans (mul_le_mul_of_nonneg_right ?_ (jNormSq_nonneg _))
   gcongr
@@ -261,11 +288,11 @@ theorem jNormSq_mixDiff_list_le (C : T.Copy H) (hr : rC T H hE q C ≤ 4) {L : L
 /-- **(5) through `e`**: for a list `L` of distinct slots of `C` other than `e`, with `e ∈ C` and
 `|L| + 1 < m`, `‖∂_{insert e L} z‖² ≤ (4/p^{|L|+1}) ‖D_L z‖²`: the ordering `e :: L` puts the
 difference at `e` last, and it is a contraction. -/
-theorem jNormSq_mixDiff_insert_le (C : T.Copy H) (hr : rC T H hE q C ≤ 4) {e : ι}
+theorem jNormSq_mixDiff_insert_le (C : T.Copy H) (hr : rC T H hE Fc q C ≤ 4) {e : ι}
     (he : e ∈ C.1) {L : List ι} (hL : L.Nodup) (heL : e ∉ L) (hLC : ∀ i ∈ L, i ∈ C.1)
-    (hlen : L.length + 1 < H.edgeFinset.card) (z : JVec (negDist T H hE q).Supp A) :
-    jNormSq (mixDiff T H hE q C (insert e L.toFinset) z)
-      ≤ 4 / q.p ^ (L.length + 1) * jNormSq (ordProd (negDist T H hE q).condDiff L * z) := by
+    (hlen : L.length + 1 < H.edgeFinset.card) (z : JVec (negDist T H hE Fc q).Supp A) :
+    jNormSq (mixDiff T H hE Fc q C (insert e L.toFinset) z)
+      ≤ 4 / q.p ^ (L.length + 1) * jNormSq (ordProd (negDist T H hE Fc q).condDiff L * z) := by
   have hp := q.pos
   have h := jNormSq_mixDiff_list_le C hr (L := e :: L) (List.nodup_cons.2 ⟨heL, hL⟩)
     (fun i hi => by
@@ -282,19 +309,14 @@ end PerCopy
 section Classes
 
 variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty}
-  {q : Density}
-
-/-- The labelled forest family of index `x` and length `s` for the slot `e`. -/
-noncomputable abbrev forestOf (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj] (e : ι)
-    (s : ℕ) (x : Σ _ : List (V × V) × Finset V, V → W) : ForestFamily T H s :=
-  roleFamily (T := T) (H := H) e s x.1.1 x.2
+  {Fc : ExtraFamily T H} {q : Density}
 
 /-- A member of a forest family of length `s < m`: `‖∂_{L.toFinset} z‖² ≤ (4/p^s) ‖D_L z‖²`. -/
 theorem jNormSq_mixDiff_member_le {s : ℕ} (F : ForestFamily T H s)
-    (hs : s < H.edgeFinset.card) (hr : ∀ C, rC T H hE q C ≤ 4)
-    (z : T.Copy H → JVec (negDist T H hE q).Supp A) {m : T.Copy H × List ι} (hm : m ∈ F.mem) :
-    jNormSq (mixDiff T H hE q m.1 m.2.toFinset (z m.1))
-      ≤ 4 / q.p ^ s * jNormSq (ordProd (negDist T H hE q).condDiff m.2 * z m.1) := by
+    (hs : s < H.edgeFinset.card) (hr : ∀ C, rC T H hE Fc q C ≤ 4)
+    (z : T.Copy H → JVec (negDist T H hE Fc q).Supp A) {m : T.Copy H × List ι} (hm : m ∈ F.mem) :
+    jNormSq (mixDiff T H hE Fc q m.1 m.2.toFinset (z m.1))
+      ≤ 4 / q.p ^ s * jNormSq (ordProd (negDist T H hE Fc q).condDiff m.2 * z m.1) := by
   have h := jNormSq_mixDiff_list_le m.1 (hr m.1) (F.nodup m hm) (F.sub m hm)
     (by rw [F.length_eq hm]; exact hs) (z m.1)
   rwa [F.length_eq hm] at h
@@ -306,14 +328,15 @@ families of the first kind. -/
 theorem sum_classA_mixDiff_le {s : ℕ} (hs : s < H.edgeFinset.card)
     (hac : ∀ J ⊆ H.edgeFinset, J.card ≤ s + 1 →
       (SimpleGraph.fromEdgeSet (J : Set (Sym2 V))).IsAcyclic)
-    (hr : ∀ C, rC T H hE q C ≤ 4) (e : ι) (z : T.Copy H → JVec (negDist T H hE q).Supp A) :
-    ∑ C ∈ classA T H e, ∑ S ∈ (C.1.erase e).powersetCard s, jNormSq (mixDiff T H hE q C S (z C))
-      ≤ 4 / q.p ^ s * ∑ x ∈ forestIdx T H e s (pinsA H), famLev hE q (forestOf T H e s x) z s := by
+    (hr : ∀ C, rC T H hE Fc q C ≤ 4) (e : ι) (z : T.Copy H → JVec (negDist T H hE Fc q).Supp A) :
+    ∑ C ∈ classA T H e, ∑ S ∈ (C.1.erase e).powersetCard s, jNormSq (mixDiff T H hE Fc q C S (z C))
+      ≤ 4 / q.p ^ s * ∑ x ∈ forestIdx T H e s (pinsA H), famLev hE Fc q
+          (forestOf T H e s x) z s := by
   have hp := q.pos
   refine (sum_coverForest_le (forestIdx T H e s (pinsA H)) (forestOf T H e s) (classA T H e)
     (fun C => C.1.erase e) (fun C hC S hS => cover_forestA hac (mem_filter.1 hC).2 hS)
-    (fun C S => jNormSq (mixDiff T H hE q C S (z C)))
-    (fun m => 4 / q.p ^ s * jNormSq (ordProd (negDist T H hE q).condDiff m.2 * z m.1))
+    (fun C S => jNormSq (mixDiff T H hE Fc q C S (z C)))
+    (fun m => 4 / q.p ^ s * jNormSq (ordProd (negDist T H hE Fc q).condDiff m.2 * z m.1))
     (fun m => mul_nonneg (by positivity) (jNormSq_nonneg _))
     fun k _ m hm => jNormSq_mixDiff_member_le _ hs hr z hm).trans_eq ?_
   rw [mul_sum]
@@ -326,17 +349,17 @@ forest families of the first kind (their lists avoid `e`). -/
 theorem sum_classA_mixDiff_insert_le {s : ℕ} (hs : s + 1 < H.edgeFinset.card)
     (hac : ∀ J ⊆ H.edgeFinset, J.card ≤ s + 1 →
       (SimpleGraph.fromEdgeSet (J : Set (Sym2 V))).IsAcyclic)
-    (hr : ∀ C, rC T H hE q C ≤ 4) (e : ι) (z : T.Copy H → JVec (negDist T H hE q).Supp A) :
+    (hr : ∀ C, rC T H hE Fc q C ≤ 4) (e : ι) (z : T.Copy H → JVec (negDist T H hE Fc q).Supp A) :
     ∑ C ∈ classA T H e, ∑ S ∈ (C.1.erase e).powersetCard s,
-        jNormSq (mixDiff T H hE q C (insert e S) (z C))
+        jNormSq (mixDiff T H hE Fc q C (insert e S) (z C))
       ≤ 4 / q.p ^ (s + 1)
-          * ∑ x ∈ forestIdx T H e s (pinsA H), famLev hE q (forestOf T H e s x) z s := by
+          * ∑ x ∈ forestIdx T H e s (pinsA H), famLev hE Fc q (forestOf T H e s x) z s := by
   have hp := q.pos
   refine (sum_coverForest_le (forestIdx T H e s (pinsA H)) (forestOf T H e s)
     (classA T H e) (fun C => C.1.erase e)
     (fun C hC S hS => cover_forestA hac (mem_filter.1 hC).2 hS)
-    (fun C S => if e ∈ C.1 then jNormSq (mixDiff T H hE q C (insert e S) (z C)) else 0)
-    (fun m => 4 / q.p ^ (s + 1) * jNormSq (ordProd (negDist T H hE q).condDiff m.2 * z m.1))
+    (fun C S => if e ∈ C.1 then jNormSq (mixDiff T H hE Fc q C (insert e S) (z C)) else 0)
+    (fun m => 4 / q.p ^ (s + 1) * jNormSq (ordProd (negDist T H hE Fc q).condDiff m.2 * z m.1))
     (fun m => mul_nonneg (by positivity) (jNormSq_nonneg _))
     fun k _ m hm => ?_).trans_eq' ?_ |>.trans_eq ?_
   · split_ifs with he
@@ -358,16 +381,17 @@ the second kind. -/
 theorem sum_classB_mixDiff_le {s : ℕ} (hs : s < H.edgeFinset.card)
     (hac : ∀ J ⊆ H.edgeFinset, J.card ≤ s →
       (SimpleGraph.fromEdgeSet (J : Set (Sym2 V))).IsAcyclic)
-    (hr : ∀ C, rC T H hE q C ≤ 4) (e : ι) (z : T.Copy H → JVec (negDist T H hE q).Supp A) :
-    ∑ C ∈ classB T H e, ∑ S ∈ C.1.powersetCard s, jNormSq (mixDiff T H hE q C S (z C))
-      ≤ 4 / q.p ^ s * ∑ x ∈ forestIdx T H e s (pinsB V), famLev hE q (forestOf T H e s x) z s := by
+    (hr : ∀ C, rC T H hE Fc q C ≤ 4) (e : ι) (z : T.Copy H → JVec (negDist T H hE Fc q).Supp A) :
+    ∑ C ∈ classB T H e, ∑ S ∈ C.1.powersetCard s, jNormSq (mixDiff T H hE Fc q C S (z C))
+      ≤ 4 / q.p ^ s * ∑ x ∈ forestIdx T H e s (pinsB V), famLev hE Fc q
+          (forestOf T H e s x) z s := by
   have hp := q.pos
   refine (sum_coverForest_le (forestIdx T H e s (pinsB V)) (forestOf T H e s) (classB T H e)
     (fun C => C.1) (fun C hC S hS => by
       obtain ⟨heC, w, hw, hwC⟩ := (mem_filter.1 hC).2
       exact cover_forestB hac heC hw hwC hS)
-    (fun C S => jNormSq (mixDiff T H hE q C S (z C)))
-    (fun m => 4 / q.p ^ s * jNormSq (ordProd (negDist T H hE q).condDiff m.2 * z m.1))
+    (fun C S => jNormSq (mixDiff T H hE Fc q C S (z C)))
+    (fun m => 4 / q.p ^ s * jNormSq (ordProd (negDist T H hE Fc q).condDiff m.2 * z m.1))
     (fun m => mul_nonneg (by positivity) (jNormSq_nonneg _))
     fun k _ m hm => jNormSq_mixDiff_member_le _ hs hr z hm).trans_eq ?_
   rw [mul_sum]
@@ -381,44 +405,45 @@ for `d < m`, `r_C ≤ 4` and every set of at most `d + 1` edges acyclic. -/
 theorem sum_classAD_le {d : ℕ} (hd : d < H.edgeFinset.card)
     (hac : ∀ J ⊆ H.edgeFinset, J.card ≤ d + 1 →
       (SimpleGraph.fromEdgeSet (J : Set (Sym2 V))).IsAcyclic)
-    (hr : ∀ C, rC T H hE q C ≤ 4) (R : ℝ) (b : ℕ) (e : ι) (f : JVec (negDist T H hE q).Supp A) :
-    ∑ C ∈ classA T H e, jNormSq (copyErrD T hE q R d b e f C)
+    (hr : ∀ C, rC T H hE Fc q C ≤ 4) (R : ℝ) (b : ℕ) (e : ι)
+        (f : JVec (negDist T H hE Fc q).Supp A) :
+    ∑ C ∈ classA T H e, jNormSq (copyErrD T hE Fc q R d b e f C)
       ≤ 8 * 2 ^ H.edgeFinset.card * (4 / q.p ^ d * ∑ x ∈ forestIdx T H e d (pinsA H),
-          famLev hE q (forestOf T H e d x) (fun C => copyAvg T hE q R C ^ b * f) d)
+          famLev hE Fc q (forestOf T H e d x) (fun C => copyAvg T hE Fc q R C ^ b * f) d)
         + 2 * 2 ^ H.edgeFinset.card * ∑ k ∈ range (d + 1), (4 / q.p ^ k + 4 / q.p ^ (k + 1))
           * ∑ x ∈ forestIdx T H e k (pinsA H),
-              famLev hE q (forestOf T H e k x) (fun C => queryErrPow T hE q R e b f C) k := by
+              famLev hE Fc q (forestOf T H e k x) (fun C => queryErrPow T hE Fc q R e b f C) k := by
   have hp := q.pos
   set a : ℝ := 2 ^ H.edgeFinset.card with ha
   have ha0 : 0 ≤ a := by positivity
-  set h : T.Copy H → JVec (negDist T H hE q).Supp A := fun C => copyAvg T hE q R C ^ b * f
+  set h : T.Copy H → JVec (negDist T H hE Fc q).Supp A := fun C => copyAvg T hE Fc q R C ^ b * f
     with hh
-  set y : T.Copy H → JVec (negDist T H hE q).Supp A := fun C => queryErrPow T hE q R e b f C
+  set y : T.Copy H → JVec (negDist T H hE Fc q).Supp A := fun C => queryErrPow T hE Fc q R e b f C
     with hy
   set FL : ℕ → ℝ := fun k =>
-    ∑ x ∈ forestIdx T H e k (pinsA H), famLev hE q (forestOf T H e k x) y k with hFL
+    ∑ x ∈ forestIdx T H e k (pinsA H), famLev hE Fc q (forestOf T H e k x) y k with hFL
   have hFL0 : ∀ k, 0 ≤ FL k := fun k => sum_nonneg fun x _ => famLev_nonneg _ _ _
   have hacs : ∀ k ≤ d, ∀ J ⊆ H.edgeFinset, J.card ≤ k + 1 →
       (SimpleGraph.fromEdgeSet (J : Set (Sym2 V))).IsAcyclic :=
     fun k hk J hJ hJk => hac J hJ (by omega)
   -- per copy
-  have key : ∀ C ∈ classA T H e, jNormSq (copyErrD T hE q R d b e f C)
-      ≤ 8 * a * ∑ S ∈ (C.1.erase e).powersetCard d, jNormSq (mixDiff T H hE q C S (h C))
+  have key : ∀ C ∈ classA T H e, jNormSq (copyErrD T hE Fc q R d b e f C)
+      ≤ 8 * a * ∑ S ∈ (C.1.erase e).powersetCard d, jNormSq (mixDiff T H hE Fc q C S (h C))
         + 2 * a * (∑ k ∈ range (d + 1), ∑ S ∈ (C.1.erase e).powersetCard k,
-            jNormSq (mixDiff T H hE q C S (y C))
+            jNormSq (mixDiff T H hE Fc q C S (y C))
           + ∑ k ∈ range d, ∑ S ∈ (C.1.erase e).powersetCard k,
-            jNormSq (mixDiff T H hE q C (insert e S) (y C))) := fun C hC => by
+            jNormSq (mixDiff T H hE Fc q C (insert e S) (y C))) := fun C hC => by
     have heC : e ∈ C.1 := (mem_filter.1 hC).2
     rw [copyErrD_eq]
     have h1 := jNormSq_add_le_two
-      (phaseComm (fun y : (posDist T H hE q C).Supp => y.1)
-        (fun x : (negDist T H hE q).Supp => x.1) (localMap T H hE q C d) e
-        * (copyAvg T hE q R C ^ b * f))
-      (localMap T H hE q C d * queryErrPow T hE q R e b f C)
-    have h2 := jNormSq_phaseCommD_le C d heC (copyAvg T hE q R C ^ b * f)
-    have h3 := jNormSq_localMapD_le_sum C d (queryErrPow T hE q R e b f C)
+      (phaseComm (fun y : (posDist T H hE Fc q C).Supp => y.1)
+        (fun x : (negDist T H hE Fc q).Supp => x.1) (localMap T H hE Fc q C d) e
+        * (copyAvg T hE Fc q R C ^ b * f))
+      (localMap T H hE Fc q C d * queryErrPow T hE Fc q R e b f C)
+    have h2 := jNormSq_phaseCommD_le C d heC (copyAvg T hE Fc q R C ^ b * f)
+    have h3 := jNormSq_localMapD_le_sum C d (queryErrPow T hE Fc q R e b f C)
     have hdec := sum_powerset_le_insert (notMem_erase e C.1) d
-      (fun S => jNormSq (mixDiff T H hE q C S (queryErrPow T hE q R e b f C)))
+      (fun S => jNormSq (mixDiff T H hE Fc q C S (queryErrPow T hE Fc q R e b f C)))
     rw [insert_erase heC] at hdec
     rw [hdec] at h3
     simp only [hh, hy, ha] at h2 h3 ⊢
@@ -426,34 +451,34 @@ theorem sum_classAD_le {d : ℕ} (hd : d < H.edgeFinset.card)
   -- the three class sums
   have X1 := sum_classA_mixDiff_le (by omega) hac hr e h
   have X2 : ∀ k ∈ range (d + 1), ∑ C ∈ classA T H e, ∑ S ∈ (C.1.erase e).powersetCard k,
-      jNormSq (mixDiff T H hE q C S (y C)) ≤ 4 / q.p ^ k * FL k := fun k hk =>
+      jNormSq (mixDiff T H hE Fc q C S (y C)) ≤ 4 / q.p ^ k * FL k := fun k hk =>
     sum_classA_mixDiff_le (by have := mem_range.1 hk; omega)
       (hacs k (by have := mem_range.1 hk; omega)) hr e y
   have X3 : ∀ k ∈ range d, ∑ C ∈ classA T H e, ∑ S ∈ (C.1.erase e).powersetCard k,
-      jNormSq (mixDiff T H hE q C (insert e S) (y C)) ≤ 4 / q.p ^ (k + 1) * FL k := fun k hk =>
+      jNormSq (mixDiff T H hE Fc q C (insert e S) (y C)) ≤ 4 / q.p ^ (k + 1) * FL k := fun k hk =>
     sum_classA_mixDiff_insert_le (by have := mem_range.1 hk; omega)
       (hacs k (by have := mem_range.1 hk; omega)) hr e y
   have X3' : ∑ k ∈ range d, 4 / q.p ^ (k + 1) * FL k
       ≤ ∑ k ∈ range (d + 1), 4 / q.p ^ (k + 1) * FL k :=
     sum_le_sum_of_subset_of_nonneg (range_subset_range.2 (Nat.le_succ d))
       fun k _ _ => mul_nonneg (by positivity) (hFL0 k)
-  calc ∑ C ∈ classA T H e, jNormSq (copyErrD T hE q R d b e f C)
+  calc ∑ C ∈ classA T H e, jNormSq (copyErrD T hE Fc q R d b e f C)
       ≤ ∑ C ∈ classA T H e, (8 * a * ∑ S ∈ (C.1.erase e).powersetCard d,
-            jNormSq (mixDiff T H hE q C S (h C))
+            jNormSq (mixDiff T H hE Fc q C S (h C))
           + 2 * a * (∑ k ∈ range (d + 1), ∑ S ∈ (C.1.erase e).powersetCard k,
-              jNormSq (mixDiff T H hE q C S (y C))
+              jNormSq (mixDiff T H hE Fc q C S (y C))
             + ∑ k ∈ range d, ∑ S ∈ (C.1.erase e).powersetCard k,
-              jNormSq (mixDiff T H hE q C (insert e S) (y C)))) := sum_le_sum key
+              jNormSq (mixDiff T H hE Fc q C (insert e S) (y C)))) := sum_le_sum key
     _ = 8 * a * ∑ C ∈ classA T H e, ∑ S ∈ (C.1.erase e).powersetCard d,
-            jNormSq (mixDiff T H hE q C S (h C))
+            jNormSq (mixDiff T H hE Fc q C S (h C))
         + 2 * a * (∑ k ∈ range (d + 1), ∑ C ∈ classA T H e,
-              ∑ S ∈ (C.1.erase e).powersetCard k, jNormSq (mixDiff T H hE q C S (y C))
+              ∑ S ∈ (C.1.erase e).powersetCard k, jNormSq (mixDiff T H hE Fc q C S (y C))
             + ∑ k ∈ range d, ∑ C ∈ classA T H e, ∑ S ∈ (C.1.erase e).powersetCard k,
-              jNormSq (mixDiff T H hE q C (insert e S) (y C))) := by
+              jNormSq (mixDiff T H hE Fc q C (insert e S) (y C))) := by
         rw [sum_add_distrib, ← mul_sum, ← mul_sum, sum_add_distrib, sum_comm (s := classA T H e)
           (t := range (d + 1)), sum_comm (s := classA T H e) (t := range d)]
     _ ≤ 8 * a * (4 / q.p ^ d * ∑ x ∈ forestIdx T H e d (pinsA H),
-            famLev hE q (forestOf T H e d x) h d)
+            famLev hE Fc q (forestOf T H e d x) h d)
         + 2 * a * (∑ k ∈ range (d + 1), 4 / q.p ^ k * FL k
             + ∑ k ∈ range (d + 1), 4 / q.p ^ (k + 1) * FL k) := by
         exact add_le_add (mul_le_mul_of_nonneg_left X1 (by positivity))
@@ -469,18 +494,19 @@ kind, for `d < m`, `r_C ≤ 4` and every set of at most `d` edges acyclic. -/
 theorem sum_classBD_le {d : ℕ} (hd : d < H.edgeFinset.card)
     (hac : ∀ J ⊆ H.edgeFinset, J.card ≤ d →
       (SimpleGraph.fromEdgeSet (J : Set (Sym2 V))).IsAcyclic)
-    (hr : ∀ C, rC T H hE q C ≤ 4) (R : ℝ) (b : ℕ) (e : ι) (f : JVec (negDist T H hE q).Supp A) :
-    ∑ C ∈ classB T H e, jNormSq (copyErrD T hE q R d b e f C)
+    (hr : ∀ C, rC T H hE Fc q C ≤ 4) (R : ℝ) (b : ℕ) (e : ι)
+        (f : JVec (negDist T H hE Fc q).Supp A) :
+    ∑ C ∈ classB T H e, jNormSq (copyErrD T hE Fc q R d b e f C)
       ≤ 2 ^ H.edgeFinset.card * ∑ k ∈ range (d + 1), 4 / q.p ^ k
           * ∑ x ∈ forestIdx T H e k (pinsB V),
-              famLev hE q (forestOf T H e k x) (fun C => queryErrPow T hE q R e b f C) k := by
+              famLev hE Fc q (forestOf T H e k x) (fun C => queryErrPow T hE Fc q R e b f C) k := by
   have hp := q.pos
-  set y : T.Copy H → JVec (negDist T H hE q).Supp A := fun C => queryErrPow T hE q R e b f C
+  set y : T.Copy H → JVec (negDist T H hE Fc q).Supp A := fun C => queryErrPow T hE Fc q R e b f C
     with hy
-  have key : ∀ C ∈ classB T H e, jNormSq (copyErrD T hE q R d b e f C)
+  have key : ∀ C ∈ classB T H e, jNormSq (copyErrD T hE Fc q R d b e f C)
       ≤ 2 ^ H.edgeFinset.card * ∑ k ∈ range (d + 1), ∑ S ∈ C.1.powersetCard k,
-          jNormSq (mixDiff T H hE q C S (y C)) := fun C hC => by
-    rw [copyErrD_eq, phaseComm_localMap_of_not_mem T H hE q C d (mem_filter.1 hC).2.1,
+          jNormSq (mixDiff T H hE Fc q C S (y C)) := fun C hC => by
+    rw [copyErrD_eq, phaseComm_localMap_of_not_mem T H hE Fc q C d (mem_filter.1 hC).2.1,
       Matrix.zero_mul, zero_add, ← sum_powerset_filter_card_le]
     exact jNormSq_localMapD_le_sum C d _
   refine (sum_le_sum key).trans ?_
@@ -492,14 +518,14 @@ theorem sum_classBD_le {d : ℕ} (hd : d < H.edgeFinset.card)
 /-- **The three classes** at degree `d`: every copy with a nonzero discrepancy passes through
 `e` or meets an endpoint of `e`. -/
 theorem sum_copyErrD_le_classes {R : ℝ} (hR : 0 < R) (d b : ℕ) (e : ι)
-    (f : JVec (negDist T H hE q).Supp A) :
-    ∑ C : T.Copy H, jNormSq (copyErrD T hE q R d b e f C)
-      ≤ ∑ C ∈ classA T H e, jNormSq (copyErrD T hE q R d b e f C)
-        + ∑ C ∈ classB T H e, jNormSq (copyErrD T hE q R d b e f C) := by
-  have h : ∀ C : T.Copy H, jNormSq (copyErrD T hE q R d b e f C)
-      ≤ (if C ∈ classA T H e then jNormSq (copyErrD T hE q R d b e f C) else 0)
-        + (if C ∈ classB T H e then jNormSq (copyErrD T hE q R d b e f C) else 0) := fun C => by
-    have h0 := jNormSq_nonneg (copyErrD T hE q R d b e f C)
+    (f : JVec (negDist T H hE Fc q).Supp A) :
+    ∑ C : T.Copy H, jNormSq (copyErrD T hE Fc q R d b e f C)
+      ≤ ∑ C ∈ classA T H e, jNormSq (copyErrD T hE Fc q R d b e f C)
+        + ∑ C ∈ classB T H e, jNormSq (copyErrD T hE Fc q R d b e f C) := by
+  have h : ∀ C : T.Copy H, jNormSq (copyErrD T hE Fc q R d b e f C)
+      ≤ (if C ∈ classA T H e then jNormSq (copyErrD T hE Fc q R d b e f C) else 0)
+        + (if C ∈ classB T H e then jNormSq (copyErrD T hE Fc q R d b e f C) else 0) := fun C => by
+    have h0 := jNormSq_nonneg (copyErrD T hE Fc q R d b e f C)
     split_ifs with hA hB hB
     · linarith
     · linarith
@@ -513,6 +539,14 @@ theorem sum_copyErrD_le_classes {R : ℝ} (hR : 0 < R) (d b : ℕ) (e : ι)
   rw [sum_add_distrib, sum_ite_mem, sum_ite_mem, univ_inter, univ_inter]
 
 end Classes
+
+end Extra
+
+empty_family upsilonD copyErrD upsilonD_mulVec_ket copyErrD_eq queryErrPow_eq_zero_of_weight
+  copyErrD_eq_zero jNormSq_localMapD_le_sum jNormSq_phaseCommD_le jNormSq_mixDiff_list_le
+  jNormSq_mixDiff_insert_le jNormSq_mixDiff_member_le sum_classA_mixDiff_le
+  sum_classA_mixDiff_insert_le sum_classB_mixDiff_le sum_classAD_le sum_classBD_le
+  sum_copyErrD_le_classes
 
 /-! ## The coefficients -/
 
@@ -627,13 +661,11 @@ theorem betaD_nonneg (q : Density) {R : ℝ} (hR : 0 ≤ R) (d b : ℕ) {wmax b'
 
 end Coefficients
 
-/-! ## The query bound at degree `d` -/
+/-! ## The family counts -/
 
-section QueryBound
+section Counts
 
-variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty}
-  {q : Density} {wmax : ℝ} {G G' : (ι → Bool) → Prop} [DecidablePred G] [DecidablePred G']
-  {bm bd dI Λ : ℝ}
+variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj]
 
 /-- The families of the first kind of length `k`: at most `cA(k)`. -/
 theorem card_forestIdxA_le_real (e : ι) (k : ℕ) :
@@ -662,18 +694,31 @@ theorem sum_le_cnt_mul {κ : Type} (I : Finset κ) (φ : κ → ℝ) {c B : ℝ}
     (hI : (I.card : ℝ) ≤ c) (hφ : ∀ x ∈ I, φ x ≤ B) : ∑ x ∈ I, φ x ≤ c * B :=
   (sum_le_card_nsmul I φ B hφ).trans (by rw [nsmul_eq_mul]; exact mul_le_mul_of_nonneg_right hI hB)
 
+end Counts
+
+/-! ## The query bound at degree `d` -/
+
+namespace Extra
+
+section QueryBound
+
+variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty}
+  {Fc : ExtraFamily T H} {q : Density} {wmax : ℝ} {G G' : (ι → Bool) → Prop} [DecidablePred G]
+  [DecidablePred G']
+  {bm bd dI Λ : ℝ}
+
 /-- **(15) at `r = t = k`** in the form of the coefficients: for a forest family of length `k`
 whose lists avoid `e`, `famLev(y, k) ≤ qCoefD k ‖f‖² + qTailD k ‖f‖∞²`. -/
 theorem famLev_queryErrPow_le_coef {k : ℕ} (Fm : ForestFamily T H k)
-    (hF : ForestHyp T hE q wmax G G' bm bd dI Λ) (hn : 1 ≤ (n : ℝ)) (hnw : (n : ℝ) ≤ wmax)
+    (hF : ForestHyp T hE Fc q wmax G G' bm bd dI Λ) (hn : 1 ≤ (n : ℝ)) (hnw : (n : ℝ) ≤ wmax)
     {R : ℝ} (hR : 1 ≤ R) (hRabs : 12 * (k : ℝ) ^ 2 * 8 ^ k ≤ R ^ 2)
     (hmix : mixConst (2 * Λ + 2 * q.p * wmax) k ≤ R ^ 2) {e : ι} (he : ∀ m ∈ Fm.mem, e ∉ m.2)
-    (f : JVec (negDist T H hE q).Supp A) (b : ℕ) :
-    famLev hE q Fm (fun C => queryErrPow T hE q R e b f C) k
+    (f : JVec (negDist T H hE Fc q).Supp A) (b : ℕ) :
+    famLev hE Fc q Fm (fun C => queryErrPow T hE Fc q R e b f C) k
       ≤ qCoefD q.p (2 * Λ + 2 * q.p * wmax) R b k * jNormSq f
         + qTailD q.p wmax bd bm dI (2 * Λ + 2 * q.p * wmax) R n b k
-          * (negDist T H hE q).infNormSq f := by
-  refine (Fm.famLev_queryErrPow_le hF hn hnw hR hRabs hmix he f b le_rfl).trans_eq ?_
+          * (negDist T H hE Fc q).infNormSq f := by
+  refine (ForestFamily.famLev_queryErrPow_le Fm hF hn hnw hR hRabs hmix he f b le_rfl).trans_eq ?_
   rw [Nat.sub_self, pow_zero, mul_one]
   unfold qCoefD qTailD
   ring
@@ -685,19 +730,19 @@ with `1 ≤ n ≤ wmax`, every set of at most `d + 1` edges of `H` acyclic, `d <
 `ν^{d−2} ≤ R²`, on every finite workspace `Y` the map `Υ = upsilonD T hE q R d b` satisfies the
 comparison criterion `CompBound` with `αₑ = alphaD T H q R d b a` and
 `βₑ = betaD T H q R d b wmax bd bm dI Λ ν` for every queried slot `e`. -/
-theorem compBound_upsilonD [Nonempty (T.Copy H)] (hF : ForestHyp T hE q wmax G G' bm bd dI Λ)
+theorem compBound_upsilonD [Nonempty (T.Copy H)] (hF : ForestHyp T hE Fc q wmax G G' bm bd dI Λ)
     {d b : ℕ} (hac : ∀ J ⊆ H.edgeFinset, J.card ≤ d + 1 →
       (SimpleGraph.fromEdgeSet (J : Set (Sym2 V))).IsAcyclic)
     (hd : d < H.edgeFinset.card) (hdv : d ≤ Fintype.card V) (hdb : d ≤ 2 * b)
-    (hr : ∀ C, rC T H hE q C ≤ 4) (hn : 1 ≤ (n : ℝ)) (hnw : (n : ℝ) ≤ wmax) {R ν : ℝ}
+    (hr : ∀ C, rC T H hE Fc q C ≤ 4) (hn : 1 ≤ (n : ℝ)) (hnw : (n : ℝ) ≤ wmax) {R ν : ℝ}
     (hR : 1 ≤ R) (hRabs : 12 * (d : ℝ) ^ 2 * 8 ^ d ≤ R ^ 2)
     (hmix : mixConst (2 * Λ + 2 * q.p * wmax) d ≤ R ^ 2)
     (hν : 1 + (2 * Λ + 2 * q.p * wmax + 1) / R ≤ ν) (hsc : ν ^ (d - 2) ≤ R ^ 2)
     (Y : Type) [Fintype Y] [DecidableEq Y] :
-    CompBound (negDist T H hE q) (fun cy : (posMix T H hE q).Supp => cy.1.2) (fun x => x)
-      (upsilonD T hE q R d b) (fun _ => alphaD T H q R d b (2 * Λ + 2 * q.p * wmax))
+    CompBound (negDist T H hE Fc q) (fun cy : (posMix T H hE Fc q).Supp => cy.1.2) (fun x => x)
+      (upsilonD T hE Fc q R d b) (fun _ => alphaD T H q R d b (2 * Λ + 2 * q.p * wmax))
       (fun _ => betaD T H q R d b wmax bd bm dI Λ ν) Y := by
-  refine compBound_stackMap T H hE q _ fun e f => ?_
+  refine compBound_stackMap T H hE Fc q _ fun e f => ?_
   have hR0 : 0 < R := by linarith
   have hp := q.pos
   have hD0e := hF.degree ∅ (by simp)
@@ -709,12 +754,12 @@ theorem compBound_upsilonD [Nonempty (T.Copy H)] (hF : ForestHyp T hE q wmax G G
   have hdI := hI0e.d_nonneg
   have hν1 := one_le_nu hD0e hR hν
   have hN := jNormSq_nonneg f
-  have hX := (negDist T H hE q).infNormSq_nonneg f
+  have hX := (negDist T H hE Fc q).infNormSq_nonneg f
   have hM : (0 : ℝ) < Fintype.card (T.Copy H) := Nat.cast_pos.mpr Fintype.card_pos
   set a := 2 * Λ + 2 * q.p * wmax with ha
   have ha0 : 0 ≤ a := by positivity
   set N := jNormSq f with hNdef
-  set X := (negDist T H hE q).infNormSq f with hXdef
+  set X := (negDist T H hE Fc q).infNormSq f with hXdef
   set Sc := smoothConst a R d b with hSc
   set Sb := smoothTailB q.p wmax bd Λ bm dI ν R n d b with hSb
   set Qc : ℕ → ℝ := fun k => qCoefD q.p a R b k with hQc
@@ -739,18 +784,19 @@ theorem compBound_upsilonD [Nonempty (T.Copy H)] (hF : ForestHyp T hE q wmax G G
     linarith
   -- per family
   have hh : ∀ x ∈ forestIdx T H e d (pinsA H),
-      famLev hE q (forestOf T H e d x) (fun C => copyAvg T hE q R C ^ b * f) d ≤ Sc * N + Sb * X :=
+      famLev hE Fc q (forestOf T H e d x) (fun C => copyAvg T hE Fc q R C ^ b * f) d
+          ≤ Sc * N + Sb * X :=
     fun x _ => by
       rw [famLev_full]
-      exact (forestOf T H e d x).sum_jNormSq_ordProd_smooth_le hF hn hnw hR hRabs hmix hν hdv hsc
-        hdb f
+      exact ForestFamily.sum_jNormSq_ordProd_smooth_le (forestOf T H e d x) hF hn hnw hR hRabs
+        hmix hν hdv hsc hdb f
   have hyA : ∀ k ≤ d, ∀ x ∈ forestIdx T H e k (pinsA H),
-      famLev hE q (forestOf T H e k x) (fun C => queryErrPow T hE q R e b f C) k
+      famLev hE Fc q (forestOf T H e k x) (fun C => queryErrPow T hE Fc q R e b f C) k
         ≤ Qc k * N + Qt k * X := fun k hk x _ =>
     famLev_queryErrPow_le_coef _ hF hn hnw hR (hRk k hk) (hmk k hk)
       (fun m hm => roleFamily_avoid hm) f b
   have hyB : ∀ k ≤ d, ∀ x ∈ forestIdx T H e k (pinsB V),
-      famLev hE q (forestOf T H e k x) (fun C => queryErrPow T hE q R e b f C) k
+      famLev hE Fc q (forestOf T H e k x) (fun C => queryErrPow T hE Fc q R e b f C) k
         ≤ Qc k * N + Qt k * X := fun k hk x _ =>
     famLev_queryErrPow_le_coef _ hF hn hnw hR (hRk k hk) (hmk k hk)
       (fun m hm => roleFamily_avoid hm) f b
@@ -760,18 +806,18 @@ theorem compBound_upsilonD [Nonempty (T.Copy H)] (hF : ForestHyp T hE q wmax G G
   have hsh := sum_le_cnt_mul _ _ (add_nonneg (mul_nonneg hSc0 hN) (mul_nonneg hSb0 hX))
     (card_forestIdxA_le_real e d) hh
   have hsA : ∀ k ∈ range (d + 1), ∑ x ∈ forestIdx T H e k (pinsA H),
-      famLev hE q (forestOf T H e k x) (fun C => queryErrPow T hE q R e b f C) k
+      famLev hE Fc q (forestOf T H e k x) (fun C => queryErrPow T hE Fc q R e b f C) k
         ≤ cA k * (Qc k * N + Qt k * X) := fun k hk =>
     sum_le_cnt_mul _ _ (hQ0 k) (card_forestIdxA_le_real e k)
       (hyA k (Nat.lt_succ_iff.1 (mem_range.1 hk)))
   have hsB : ∀ k ∈ range (d + 1), ∑ x ∈ forestIdx T H e k (pinsB V),
-      famLev hE q (forestOf T H e k x) (fun C => queryErrPow T hE q R e b f C) k
+      famLev hE Fc q (forestOf T H e k x) (fun C => queryErrPow T hE Fc q R e b f C) k
         ≤ cB k * (Qc k * N + Qt k * X) := fun k hk =>
     sum_le_cnt_mul _ _ (hQ0 k) (card_forestIdxB_le_real e k)
       (hyB k (Nat.lt_succ_iff.1 (mem_range.1 hk)))
   set a2 : ℝ := 2 ^ H.edgeFinset.card with ha2
   have ha20 : 0 ≤ a2 := by positivity
-  have htot : ∑ C : T.Copy H, jNormSq (copyErrD T hE q R d b e f C)
+  have htot : ∑ C : T.Copy H, jNormSq (copyErrD T hE Fc q R d b e f C)
       ≤ a2 * ((32 * cA d / q.p ^ d * Sc
           + ∑ k ∈ range (d + 1), levWeight (Fintype.card V) n q.p k * Qc k) * N
         + (32 * cA d / q.p ^ d * Sb
@@ -825,7 +871,7 @@ theorem compBound_upsilonD [Nonempty (T.Copy H)] (hF : ForestHyp T hE q wmax G G
           · exact hB.trans (mul_le_mul_of_nonneg_left (sum_le_sum fun k hk =>
               mul_le_mul_of_nonneg_left (hsB k hk) (by positivity)) ha20)
       _ = _ := e1
-  change (Fintype.card (T.Copy H) : ℝ)⁻¹ * ∑ C : T.Copy H, jNormSq (copyErrD T hE q R d b e f C)
+  change (Fintype.card (T.Copy H) : ℝ)⁻¹ * ∑ C : T.Copy H, jNormSq (copyErrD T hE Fc q R d b e f C)
     ≤ alphaD T H q R d b a * N + betaD T H q R d b wmax bd bm dI Λ ν * X
   refine (mul_le_mul_of_nonneg_left htot (inv_nonneg.2 hM.le)).trans_eq ?_
   unfold alphaD betaD
@@ -834,6 +880,10 @@ theorem compBound_upsilonD [Nonempty (T.Copy H)] (hF : ForestHyp T hE q wmax G G
   ring
 
 end QueryBound
+
+end Extra
+
+empty_family famLev_queryErrPow_le_coef compBound_upsilonD
 
 /-! ## The closing condition: `α` -/
 

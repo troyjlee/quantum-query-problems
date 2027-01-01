@@ -31,6 +31,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.Patterns
 import QuantumQueryProblems.FourCycle.Subgraph.Copies
 import QuantumQueryProblems.FourCycle.Subgraph.Transport
 import QuantumQueryProblems.FourCycle.Subgraph.Host
+import QuantumQueryProblems.FourCycle.Subgraph.ExtraFamily
 import QuantumQueryProblems.FourCycle.Subgraph.Laws
 import QuantumQueryProblems.FourCycle.Subgraph.Local
 import QuantumQueryProblems.FourCycle.Subgraph.Tails
@@ -449,6 +450,19 @@ block of `H` to `H` itself.
   `Subgraph.ForestPivotHyp` and their producers (`Subgraph.starPivotHyp_of_pow`,
   `Subgraph.forestPivotHyp_of_pow`), the single-slot estimate `Subgraph.copyAvg_move_pivot` and
   (7) in the form of CGZ (4.29) under `PivotBound`.
+  Milestone E1a, the extra forbidden family: `Subgraph.ExtraFamily` holds the extra forbidden
+  families `ExtraFamily T H` (nonempty slot sets, none inside a copy of `H`) and the command
+  `empty_family`. The laws of `Subgraph.Laws` and the pipeline built on them (the local map, the
+  tails under `μ`, the two-slot facts, the smoothing, the query error, the forests, the finder and
+  the comparison map of degree `d`) are stated in the namespace `Subgraph.Extra` for such a family
+  `Fc`: the negative law forbids the copies and the sets of `Fc`
+  (`Subgraph.Extra.mass_pos_negDist_iff`), the planted law of `C` conditions the prior on "`C` is
+  the only copy and no set of `Fc` is present" (`Subgraph.Extra.mass_pos_posDist_iff`), the mass
+  identity holds on that event (`Subgraph.Extra.posDist_mass_eq`), planting costs the further
+  `famErr = ∑_{S ∈ Fc, S ∩ C ≠ ∅} p^{|S ∖ C|}` (`Subgraph.Extra.one_sub_plantErr_le`), and the
+  comparison bound and the finding bound carry over (`Subgraph.Extra.compBound_upsilonD`,
+  `Subgraph.Extra.promised_finding_bound_of_forall`). The names of S1–S8 are the case `Fc = ∅`,
+  with their statements unchanged.
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -465,6 +479,7 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/SubgraphFinder.lean`, `FourCycle/Test/SubgraphEndpoints.lean`,
 `FourCycle/Test/SubgraphPowers.lean`, `FourCycle/Test/SubgraphForests.lean`,
 `FourCycle/Test/SubgraphQueryBoundD.lean`,
+`FourCycle/Test/EndpointLaws.lean`,
 `FourCycle/Test/CertificateSearch.lean`, `FourCycle/Test/CertificateGirth.lean`,
 `FourCycle/Test/CertificatePattern.lean`, `FourCycle/Test/BlockEndpoints.lean`,
 `FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean`,
