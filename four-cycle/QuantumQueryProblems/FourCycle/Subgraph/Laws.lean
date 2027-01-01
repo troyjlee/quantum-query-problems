@@ -52,8 +52,9 @@ those of S1.
   `ν_C(z, C) = r_C μ(z, ∅)` holds (`posDist_mass_eq`). With the family the same holds on the
   planted event `UniqueCopy ∧ Avoids Fc`: the event "no set of `Fc` is present" is decreasing,
   so it passes from `(z, C)` to every `(z, U)`, `U ⊆ C`. For an exterior that fails `G_C` the
-  identity can fail: filling `C` then creates a further copy, so `ν_C(z, C) = 0`, while emptying
-  `C` may still give a negative input of positive mass. It need not fail: on `square 4`, take two
+  identity can fail: filling `C` then creates a further copy or, with the family, completes a set
+  of `Fc` (while `C` may stay the only copy), so `ν_C(z, C) = 0`, while emptying `C` may still give
+  a negative input of positive mass. It need not fail: on `square 4`, take two
   disjoint rectangles and the all-ones exterior of the first; emptying the first keeps the second,
   so both masses are `0` and the identity holds although `G_C` fails.
 
@@ -438,7 +439,9 @@ noncomputable def negDist : FinDist (ι → Bool) := (subCB T H hE Fc q).dist
 /-- **The event `G_C`**: filling in the slots of `C` gives an input whose only copy is `C` (and,
 with the extra family, in which no set of `Fc` is present). As for `UniqueCopy`, this reading needs
 `C ∈ T.slotCopies H`; for a slot set `C` that is not a copy, `PlantOK T H C x` says that filling in
-`C` creates no copy. -/
+`C` creates no copy (and, with the family, completes no set of `Fc`). With the family, `G_C` fails
+in two ways: filling in `C` creates a further copy, or it completes a set of `Fc` while `C` stays
+the only copy. -/
 def PlantOK (C : Finset ι) (x : ι → Bool) : Prop :=
   UniqueCopy T H C (setC C C x) ∧ Avoids Fc.sets (setC C C x)
 

@@ -338,7 +338,59 @@ end Hyp
 
 end Extra
 
-empty_family ForestHyp ForestHyp.star ForestHyp.degree ForestHyp.mk ForestHyp.interaction
+empty_family ForestHyp ForestHyp.star ForestHyp.degree ForestHyp.interaction
+
+/-! The constructor and the eliminators of `ForestHyp` before E1a, as the case `Fc = ∅` of those
+of `Extra.ForestHyp`: `ForestHyp.mk` unfolds to `Extra.ForestHyp.mk`, so it is a pattern
+(`match_pattern`), and `ForestHyp.rec`, `ForestHyp.recOn` and `ForestHyp.casesOn` elaborate as
+eliminators (`elab_as_elim`). -/
+
+section HypElim
+
+universe u
+
+variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty}
+  {q : Density} {wmax : ℝ} {G G' : (ι → Bool) → Prop} [DecidablePred G] [DecidablePred G']
+  {b b' d Λ : ℝ}
+
+/-- The constructor of `ForestHyp`. -/
+@[match_pattern] abbrev ForestHyp.mk (star : StarHyp T hE q wmax G b d)
+    (degree : ∀ U : Finset W, U.card ≤ Fintype.card V →
+      DegreeBound (subCB T H hE q) (T.vertWeight U) wmax G' b' Λ) :
+    ForestHyp T hE q wmax G G' b b' d Λ :=
+  Extra.ForestHyp.mk star degree
+
+/-- The recursor of `ForestHyp`. -/
+@[elab_as_elim] noncomputable def ForestHyp.rec
+    {motive : ForestHyp T hE q wmax G G' b b' d Λ → Sort u}
+    (mk : (star : StarHyp T hE q wmax G b d) →
+      (degree : ∀ U : Finset W, U.card ≤ Fintype.card V →
+        DegreeBound (subCB T H hE q) (T.vertWeight U) wmax G' b' Λ) →
+      motive (ForestHyp.mk star degree))
+    (t : ForestHyp T hE q wmax G G' b b' d Λ) : motive t :=
+  Extra.ForestHyp.rec (motive := motive) mk t
+
+/-- `ForestHyp.rec` with the hypothesis first. -/
+@[elab_as_elim] noncomputable def ForestHyp.recOn
+    {motive : ForestHyp T hE q wmax G G' b b' d Λ → Sort u}
+    (t : ForestHyp T hE q wmax G G' b b' d Λ)
+    (mk : (star : StarHyp T hE q wmax G b d) →
+      (degree : ∀ U : Finset W, U.card ≤ Fintype.card V →
+        DegreeBound (subCB T H hE q) (T.vertWeight U) wmax G' b' Λ) →
+      motive (ForestHyp.mk star degree)) : motive t :=
+  Extra.ForestHyp.recOn (motive := motive) t mk
+
+/-- Case analysis on `ForestHyp`. -/
+@[elab_as_elim] noncomputable def ForestHyp.casesOn
+    {motive : ForestHyp T hE q wmax G G' b b' d Λ → Sort u}
+    (t : ForestHyp T hE q wmax G G' b b' d Λ)
+    (mk : (star : StarHyp T hE q wmax G b d) →
+      (degree : ∀ U : Finset W, U.card ≤ Fintype.card V →
+        DegreeBound (subCB T H hE q) (T.vertWeight U) wmax G' b' Λ) →
+      motive (ForestHyp.mk star degree)) : motive t :=
+  Extra.ForestHyp.casesOn (motive := motive) t mk
+
+end HypElim
 
 section Hyp
 

@@ -11,8 +11,12 @@ set_option linter.unusedFintypeInType false
 Milestone E1a of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md` (decision E-D2): the input laws of
 `Subgraph.Laws` take an extra forbidden family `Fc`. The negative law forbids the copies of `H`
 and the sets of `Fc`; the planted law of a copy `C` conditions the prior on "`C` is the only copy
-and no set of `Fc` is present". At the critical planting density the family is that of the
-illegal configurations of the notes (`cyclic-patterns.tex`, "At the critical planting density").
+and no set of `Fc` is present". At the critical planting density (`cyclic-patterns.tex`, "At the
+critical planting density") `Fc` holds the witnesses of the cap on critical copies only (E1b:
+`L_* + 1` critical copies through one slot), not the copies of `H`: a family containing a copy of
+`H` is not an `ExtraFamily`, since every set of the family has a slot outside every copy. The
+negative law then forbids `slotCopies H ∪ Fc`, the whole legal family of E1b, and the planted law
+keeps the cap (`Avoids Fc`) on its inputs as well.
 
 **The family** (`ExtraFamily T H`) is a finite set of slot sets with two conditions:
 * every set is nonempty (the library's `CondBern` needs nonempty forbidden sets, so that the
@@ -34,16 +38,23 @@ declaration `c` (the name it had before E1a) as the instance of `Extra.c` at `Fc
   definitionally `Extra.d … ∅ …`, the two types are definitionally equal, and the kernel checks
   the new declaration against this type;
 * for a definition, its value is the body of `Extra.c` at `Fc := ∅`, written back in the same
-  way, so that `c` unfolds to what it unfolded to before E1a; for a theorem or a structure it is
-  `fun … => Extra.c … ∅ …`;
+  way, so that `c` unfolds to what it unfolded to before E1a, except for the three definitions
+  whose body reads the family: `subCB` unfolds to the law with forbidden sets
+  `slotCopies H ∪ (∅ : ExtraFamily T H).sets`, `PlantOK` to `UniqueCopy … ∧ Avoids ∅.sets …`, and
+  `posDist` to the prior conditioned on `UniqueCopy … ∧ Avoids ∅.sets`; `subCB_forbidden`,
+  `plantOK_iff_uniqueCopy` and `posDist_eq_condOn` (`Subgraph.Laws`) rewrite these to the forms of
+  S1. For a theorem or a structure the value is `fun … => Extra.c … ∅ …`;
 * it is a theorem when its type is a proposition and a definition otherwise (noncomputable when
   `Extra.c` is), an instance when `Extra.c` is one, and it carries the docstring of `Extra.c`.
 
 So the statement of `c` is, symbol for symbol, the statement it had before E1a, and its value is
 the new definition at the empty family, definitionally equal to `Extra.c … ∅ …`. The
 declarations whose statement changes with `Fc` (the supports and masses of `Subgraph.Laws`, which
-gain the conjunct "no set of `Fc` is present") are written out by hand from their general forms;
-folding never uses them, since they are not made by `empty_family` (`emptyFamilyExt`).
+gain the conjunct "no set of `Fc` is present", and the planting bound `one_sub_plantErr_le`, which
+gains the error term `Extra.famErr`) are written out by hand from their general forms; folding
+never uses them, since they are not made by `empty_family` (`emptyFamilyExt`). A structure keeps
+its projections through `empty_family`; its constructor and eliminators are written by hand
+(`ForestHyp.mk`, a `match_pattern` abbreviation, and `ForestHyp.rec`, `recOn`, `casesOn`).
 -/
 
 open Finset
@@ -57,7 +68,7 @@ variable {ι W V : Type} [Fintype ι] [DecidableEq ι] [Fintype W] [DecidableEq 
 
 /-- **An extra forbidden family** for the laws of copies of `H` in the host `T`: nonempty slot
 sets, none inside a copy of `H`. -/
-structure ExtraFamily (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj] where
+structure ExtraFamily (T : Host ι W n) (H : SimpleGraph V) where
   /-- The extra forbidden sets. -/
   sets : Finset (Finset ι)
   /-- Every extra set is nonempty. -/
@@ -67,7 +78,7 @@ structure ExtraFamily (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj]
 
 namespace ExtraFamily
 
-variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj]
+variable {T : Host ι W n} {H : SimpleGraph V}
 
 /-- The empty family: the laws of S1. -/
 instance : EmptyCollection (ExtraFamily T H) :=
@@ -92,7 +103,7 @@ theorem avoids_indicator (Fc : ExtraFamily T H) {C : Finset ι} (hC : C ∈ T.sl
 end ExtraFamily
 
 /-- Avoiding the empty family is no condition. -/
-@[simp] theorem avoids_empty_sets {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj]
+@[simp] theorem avoids_empty_sets {T : Host ι W n} {H : SimpleGraph V}
     (x : ι → Bool) : QuantumQueryComplexity.Avoids (∅ : ExtraFamily T H).sets x :=
   fun _ h => absurd h (notMem_empty _)
 

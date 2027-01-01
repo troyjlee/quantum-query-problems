@@ -13,10 +13,14 @@ Milestone E1a of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md` states the laws of
 `Fc : ExtraFamily T H` (namespace `Subgraph.Extra`), and keeps the names of S1–S8 as the case
 `Fc = ∅`. This file checks, with every statement written out in full:
 
-* **the empty family**: each law and each threaded definition of the pipeline is its general
-  form at `Fc = ∅`, by `rfl`, and the content of the laws at `Fc = ∅` is that of S1 (the
-  forbidden sets are the slot copies, `G_C` is "`C` is the only copy after filling in `C`", and
-  `ν_C` is the prior conditioned on "`C` is the only copy");
+* **the empty family**: each of the 28 definitions made by `empty_family` (the laws and the
+  threaded definitions of the pipeline, with the instance deciding `PlantOK`) is its general form
+  at `Fc = ∅`, by `rfl`, and the content of the laws at `Fc = ∅` is that of S1 (the forbidden
+  sets are the slot copies, `G_C` is "`C` is the only copy after filling in `C`", and `ν_C` is
+  the prior conditioned on "`C` is the only copy");
+* **the interface before E1a**: `PlantOK` and its instance without a decision procedure for
+  `H.Adj`, and `ForestHyp` through its constructor (as a term and as a pattern), its projections
+  and its eliminators `rec`, `recOn` and `casesOn`;
 * **the general laws**: the allowed inputs and the support of `μ` (no copy and no set of `Fc`),
   the support and the masses of `ν_C` (only `C` and no set of `Fc`), the masses of the inputs
   `(z, U)`, `U ⊊ C`, the mass identity `ν_C(z, C) = r_C μ(z, ∅)`, the formula for `μ(G_C)`, and
@@ -82,7 +86,94 @@ example {A : Type} [Fintype A] [DecidableEq A] (R : ℝ) (e : ι) (l : ℕ)
 example [Nonempty (T.Copy H)] (R : ℝ) (d b : ℕ) :
     upsilonD T hE q R d b = Extra.upsilonD T hE ∅ q R d b := rfl
 
+example : Z T H hE q = Extra.Z T H hE ∅ q := rfl
+
+example (C : T.Copy H) : ZC T H hE q C = Extra.ZC T H hE ∅ q C := rfl
+
+example (C : Finset ι) :
+    instDecidablePredForallBoolPlantOK T H C = Extra.instDecidablePredForallBoolPlantOK T H ∅ C :=
+  rfl
+
+example {A : Type} (C : T.Copy H) (S : Finset ι) (f : JVec (negDist T H hE q).Supp A) :
+    fSet T H hE q C S f = Extra.fSet T H hE ∅ q C S f := rfl
+
+example {A : Type} (C : T.Copy H) (S : Finset ι) (f : JVec (negDist T H hE q).Supp A) :
+    mixDiff T H hE q C S f = Extra.mixDiff T H hE ∅ q C S f := rfl
+
+example (R : ℝ) (U : Finset W) : vertAvg T hE q R U = Extra.vertAvg T hE ∅ q R U := rfl
+
+example {A : Type} [Fintype A] (F : AdmFamily T H)
+    (h : T.Copy H → JVec (negDist T H hE q).Supp A) :
+    famNormSq hE q F h = Extra.famNormSq hE ∅ q F h
+      ∧ famDiffSq hE q F h = Extra.famDiffSq hE ∅ q F h
+      ∧ famMixSq hE q F h = Extra.famMixSq hE ∅ q F h
+      ∧ famEnergy hE q F h = Extra.famEnergy hE ∅ q F h
+      ∧ famDiffEnergy hE q F h = Extra.famDiffEnergy hE ∅ q F h :=
+  ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+example {A : Type} [Fintype A] {r : ℕ} (F : ForestFamily T H r)
+    (h : T.Copy H → JVec (negDist T H hE q).Supp A) (t : ℕ) :
+    famLev hE q F h t = Extra.famLev hE ∅ q F h t := rfl
+
+example {A : Type} (R : ℝ) (e : ι) (f : JVec (negDist T H hE q).Supp A) (C : T.Copy H) :
+    queryErr T hE q R e f C = Extra.queryErr T hE ∅ q R e f C := rfl
+
+example {A : Type} (R : ℝ) (d b : ℕ) (e : ι) (f : JVec (negDist T H hE q).Supp A)
+    (C : T.Copy H) :
+    copyErrD T hE q R d b e f C = Extra.copyErrD T hE ∅ q R d b e f C := rfl
+
+example [Nonempty (T.Copy H)]
+    (Φ : (C : T.Copy H) → Matrix (posDist T H hE q C).Supp (negDist T H hE q).Supp ℂ) :
+    stackMap T H hE q Φ = Extra.stackMap T H hE ∅ q Φ := rfl
+
 end Empty
+
+/-! ## The interface before E1a
+
+`PlantOK` and its decision procedure need no decision procedure for the adjacency of `H` (nor
+`DecidableEq V`), as before E1a. `ForestHyp` keeps its projections, its constructor (also as a
+pattern) and its eliminators. -/
+
+section Interface
+
+variable {ι W V : Type} [Fintype ι] [DecidableEq ι] [Fintype W] [DecidableEq W] {n : ℕ}
+  [Fintype V] (T : Host ι W n) (H : SimpleGraph V)
+
+example (C : Finset ι) (x : ι → Bool) : Prop := PlantOK T H C x
+
+noncomputable example (C : Finset ι) : DecidablePred (PlantOK T H C) := inferInstance
+
+variable [DecidableEq V] [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty} {q : Density}
+  {wmax : ℝ} {G G' : (ι → Bool) → Prop} [DecidablePred G] [DecidablePred G'] {b b' d Λ : ℝ}
+
+example (hS : StarHyp T hE q wmax G b d)
+    (hD : ∀ U : Finset W, U.card ≤ Fintype.card V →
+      DegreeBound (subCB T H hE q) (T.vertWeight U) wmax G' b' Λ) :
+    ForestHyp T hE q wmax G G' b b' d Λ :=
+  ForestHyp.mk hS hD
+
+example (hF : ForestHyp T hE q wmax G G' b b' d Λ) : StarHyp T hE q wmax G b d :=
+  match hF with
+  | ForestHyp.mk hS _ => hS
+
+example (hF : ForestHyp T hE q wmax G G' b b' d Λ) : StarHyp T hE q wmax G b d :=
+  ForestHyp.casesOn hF fun hS _ => hS
+
+example (hF : ForestHyp T hE q wmax G G' b b' d Λ) : StarHyp T hE q wmax G b d :=
+  ForestHyp.recOn hF fun hS _ => hS
+
+example (hF : ForestHyp T hE q wmax G G' b b' d Λ) : StarHyp T hE q wmax G b d :=
+  ForestHyp.rec (fun hS _ => hS) hF
+
+example (hF : ForestHyp T hE q wmax G G' b b' d Λ) :
+    hF.star = ForestHyp.star hF ∧ ForestHyp.mk hF.star hF.degree = hF :=
+  ⟨rfl, rfl⟩
+
+example (hF : ForestHyp T hE q wmax G G' b b' d Λ) : StarHyp T hE q wmax G b d := by
+  obtain ⟨hS, _⟩ := hF
+  exact hS
+
+end Interface
 
 /-! ## The general laws -/
 
