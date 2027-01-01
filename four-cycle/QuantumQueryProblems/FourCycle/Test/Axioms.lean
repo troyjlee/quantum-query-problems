@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the one hundred and two proof modules of the `FourCycle` library
+Every declaration of the one hundred and three proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the twelve under `FourCycle/Quadratic/`, the
-thirty-six directly under `FourCycle/Subgraph/`, the thirteen under
+thirty-seven directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the nineteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -182,7 +182,13 @@ the extra family;
 and of milestone E1b: legality in terms of the copies, the cap witnesses (avoiding them is the
 count restriction; nonempty, inside no copy, at most `(L_* + 1) m` slots), the minimal illegal
 supports (legality is avoiding them; each is a copy or a cap witness, every copy is one, at most
-`(L_* + 1) m` slots), the combined identity, and the negative law at the cap witnesses.
+`(L_* + 1) m` slots), the combined identity, and the negative law at the cap witnesses;
+and of milestone E4: the moment bound for an arbitrary family of required sets, the copies of the
+graph of an edge set as the slot sets of its partial labellings, the maximality of the root sets,
+the prefix sums and the moments of the completion counts, the union bound over placements, the
+cap bound on the placements through a slot, the partner bound on the completion event, and the
+partner tails (for every extra family, at the moment order of decision E-D4, and at the cap
+witnesses).
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -289,7 +295,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Quadratic.NonProd,
     QuantumQueryProblems.FourCycle.Quadratic.Pivot,
     QuantumQueryProblems.FourCycle.Subgraph.Pivot,
-    QuantumQueryProblems.FourCycle.Subgraph.Legal]
+    QuantumQueryProblems.FourCycle.Subgraph.Legal,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointTails]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -1185,4 +1192,15 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.slotCopies_subset_legalFamily,
     QuantumQueryProblems.FourCycle.Subgraph.card_le_of_mem_legalFamily,
     QuantumQueryProblems.FourCycle.Subgraph.avoids_slotCopies_union_capFamily_iff,
-    QuantumQueryProblems.FourCycle.Subgraph.mass_pos_negDist_capFamily_iff]
+    QuantumQueryProblems.FourCycle.Subgraph.mass_pos_negDist_capFamily_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.moment_le_of_reqPrefixSum_le,
+    QuantumQueryProblems.FourCycle.Subgraph.eq_rootSet_of_critical,
+    QuantumQueryProblems.FourCycle.Subgraph.mem_slotCopies_edgeGraph_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.prefixSum_completions_le,
+    QuantumQueryProblems.FourCycle.Subgraph.prior_moment_compCount_le,
+    QuantumQueryProblems.FourCycle.Subgraph.card_placementsAt_le,
+    QuantumQueryProblems.FourCycle.Subgraph.card_critPartners_le_of_compGood,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_probOf_not_compGood_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_probOf_not_partnersGood_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_probOf_not_partnersGood_le_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.negDist_capFamily_probOf_not_partnersGood_le_pow]

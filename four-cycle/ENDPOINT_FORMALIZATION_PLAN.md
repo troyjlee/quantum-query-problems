@@ -340,3 +340,55 @@ classification over numbered edges. The cap example is stated for a variable `n 
 the literal `Host.square 129` exceeds Lean's default recursion depth in unification. Eleven new
 protected statements are pinned in `Test/Axioms.lean`, which audits `Subgraph/Legal` as its
 hundred-and-second module.
+
+**Done E4** (loop EP-E4, 1 January 2027, branch `endpoint-e4`). One new module,
+`Subgraph/EndpointTails.lean` (namespace `Subgraph`, the laws in `Subgraph.Extra`), and the driver
+`Test/EndpointTails.lean`. No existing declaration changes. The moment recursion of
+`moment_le_of_prefixSum_le` is generalized to any finite family `A` with required slot sets `rs`
+(`reqCount`, `reqPrefixSum`, `moment_le_of_reqPrefixSum_le`, with `b` the vertex bound of one
+required set); S2's `yCount` and `prefixSum` are this family for the pairs at a slot, by `rfl`,
+and the driver recovers `moment_le_of_prefixSum_le` from it.
+
+Placements and completions are **partial labellings** `F : V → Option W` (`IsLab T P F`: `none`
+exactly off `support P`, injective on it, each edge of `P` sent to a slot), not maps on the
+subtype `support P`: every labelling of every edge set then lives in one type, and the union
+bound runs over the pairs (role, placement) of it. The bridge to E1b is
+`mem_slotCopies_edgeGraph_iff` (the copies of `edgeGraph P` are the slot sets of the labellings
+of `P`). A **role** is a critical `P` with two distinct edges `e, e'` (at most `2^m m²`,
+`card_roles_le`). Its root set `rootSet H P e e'` is a critical `R ⊆ P` with `e ∈ R`, `e' ∉ R` of
+largest size, or `{e}` if there is none; largest size gives inclusion-maximality
+(`eq_rootSet_of_critical`), hence `w(R₀) ≥ w(H)` and the critical gap above `R₀`. A placement is
+any labelling of `R₀` (at most `(2n)^v`, `card_placements_le`: all placements are taken before
+the ones present are selected, as E-D4 says); the required slots of a completion are those of
+`P ∖ (R₀ ∪ {e'})`. The prefix sums of the completions are at most `K_c/p`, `K_c = 2^{m+v} c`
+(`prefixSum_completions_le`), by grouping the completions by their type `J = R₀ ∪ (edges sent into
+U)`: at most `L^{v(J)−v(R₀)} (2n)^{v(P)−v(J)}` of each type, each costing
+`p^{|P|−1−|J|}`, and the product is at most `2^v c/p`. Then the moment bound
+(`prior_moment_compCount_le`), Markov at `2K_c/p`, domination, and the union bound
+(`Extra.negDist_probOf_not_compGood_le`: failure at most `2^m m² (2n)^v / 2^k` for every extra
+family). The deterministic step is `card_placementsAt_le` (the cap at `a` leaves at most `L_* v^v`
+placements through `a` present) and `card_critPartners_le_of_compGood`.
+
+**The form E5 uses.** `critPartners T H y a` is `T_a(y)` of the notes, and `PartnersGood T H κ x`
+says `|T_a(y)| ≤ κ` for **every `y ≤ x`** and every slot `a` with `Function.update y a true`
+legal. The vacant case of the notes reads it at `z = x ∖ {i}` (`T_i(z)` with `z + i` legal, and
+`T_a(z)` for `a ∈ x`, where `z + a = z`); the driver checks both readings. The level is
+`K_T/p` with `K_T = partnerConst H c = 2 · 2^m m² · L_* v^v · K_c`. The headline tail is
+`Extra.negDist_probOf_not_partnersGood_le_pow`: under `Extra.negDist T H hE Fc q`, for
+`1 ≤ n`, `0 ≤ c ≤ 1`, `q.p ≤ c n^{−θ_P}` and the moment threshold
+`(v · momentOrder (A + v) n)^v ≤ n^γ` (`γ = criticalGap H`; `momentOrder (A + v) n` is the E-D4
+order `(A + v + 3)⌈log₂ n⌉`), the partner event fails with probability at most
+`2^{m+v} m² / n^{A+3}`. `negDist_capFamily_probOf_not_partnersGood_le_pow` is its reading at
+`Fc = capFamily T H`. The threshold is a hypothesis, in the form of
+`interactionBound_vertWeight_pow`; `moment_threshold_order` (`Subgraph/ParametersD`) at `A + v`
+discharges it for all large `n`, as the driver checks.
+`card_critPartners_le_of_compGood` takes only the cap at `a` (`critCount T H (y + a) a ≤ L_*`),
+not full legality.
+
+The driver restates every definition and headline statement in full. For two squares sharing an
+edge it computes both kinds of root set: for the whole pattern with the shared edge `0 1` as `e`
+and `1 2` as `e'` the root set is the square `0, 1, 4, 5` (its placements through a slot are
+squares, which only the cap bounds), and with the roles exchanged it is the edge `1 2`; and it
+evaluates `K_c = 2^{13} c` and `K_T = 2^{34} · 3^6 · 49 · c`. Eleven new protected statements are
+pinned in `Test/Axioms.lean`, which audits `Subgraph/EndpointTails` as its hundred-and-third
+module.

@@ -95,6 +95,7 @@ import QuantumQueryProblems.FourCycle.Quadratic.NonProd
 import QuantumQueryProblems.FourCycle.Quadratic.Pivot
 import QuantumQueryProblems.FourCycle.Subgraph.Pivot
 import QuantumQueryProblems.FourCycle.Subgraph.Legal
+import QuantumQueryProblems.FourCycle.Subgraph.EndpointTails
 
 /-!
 # Four-cycle detection
@@ -475,6 +476,20 @@ block of `H` to `H` itself.
   copy or a cap witness, of at most `(L_* + 1) m` slots), the combined identity
   `Subgraph.avoids_slotCopies_union_capFamily_iff`, and the negative law at the cap witnesses as
   the prior conditioned on legality (`Subgraph.mass_pos_negDist_capFamily_iff`).
+  Milestone E4, the completion tails: `Subgraph.EndpointTails` the moment bound for an arbitrary
+  family of required sets (`Subgraph.moment_le_of_reqPrefixSum_le`), the partial labellings of an
+  edge set (the copies of `Subgraph.edgeGraph P` are their slot sets,
+  `Subgraph.mem_slotCopies_edgeGraph_iff`), the roles `(P, e, e')` and their inclusion-maximal
+  critical root sets (`Subgraph.rootSet`, `Subgraph.eq_rootSet_of_critical`), the prefix sums of
+  the completions of a placement (`Subgraph.prefixSum_completions_le`) and their moments under the
+  product law (`Subgraph.prior_moment_compCount_le`), the union bound over placements under the
+  negative law with any extra family (`Subgraph.Extra.negDist_probOf_not_compGood_le`), the cap
+  bound on the placements through a slot (`Subgraph.card_placementsAt_le`), the partner bound
+  `|T_a(y)| ≤ K_T/p` on that event (`Subgraph.card_critPartners_le_of_compGood`), and the partner
+  tail for every `y ≤ x` and every slot `a` with `y + a` legal, with failure probability
+  `2^{m+v} m² / n^{A+3}` at the moment order `Subgraph.momentOrder (A + v) n`
+  (`Subgraph.Extra.negDist_probOf_not_partnersGood_le_pow`, at the cap witnesses
+  `Subgraph.negDist_capFamily_probOf_not_partnersGood_le_pow`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -498,5 +513,6 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/BlockTransfer.lean`, `FourCycle/Test/BlockUniform.lean`,
 `FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean`,
 `FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointPivot.lean`,
-`FourCycle/Test/EndpointLegal.lean` and `FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/EndpointLegal.lean`, `FourCycle/Test/EndpointTails.lean` and
+`FourCycle/Test/Axioms.lean`.
 -/
