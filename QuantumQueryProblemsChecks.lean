@@ -35,6 +35,7 @@ import QuantumQueryProblems.FourCycle.Test.EndpointMultiplicities
 import QuantumQueryProblems.FourCycle.Test.EndpointCalculus
 import QuantumQueryProblems.FourCycle.Test.EndpointClosing
 import QuantumQueryProblems.FourCycle.Test.EndpointParams
+import QuantumQueryProblems.FourCycle.Test.Endpoint
 
 /-!
 # Regression checks

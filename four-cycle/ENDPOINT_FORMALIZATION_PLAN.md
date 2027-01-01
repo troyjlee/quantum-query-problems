@@ -742,3 +742,48 @@ the first two (`pivotConst ≈ 0.06`), so the structure holds at it for all larg
 targets include `DegParamsEndpoint.mk`, whose type records every field. Seven new protected
 statements; six pins in `Test/Axioms.lean`, which audits `Subgraph/EndpointParams` as its
 hundred-and-eighth module.
+
+**Done E6d** (loop EP-E6D, 2 January 2027, branch `endpoint-e1`). Two new modules,
+`Subgraph/Endpoint.lean` (namespace `Subgraph`) and `Subgraph/Blocks/Endpoint.lean` (namespace
+`Subgraph.Blocks`), and the driver `Test/Endpoint.lean`; no existing declaration changes. **The
+bounds at the parameters**, in the forms of `GeneralTheta`'s: `deg_contract_endpoint` (under
+`EndpointHyp H d` and `DegParamsEndpoint H d κ n`, in a host with a copy and
+`M ≥ copyConst v · n^v`, at `q.p = κ^{d+2} n^{−θ_P}`, for the laws at `capFamily T H` and
+`b = resPow d`: `Υ|μ⟩ = |ν⟩` by `Extra.upsilonD_mulVec_ket`, `α ≥ 0`, `β ≥ 0` by
+`betaParEndpoint_nonneg`, `CompBound` on every finite workspace and
+`√(sup α + ∑ β) ≤ √(degConst H d)/(√(κ^d) n^{expoTheta θ_P d})`, from `EndpointHyp.closing_endpoint`
+with every numerical hypothesis from `DegParamsEndpoint.closing_hyps` and `sqrt_closing_eq_d` at
+`θ_P`), `promised_bound_endpoint` (through `Extra.promised_finding_bound_of_forall` at the cap family,
+the density from `DegParamsEndpoint.exists_density`) and `promised_square_bound_endpoint` (the
+copies from `DegParamsEndpoint.copies_square`). The promise is unchanged (at most one copy of
+`H`); the cap family enters only the laws. **The three targets** `interpolation_lower_endpoint`,
+`interpolation_detection_lower_endpoint` and `interpolation_bipartite_lower_endpoint` have the
+statements of their forms at `θ` with `EndpointHyp H d` for `InterpHypTheta H d θ` and
+`expoTheta (thetaP H) d` for `expoTheta θ d`, existential `c > 0` and `N₀` (E-D5), and the same
+proofs with `EndpointHyp.exists_degParams`, `DegParamsEndpoint.copies_complete`,
+`EndpointHyp.one_le_expoTheta` and `EndpointHyp.thetaP_pos` in place of the parameters and bounds
+at `θ`. **The block rows:** `Blocks.endpoint_block_lower` (`BlockIn B H →
+LB H (1 + (1 − θ_P(B))(g − 2)/(2g))`, from `BlockIn.endpointHyp`, `expoTheta_girth_sub_two` and
+`lower_of_block`), `Blocks.balanced_block_lower` (the hypothesis and exponent of
+`girth_block_lower` with `<` weakened to `≤`, by `thetaP_eq_of_balanced`) and
+`Blocks.two_squares_lower` (`LB squaresSharingEdge (13/12)`, from the theorem at `θ_P` at `d = 2`
+and `thetaP_squaresSharingEdge`); added: `Blocks.endpointHyp_lower` (the theorem at `θ_P` as `LB`),
+`Blocks.endpoint_of_block` (through any block) and `Blocks.two_squares_any_block_lower` (`13/12`
+for every pattern with that block). **The driver** restates all of them in full (`LB`,
+`BipLowerBound` and `Cost` written out); writes the theorems at `θ` and at `θ_P` as one template in
+the hypothesis and the exponent; derives the conclusion at every admissible `θ` from the theorem at
+`θ_P` (`InterpHypTheta.expoTheta_le_thetaP`), the uniform block row from the block row at `θ_P`
+(`thetaP_le_uniformTheta`) and `girth_block_lower`'s conclusion from `balanced_block_lower`; checks
+which declarations the proofs call (the inputs at `θ_P`, none of those at `θ`); walks from the six
+statements through every declaration of the two packages whose statement reaches no count
+hypothesis and finds none that uses one (about 2900 visited; from the statements at `θ` and
+`girth_block_lower_uniform` the same walk stops at exactly `queryBoundD_closing`), and with the
+indicator counted, exactly E6b's two leaves; checks that no statement mentions `OverlapHyp`,
+`OverlapGap` or `InterpHypTheta`; and, for two squares sharing an edge, the bound `c N^{13/12}` on
+all graphs and with a known bipartition, that every admissible `θ` of `GeneralTheta` has exponent
+below `13/12` (the uniform density gives `21/20`), that the pattern is 2-balanced with ties (so
+`balanced_block_lower` gives `13/12` again) but not strictly (the square `0, 1, 2, 3` is a tie), and
+the axioms of the six statements and the three bounds. Six new protected statements; twelve pins in
+`Test/Axioms.lean`, which audits `Subgraph/Endpoint` and `Subgraph/Blocks/Endpoint` as its
+hundred-and-tenth and hundred-and-eleventh modules. **Departures:** none in the statements; the
+modules are about 400 lines, not 900, since the proofs at `θ` apply nearly verbatim.

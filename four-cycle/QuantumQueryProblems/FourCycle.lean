@@ -102,6 +102,8 @@ import QuantumQueryProblems.FourCycle.Quadratic.PivotTranslate
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointCalculus
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointClosing
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointParams
+import QuantumQueryProblems.FourCycle.Subgraph.Endpoint
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Endpoint
 
 /-!
 # Four-cycle detection
@@ -551,6 +553,19 @@ block of `H` to `H` itself.
   hypotheses of the closing step at `θ_P`, `Subgraph.DegParamsEndpoint.closing_hyps`, the copies of
   the complete and square hosts, E5's forest pivot hypotheses and E2's `r_C ≤ 4` at the
   parameters), and the parameters for all large `n` (`Subgraph.EndpointHyp.exists_degParams`).
+  Sub-milestone E6d, the statements: `Subgraph.Endpoint` the interpolation theorem at the critical
+  planting density under `Subgraph.EndpointHyp H d`, exponent `expoTheta (thetaP H) d`, at most
+  one copy (`Subgraph.interpolation_lower_endpoint`), on all graphs
+  (`Subgraph.interpolation_detection_lower_endpoint`) and with a known bipartition
+  (`Subgraph.interpolation_bipartite_lower_endpoint`), through the closing step and the promised
+  bounds at the parameters (`Subgraph.deg_contract_endpoint`, `Subgraph.promised_bound_endpoint`,
+  `Subgraph.promised_square_bound_endpoint`), for the laws at the cap witnesses;
+  `Subgraph.Blocks.Endpoint` its block rows: every block `B` gives the exponent
+  `1 + (1 − θ_P(B))(g(B) − 2)/(2g(B))` (`Subgraph.Blocks.endpoint_block_lower`), a 2-balanced block
+  with ties the exponent `1 + (1 − (b − 2)/(m_B − 1))(g − 2)/(2g)`
+  (`Subgraph.Blocks.balanced_block_lower`), and two squares sharing an edge `13/12`
+  (`Subgraph.Blocks.two_squares_lower`, and for every pattern with that block,
+  `Subgraph.Blocks.two_squares_any_block_lower`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -578,5 +593,6 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/EndpointPlant.lean`,
 `FourCycle/Test/EndpointMultiplicities.lean`, `FourCycle/Test/EndpointCalculus.lean`,
 `FourCycle/Test/EndpointClosing.lean`,
-`FourCycle/Test/EndpointParams.lean` and `FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/EndpointParams.lean`, `FourCycle/Test/Endpoint.lean` and
+`FourCycle/Test/Axioms.lean`.
 -/

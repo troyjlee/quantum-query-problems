@@ -9,11 +9,11 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the one hundred and nine proof modules of the `FourCycle` library
+Every declaration of the one hundred and eleven proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the thirteen under `FourCycle/Quadratic/`, the
-forty-two directly under `FourCycle/Subgraph/`, the thirteen under
-`FourCycle/Subgraph/Certificates/` and the nineteen under `FourCycle/Subgraph/Blocks/`)
+forty-three directly under `FourCycle/Subgraph/`, the thirteen under
+`FourCycle/Subgraph/Certificates/` and the twenty under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -211,7 +211,11 @@ there (`CompBound` for `Υ` at the cap witnesses and the closing condition);
 and of sub-milestone E6c: the parameters at the critical density (the structure through its
 constructor, the consequences of the planting condition, the numerical hypotheses of the closing
 step at `θ_P`, E5's forest pivot hypotheses and E2's `r_C ≤ 4` at the parameters, and their
-existence for all large `n`).
+existence for all large `n`);
+and of sub-milestone E6d: the statements at the critical density (the closing step and the
+promised bounds at the parameters on any host and on the square host, the interpolation theorem at
+`θ_P` with the promise, on all graphs and with a known bipartition, and the block rows: every
+block, 2-balanced blocks with ties, and `13/12` for two squares sharing an edge).
 `Quadratic.PivotTranslate` is metaprogramming; its declarations are audited like the others.
 -/
 
@@ -326,7 +330,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Quadratic.PivotTranslate,
     QuantumQueryProblems.FourCycle.Subgraph.EndpointCalculus,
     QuantumQueryProblems.FourCycle.Subgraph.EndpointClosing,
-    QuantumQueryProblems.FourCycle.Subgraph.EndpointParams]
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointParams,
+    QuantumQueryProblems.FourCycle.Subgraph.Endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Endpoint]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -1286,4 +1292,16 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.closing_hyps,
     QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.forestPivotHyp,
     QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.rC_le_four,
-    QuantumQueryProblems.FourCycle.Subgraph.EndpointHyp.exists_degParams]
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointHyp.exists_degParams,
+    QuantumQueryProblems.FourCycle.Subgraph.deg_contract_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.promised_bound_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.promised_square_bound_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.interpolation_lower_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.interpolation_detection_lower_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.interpolation_bipartite_lower_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.endpointHyp_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.endpoint_of_block,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.endpoint_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.balanced_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.two_squares_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.two_squares_any_block_lower]
