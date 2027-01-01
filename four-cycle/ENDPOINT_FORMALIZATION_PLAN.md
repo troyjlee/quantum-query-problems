@@ -340,3 +340,41 @@ classification over numbered edges. The cap example is stated for a variable `n 
 the literal `Host.square 129` exceeds Lean's default recursion depth in unification. Eleven new
 protected statements are pinned in `Test/Axioms.lean`, which audits `Subgraph/Legal` as its
 hundred-and-second module.
+
+**Done E2** (loop EP-E2, 1 January 2027, branch `endpoint-e1`). One new module,
+`Subgraph/EndpointPlant.lean` (namespace `Subgraph`), and the driver `Test/EndpointPlant.lean`.
+The route is the notes' ("At the critical planting density", `cyclic-patterns.tex`). **Overlap
+counts** for any pattern `G` against any slot set `Y`: `sum_slotCopies_meet_le` and
+`sum_slotCopies_cross_le` bound `∑ p^{|S ∖ Y|}` over the copies meeting, or crossing, `Y` by the
+costs `overlapTerm G |V(Y)| |W| p J = |V(Y)|^{v(J)} |W|^{v(G)−v(J)} p^{e(G)−|J|}` of the nonempty
+(proper) types `J` (S1's private `sum_overlap_le`, generalized). **One type costs `O(c)`:**
+`WeakDense G θ` is `v(G) − v(J) ≤ θ(e(G) − |J|)` for nonempty `J`. Under it `overlapTerm_le`
+gives `M^{v} 2^{v} c^{e(G)−|J|}` at `|W| ≤ 2n`, `p ≤ c n^{−θ}`, and `overlapTerm_le_gap` gives the
+extra `n^{−γ}` from a gap. A critical `P` is weakly dense at `θ_P` (`weakDense_edgeGraph`, from
+`w(J) ≥ w(H)` of E0). A noncritical type of it gains `n^{−criticalGap H}`
+(`overlapTerm_le_gap_critical`); the bound `O(c)` does not need the gap. **Filling is safe:**
+`crossCopies T H C` are the critical copies meeting `C` and not inside it, and
+`crossErr T H C p = ∑ p^{|S ∖ C|}` over them; at the critical density
+`crossErr ≤ 2^{2m} v^v 2^v c` for a copy `C` (`crossErr_le`). `critCount_setC_le` keeps the caps
+after filling when no crossing critical copy appears. `plantOK_capFamily_of_noCross` gives `G'_C`
+from a legal input under the same condition: a further copy of `H` would be a crossing critical
+copy, since every copy is critical. **Planting:** `one_sub_crossErr_le` is
+`μ(G'_C) ≥ 1 − crossErr` at `Fc = capFamily T H`, by domination and a union bound;
+`half_le_probOf_plantOK_capFamily` is `μ(G'_C) ≥ 1/2` for `n ≥ 1`, `p ≤ c n^{−θ_P}` and
+`2^{2m+v+1} v^v c ≤ 1`. `rC_le_four_capFamily` adds `mp ≤ 1/2` and gives `r_C ≤ 4`. **E1a's
+term:** `famErr_capFamily_le` is `famErr (capFamily T H) C p ≤ m K((L_*+2)m)^{L_*} crossErr`, with
+`K(s) = capK H s = 2^{2m}(2s)^v 2^v`. A cap witness meeting `C` contains a crossing critical copy
+plus `L_*` critical copies through one of its slots (`capWitnesses_meet_subset`), and the tuples
+are summed one copy at a time (`sum_tupleUnion_le`, `sum_critCopiesAt_le`). `famErr_capFamily_le_of`
+is the bound at the critical density. With `plantErr_le_thetaP` (`plantErr ≤ 2^m v^v 2^v c` at
+`θ_P`, where `OverlapHyp` fails) it makes E1a's `Extra.one_sub_plantErr_le` usable
+(`one_sub_le_probOf_plantOK_capFamily`). **Departures:** the planting bound E6 should read is
+`1 − crossErr`, not E1a's `1 − plantErr − famErr`: with no isolated vertex a further copy of `H`
+is itself a crossing critical copy, and the caps need no other term. Both forms are proved. The
+hypotheses are an edge and no isolated vertex (`EndpointHyp.noIsolated`); E0's critical gap is
+used only for the sharper bound on noncritical types. The constants are explicit and crude
+(`2^{2m}` counts the critical sets and their types). The driver instantiates planting for two
+squares sharing an edge (`θ_P = 2/3`, constant `2^{21} · 6^6 = 97844723712`) in every host, where
+S1's theorem does not apply. It also shows that the crossing error is not zero: in `K_{n,n}`,
+`n ≥ 4`, a rectangle crosses the parity copy. Thirteen new protected statements are pinned in
+`Test/Axioms.lean`, which audits `Subgraph/EndpointPlant` as its hundred-and-third module.

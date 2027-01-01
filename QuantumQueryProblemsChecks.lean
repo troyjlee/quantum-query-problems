@@ -29,6 +29,7 @@ import QuantumQueryProblems.FourCycle.Test.BlockGirth
 import QuantumQueryProblems.FourCycle.Test.EndpointCritical
 import QuantumQueryProblems.FourCycle.Test.EndpointPivot
 import QuantumQueryProblems.FourCycle.Test.EndpointLegal
+import QuantumQueryProblems.FourCycle.Test.EndpointPlant
 
 /-!
 # Regression checks

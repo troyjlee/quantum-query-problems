@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the one hundred and two proof modules of the `FourCycle` library
+Every declaration of the one hundred and three proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the twelve under `FourCycle/Quadratic/`, the
-thirty-six directly under `FourCycle/Subgraph/`, the thirteen under
+thirty-seven directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the nineteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -182,7 +182,12 @@ the extra family;
 and of milestone E1b: legality in terms of the copies, the cap witnesses (avoiding them is the
 count restriction; nonempty, inside no copy, at most `(L_* + 1) m` slots), the minimal illegal
 supports (legality is avoiding them; each is a copy or a cap witness, every copy is one, at most
-`(L_* + 1) m` slots), the combined identity, and the negative law at the cap witnesses.
+`(L_* + 1) m` slots), the combined identity, and the negative law at the cap witnesses;
+and of milestone E2: the overlap counts of a pattern against a slot set, the weak density of the
+critical patterns at `θ_P`, the cost of one overlap type (with and without a gap), the safety of
+filling a copy from a legal input, planting `μ(G'_C) ≥ 1 − crossErr` at the cap witnesses, the
+crossing error at the critical density, `μ(G'_C) ≥ 1/2`, `r_C ≤ 4`, and the bound on `famErr` for
+the cap family.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -289,7 +294,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Quadratic.NonProd,
     QuantumQueryProblems.FourCycle.Quadratic.Pivot,
     QuantumQueryProblems.FourCycle.Subgraph.Pivot,
-    QuantumQueryProblems.FourCycle.Subgraph.Legal]
+    QuantumQueryProblems.FourCycle.Subgraph.Legal,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointPlant]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -1185,4 +1191,17 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.slotCopies_subset_legalFamily,
     QuantumQueryProblems.FourCycle.Subgraph.card_le_of_mem_legalFamily,
     QuantumQueryProblems.FourCycle.Subgraph.avoids_slotCopies_union_capFamily_iff,
-    QuantumQueryProblems.FourCycle.Subgraph.mass_pos_negDist_capFamily_iff]
+    QuantumQueryProblems.FourCycle.Subgraph.mass_pos_negDist_capFamily_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_slotCopies_meet_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_slotCopies_cross_le,
+    QuantumQueryProblems.FourCycle.Subgraph.weakDense_edgeGraph,
+    QuantumQueryProblems.FourCycle.Subgraph.overlapTerm_le,
+    QuantumQueryProblems.FourCycle.Subgraph.overlapTerm_le_gap,
+    QuantumQueryProblems.FourCycle.Subgraph.critCount_setC_le,
+    QuantumQueryProblems.FourCycle.Subgraph.plantOK_capFamily_of_noCross,
+    QuantumQueryProblems.FourCycle.Subgraph.one_sub_crossErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.crossErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.half_le_probOf_plantOK_capFamily,
+    QuantumQueryProblems.FourCycle.Subgraph.rC_le_four_capFamily,
+    QuantumQueryProblems.FourCycle.Subgraph.famErr_capFamily_le,
+    QuantumQueryProblems.FourCycle.Subgraph.famErr_capFamily_le_of]
