@@ -104,6 +104,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.EndpointClosing
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointParams
 import QuantumQueryProblems.FourCycle.Subgraph.Endpoint
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Endpoint
+import QuantumQueryProblems.FourCycle.Subgraph.CycleFamily
 
 /-!
 # Four-cycle detection

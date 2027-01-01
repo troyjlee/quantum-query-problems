@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the one hundred and eleven proof modules of the `FourCycle` library
+Every declaration of the one hundred and twelve proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the thirteen under `FourCycle/Quadratic/`, the
-forty-three directly under `FourCycle/Subgraph/`, the thirteen under
+forty-four directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the twenty under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -322,6 +322,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Critical,
     QuantumQueryProblems.FourCycle.Subgraph.GeneralTheta,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.GirthUniform,
+    QuantumQueryProblems.FourCycle.Subgraph.CycleFamily,
     QuantumQueryProblems.FourCycle.Quadratic.NonProd,
     QuantumQueryProblems.FourCycle.Quadratic.Pivot,
     QuantumQueryProblems.FourCycle.Subgraph.Pivot,
