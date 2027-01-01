@@ -845,9 +845,11 @@ script), and each contains a copy, so none is a minimal illegal support. EP-E4 F
 two-squares remark of `Test/EndpointTails.lean` charges the gap `n^{−γ}` to types `J ⊋ R₀` only
 (`J = R₀` has the weak inequality and costs `O(1/p)`). EP-E4 F3: the root docstring describes
 `rootSet` with its fallback `{e}`. EP-E4 F4: the overview and the E4 Done note take `a ∈ x` with
-`a ≠ i`. EP-E4 F5: the driver now restates `optLab`, `restrictLab` and `compType` by `rfl`, and the
-E4 Done note says so. EP-E6A F1: the E6 survey of section 4 says that `DegParamsTheta` implies the
-strict overlap condition and is replaced by E6c's `DegParamsEndpoint`. **EP-E6A F2, fixed:**
+`a ≠ i`. EP-E4 F5: the E4 Done note now says which definitions the driver does not restate: it
+checks `restrictLab` through its properties only, and does not restate `rootSet` (a choice, which
+it characterizes by its properties), `roleRoot`, `optLab` or `compType`. EP-E6A F1: the E6 survey
+of section 4 says that `DegParamsTheta` implies the strict overlap condition and is replaced by
+E6c's `DegParamsEndpoint`. **EP-E6A F2, fixed:**
 `translate` computes the universe levels of the counterpart (`tgtLevels`) before it chooses
 between the adapter and the constant, so a source used at a universe its counterpart lacks is
 refused on both branches; `Test/EndpointCalculus.lean` checks the refusal and a translation at
