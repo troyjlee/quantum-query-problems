@@ -470,5 +470,6 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean`,
 `FourCycle/Test/BlockTransfer.lean`, `FourCycle/Test/BlockUniform.lean`,
 `FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean`,
-`FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointPivot.lean` and `FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointPivot.lean` and
+`FourCycle/Test/Axioms.lean`.
 -/
