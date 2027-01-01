@@ -1,0 +1,173 @@
+# Lean plan for the interpolation bound at the critical planting density
+
+**1 January 2027 · FourCycle library · baseline `91303a4` (main, after PR #14)**
+
+This plan extends the general interpolation theorem `Subgraph.interpolation_lower_theta`
+(`Subgraph/GeneralTheta.lean`) to the critical planting density: the largest admissible θ,
+at which the overlap condition holds only with equality for some edge sets. The source is the page
+"At the critical planting density" of the working notes `cyclic-patterns.tex` (label
+`critical`, in `output/pdf/` beside the checkout). Keep every merged statement unchanged: the
+work here adds new statements, and generalizes the input laws so that the present ones become
+the case of an empty extra family.
+
+## 1. What should be proved
+
+Let `H` be connected with minimum degree at least two, with `v` vertices and `m` edges. For a
+nonempty proper edge set `J` write `v(J) = |support J|` and `w(J) = v(J) − θ|J|`. The **planting
+parameter** is
+
+$$
+\theta_P(H)=\max_{\varnothing\ne J\subsetneq E(H)}\frac{v-v(J)}{m-|J|}.
+$$
+
+At `θ = θ_P` every nonempty proper `J` has `w(J) ≥ w(H)`, which is the weak half of
+`OverlapHyp H θ`; an edge set is **critical** when equality holds (`H` itself included). The
+strict half of `OverlapHyp` fails exactly at critical `J` with `|J| ≥ 2`.
+
+| Result | Public Lean target | Milestone |
+| --- | --- | --- |
+| `0 < θ_P < 1`, the weak overlap condition at `θ_P`, `θ_P ≤ θ` under `OverlapHyp H θ`, `θ_P = (v−2)/(m−1)` for 2-balanced `H` | `thetaP_pos`, `thetaP_lt_one`, `weakOverlap_thetaP`, `thetaP_le_of_overlapHyp`, `thetaP_eq_of_balanced` | E0 |
+| Theorem 7 at `θ = θ_P`, at most one copy | `interpolation_lower_endpoint` | E6 |
+| The same on all graphs | `interpolation_detection_lower_endpoint` | E6 |
+| The same with a known bipartition | `interpolation_bipartite_lower_endpoint` | E6 |
+| Every block `B` of a pattern: exponent `1 + (1 − θ_P(B))(g(B) − 2)/(2g(B))` | `Blocks.endpoint_block_lower` | E6 |
+| 2-balanced blocks (ties in 2-density allowed), exponent `1 + (1 − (b−2)/(m_B−1))(g−2)/(2g)` | `Blocks.balanced_block_lower` | E6 |
+| Two squares sharing an edge: `13/12` | `Blocks.two_squares_lower` | E6 |
+
+The hypothesis structure for E6 is
+
+```lean
+structure EndpointHyp (H : SimpleGraph V) [DecidableRel H.Adj] (d : ℕ) : Prop where
+  connected : H.Connected
+  two_le_degree : ∀ u, 2 ≤ H.degree u
+  one_le : 1 ≤ d
+  acyclic : ∀ J ⊆ H.edgeFinset, J.card ≤ d + 1 →
+    (SimpleGraph.fromEdgeSet (J : Set (Sym2 V))).IsAcyclic
+```
+
+and the exponent is `expoTheta (thetaP H) d`, as in `GeneralTheta`. The maximum over blocks in the
+notes is the block bound applied to a maximizing block; no separate statement is needed.
+
+## 2. What already works, and the one obstacle
+
+A read-only survey (1 January 2027, at `8742db2`) found:
+
+- **Strictness enters once.** The strict half of `OverlapHyp` is read only by
+  `exists_overlapGap` (`Subgraph/Tails.lean:372`), which gives the gap `γ > 0`. The gap is used
+  only in the `Y_i` moment bound: `type_cost_le` (Tails:432, at 478), `prefixSum_le`,
+  `prior_moment_le`, `negDist_probOf_yCount_gt`, then `interactionBound_vertWeight(_pow)`
+  (`Hypotheses.lean`), whose only output is `InteractionBound.interact_le`
+  (`Quadratic/SecondOrder.lean:225`). Planting uses the weak half only (`Laws.lean:740`, `798`,
+  `841`).
+- **The laws are conditioned Bernoulli laws.** `subCB` (`Laws.lean:138`) forbids
+  `T.slotCopies H`; `posDist` (`Laws.lean:258`) conditions the prior on `UniqueCopy`. The
+  legality event of the notes (no copy of `H`, and every edge in at most `L_* = 2^m` present
+  critical copies) is decreasing, so it is `Avoids F` for the family `F` of minimal illegal
+  supports, and the new laws are again `CondBern`s. TwoSlot, Powers, Mixed and the generic part
+  of SmoothingD take any `μ : CondBern`; domination is `probOf_le_prior` (Tails:245, 924,
+  Laws:636).
+- **The obstacle: Lean's single-slot estimate counts the wrong interactions.** The notes bound
+  the non-product indicator `Λ_ij`. Lean's form of the single-slot estimate follows the (4.29)
+  route (`TwoSlot.lean:447`, library `lemma_4_6`, `MovingDifference.lean:401`, used at
+  `Smoothing.lean:297`). It needs `∑_j w_j · Interact(i, j) ≤ d` with `p·d ≤ 2/5`, where
+  `CondBern.Interact` (QuantumQueryComplexity `Records/CondBern.lean:641`) is weaker than
+  `Λ_ij`. At `θ_P` the `Interact` count is heuristically `Θ(k/p)` with
+  `k ≈ log n / log log n` (two squares sharing an edge: a vacant slot can carry `k` present
+  squares, each completing to `Θ(1/p)` copies through one missing slot), so it cannot be
+  `O(1/p)`. The library's `NonProd` (`Records/Interaction.lean:167`, private) is `Λ_ij`. The
+  fix is to rebuild the interaction bound on `NonProd`; only the total bound `O(1/p)` is needed.
+
+## 3. Decisions
+
+- **E-D1. Local copies, no upstream change.** The `NonProd` interface is copied into this
+  repository (precedent: the local copies at `Quadratic/SecondOrder.lean:53`). Do not open a pull
+  request against QuantumQueryComplexity and do not bump the manifest; that is for the user.
+- **E-D2. The laws take an extra forbidden family.** `Fc = ∅` gives back today's laws under
+  today's names, and every protected statement stays as it is.
+- **E-D3. Sub-patterns as graphs.** A critical edge set `P` is encoded as the graph on
+  `support P`, so `slotCopies` (`Host.lean:128`) and the labelling counts (`labelings`,
+  `overlapType`, `sum_overlap_le`) apply to it unchanged.
+- **E-D4. Moment order.** The union bound over placements costs `|W|^{v}`; the completion tails
+  use moment order `(A + v + 3)⌈log₂ n⌉` in place of `(A + 3)⌈log₂ n⌉`.
+- **E-D5. Constants are existential** in the E6 targets, as in `GeneralTheta`.
+
+## 4. Milestones
+
+Dependencies: E0, E1a and E3 can start at once. E1b needs E0 and E1a. E2 and E4 need E1b and
+run in parallel. E5 needs E3 and E4. E6 needs E2 and E5.
+
+### E0. Critical sets and the planting parameter (about 400 lines, new modules)
+
+In `Subgraph/Critical.lean`: `thetaP`, the weight `w`, `Critical`, the inequality
+`w(J) ≥ w(H)` at `θ_P`, a positive **critical gap** (the least `w(J) − w(H)` over the finitely
+many noncritical `J` is positive), `Lstar = 2 ^ m`, and the targets of the first row of
+section 1. Use `Blocks.card_add_le_of_connected` (`Blocks/Room.lean:199`) for `θ_P < 1`. Check
+the two-squares example (`θ_P = 2/3`, exactly the two squares and `H` critical among sets with at
+least two edges) by kernel `decide`. Also the block facts E6 needs, reusing
+`Blocks/Existence.lean` (`exists_hasSize_iff`), `NoCut.connected`, `NoCut.two_le_degree` and
+`acyclic_of_add_two_le_girth` (`Blocks/Applications.lean:505`): every block satisfies
+`EndpointHyp B (g(B) − 2)`.
+
+### E1a. Laws with an extra forbidden family (about 900 lines, a refactor)
+
+Generalize `subCB`, `negDist`, `posDist` and `PlantOK` in `Laws.lean` to an extra family
+`Fc : Finset (Finset ι)`: the negative law forbids `slotCopies ∪ Fc`, and the positive law
+conditions the prior on `UniqueCopy ∧ Avoids Fc`. Keep the present names as the case `Fc = ∅`,
+proved equal to the new definitions, so that every existing statement, `Blocks/Affine` and the
+drivers compile unchanged. Re-prove the lemmas tied to the forbidden family with the extra
+conjunct (`avoids_subCB_iff`, `mass_pos_negDist_iff`, `mass_pos_negDist_setC`,
+`negDist_mass_setC`, `posDist_mass_eq`, `probOf_plantOK_eq`, `one_sub_plantErr_le`, the fibre
+calculation in `Local.lean:167–217` and `711–731`), and thread `Fc` through QueryError,
+Smoothing, SmoothingD, Forests, Finder, Verifier, QueryBoundD, TwoSlot and Hypotheses. This is
+the one milestone allowed to edit existing modules (see the tracks section of the brief); it
+changes no protected statement.
+
+### E1b. Critical copies in the host (about 300 lines, new module `Subgraph/Legal.lean`)
+
+Critical copies in a host, the count `critCount`, the witness family `legalFamily` of minimal
+illegal supports (a copy of `H`, or `L_* + 1` critical copies through one edge; at most
+`(L_* + 1)m` slots each), and `Avoids legalFamily ↔` (no copy of `H` and the count restriction).
+
+### E2. Planting at the critical density (about 600 lines)
+
+Filling `C` from a legal exterior succeeds when no present critical copy uses an edge of `C` and
+one outside it; the two-pattern overlap count `O(n^{v(P)−v(J)} p^{|P|−|J|}) = O(c)` for each
+crossing type; `μ(G'_C) ≥ 1/2` and `r_C ≤ 4` for the new laws, as `half_le_probOf_plantOK` and
+`rC_le_four` give them today.
+
+### E3. The non-product interaction interface (about 700 lines, new modules, local copies)
+
+A public `NonProd` with the library's Lemmas 4.3 and 4.6 stated for it, a structure
+`PivotBound` (the single-slot hypothesis with the total `NonProd` count `≤ d`, `p·d ≤ 2/5`),
+`InteractionBound.toPivot`, and the single-slot estimate (`Smoothing.lean:297`) and the
+`StarHyp`/`ForestHyp` producers restated for `PivotBound`. Additive: the existing consumers in
+`SecondOrder`, `Smoothing` and `Forests` stay as they are; E6 switches the endpoint pipeline to
+the new forms.
+
+### E4. Completion tails (about 900 lines, new module `Subgraph/EndpointTails.lean`)
+
+Generalize `moment_le_of_prefixSum_le` (`Tails.lean:767`) to arbitrary families of required
+sets. For each critical `P` and roles of `i, j`, choose an inclusion-maximal critical
+`R_0 ⊂ P` containing the role of `i` and avoiding that of `j` (or `{i}` if none); prove the
+prefix-sum bound with the critical gap of E0, the union bound over placements (E-D4), and
+`|T_i(x)| = O(1/p)` simultaneously for all `i` except with probability `n^{−ω(1)}`.
+
+### E5. The interaction multiplicities (about 500 lines)
+
+The witness lemma (every illegal graph has a witness of at most `(L_* + 1)m` edges), the occupied
+case (`O(1)` slots `j` with `Λ_ij = 1`), the vacant case (through `T_i` and `T_a`, with at most
+`L_* m` choices of `a`), the `PivotBound` instance with `p·d ≤ 2/5`, and `DegreeBound` by
+domination (as at `TwoSlot.lean:956`).
+
+### E6. The closing step and the statements (about 700 lines)
+
+In `Subgraph/Endpoint.lean`: endpoint versions of `queryBoundD_closing`, `DegParamsTheta` and
+`exists_degParams`, and the three `interpolation_*_endpoint` targets. In
+`Blocks/Endpoint.lean`: `endpoint_block_lower` through `lower_of_block`
+(`Blocks/Transfer.lean:133`), `balanced_block_lower`, `two_squares_lower`, and the axioms check
+in `Test/Axioms.lean`.
+
+## 5. Done notes
+
+Each milestone adds its **Done** note here when its loop is approved: what landed, where, the
+loop and commit, and any departure from this plan.
