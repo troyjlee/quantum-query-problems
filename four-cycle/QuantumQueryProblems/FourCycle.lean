@@ -98,6 +98,8 @@ import QuantumQueryProblems.FourCycle.Subgraph.Legal
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointTails
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointPlant
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointPivot
+import QuantumQueryProblems.FourCycle.Quadratic.PivotTranslate
+import QuantumQueryProblems.FourCycle.Subgraph.EndpointCalculus
 
 /-!
 # Four-cycle detection
@@ -523,6 +525,14 @@ block of `H` to `H` itself.
   estimate `Subgraph.Extra.copyAvg_move_pivot`) and their producers at the cap witnesses
   (`Subgraph.starPivotHyp_partnersGood_pow`, `Subgraph.forestPivotHyp_partnersGood_pow`,
   `Subgraph.starPivotHyp_capFamily_pow`, `Subgraph.forestPivotHyp_capFamily_pow`).
+  Milestone E6a, the calculus under the non-product count: `Quadratic.PivotTranslate` the command
+  `pivot_translate`, which copies a proof written under `InteractionBound` into the same proof
+  under `PivotBound`, the kernel checking each copy, from a checked dictionary (`pivot_map`);
+  `Subgraph.EndpointCalculus` the dictionary (the indicator `Aᵢⱼ ↦ Nᵢⱼ`, the hypotheses
+  `InteractionBound`, `Extra.StarHyp`, `Extra.ForestHyp` `↦` `PivotBound`, `Extra.StarPivotHyp`,
+  `Extra.ForestPivotHyp`, and E3's leaves) and the 33 theorems of S3–S8 on the path to the
+  comparison bound of `Υ` translated, ending with `Subgraph.Extra.compBound_upsilonD_pivot` for
+  every extra family.
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -548,6 +558,6 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointPivot.lean`,
 `FourCycle/Test/EndpointLegal.lean`, `FourCycle/Test/EndpointTails.lean`,
 `FourCycle/Test/EndpointPlant.lean`,
-`FourCycle/Test/EndpointMultiplicities.lean` and
+`FourCycle/Test/EndpointMultiplicities.lean`, `FourCycle/Test/EndpointCalculus.lean` and
 `FourCycle/Test/Axioms.lean`.
 -/

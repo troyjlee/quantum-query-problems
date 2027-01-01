@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the one hundred and five proof modules of the `FourCycle` library
+Every declaration of the one hundred and seven proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
-`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the twelve under `FourCycle/Quadratic/`, the
-thirty-nine directly under `FourCycle/Subgraph/`, the thirteen under
+`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the thirteen under `FourCycle/Quadratic/`, the
+forty directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the nineteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -201,7 +201,12 @@ holds every occupied non-product slot), the vacant case (through `T_i` and `T_a`
 `2^{m+v} m² / n^{A+3}` and `n^{−A}`), the failure probability of the good event with degrees and the
 instance on it (failure bounds `2^{m+v} m² / n^{A+3} + 2n e^{−c₀ np}` and `n^{−A}`), `DegreeBound`
 on that event, the single-slot estimate under the star pivot hypotheses with an extra family, and
-the star and forest pivot hypotheses at the cap witnesses on both events.
+the star and forest pivot hypotheses at the cap witnesses on both events;
+and of milestone E6a: the symmetry of the non-product operator, and the bounds of S3–S8 on the
+path to the comparison bound of `Υ` translated to `PivotBound` by `pivot_translate` ([Ta, (15)]
+and (22), (11) at `k = 1`, the first bound of (13), (9), (10) and (11) with their forms `S_k`, one
+smoothing step, (12), (14), (15), (15) at the coefficients, and `CompBound` for every extra family).
+`Quadratic.PivotTranslate` is metaprogramming; its declarations are audited like the others.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -311,7 +316,9 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Legal,
     QuantumQueryProblems.FourCycle.Subgraph.EndpointTails,
     QuantumQueryProblems.FourCycle.Subgraph.EndpointPlant,
-    QuantumQueryProblems.FourCycle.Subgraph.EndpointPivot]
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointPivot,
+    QuantumQueryProblems.FourCycle.Quadratic.PivotTranslate,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointCalculus]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -1248,4 +1255,19 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.pivotBound_vertWeight_partnersGood,
     QuantumQueryProblems.FourCycle.Subgraph.pivotBound_vertWeight_partnersGood_pow,
     QuantumQueryProblems.FourCycle.Subgraph.starPivotHyp_partnersGood_pow,
-    QuantumQueryProblems.FourCycle.Subgraph.forestPivotHyp_partnersGood_pow]
+    QuantumQueryProblems.FourCycle.Subgraph.forestPivotHyp_partnersGood_pow,
+    QuantumQueryProblems.FourCycle.Quadratic.nonProdOp_symm,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_varOp_comm_condDiff_le_pivot,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_resolvent_condDiff_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_re_jInner_condDiff_resolvent_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_comm_ordProd_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.jPow_partial_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.re_jInner_resolvent_pow_le_partial_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_le_of_degreeBound_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_ordProd_resolvent_mul_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.ForestFamily.sum_jNormSq_copyAvg_pow_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.ForestFamily.sum_jNormSq_ordProd_smooth_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.ForestFamily.famLev_queryErrPow_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.famLev_queryErrPow_le_coef_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.compBound_upsilonD_pivot]

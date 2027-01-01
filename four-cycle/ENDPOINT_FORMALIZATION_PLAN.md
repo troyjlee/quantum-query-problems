@@ -94,7 +94,8 @@ A read-only survey (1 January 2027, at `8742db2`) found:
 ## 4. Milestones
 
 Dependencies: E0, E1a and E3 can start at once. E1b needs E0 and E1a. E2 and E4 need E1b and
-run in parallel. E5 needs E3 and E4. E6 needs E2 and E5.
+run in parallel. E5 needs E3 and E4. E6 is four loops: E6a needs E5; E6b needs E6a and E2; E6c
+needs E2 and E5 and can run beside E6a and E6b; E6d needs E6b and E6c.
 
 ### E0. Critical sets and the planting parameter (about 400 lines, new modules)
 
@@ -159,13 +160,111 @@ case (`O(1)` slots `j` with `Λ_ij = 1`), the vacant case (through `T_i` and `T_
 `L_* m` choices of `a`), the `PivotBound` instance with `p·d ≤ 2/5`, and `DegreeBound` by
 domination (as at `TwoSlot.lean:956`).
 
-### E6. The closing step and the statements (about 700 lines)
+### E6. The closing step and the statements (four loops, E6a–E6d)
 
-In `Subgraph/Endpoint.lean`: endpoint versions of `queryBoundD_closing`, `DegParamsTheta` and
-`exists_degParams`, and the three `interpolation_*_endpoint` targets. In
-`Blocks/Endpoint.lean`: `endpoint_block_lower` through `lower_of_block`
-(`Blocks/Transfer.lean:133`), `balanced_block_lower`, `two_squares_lower`, and the axioms check
-in `Test/Axioms.lean`.
+**Where the statements meet the count.** A walk over the environment at `f6ea79b` (repeated by the
+driver of E6a, `Test/EndpointCalculus.lean`) from the statements at `θ`
+(`interpolation_lower_theta`, `interpolation_detection_lower_theta`,
+`interpolation_bipartite_lower_theta`) and from `Blocks.girth_block_lower_uniform`, through every
+declaration whose statement does not reach `CondBern.Interact`, `CondBern.interactOp`,
+`InteractionBound`, `Extra.StarHyp` or `Extra.ForestHyp`, finds one declaration that uses the count:
+`queryBoundD_closing`, through `Subgraph.ForestHyp`, `forestHyp_of_pow` and
+`Subgraph.compBound_upsilonD` (S4's forest hypotheses, their producer and S8's `CompBound`, all at
+the empty family). The parameters (`DegParamsTheta`, `exists_degParams`), the finder
+(`Extra.promised_finding_bound_of_forall`, for every extra family), the map
+(`Extra.upsilonD_mulVec_ket`), the coefficients `alphaD`, `betaD` and the closing bounds
+(`closing_conds`, `alphaD_le_closing`, `sum_betaD_le_closing`, `TailScale`) and the block transfer
+(`Blocks.lower_of_block`) do not depend on the count, and hold at the cap family as they are. The
+proof of `Extra.compBound_upsilonD` reaches the count through 33 theorems (listed in E6a's Done
+note) in `Quadratic/SecondOrder` ([Ta, (15)]), `Quadratic/Resolvents` ([Ta, (22)]),
+`Subgraph/TwoSlot` ((11)), `Subgraph/Mixed` ((13)), `Subgraph/Powers` ((9), (10), (11)),
+`Subgraph/SmoothingD` ((14), (15)), `Subgraph/Forests` ((12)) and `Subgraph/QueryBoundD`; they read
+it only through the fields of the hypotheses and six leaf lemmas whose proofs inspect `Aᵢⱼ`:
+(13), the first step of (16), (14), (4.18) in norm form, S3's (7) and `interactOp_comm`. E3
+proved the first five with `Nᵢⱼ`. Of the consumers E3's note lists, Lemma 10 and (25) of
+`SecondOrder`, `QueryError`, `QueryBound` and `Blocks/Affine` are not on this path, and E6 leaves
+them as they are.
+
+**Generalize, not copy.** The 33 theorems are restated by translating their proofs
+(E6a): a kernel-checked copy of each proof with the indicator and the hypotheses replaced, from a
+dictionary whose every pair is checked. One proof serves both indicators, and the old statements
+follow from the new ones by `InteractionBound.toPivot` and `Extra.ForestHyp.toPivot`. A
+generalization over the indicator inside the existing modules would change existing
+declarations, which the tracks may not do.
+
+#### E6a. The calculus under `PivotBound` (about 1000 lines, new modules)
+
+`Quadratic/PivotTranslate.lean`: the commands `pivot_map src => tgt` (enter a pair in the
+dictionary after checking that the type of `tgt` is the translated type of `src`; for a
+structure, also its constructor, fields and eliminators; for a theorem whose binders come in
+another order, an adapter) and `pivot_translate c₁ … cₖ` (add `cᵢ_pivot`, whose type and proof are
+those of `cᵢ` translated, checked by the kernel; refused if the proof uses a declaration outside the
+dictionary whose type mentions a source). `Subgraph/EndpointCalculus.lean`: `not_nonProd_self`,
+`nonProdOp_symm` (the form of `interactOp_comm`), the dictionary (the indicator, the hypotheses,
+the leaves) and the 33 translations. Public targets: `Quadratic.nonProdOp_symm`, the
+translations of [Ta, (15)] and [Ta, (22)], (11) at `k = 1`, the first bound of (13), `S_{k+1}`,
+(10), (9), (11) under a degree bound, one smoothing step, (12), (14), (15), (15) at the
+coefficients, and `Extra.compBound_upsilonD_pivot` (`CompBound` for `Υ` at degree `d` for every
+extra family under `Extra.ForestPivotHyp`). Driver `Test/EndpointCalculus.lean`.
+
+#### E6b. The closing step at `θ_P` (about 600 lines, new module `Subgraph/EndpointClosing.lean`)
+
+Needs E6a and E2. At `Fc = capFamily T H`, the coefficient
+`betaParEndpoint T H q c d b = betaD T H q (radiusD n q d) d b (v n) (2n e^{−c₀ np}) (n^{tailExp d})⁻¹
+(min (2 · pivotCount H (partnerConst H c / q.p)) (v n)) (v ⌈4np⌉) (nuD v n q d)` (S8's `betaPar`
+with E5's `d`), and `queryBoundD_closing_endpoint`: `queryBoundD_closing` with
+`Extra.compBound_upsilonD_pivot` in place of `compBound_upsilonD`,
+`forestPivotHyp_partnersGood_pow` at `A = tailExp d` (E5) in place of `forestHyp_of_pow`, and
+`rC_le_four_capFamily` (E2) in place of `rC_le_four_of`; `alphaD_le_closing`,
+`sum_betaD_le_closing` and the `TailScale` of the old proof apply as they are (`dI ≤ v n`). The
+hypothesis list, which E6c builds its parameters for:
+`[Nonempty (T.Copy H)]`, `hE : H.edgeFinset.Nonempty`, `hH : ∀ u, ∃ w, H.Adj u w`, every set of at
+most `d + 1` edges acyclic, `1 ≤ d < m`, `d + 2 ≤ v`, `d ≤ 2b`, `2 ≤ n`, `0 ≤ c ≤ 1`,
+`2^{2m+v+1} v^v c ≤ 1` (E2), `q.p ≤ c n^{−θ_P}`, `m q.p ≤ 1/2`, `pivotConst H c ≤ 2/5` (E5),
+`(v · momentOrder (tailExp d + v) n)^v ≤ n^{criticalGap H}` (E4 at `A = tailExp d`),
+`2^{m+v} m² ≤ n³` (E4), `(tailExp d + 1) log n + log 4 ≤ np` (the degree tail of `TailScale`, and
+`np ≥ 1`), `scaleMin d v ≤ scaleD n q d`, `c_M n^v ≤ #copies` with `c_M > 0`, and
+`tailConstD H d b c_M ≤ n`. Conclusion: `CompBound` for the laws `Extra.negDist`, `Extra.posMix`
+at the cap family with `Υ = Extra.upsilonD T hE (capFamily T H) q (radiusD n q d) d b`,
+`αₑ = alphaPar T H q d b` and `βₑ = betaParEndpoint T H q c d b` on every finite workspace, and the
+closing condition `sup α + ∑ β ≤ (closingConstD H d b c_M + 1) n^{−2} D^{−d/(d+2)}`. Public
+targets: `betaParEndpoint` (definition) and `queryBoundD_closing_endpoint`. Driver
+`Test/EndpointClosing.lean`.
+
+#### E6c. The parameters at `θ_P` (about 600 lines, new module `Subgraph/EndpointParams.lean`)
+
+Needs E0, E2, E4 and E5 only (not E6a or E6b), so it can run beside them in its own worktree: it
+adds its own module and driver and touches the shared files only for wiring. The structure
+`DegParamsEndpoint H d κ n` (density `p = κ^{d+2} n^{−θ_P}`, so `c = κ^{d+2}`), with the fields
+`verts : d + 2 ≤ v`, `edges : d < m`, `pos : 0 < κ`, `plant : 2^{2m+v+1} v^v κ^{d+2} ≤ 1`,
+`pivot : pivotConst H (κ^{d+2}) ≤ 2/5`, `size : 2v ≤ n`,
+`moment : (v · momentOrder (tailExp d + v) n)^v ≤ n^{criticalGap H}`, `cube : 2^{m+v} m² ≤ n³`,
+`degree : (tailExp d + 1) log n + log 4 ≤ (κ n^{(1−θ_P)/(d+2)})^{d+2}`,
+`scale : scaleMin d v ≤ κ n^{(1−θ_P)/(d+2)}` and `tail : tailConstD H d (resPow d) (copyConst v) ≤ n`;
+the consequences `κ^{d+2} ≤ 1/2` and `m κ^{d+2} ≤ 1/2` (the form of `plant_consequences`); and
+`EndpointHyp.exists_degParams : ∃ κ, ∃ n₀, ∀ n ≥ n₀, DegParamsEndpoint H d κ n` (the form of
+`InterpHypTheta.exists_degParams`: `κ` from `exists_pivotConst_le` and the planting constant,
+`moment` by `moment_threshold_order` at `tailExp d + v`, `degree` by `degree_threshold_d` with
+`θ_P < 1`, `scale` and `tail` as at `θ`). Public targets: `DegParamsEndpoint` and
+`EndpointHyp.exists_degParams`. Driver `Test/EndpointParams.lean`, with the parameters for two
+squares sharing an edge.
+
+#### E6d. The statements (about 900 lines, new modules `Subgraph/Endpoint.lean` and `Subgraph/Blocks/Endpoint.lean`)
+
+Needs E6b and E6c. `Subgraph/Endpoint.lean`: `deg_contract_endpoint` (the form of
+`deg_contract_theta`, from `queryBoundD_closing_endpoint` at the parameters, with
+`Extra.upsilonD_mulVec_ket`, `alphaD_nonneg`, `betaD_nonneg` and `sqrt_closing_eq_d` at `θ_P`),
+`promised_bound_endpoint` and `promised_square_bound_endpoint` (through
+`Extra.promised_finding_bound_of_forall` at the cap family), and the three targets of section 1,
+`interpolation_lower_endpoint`, `interpolation_detection_lower_endpoint` and
+`interpolation_bipartite_lower_endpoint`, under `EndpointHyp H d` with exponent
+`expoTheta (thetaP H) d` and existential constants (E-D5), proved as their forms at `θ` are.
+`Subgraph/Blocks/Endpoint.lean`: `Blocks.endpoint_block_lower` (every block `B`:
+`EndpointHyp B (g(B) − 2)` from E0's `Blocks.BlockIn.endpointHyp`, then `lower_of_block`, as in
+`girth_block_lower_uniform`), `Blocks.balanced_block_lower` (with `thetaP_eq_of_balanced`) and
+`Blocks.two_squares_lower` (`13/12`, with `thetaP_squaresSharingEdge`). Public targets: the six
+statements of section 1 marked E6. Driver `Test/Endpoint.lean`, and the axioms check of all E6
+modules in `Test/Axioms.lean`.
 
 ## 5. Done notes
 
@@ -502,3 +601,60 @@ derives), not under `p ≤ c n^{−θ_P}` alone. Beyond the hypotheses, E6 must 
 the path to `queryBoundD_closing` (E3's Done note lists them); those consumers may use every bound
 that `PivotBound` records (the weighted count, `0 ≤ d ≤ w_max`, `p d ≤ 2/5`), as they do for
 `InteractionBound`.
+
+**Done E6a** (loop EP-E6A, 2 January 2027, branch `endpoint-e1`). E6 is split into four loops
+(section 4); this is the first. Two new modules and the driver `Test/EndpointCalculus.lean`; no
+existing declaration changes. **The tool**, `Quadratic/PivotTranslate.lean` (metaprogramming,
+importing only `Lean`): `pivot_map src => tgt` enters a pair in a persistent dictionary after
+checking that the type of `tgt` is, symbol for symbol, the type of `src` with every source already
+in the dictionary replaced by its counterpart (for two structures, also their constructors,
+fields by position and eliminators; for a theorem whose implicit binders come in another order, an
+adapter, a lambda around `tgt` whose type is checked to be the translated one);
+`pivot_translate c₁ … cₖ` adds the theorem `cᵢ_pivot`, whose type and proof are those of `cᵢ` with
+the same replacement (and the projections of source structures read as those of their
+counterparts), checked by the kernel, and refuses a proof that uses a declaration outside the
+dictionary whose type mentions a source (`#pivot_dict` lists the entries). **The calculus**,
+`Subgraph/EndpointCalculus.lean`: `Quadratic.not_nonProd_self` and `Quadratic.nonProdOp_symm`
+(`Nᵢⱼ = Nⱼᵢ` for all `i, j`, the form of `interactOp_comm`; E3's `nonProdOp_comm` needs `i ≠ j`);
+16 `pivot_map` lines, 66 entries with the structures' parts: the indicator
+(`CondBern.Interact ↦ NonProd`, its decidability instance, `interactOp ↦ nonProdOp`), the
+hypotheses (`InteractionBound ↦ PivotBound`, whose check confirms that `nonProd_le` is the
+translation of `interact_le` and the other six fields are unchanged; `Extra.StarHyp ↦
+Extra.StarPivotHyp`; `Extra.ForestHyp ↦ Extra.ForestPivotHyp`; `b_nonneg`, `wmax_nonneg`, `mono`),
+and the leaves ((13) `sum_jNormSq_nonProdOp_le`, the first step of (16) and (14) `…_pivot`, the
+private (4.18) `jNormSq_diffComm_le_two ↦ jNormSq_diffComm_le_nonProd_condDiff`,
+`interactOp_comm ↦ nonProdOp_symm`, and S3's (7) `…_of_degreeBound_pivot` through the one adapter);
+then the 33 translations, in dependency order: `Quadratic.sum_jNormSq_varOp_comm_condDiff_le`
+([Ta, (15)]), `Quadratic.sum_jNormSq_resolvent_condDiff_le` ([Ta, (22)]),
+`sum_re_jInner_condDiff_resolvent_le` ((11) at `k = 1`); `mixTail_nonneg`,
+`sqrt_jNormSq_varOp_comm_condDiff_le`, `sqrt_jNormSq_ordProd_varOp_comm_le`, `jNormSq_split_le`,
+`jNormSq_varOp_comm_ordProd_le` ((13)); `sPow_one_le`, `sPow_two_le` (private), `sPow_succ_le`,
+`sum_jNormSq_comm_le`, `sum_jNormSq_commErr_le`, `ten_even`, `ten_odd` (private), `jPow_succ_le`,
+`le_jPow_succ`, `jPow_partial_le` ((10)), `re_jInner_resolvent_pow_le_partial` ((9)),
+`sPow_succ_le_of_degreeBound` ((11)); `c1_le_one`, `jNormSq_ordProd_resolvent_mul_le`;
+`Extra.sum_admLists_re_jInner_succ_le`, `Extra.sum_admLists_re_jInner_le`,
+`Extra.ForestFamily.sum_jNormSq_copyAvg_pow_le` ((12)); `Extra.levSum_copyAvg_step_le`,
+`Extra.famLev_copyAvg_step_le`, `Extra.ForestFamily.famLev_smooth_le`,
+`Extra.ForestFamily.sum_jNormSq_ordProd_smooth_le` ((14)), `Extra.levSum_queryErrPow_step_le`,
+`Extra.ForestFamily.famLev_queryErrPow_le` ((15)); `Extra.famLev_queryErrPow_le_coef` and
+`Extra.compBound_upsilonD`, each with `_pivot` appended. The last is what E6b reads:
+`Extra.compBound_upsilonD_pivot` is `CompBound` for `Extra.upsilonD T hE Fc q R d b`, `alphaD` and
+`betaD` on every finite workspace, for every extra family `Fc`, under
+`Extra.ForestPivotHyp T hE Fc q wmax G G' bm bd dI Λ` and the other hypotheses of
+`Extra.compBound_upsilonD`, unchanged. **The checks** (driver): the headline statements in full;
+for each of the 66 entries, that the counterpart's type (the adapter's for (7)) is the source's
+with the six carriers and the two constructors replaced, by a substitution written in the driver;
+that no translated statement reaches a carrier, through the values of definitions either; that
+every declaration the translated proofs use that reaches a carrier is in the dictionary, and the
+theorems translated are exactly the 33 on the path from `Extra.compBound_upsilonD`; the walk of
+section 4 from the statements at `θ`, whose only meeting point with the count is
+`queryBoundD_closing`; `Extra.compBound_upsilonD` and [Ta, (15)] again from their translations
+by `toPivot`; a new theorem (a field, a case analysis on `InteractionBound`, [Ta, (15)])
+translated; and the refusals (a mismatched pair, a repeated source, a definition, a proof through
+(25)). A theorem with an indicator-free statement is used as it is, whatever its proof reads: for
+example `Quadratic.jNormSq_xOp_comm_varOp_comm_le` (`‖[Xⱼ, Aᵢ] g‖² ≤ 16p²‖g‖²` for every
+`CondBern`), used in `sqrt_jNormSq_ordProd_varOp_comm_le`, is proved through `interactOp`. Fifteen new protected statements are pinned in
+`Test/Axioms.lean`, which audits `Quadratic/PivotTranslate` and `Subgraph/EndpointCalculus` as its
+hundred-and-sixth and hundred-and-seventh modules. **Departures:** E6 is four loops, not one; the
+consumers are restated by translating their proofs, not by hand or by generalizing them over the
+indicator (which would change existing declarations).
