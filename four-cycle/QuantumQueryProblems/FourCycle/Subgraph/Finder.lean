@@ -80,6 +80,12 @@ otherwise only increases the amplitude.
   workspace, `promised_finding_bound_of_forall`. It needs neither a supremum-norm bound for `Υ`
   nor a two-sided transfer theorem, since the verifier never accepts on the negative side. The
   query bound `CompBound` itself, with explicit `α` and `β`, is milestone S4.
+
+**The extra family** (milestone E1a of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`). The stacked
+map, its `CompBound` and the finding bounds are stated in the namespace `Extra` for the laws with an
+extra forbidden family `Fc` (up to `Extra.promised_finding_bound_of_forall`). The names above are
+the case `Fc = ∅`, made by `empty_family` (`Subgraph.ExtraFamily`), with the statements they had
+before.
 -/
 
 open QuantumQueryComplexity Finset
@@ -499,28 +505,30 @@ end Host
 
 /-! ## The comparison map -/
 
+namespace Extra
+
 section ComparisonMap
 
 variable (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
-  (q : Density) {Y : Type} [Fintype Y] [DecidableEq Y]
+  (Fc : ExtraFamily T H) (q : Density) {Y : Type} [Fintype Y] [DecidableEq Y]
 
 /-- **The comparison map of a family of per-copy maps** `Φ C` from the negative input register to
 the support of `ν_C`: the block of `(C, y)` is `M^{-1/2}` times row `y` of `Φ C`, where `M` is
 the number of copies (the generalization of `Quadratic.upsilonOf`). -/
 noncomputable def stackMap [Nonempty (T.Copy H)]
-    (Φ : (C : T.Copy H) → Matrix (posDist T H hE q C).Supp (negDist T H hE q).Supp ℂ) :
-    Matrix (posMix T H hE q).Supp (negDist T H hE q).Supp ℂ :=
+    (Φ : (C : T.Copy H) → Matrix (posDist T H hE Fc q C).Supp (negDist T H hE Fc q).Supp ℂ) :
+    Matrix (posMix T H hE Fc q).Supp (negDist T H hE Fc q).Supp ℂ :=
   fun cy x => ((Real.sqrt (Fintype.card (T.Copy H) : ℝ))⁻¹ : ℂ) *
-    Φ cy.1.1 ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE q cy⟩ x
+    Φ cy.1.1 ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE Fc q cy⟩ x
 
 /-- `√ν(C, y) = M^{-1/2} √ν_C(y)`. -/
-private lemma sqrt_posMix_mass [Nonempty (T.Copy H)] (cy : (posMix T H hE q).Supp) :
-    Real.sqrt ((posMix T H hE q).mass cy.1)
+private lemma sqrt_posMix_mass [Nonempty (T.Copy H)] (cy : (posMix T H hE Fc q).Supp) :
+    Real.sqrt ((posMix T H hE Fc q).mass cy.1)
       = (Real.sqrt (Fintype.card (T.Copy H) : ℝ))⁻¹
-        * Real.sqrt ((posDist T H hE q cy.1.1).mass cy.1.2) := by
+        * Real.sqrt ((posDist T H hE Fc q cy.1.1).mass cy.1.2) := by
   have hM : (0 : ℝ) < Fintype.card (T.Copy H) := Nat.cast_pos.mpr Fintype.card_pos
-  have hmass : (posMix T H hE q).mass cy.1
-      = (Fintype.card (T.Copy H) : ℝ)⁻¹ * (posDist T H hE q cy.1.1).mass cy.1.2 := by
+  have hmass : (posMix T H hE Fc q).mass cy.1
+      = (Fintype.card (T.Copy H) : ℝ)⁻¹ * (posDist T H hE Fc q cy.1.1).mass cy.1.2 := by
     rw [← one_div]
     rfl
   rw [hmass, Real.sqrt_mul (inv_nonneg.mpr hM.le), Real.sqrt_inv]
@@ -528,21 +536,23 @@ private lemma sqrt_posMix_mass [Nonempty (T.Copy H)] (cy : (posMix T H hE q).Sup
 /-- **Constant preservation**: if every `Φ C` maps `|μ⟩` to `|ν_C⟩`, then the stacked map sends
 `|μ⟩` to `|ν⟩`. -/
 theorem stackMap_mulVec_ket [Nonempty (T.Copy H)]
-    {Φ : (C : T.Copy H) → Matrix (posDist T H hE q C).Supp (negDist T H hE q).Supp ℂ}
-    (hΦ : ∀ C, Φ C *ᵥ (negDist T H hE q).ket = (posDist T H hE q C).ket) :
-    stackMap T H hE q Φ *ᵥ (negDist T H hE q).ket = (posMix T H hE q).ket := by
+    {Φ : (C : T.Copy H) → Matrix (posDist T H hE Fc q C).Supp (negDist T H hE Fc q).Supp ℂ}
+    (hΦ : ∀ C, Φ C *ᵥ (negDist T H hE Fc q).ket = (posDist T H hE Fc q C).ket) :
+    stackMap T H hE Fc q Φ *ᵥ (negDist T H hE Fc q).ket = (posMix T H hE Fc q).ket := by
   funext cy
-  have hrow : (stackMap T H hE q Φ *ᵥ (negDist T H hE q).ket) cy
+  have hrow : (stackMap T H hE Fc q Φ *ᵥ (negDist T H hE Fc q).ket) cy
       = ((Real.sqrt (Fintype.card (T.Copy H) : ℝ))⁻¹ : ℂ) *
-        (Φ cy.1.1 *ᵥ (negDist T H hE q).ket) ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE q cy⟩ := by
+        (Φ cy.1.1 *ᵥ (negDist T H hE Fc q).ket)
+            ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE Fc q cy⟩ := by
     simp only [Matrix.mulVec, dotProduct, stackMap, Finset.mul_sum, mul_assoc]
   rw [hrow, hΦ, FinDist.ket, FinDist.ket, sqrt_posMix_mass, Complex.ofReal_mul,
     Complex.ofReal_inv]
 
 /-- A matrix fixing `|μ⟩` fixes it in every power. -/
-theorem pow_mulVec_ket_of_mulVec_ket {F : Matrix (negDist T H hE q).Supp (negDist T H hE q).Supp ℂ}
-    (hF : F *ᵥ (negDist T H hE q).ket = (negDist T H hE q).ket) (b : ℕ) :
-    F ^ b *ᵥ (negDist T H hE q).ket = (negDist T H hE q).ket := by
+theorem pow_mulVec_ket_of_mulVec_ket {F : Matrix (negDist T H hE Fc q).Supp
+    (negDist T H hE Fc q).Supp ℂ}
+    (hF : F *ᵥ (negDist T H hE Fc q).ket = (negDist T H hE Fc q).ket) (b : ℕ) :
+    F ^ b *ᵥ (negDist T H hE Fc q).ket = (negDist T H hE Fc q).ket := by
   induction b with
   | zero => rw [pow_zero, Matrix.one_mulVec]
   | succ b ih => rw [pow_succ, ← Matrix.mulVec_mulVec, hF, ih]
@@ -551,44 +561,44 @@ theorem pow_mulVec_ket_of_mulVec_ket {F : Matrix (negDist T H hE q).Supp (negDis
 map `P_C` of `Subgraph.Local` at a degree `d < m` (`P_C|μ⟩ = |ν_C⟩`, `localMap_mulVec_ket`) and
 any `F_C` with `F_C|μ⟩ = |μ⟩`, the stacked map of `f ↦ (P_C F_C^b f)_C` sends `|μ⟩` to `|ν⟩`. -/
 theorem stackMap_localMap_mulVec_ket [Nonempty (T.Copy H)] {d : ℕ} (hd : d < H.edgeFinset.card)
-    (F : T.Copy H → Matrix (negDist T H hE q).Supp (negDist T H hE q).Supp ℂ)
-    (hF : ∀ C, F C *ᵥ (negDist T H hE q).ket = (negDist T H hE q).ket) (b : ℕ) :
-    stackMap T H hE q (fun C => localMap T H hE q C d * F C ^ b) *ᵥ (negDist T H hE q).ket
-      = (posMix T H hE q).ket :=
-  stackMap_mulVec_ket T H hE q fun C => by
-    rw [← Matrix.mulVec_mulVec, pow_mulVec_ket_of_mulVec_ket T H hE q (hF C) b,
-      localMap_mulVec_ket T H hE q C hd]
+    (F : T.Copy H → Matrix (negDist T H hE Fc q).Supp (negDist T H hE Fc q).Supp ℂ)
+    (hF : ∀ C, F C *ᵥ (negDist T H hE Fc q).ket = (negDist T H hE Fc q).ket) (b : ℕ) :
+    stackMap T H hE Fc q (fun C => localMap T H hE Fc q C d * F C ^ b) *ᵥ (negDist T H hE Fc q).ket
+      = (posMix T H hE Fc q).ket :=
+  stackMap_mulVec_ket T H hE Fc q fun C => by
+    rw [← Matrix.mulVec_mulVec, pow_mulVec_ket_of_mulVec_ket T H hE Fc q (hF C) b,
+      localMap_mulVec_ket T H hE Fc q C hd]
 
 private lemma phaseComm_stackMap_apply [Nonempty (T.Copy H)]
-    (Φ : (C : T.Copy H) → Matrix (posDist T H hE q C).Supp (negDist T H hE q).Supp ℂ)
-    (e : ι) (cy : (posMix T H hE q).Supp) (x : (negDist T H hE q).Supp) :
-    phaseComm (fun cy : (posMix T H hE q).Supp => cy.1.2)
-        (fun x : (negDist T H hE q).Supp => x.1) (stackMap T H hE q Φ) e cy x
+    (Φ : (C : T.Copy H) → Matrix (posDist T H hE Fc q C).Supp (negDist T H hE Fc q).Supp ℂ)
+    (e : ι) (cy : (posMix T H hE Fc q).Supp) (x : (negDist T H hE Fc q).Supp) :
+    phaseComm (fun cy : (posMix T H hE Fc q).Supp => cy.1.2)
+        (fun x : (negDist T H hE Fc q).Supp => x.1) (stackMap T H hE Fc q Φ) e cy x
       = ((Real.sqrt (Fintype.card (T.Copy H) : ℝ))⁻¹ : ℂ) *
-        phaseComm (fun y : (posDist T H hE q cy.1.1).Supp => y.1)
-          (fun x : (negDist T H hE q).Supp => x.1) (Φ cy.1.1)
-          e ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE q cy⟩ x := by
+        phaseComm (fun y : (posDist T H hE Fc q cy.1.1).Supp => y.1)
+          (fun x : (negDist T H hE Fc q).Supp => x.1) (Φ cy.1.1)
+          e ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE Fc q cy⟩ x := by
   simp only [phaseComm, readPhase, Matrix.sub_apply, Matrix.diagonal_mul, Matrix.mul_diagonal,
     stackMap]
   ring
 
 private lemma phaseComm_stackMap_mul_row [Nonempty (T.Copy H)]
-    (Φ : (C : T.Copy H) → Matrix (posDist T H hE q C).Supp (negDist T H hE q).Supp ℂ)
-    (e : ι) (f : JVec (negDist T H hE q).Supp Y) (cy : (posMix T H hE q).Supp) :
-    (phaseComm (fun cy : (posMix T H hE q).Supp => cy.1.2)
-        (fun x : (negDist T H hE q).Supp => x.1) (stackMap T H hE q Φ) e * f) cy
+    (Φ : (C : T.Copy H) → Matrix (posDist T H hE Fc q C).Supp (negDist T H hE Fc q).Supp ℂ)
+    (e : ι) (f : JVec (negDist T H hE Fc q).Supp Y) (cy : (posMix T H hE Fc q).Supp) :
+    (phaseComm (fun cy : (posMix T H hE Fc q).Supp => cy.1.2)
+        (fun x : (negDist T H hE Fc q).Supp => x.1) (stackMap T H hE Fc q Φ) e * f) cy
       = ((Real.sqrt (Fintype.card (T.Copy H) : ℝ))⁻¹ : ℂ) •
-        (phaseComm (fun y : (posDist T H hE q cy.1.1).Supp => y.1)
-          (fun x : (negDist T H hE q).Supp => x.1) (Φ cy.1.1) e * f)
-          ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE q cy⟩ := by
+        (phaseComm (fun y : (posDist T H hE Fc q cy.1.1).Supp => y.1)
+          (fun x : (negDist T H hE Fc q).Supp => x.1) (Φ cy.1.1) e * f)
+          ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE Fc q cy⟩ := by
   funext a
   simp only [Matrix.mul_apply, phaseComm_stackMap_apply, Pi.smul_apply, smul_eq_mul,
     Finset.mul_sum, mul_assoc]
 
 /-- The support of `ν` is the disjoint union of the supports of the `ν_C`. -/
 private noncomputable def posMixSuppEquiv [Nonempty (T.Copy H)] :
-    (posMix T H hE q).Supp ≃ Σ C : T.Copy H, (posDist T H hE q C).Supp where
-  toFun cy := ⟨cy.1.1, ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE q cy⟩⟩
+    (posMix T H hE Fc q).Supp ≃ Σ C : T.Copy H, (posDist T H hE Fc q C).Supp where
+  toFun cy := ⟨cy.1.1, ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE Fc q cy⟩⟩
   invFun Cy := ⟨(Cy.1, Cy.2.1), (FinDist.mass_pos_mixture_iff _ _ _ _).mpr
     ⟨(one_div_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos) :
         (0 : ℝ) < 1 / Fintype.card (T.Copy H)), Cy.2.2⟩⟩
@@ -597,22 +607,22 @@ private noncomputable def posMixSuppEquiv [Nonempty (T.Copy H)] :
 
 /-- A sum over the support of `ν` is a sum over `C`, then over the support of `ν_C`. -/
 private lemma sum_posMix_supp [Nonempty (T.Copy H)]
-    (F : (C : T.Copy H) → (posDist T H hE q C).Supp → ℝ) :
-    ∑ cy : (posMix T H hE q).Supp, F cy.1.1 ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE q cy⟩
+    (F : (C : T.Copy H) → (posDist T H hE Fc q C).Supp → ℝ) :
+    ∑ cy : (posMix T H hE Fc q).Supp, F cy.1.1 ⟨cy.1.2, posDist_mass_pos_of_posMix T H hE Fc q cy⟩
       = ∑ C, ∑ y, F C y := by
   rw [← Fintype.sum_sigma' F]
-  exact Fintype.sum_equiv (posMixSuppEquiv T H hE q) _ _ fun _ => rfl
+  exact Fintype.sum_equiv (posMixSuppEquiv T H hE Fc q) _ _ fun _ => rfl
 
 /-- **The query error splits over the copies**:
 `‖(Q⁺ₑΥ − ΥQₑ) f‖² = M⁻¹ ∑_C ‖(Q⁺ₑΦ_C − Φ_CQₑ) f‖²`. -/
 theorem jNormSq_phaseComm_stackMap [Nonempty (T.Copy H)]
-    (Φ : (C : T.Copy H) → Matrix (posDist T H hE q C).Supp (negDist T H hE q).Supp ℂ)
-    (e : ι) (f : JVec (negDist T H hE q).Supp Y) :
-    jNormSq (phaseComm (fun cy : (posMix T H hE q).Supp => cy.1.2)
-        (fun x : (negDist T H hE q).Supp => x.1) (stackMap T H hE q Φ) e * f)
+    (Φ : (C : T.Copy H) → Matrix (posDist T H hE Fc q C).Supp (negDist T H hE Fc q).Supp ℂ)
+    (e : ι) (f : JVec (negDist T H hE Fc q).Supp Y) :
+    jNormSq (phaseComm (fun cy : (posMix T H hE Fc q).Supp => cy.1.2)
+        (fun x : (negDist T H hE Fc q).Supp => x.1) (stackMap T H hE Fc q Φ) e * f)
       = (Fintype.card (T.Copy H) : ℝ)⁻¹ * ∑ C : T.Copy H,
-          jNormSq (phaseComm (fun y : (posDist T H hE q C).Supp => y.1)
-            (fun x : (negDist T H hE q).Supp => x.1) (Φ C) e * f) := by
+          jNormSq (phaseComm (fun y : (posDist T H hE Fc q C).Supp => y.1)
+            (fun x : (negDist T H hE Fc q).Supp => x.1) (Φ C) e * f) := by
   have hc : Complex.normSq ((Real.sqrt (Fintype.card (T.Copy H) : ℝ))⁻¹ : ℂ)
       = (Fintype.card (T.Copy H) : ℝ)⁻¹ := by
     rw [Complex.normSq_inv, Complex.normSq_ofReal,
@@ -620,23 +630,24 @@ theorem jNormSq_phaseComm_stackMap [Nonempty (T.Copy H)]
   rw [jNormSq, Finset.mul_sum]
   simp only [jNormSq, phaseComm_stackMap_mul_row, qNormSq_smul, hc, ← Finset.mul_sum]
   congr 1
-  exact sum_posMix_supp T H hE q fun C y =>
-    qNormSq ((phaseComm (fun y : (posDist T H hE q C).Supp => y.1)
-      (fun x : (negDist T H hE q).Supp => x.1) (Φ C) e * f : JVec (posDist T H hE q C).Supp Y) y)
+  exact sum_posMix_supp T H hE Fc q fun C y =>
+    qNormSq ((phaseComm (fun y : (posDist T H hE Fc q C).Supp => y.1)
+      (fun x : (negDist T H hE Fc q).Supp => x.1) (Φ C) e * f : JVec
+          (posDist T H hE Fc q C).Supp Y) y)
 
 /-- **The comparison bound from per-copy bounds**: if the average over the copies of the per-copy
 query errors is at most `αₑ‖f‖² + βₑ‖f‖∞²` on the workspace `Y`, the stacked map satisfies the
 library's `CompBound` there. -/
 theorem compBound_stackMap [Nonempty (T.Copy H)]
-    (Φ : (C : T.Copy H) → Matrix (posDist T H hE q C).Supp (negDist T H hE q).Supp ℂ)
+    (Φ : (C : T.Copy H) → Matrix (posDist T H hE Fc q C).Supp (negDist T H hE Fc q).Supp ℂ)
     {α β : ι → ℝ}
-    (h : ∀ (e : ι) (f : JVec (negDist T H hE q).Supp Y),
+    (h : ∀ (e : ι) (f : JVec (negDist T H hE Fc q).Supp Y),
       (Fintype.card (T.Copy H) : ℝ)⁻¹ * ∑ C : T.Copy H,
-          jNormSq (phaseComm (fun y : (posDist T H hE q C).Supp => y.1)
-            (fun x : (negDist T H hE q).Supp => x.1) (Φ C) e * f)
-        ≤ α e * jNormSq f + β e * (negDist T H hE q).infNormSq f) :
-    CompBound (negDist T H hE q) (fun cy : (posMix T H hE q).Supp => cy.1.2) (fun x => x)
-      (stackMap T H hE q Φ) α β Y := fun e f => by
+          jNormSq (phaseComm (fun y : (posDist T H hE Fc q C).Supp => y.1)
+            (fun x : (negDist T H hE Fc q).Supp => x.1) (Φ C) e * f)
+        ≤ α e * jNormSq f + β e * (negDist T H hE Fc q).infNormSq f) :
+    CompBound (negDist T H hE Fc q) (fun cy : (posMix T H hE Fc q).Supp => cy.1.2) (fun x => x)
+      (stackMap T H hE Fc q Φ) α β Y := fun e f => by
   rw [jNormSq_phaseComm_stackMap]
   exact h e f
 
@@ -647,7 +658,7 @@ end ComparisonMap
 section Finding
 
 variable (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
-  (q : Density)
+  (Fc : ExtraFamily T H) (q : Density)
 
 /-- **The planted finding bound**, XOR model ([CGZ, Theorem 4.1] with the `v²`-query verifier).
 Let `Υ` map `|μ⟩` to `|ν⟩` and satisfy the comparison bound (4.1) with nonnegative `α`, `β` on
@@ -655,38 +666,38 @@ the verified workspace. Every `t`-query algorithm outputting a vertex set succee
 outputs the vertex set of a copy present in the input) with average probability `σ` satisfying
 `√σ ≤ (t + v²)√(sup α + ∑ β)`. -/
 theorem finding_bound [Nonempty (T.Copy H)]
-    (Υ : Matrix (posMix T H hE q).Supp (negDist T H hE q).Supp ℂ)
-    (hΥ : Υ *ᵥ (negDist T H hE q).ket = (posMix T H hE q).ket) {α β : ι → ℝ}
+    (Υ : Matrix (posMix T H hE Fc q).Supp (negDist T H hE Fc q).Supp ℂ)
+    (hΥ : Υ *ᵥ (negDist T H hE Fc q).ket = (posMix T H hE Fc q).ket) {α β : ι → ℝ}
     (hα : ∀ e, 0 ≤ α e) (hβ : ∀ e, 0 ≤ β e) (A : QAlg ι Bool (Finset W) X) (t : ℕ)
-    (h41 : CompBound (negDist T H hE q) (fun cy : (posMix T H hE q).Supp => cy.1.2)
+    (h41 : CompBound (negDist T H hE Fc q) (fun cy : (posMix T H hE Fc q).Supp => cy.1.2)
       (fun x => x) Υ α β (VerWS ι X (Fintype.card V ^ 2))) :
-    Real.sqrt ((posMix T H hE q).avgXorSuccessProb A t (fun cy => cy.2)
+    Real.sqrt ((posMix T H hE Fc q).avgXorSuccessProb A t (fun cy => cy.2)
         (fun cy o => T.VertsOut H cy.2 o))
       ≤ ((t : ℝ) + (Fintype.card V : ℝ) ^ 2) * Real.sqrt ((⨆ e, α e) + ∑ e, β e) := by
   have := Host.nonempty_slot (T := T) hE
-  have h := theorem_4_1 (negDist T H hE q) (fun x => x) (posMix T H hE q) (fun cy => cy.2)
+  have h := theorem_4_1 (negDist T H hE Fc q) (fun x => x) (posMix T H hE Fc q) (fun cy => cy.2)
     (fun cy o => T.VertsOut H cy.2 o) Υ hΥ hα hβ (T.copyVerifier H)
-    (T.copyVerifier_complete H hE q) (T.copyVerifier_sound H hE q) A t h41
+    (Host.copyVerifier_complete T H hE Fc q) (Host.copyVerifier_sound T H hE Fc q) A t h41
   push_cast at h
   exact h
 
 /-- **The planted finding bound**, value-oracle model: `q` value queries give the factor
 `2q + v²`. -/
 theorem finding_bound_std [Nonempty (T.Copy H)]
-    (Υ : Matrix (posMix T H hE q).Supp (negDist T H hE q).Supp ℂ)
-    (hΥ : Υ *ᵥ (negDist T H hE q).ket = (posMix T H hE q).ket) {α β : ι → ℝ}
+    (Υ : Matrix (posMix T H hE Fc q).Supp (negDist T H hE Fc q).Supp ℂ)
+    (hΥ : Υ *ᵥ (negDist T H hE Fc q).ket = (posMix T H hE Fc q).ket) {α β : ι → ℝ}
     (hα : ∀ e, 0 ≤ α e) (hβ : ∀ e, 0 ≤ β e) (A : QAlg ι Bool (Finset W) X) (t : ℕ)
-    (h41 : CompBound (negDist T H hE q) (fun cy : (posMix T H hE q).Supp => cy.1.2)
+    (h41 : CompBound (negDist T H hE Fc q) (fun cy : (posMix T H hE Fc q).Supp => cy.1.2)
       (fun x => x) Υ α β (VerWS ι (Option Bool × X) (Fintype.card V ^ 2))) :
-    Real.sqrt ((posMix T H hE q).avgSuccessProb A t (fun cy => cy.2)
+    Real.sqrt ((posMix T H hE Fc q).avgSuccessProb A t (fun cy => cy.2)
         (fun cy o => T.VertsOut H cy.2 o))
       ≤ (2 * (t : ℝ) + (Fintype.card V : ℝ) ^ 2) * Real.sqrt ((⨆ e, α e) + ∑ e, β e) := by
   have := Host.nonempty_slot (T := T) hE
   -- Keeps instance synthesis for the verified workspace within the size limit.
   let : DecidableEq (Option ι × Option Bool) := inferInstance
-  have h := theorem_4_1_std (negDist T H hE q) (fun x => x) (posMix T H hE q) (fun cy => cy.2)
+  have h := theorem_4_1_std (negDist T H hE Fc q) (fun x => x) (posMix T H hE Fc q) (fun cy => cy.2)
     (fun cy o => T.VertsOut H cy.2 o) Υ hΥ hα hβ (T.copyVerifier H)
-    (T.copyVerifier_complete H hE q) (T.copyVerifier_sound H hE q) A t h41
+    (Host.copyVerifier_complete T H hE Fc q) (Host.copyVerifier_sound T H hE Fc q) A t h41
   push_cast at h
   exact h
 
@@ -698,28 +709,28 @@ copy of `H`. Let `Υ` map `|μ⟩` to `|ν⟩` and satisfy the comparison bound 
 value queries, succeeds under `ν` with average probability at least `(9/4)·4^{−v}`, against the
 planted finding bound `finding_bound_std`. -/
 theorem promised_finding_bound [Nonempty (T.Copy H)]
-    (Υ : Matrix (posMix T H hE q).Supp (negDist T H hE q).Supp ℂ)
-    (hΥ : Υ *ᵥ (negDist T H hE q).ket = (posMix T H hE q).ket) {α β : ι → ℝ}
+    (Υ : Matrix (posMix T H hE Fc q).Supp (negDist T H hE Fc q).Supp ℂ)
+    (hΥ : Υ *ᵥ (negDist T H hE Fc q).ket = (posMix T H hE Fc q).ket) {α β : ι → ℝ}
     (hα : ∀ e, 0 ≤ α e) (hβ : ∀ e, 0 ≤ β e) (A : QAlg ι Bool Bool X) (t : ℕ)
     (hA : XorComputesWithErrorOn A t (fun x : T.Promised H => x.1)
       (fun x => answer H (T.graph x.1)) (1 / 3))
-    (h41 : CompBound (negDist T H hE q) (fun cy : (posMix T H hE q).Supp => cy.1.2)
+    (h41 : CompBound (negDist T H hE Fc q) (fun cy : (posMix T H hE Fc q).Supp => cy.1.2)
       (fun x => x) Υ α β
       (VerWS ι (Option Bool × FinderWS ι W X (2 * Fintype.card V + 4)) (Fintype.card V ^ 2))) :
     3 / 2 * (1 / 2 : ℝ) ^ Fintype.card V
       ≤ (192 * ((Fintype.card V : ℝ) + 2) * t + (Fintype.card V : ℝ) ^ 2)
         * Real.sqrt ((⨆ e, α e) + ∑ e, β e) := by
-  have h := finding_bound_std T H hE q Υ hΥ hα hβ (T.maskedFinder A t (2 * Fintype.card V + 4))
+  have h := finding_bound_std T H hE Fc q Υ hΥ hα hβ (T.maskedFinder A t (2 * Fintype.card V + 4))
     (96 * (Fintype.card V + 2) * t) h41
   have havg : 9 / 4 * (1 / 4 : ℝ) ^ Fintype.card V
-      ≤ (posMix T H hE q).avgSuccessProb (T.maskedFinder A t (2 * Fintype.card V + 4))
+      ≤ (posMix T H hE Fc q).avgSuccessProb (T.maskedFinder A t (2 * Fintype.card V + 4))
           (96 * (Fintype.card V + 2) * t) (fun cy => cy.2) (fun cy o => T.VertsOut H cy.2 o) := by
     apply FinDist.le_avgSuccessProb_of_forall
     rintro ⟨C, y⟩ hmass
     exact T.maskedFinder_successProbOn H hE A t hA
-      (card_copies_posDist T H hE q C ⟨y, ((FinDist.mass_pos_mixture_iff _ _ C y).1 hmass).2⟩)
+      (card_copies_posDist T H hE Fc q C ⟨y, ((FinDist.mass_pos_mixture_iff _ _ C y).1 hmass).2⟩)
   have hsq : 3 / 2 * (1 / 2 : ℝ) ^ Fintype.card V
-      ≤ Real.sqrt ((posMix T H hE q).avgSuccessProb (T.maskedFinder A t (2 * Fintype.card V + 4))
+      ≤ Real.sqrt ((posMix T H hE Fc q).avgSuccessProb (T.maskedFinder A t (2 * Fintype.card V + 4))
           (96 * (Fintype.card V + 2) * t) (fun cy => cy.2) (fun cy o => T.VertsOut H cy.2 o)) := by
     have h94 : Real.sqrt (9 / 4 * (1 / 4 : ℝ) ^ Fintype.card V)
         = 3 / 2 * (1 / 2) ^ Fintype.card V := by
@@ -735,19 +746,26 @@ theorem promised_finding_bound [Nonempty (T.Copy H)]
 /-- **The promised bound with a workspace-uniform comparison bound**: the form in which the query
 bound of S4 will be proved (for every finite workspace, gap h of the plan). -/
 theorem promised_finding_bound_of_forall [Nonempty (T.Copy H)]
-    (Υ : Matrix (posMix T H hE q).Supp (negDist T H hE q).Supp ℂ)
-    (hΥ : Υ *ᵥ (negDist T H hE q).ket = (posMix T H hE q).ket) {α β : ι → ℝ}
+    (Υ : Matrix (posMix T H hE Fc q).Supp (negDist T H hE Fc q).Supp ℂ)
+    (hΥ : Υ *ᵥ (negDist T H hE Fc q).ket = (posMix T H hE Fc q).ket) {α β : ι → ℝ}
     (hα : ∀ e, 0 ≤ α e) (hβ : ∀ e, 0 ≤ β e)
     (h41 : ∀ (Y : Type) [Fintype Y] [DecidableEq Y],
-      CompBound (negDist T H hE q) (fun cy : (posMix T H hE q).Supp => cy.1.2) (fun x => x) Υ α β Y)
+      CompBound (negDist T H hE Fc q) (fun cy : (posMix T H hE Fc q).Supp => cy.1.2)
+          (fun x => x) Υ α β Y)
     (A : QAlg ι Bool Bool X) (t : ℕ)
     (hA : XorComputesWithErrorOn A t (fun x : T.Promised H => x.1)
       (fun x => answer H (T.graph x.1)) (1 / 3)) :
     3 / 2 * (1 / 2 : ℝ) ^ Fintype.card V
       ≤ (192 * ((Fintype.card V : ℝ) + 2) * t + (Fintype.card V : ℝ) ^ 2)
         * Real.sqrt ((⨆ e, α e) + ∑ e, β e) :=
-  promised_finding_bound T H hE q Υ hΥ hα hβ A t hA (h41 _)
+  promised_finding_bound T H hE Fc q Υ hΥ hα hβ A t hA (h41 _)
 
 end Finding
+
+end Extra
+
+empty_family stackMap stackMap_mulVec_ket pow_mulVec_ket_of_mulVec_ket stackMap_localMap_mulVec_ket
+  jNormSq_phaseComm_stackMap compBound_stackMap finding_bound finding_bound_std
+  promised_finding_bound promised_finding_bound_of_forall
 
 end QuantumQueryProblems.FourCycle.Subgraph

@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the ninety-four proof modules of the `FourCycle` library
+Every declaration of the ninety-five proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-thirty-one directly under `FourCycle/Subgraph/`, the thirteen under
+thirty-two directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the eighteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -163,7 +163,12 @@ query complexity, the yes and no instances, the order of a block (at most `|V|`,
 two-connected pattern, a triangle on three vertices), the uniform bound in `LB` form for
 two-connected patterns and for minimum degree two, the direct form for every block, `cyclic_lower`
 at the minimum order of a block, the plan's `Target` for every finite pattern, the bound at the
-order of the pattern and the `1 + ε` corollary.
+order of the pattern and the `1 + ε` corollary; and, for the endpoint plan
+(`ENDPOINT_FORMALIZATION_PLAN.md`), the statements of milestone E1a: the laws with an extra
+forbidden family `Fc` (the allowed inputs, the supports of `μ` and `ν_C`, the masses, the mass
+identity, the formula for `μ(G_C)` and planting with the extra error `famErr`), and the fibre
+calculation, the bound (5), the comparison bound at degree `d` and the finding bound carried to
+the extra family.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -207,6 +212,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Copies,
     QuantumQueryProblems.FourCycle.Subgraph.Transport,
     QuantumQueryProblems.FourCycle.Subgraph.Host,
+    QuantumQueryProblems.FourCycle.Subgraph.ExtraFamily,
     QuantumQueryProblems.FourCycle.Subgraph.Laws,
     QuantumQueryProblems.FourCycle.Subgraph.Local,
     QuantumQueryProblems.FourCycle.Subgraph.Tails,
@@ -1110,4 +1116,17 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.k33_detection_lower_plain,
     QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower,
     QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower_std,
-    QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower_plain]
+    QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.avoids_subCB_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.mass_pos_negDist_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.mass_pos_posDist_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.posDist_mass,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.probOf_plantOK_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.mass_pos_negDist_setC,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_mass_setC,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.posDist_mass_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.one_sub_plantErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.wvecAt_condDiffs_setC,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.jNormSq_mixDiff_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.compBound_upsilonD,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.promised_finding_bound_of_forall]

@@ -78,6 +78,13 @@ Per family, the bracket of the first kind is at most
 `n/p, n/p² ≤ n³`. With the family counts (`card_famIdx_pinsA_le'`, `card_famIdx_pinsB_le'`:
 `16 · 2^{v−4} = 8 · 2^{v−3} = 2^v`), `v⁵ ≤ v⁶` and `n² ≤ n³`, the coefficients
 `6304000, 2183424, 97216 ≤ 10⁷` and `244680000 ≤ 10⁹` remain.
+
+**The extra family** (milestone E1a of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`). Constant
+preservation of the smoothing holds for the law with an extra forbidden family `Fc`
+(`Extra.copyAvg_mulVec_ket`). The names above are the case `Fc = ∅`, made by `empty_family`
+(`Subgraph.ExtraFamily`), with the statements they had before. The quadratic comparison map and its
+bounds stay with the law of copies: the endpoint track uses the map of degree `d` of
+`Subgraph.QueryBoundD`.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph
@@ -142,6 +149,26 @@ theorem sum_powerset_insert_card_le_two {s : Finset ι} {e : ι} (he : e ∉ s) 
 
 end SmallSets
 
+/-! ## The smoothing preserves the constant -/
+
+namespace Extra
+
+section Map
+
+variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty}
+  {Fc : ExtraFamily T H} {q : Density}
+
+/-- `F_C |μ⟩ = |μ⟩`. -/
+theorem copyAvg_mulVec_ket {R : ℝ} (hR : 0 < R) (C : T.Copy H) :
+    copyAvg T hE Fc q R C *ᵥ (negDist T H hE Fc q).ket = (negDist T H hE Fc q).ket :=
+  ((negDist T H hE Fc q).lemma_4_2 hR (T.vertWeight_nonneg _)).2.2.2.2.1
+
+end Map
+
+end Extra
+
+empty_family copyAvg_mulVec_ket
+
 /-! ## The comparison map and the per-copy discrepancy -/
 
 section Map
@@ -162,11 +189,6 @@ noncomputable def copyErr (R : ℝ) (e : ι) (f : JVec (negDist T H hE q).Supp A
     (localMap T H hE q C 2 * copyAvg T hE q R C) e * f
 
 variable {T hE q}
-
-/-- `F_C |μ⟩ = |μ⟩`. -/
-theorem copyAvg_mulVec_ket {R : ℝ} (hR : 0 < R) (C : T.Copy H) :
-    copyAvg T hE q R C *ᵥ (negDist T H hE q).ket = (negDist T H hE q).ket :=
-  ((negDist T H hE q).lemma_4_2 hR (T.vertWeight_nonneg _)).2.2.2.2.1
 
 /-- **Constant preservation**: for `m ≥ 3` and `R > 0`, `Υ |μ⟩ = |ν⟩`. -/
 theorem upsilonS_mulVec_ket [Nonempty (T.Copy H)] (hm : 3 ≤ H.edgeFinset.card) {R : ℝ}

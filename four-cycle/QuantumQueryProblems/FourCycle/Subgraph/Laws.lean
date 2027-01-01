@@ -1,4 +1,4 @@
-import QuantumQueryProblems.FourCycle.Subgraph.Host
+import QuantumQueryProblems.FourCycle.Subgraph.ExtraFamily
 
 set_option linter.style.header false
 set_option linter.unusedSectionVars false
@@ -14,30 +14,48 @@ Milestone S1 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md`: the generalization 
 pp. 2–3): `π` the product law, `μ` its conditioning on no copy, `ν_C` the planted law of a copy
 `C`, `(z, U)` the input with exterior `z` and exactly the slots of `U ⊆ C` set inside `C`.
 
+**An extra forbidden family** (milestone E1a of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`,
+decision E-D2). The laws are stated once, in the namespace `Subgraph.Extra`, for an extra
+forbidden family `Fc : ExtraFamily T H` (`Subgraph.ExtraFamily`: nonempty slot sets, none inside
+a copy): the negative law forbids the copies and the sets of `Fc`, and the planted law of `C`
+conditions the prior on "`C` is the only copy and no set of `Fc` is present". The names of S1
+(`subCB`, `negDist`, `posDist`, `PlantOK`, `Z`, `ZC`, `rC`, …) are the case `Fc = ∅`: they are
+declared by `empty_family` as the general declarations at the empty family, with the statements
+they had before, and the lemmas whose statement gains a conjunct with `Fc` (the supports and the
+masses below) are derived by hand from their general forms. `subCB_forbidden`,
+`plantOK_iff_uniqueCopy` and `posDist_eq_condOn` record that at `Fc = ∅` the definitions are
+those of S1.
+
 * `subCB T H hE q` is the library's conditioned Bernoulli law (`CondBern`) whose forbidden sets
   are the copies of `H` in the host (`slotCopies`), at the density `q.p` (`0 < p ≤ 1/2`). Its
   prior is `π = prior T H hE q` and its law `μ = negDist T H hE q`, so the library's resampling
   results (domination, the two-point formulas, the interaction operators) apply. The support of
   `μ` is the set of inputs whose graph has no copy of `H` (`mass_pos_negDist_iff`), on which the
-  frozen `answer` is `false` (`answer_negDist`).
+  frozen `answer` is `false` (`answer_negDist`). With the family, `Extra.subCB T H hE Fc q`
+  forbids `slotCopies ∪ Fc`, and the support of `Extra.negDist` is "no copy, and no set of `Fc`
+  present" (`Extra.mass_pos_negDist_iff`).
 * `posDist T H hE q C` is the planted law `ν_C`: `π` conditioned on "`C` is the only copy present"
   (`UniqueCopy`). Its support is exactly that event (`mass_pos_posDist_iff`); there the graph has
   exactly one copy of `H` (`card_copies_posDist`) and `answer` is `true` (`answer_posDist`).
-  `posMix` draws `C` uniformly among the copies and keeps it as a hidden label.
-* `G_C` (`PlantOK T H C`) says that filling in `C` gives an input whose only copy is `C`; it
-  depends on the slots outside `C` only. `Z = π(no copy)`, `Z_C = π(G_C)`,
-  `r_C = Z / ((1 − p)^m Z_C)`. Then `μ(G_C) = (1 − p^m) Z_C / Z` (`probOf_plantOK_eq`) and
-  `r_C = (1 − p^m)/((1 − p)^m μ(G_C))` (`rC_eq`). The point masses below are those of an input
-  `(z, C)` in which `C` is the only copy (`UniqueCopy`; equivalently, the exterior `z` satisfies
-  `G_C`), and only those: `ν_C(z, C) = (∏_{i ∉ C} π_i(z_i)) / Z_C` (`posDist_mass`, which gives
-  `0` off that event); every proper `U ⊊ C` gives a negative input `(z, U)`
-  (`mass_pos_negDist_setC`) with mass `μ(z, U) = (∏_{i∈C} p^{[i∈U]}(1 − p)^{[i∉U]})
+  `posMix` draws `C` uniformly among the copies and keeps it as a hidden label. With the family,
+  `Extra.posDist` conditions on `UniqueCopy ∧ Avoids Fc`, which has positive prior probability
+  because the indicator of `C` avoids `Fc` (`ExtraFamily.avoids_indicator`).
+* `G_C` (`PlantOK T H C`) says that filling in `C` gives an input whose only copy is `C` (and, with
+  the family, in which no set of `Fc` is present); it depends on the slots outside `C` only.
+  `Z = π(no copy)`, `Z_C = π(G_C)`, `r_C = Z / ((1 − p)^m Z_C)`. Then `μ(G_C) = (1 − p^m) Z_C / Z`
+  (`probOf_plantOK_eq`) and `r_C = (1 − p^m)/((1 − p)^m μ(G_C))` (`rC_eq`). The point masses
+  below are those of an input `(z, C)` in which `C` is the only copy (`UniqueCopy`; equivalently,
+  the exterior `z` satisfies `G_C`), and only those: `ν_C(z, C) = (∏_{i ∉ C} π_i(z_i)) / Z_C`
+  (`posDist_mass`, which gives `0` off that event); every proper `U ⊊ C` gives a negative input
+  `(z, U)` (`mass_pos_negDist_setC`) with mass `μ(z, U) = (∏_{i∈C} p^{[i∈U]}(1 − p)^{[i∉U]})
   (∏_{i∉C} π_i(z_i)) / Z` (`negDist_mass_setC`); and the **mass identity**
-  `ν_C(z, C) = r_C μ(z, ∅)` holds (`posDist_mass_eq`). For an exterior that fails `G_C` it can
-  fail: filling `C` then creates a further copy, so `ν_C(z, C) = 0`, while emptying `C` may still
-  give a negative input of positive mass. It need not fail: on `square 4`, take two disjoint
-  rectangles and the all-ones exterior of the first; emptying the first keeps the second, so both
-  masses are `0` and the identity holds although `G_C` fails.
+  `ν_C(z, C) = r_C μ(z, ∅)` holds (`posDist_mass_eq`). With the family the same holds on the
+  planted event `UniqueCopy ∧ Avoids Fc`: the event "no set of `Fc` is present" is decreasing,
+  so it passes from `(z, C)` to every `(z, U)`, `U ⊆ C`. For an exterior that fails `G_C` the
+  identity can fail: filling `C` then creates a further copy, so `ν_C(z, C) = 0`, while emptying
+  `C` may still give a negative input of positive mass. It need not fail: on `square 4`, take two
+  disjoint rectangles and the all-ones exterior of the first; emptying the first keeps the second,
+  so both masses are `0` and the identity holds although `G_C` fails.
 
 **Planting.** `one_sub_plantErr_le`: for every copy `C`,
 `μ(G_C) ≥ 1 − ∑_J v^{a_J} |W|^{v − a_J} p^{m − ℓ_J}` (`plantErr`), the sum over the nonempty
@@ -48,7 +66,9 @@ this increasing event by its `π`-probability, and a union bound gives
 `∑_{C'} p^{|C' ∖ C|}`. Each `C'` has a labelling `λ'`; the pattern edges that `λ'` sends into `C`
 form an overlap type `J` (nonempty since `C'` meets `C`, proper since `C' ≠ C`), the endpoints
 of `J` go to the at most `v` vertices of `C`, and `|C' ∖ C| = m − |J|`, so the labellings of type
-`J` number at most `v^{a_J} |W|^{v − a_J}`.
+`J` number at most `v^{a_J} |W|^{v − a_J}`. With the family (`Extra.one_sub_plantErr_le`),
+filling `C` may also complete a set `S` of `Fc`; then `S` meets `C` and its slots outside `C` are
+set, which costs the further `∑_{S ∈ Fc, S ∩ C ≠ ∅} p^{|S ∖ C|}` (`Extra.famErr`).
 
 **The planting exponent as a parameter** (the coordination point of
 `four-cycle/BLOCK_TRANSFER_PLAN.md`, A1). `OverlapHyp H θ`: for every nonempty proper edge set
@@ -123,30 +143,53 @@ theorem of_setC_of_present (h : Present C y) (U : Finset ι) (hi : setC C U y i 
   · exact h i hi'
   · simpa [setC, hi'] using hi
 
+
+/-- Avoiding a union of families is avoiding each. -/
+theorem avoids_union_iff {F G : Finset (Finset ι)} {x : ι → Bool} :
+    Avoids (F ∪ G) x ↔ Avoids F x ∧ Avoids G x := by
+  simp only [Avoids, mem_union, or_imp, forall_and]
+
 end SetC
+
+/-! ## The law of copies -/
+
+namespace Extra
+
+section Laws
+
+variable (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
+  (Fc : ExtraFamily T H) (q : Density)
+
+/-- **The law of copies** ([CGZ, (4.11)] for the copies of `H`), with the extra family `Fc`:
+Bernoulli(`p`) slots conditioned to avoid every copy of `H` in the host and every set of `Fc`.
+Its forbidden sets are the slot copies, nonempty since `H` has an edge, and the sets of `Fc`,
+nonempty by `Fc.nonempty`. At `Fc = ∅` this is the law of copies of S1 (`subCB_forbidden`). -/
+noncomputable def subCB : CondBern ι where
+  forbidden := T.slotCopies H ∪ Fc.sets
+  forbidden_nonempty S hS := (mem_union.1 hS).elim
+    (fun hS => card_pos.mp (by rw [card_of_mem_slotCopies hS]; exact hE.card_pos))
+    (Fc.nonempty S)
+  p := q.p
+  p_pos := q.pos
+  p_le_half := q.le_half
+
+end Laws
+
+end Extra
+
+empty_family subCB
 
 section Laws
 
 variable (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
   (q : Density)
 
-/-! ## The law of copies -/
-
-/-- **The law of copies** ([CGZ, (4.11)] for the copies of `H`): Bernoulli(`p`) slots conditioned
-to avoid every copy of `H` in the host. Its forbidden sets are the slot copies, nonempty since
-`H` has an edge. -/
-noncomputable def subCB : CondBern ι where
-  forbidden := T.slotCopies H
-  forbidden_nonempty _ hC := card_pos.mp (by rw [card_of_mem_slotCopies hC]; exact hE.card_pos)
-  p := q.p
-  p_pos := q.pos
-  p_le_half := q.le_half
-
 /-- **The product law** `π = Bernoulli(p)^{⊗ι}`. -/
 noncomputable def prior : FinDist (ι → Bool) := (subCB T H hE q).prior
 
-/-- **The negative law** `μ = π( · | no copy of H)`. -/
-noncomputable def negDist : FinDist (ι → Bool) := (subCB T H hE q).dist
+/-- **At the empty family the law of copies is that of S1**: its forbidden sets are exactly the
+slot copies. -/
+theorem subCB_forbidden : (subCB T H hE q).forbidden = T.slotCopies H := union_empty _
 
 /-- `C` is **the only copy present** in `y`: the slot copies present in `y` are exactly `C`. This
 reading needs `C` to be a slot copy (`C ∈ T.slotCopies H`, as for the `C : T.Copy H` of the laws
@@ -156,14 +199,6 @@ def UniqueCopy (C : Finset ι) (y : ι → Bool) : Prop :=
 
 noncomputable instance (C : Finset ι) : DecidablePred (UniqueCopy T H C) := fun _ => by
   unfold UniqueCopy; infer_instance
-
-/-- **The event `G_C`**: filling in the slots of `C` gives an input whose only copy is `C`. As for
-`UniqueCopy`, this reading needs `C ∈ T.slotCopies H`; for a slot set `C` that is not a copy,
-`PlantOK T H C x` says that filling in `C` creates no copy. -/
-def PlantOK (C : Finset ι) (x : ι → Bool) : Prop := UniqueCopy T H C (setC C C x)
-
-noncomputable instance (C : Finset ι) : DecidablePred (PlantOK T H C) := fun _ => by
-  unfold PlantOK; infer_instance
 
 variable {T H}
 
@@ -180,26 +215,9 @@ theorem prior_mass (x : ι → Bool) : (prior T H hE q).mass x = bernMass q.p x 
 
 theorem prior_mass_pos (x : ι → Bool) : 0 < (prior T H hE q).mass x := bernMass_pos' q x
 
-/-- The allowed inputs of `subCB` are those in which no copy is present. -/
-theorem avoids_subCB_iff (x : ι → Bool) :
-    Avoids (subCB T H hE q).forbidden x ↔ ∀ C ∈ T.slotCopies H, ¬ Present C x := by
-  change Avoids (T.slotCopies H) x ↔ _
-  refine forall₂_congr fun C _ => ?_
-  simp only [Present, not_forall, Bool.not_eq_true, exists_prop]
-
-/-- **The support of `μ`**: the inputs whose graph has no copy of `H`. -/
-theorem mass_pos_negDist_iff (x : ι → Bool) :
-    0 < (negDist T H hE q).mass x ↔ copies H (T.graph x) = ∅ := by
-  rw [negDist, CondBern.mass_pos_iff, avoids_subCB_iff, ← card_eq_zero, card_copies_graph,
-    card_eq_zero, filter_eq_empty_iff]
+/-- The prior of the law with any extra family is the product law. -/
+theorem prior_extra (Fc : ExtraFamily T H) : (Extra.subCB T H hE Fc q).prior = prior T H hE q :=
   rfl
-
-/-- On the support of `μ` the graph has no copy of `H`. -/
-theorem answer_negDist (x : (negDist T H hE q).Supp) : answer H (T.graph x.1) = false := by
-  rw [answer_eq_false_iff]
-  exact (mass_pos_negDist_iff T H hE q x.1).1 x.2
-
-/-! ## The planted laws -/
 
 variable {T H}
 
@@ -222,97 +240,12 @@ theorem uniqueCopy_indicator {C : Finset ι} (hC : C ∈ T.slotCopies H) :
   · rintro rfl i hi
     simpa using hi
 
-/-- `C` is the only copy present iff `C` is present and `G_C` holds. -/
-theorem uniqueCopy_iff {C : Finset ι} (hC : C ∈ T.slotCopies H) (y : ι → Bool) :
-    UniqueCopy T H C y ↔ Present C y ∧ PlantOK T H C y := by
-  constructor
-  · intro h
-    have hP : Present C y := (h C hC).mpr rfl
-    refine ⟨hP, ?_⟩
-    unfold PlantOK
-    rwa [setC_self_of_present hP]
-  · rintro ⟨hP, hOK⟩
-    unfold PlantOK at hOK
-    rwa [setC_self_of_present hP] at hOK
-
-/-- `G_C` ignores the slots of `C`. -/
-theorem plantOK_congr (C : Finset ι) {x y : ι → Bool} (h : ∀ i ∉ C, x i = y i) :
-    PlantOK T H C x ↔ PlantOK T H C y := by
-  have : setC C C x = setC C C y := by
-    funext i
-    by_cases hi : i ∈ C
-    · simp [setC, hi]
-    · simp [setC, hi, h i hi]
-  unfold PlantOK
-  rw [this]
-
 variable (T H)
 
 /-- `C` is the only copy with positive prior probability at the indicator of `C`. -/
 theorem probOf_uniqueCopy_pos (C : T.Copy H) :
     0 < (prior T H hE q).probOf (UniqueCopy T H C.1) :=
   FinDist.probOf_pos_of_mem _ (uniqueCopy_indicator C.2) (prior_mass_pos T H hE q _)
-
-/-- **The planted law** `ν_C`: the prior conditioned on `C` being the only copy present, that
-is, the slots outside `C` from the product law conditioned on `G_C`, then `C` filled in. -/
-noncomputable def posDist (C : T.Copy H) : FinDist (ι → Bool) :=
-  (prior T H hE q).condOn (UniqueCopy T H C.1) (probOf_uniqueCopy_pos T H hE q C)
-
-/-- **The support of `ν_C`**: the inputs whose only copy is `C`. -/
-theorem mass_pos_posDist_iff (C : T.Copy H) (y : ι → Bool) :
-    0 < (posDist T H hE q C).mass y ↔ UniqueCopy T H C.1 y := by
-  rw [posDist, FinDist.mass_pos_condOn_iff]
-  exact and_iff_left (prior_mass_pos T H hE q y)
-
-/-- **On the support of `ν_C` the graph has exactly one copy of `H`.** -/
-theorem card_copies_posDist (C : T.Copy H) (y : (posDist T H hE q C).Supp) :
-    (copies H (T.graph y.1)).card = 1 := by
-  have hy := (mass_pos_posDist_iff T H hE q C y.1).1 y.2
-  rw [card_copies_graph, card_eq_one]
-  refine ⟨C.1, ?_⟩
-  ext S
-  simp only [mem_filter, mem_singleton]
-  constructor
-  · rintro ⟨hS, hP⟩
-    exact (hy S hS).1 hP
-  · rintro rfl
-    exact ⟨C.2, (hy C.1 C.2).2 rfl⟩
-
-theorem answer_posDist (C : T.Copy H) (y : (posDist T H hE q C).Supp) :
-    answer H (T.graph y.1) = true := by
-  rw [answer_eq_true_iff_nonempty, ← card_pos, card_copies_posDist]
-  exact one_pos
-
-/-- **The labelled positive law** `ν`: a uniformly random copy `C` (kept as a hidden label),
-then `y ∼ ν_C`. The algorithm only sees `y`. -/
-noncomputable def posMix [Nonempty (T.Copy H)] : FinDist (T.Copy H × (ι → Bool)) :=
-  FinDist.mixture (FinDist.uniform (T.Copy H)) (posDist T H hE q)
-
-theorem posDist_mass_pos_of_posMix [Nonempty (T.Copy H)] (cy : (posMix T H hE q).Supp) :
-    0 < (posDist T H hE q cy.1.1).mass cy.1.2 :=
-  ((FinDist.mass_pos_mixture_iff _ _ cy.1.1 cy.1.2).1 cy.2).2
-
-/-! ## Normalizing constants and masses -/
-
-/-- `Z = π(no copy)`. -/
-noncomputable def Z : ℝ := (subCB T H hE q).normConst
-
-/-- `Z_C = π(G_C)`; since `G_C` ignores the slots of `C`, this is the exterior law's mass of
-`G_C`. -/
-noncomputable def ZC (C : T.Copy H) : ℝ := (prior T H hE q).probOf (PlantOK T H C.1)
-
-/-- `r_C = Z / ((1 − p)^m Z_C)`. -/
-noncomputable def rC (C : T.Copy H) : ℝ :=
-  Z T H hE q / ((1 - q.p) ^ H.edgeFinset.card * ZC T H hE q C)
-
-theorem Z_pos : 0 < Z T H hE q := (subCB T H hE q).normConst_pos
-
-theorem ZC_pos (C : T.Copy H) : 0 < ZC T H hE q C :=
-  FinDist.probOf_pos_of_mem _ ((uniqueCopy_iff C.2 _).mp (uniqueCopy_indicator C.2)).2
-    (prior_mass_pos T H hE q _)
-
-theorem rC_pos (C : T.Copy H) : 0 < rC T H hE q C :=
-  div_pos (Z_pos T H hE q) (mul_pos (pow_pos (one_sub_p_pos q) _) (ZC_pos T H hE q C))
 
 private lemma probOf_present (C : T.Copy H) :
     (prior T H hE q).probOf (Present C.1) = q.p ^ H.edgeFinset.card := by
@@ -327,12 +260,6 @@ private lemma probOf_prior_and (C : Finset ι) (a b : (ι → Bool) → Prop)
       = (prior T H hE q).probOf a * (prior T H hE q).probOf b :=
   sum_bernMass_and_eq_mul q.p C a b ha hb
 
-theorem probOf_uniqueCopy_eq (C : T.Copy H) :
-    (prior T H hE q).probOf (UniqueCopy T H C.1) = q.p ^ H.edgeFinset.card * ZC T H hE q C := by
-  rw [FinDist.probOf_congr _ (uniqueCopy_iff C.2), ZC, ← probOf_present T H hE q C]
-  exact probOf_prior_and T H hE q C.1 _ _ (fun _ _ h => present_congr C.1 h)
-    (fun _ _ h => plantOK_congr C.1 h)
-
 /-- The product weight of `setC C U y` splits into the slots of `C` and the others. -/
 theorem bernMass_setC (C U : Finset ι) (y : ι → Bool) :
     bernMass q.p (setC C U y)
@@ -345,99 +272,6 @@ theorem bernMass_setC (C U : Finset ι) (y : ι → Bool) :
   · refine Finset.prod_congr rfl fun i hi => ?_
     rw [Finset.mem_compl] at hi
     simp [setC, hi]
-
-/-- **The mass of `ν_C`**: the product weight of the slots outside `C`, normalized by `Z_C`. -/
-theorem posDist_mass (C : T.Copy H) (y : ι → Bool) :
-    (posDist T H hE q C).mass y
-      = if UniqueCopy T H C.1 y then
-          (∏ i ∈ C.1ᶜ, if y i then q.p else 1 - q.p) / ZC T H hE q C
-        else 0 := by
-  rw [posDist, FinDist.condOn_mass]
-  by_cases h : UniqueCopy T H C.1 y
-  · have hP : Present C.1 y := (h C.1 C.2).mpr rfl
-    have hpm : q.p ^ H.edgeFinset.card ≠ 0 := (pow_pos q.pos _).ne'
-    rw [ite_eq_left h, ite_eq_left h, probOf_uniqueCopy_eq, prior_mass,
-      ← setC_self_of_present hP, bernMass_setC, setC_self_of_present hP,
-      Finset.prod_congr rfl (g := fun _ => q.p) fun i hi => by simp [hi],
-      Finset.prod_const, card_of_mem_slotCopies C.2, mul_div_mul_left _ _ hpm]
-  · rw [ite_eq_right h, ite_eq_right h]
-
-/-- `μ(G_C) = (1 − p^m) Z_C / Z`: on `G_C` an input is copy-free iff `C` is not present. -/
-theorem probOf_plantOK_eq (C : T.Copy H) :
-    (negDist T H hE q).probOf (PlantOK T H C.1)
-      = (1 - q.p ^ H.edgeFinset.card) * ZC T H hE q C / Z T H hE q := by
-  have h1 : (negDist T H hE q).probOf (PlantOK T H C.1)
-      = (prior T H hE q).probOf
-          (fun x => Avoids (subCB T H hE q).forbidden x ∧ PlantOK T H C.1 x) / Z T H hE q := by
-    rw [negDist, CondBern.dist_eq_condOn, FinDist.probOf_condOn]
-    rfl
-  have h2 : (prior T H hE q).probOf
-        (fun x => Avoids (subCB T H hE q).forbidden x ∧ PlantOK T H C.1 x)
-      = (prior T H hE q).probOf (fun x => ¬ Present C.1 x ∧ PlantOK T H C.1 x) := by
-    refine FinDist.probOf_congr _ fun x => ?_
-    rw [avoids_subCB_iff]
-    constructor
-    · exact fun h => ⟨h.1 C.1 C.2, h.2⟩
-    · rintro ⟨hC, hok⟩
-      refine ⟨fun C' hC' hP => hC ?_, hok⟩
-      have := ((hok C' hC').mp fun i hi => setC_self_of_true C.1 (hP i hi))
-      exact this ▸ hP
-  rw [h1, h2, probOf_prior_and T H hE q C.1 _ _
-    (fun _ _ h => not_congr (present_congr C.1 h)) (fun _ _ h => plantOK_congr C.1 h),
-    FinDist.probOf_not, probOf_present, ZC]
-
-/-- **The mass ratio** `r_C = (1 − p^m) / ((1 − p)^m μ(G_C))`. -/
-theorem rC_eq (C : T.Copy H) :
-    rC T H hE q C = (1 - q.p ^ H.edgeFinset.card)
-      / ((1 - q.p) ^ H.edgeFinset.card * (negDist T H hE q).probOf (PlantOK T H C.1)) := by
-  have h1 : 1 - q.p ^ H.edgeFinset.card ≠ 0 :=
-    (sub_pos.mpr (pow_lt_one₀ q.pos.le (by linarith [q.le_half])
-      (card_pos.2 hE).ne')).ne'
-  have h2 := (Z_pos T H hE q).ne'
-  have h3 := (ZC_pos T H hE q C).ne'
-  have h4 := (one_sub_p_pos q).ne'
-  rw [probOf_plantOK_eq, rC]
-  field_simp
-
-/-- **Every proper subset `U ⊊ C` gives a negative input** `(z, U)` of a planted input. -/
-theorem mass_pos_negDist_setC {C : T.Copy H} {y : ι → Bool} (hy : UniqueCopy T H C.1 y)
-    {U : Finset ι} (hU : U ⊂ C.1) : 0 < (negDist T H hE q).mass (setC C.1 U y) := by
-  rw [negDist, CondBern.mass_pos_iff, avoids_subCB_iff]
-  intro C' hC' hP
-  have hPy : Present C.1 y := (hy C.1 C.2).mpr rfl
-  have hC'C : C' = C.1 :=
-    (hy C' hC').mp fun i hi => of_setC_of_present hPy U (hP i hi)
-  subst hC'C
-  obtain ⟨i, hi, hiU⟩ := exists_of_ssubset hU
-  have := hP i hi
-  simp [setC, hi, hiU] at this
-
-/-- **The mass of a negative input `(z, U)`**, `U ⊊ C`: the product weight of the slots of `C`
-under `U` times that of the exterior, normalized by `Z`. -/
-theorem negDist_mass_setC {C : T.Copy H} {y : ι → Bool} (hy : UniqueCopy T H C.1 y)
-    {U : Finset ι} (hU : U ⊂ C.1) :
-    (negDist T H hE q).mass (setC C.1 U y)
-      = (∏ i ∈ C.1, if i ∈ U then q.p else 1 - q.p)
-        * (∏ i ∈ C.1ᶜ, if y i then q.p else 1 - q.p) / Z T H hE q := by
-  have hav : Avoids (subCB T H hE q).forbidden (setC C.1 U y) :=
-    ((subCB T H hE q).mass_pos_iff _).mp (mass_pos_negDist_setC T H hE q hy hU)
-  rw [negDist, CondBern.mass_of_avoids _ hav]
-  change bernMass q.p (setC C.1 U y) / Z T H hE q = _
-  rw [bernMass_setC]
-
-/-- **Mass identity**: `ν_C(z, C) = r_C μ(z, ∅)` on the support of `ν_C`. -/
-theorem posDist_mass_eq {C : T.Copy H} {y : ι → Bool} (hy : UniqueCopy T H C.1 y) :
-    (posDist T H hE q C).mass y = rC T H hE q C * (negDist T H hE q).mass (setC C.1 ∅ y) := by
-  have hne : (∅ : Finset ι) ⊂ C.1 :=
-    (card_pos.1 (by rw [card_of_mem_slotCopies C.2]; exact hE.card_pos)).empty_ssubset
-  have hprod : (∏ i ∈ C.1, if i ∈ (∅ : Finset ι) then q.p else 1 - q.p)
-      = (1 - q.p) ^ H.edgeFinset.card := by
-    simp [card_of_mem_slotCopies C.2]
-  have h2 := (Z_pos T H hE q).ne'
-  have h3 := (ZC_pos T H hE q C).ne'
-  have h4 := (one_sub_p_pos q).ne'
-  rw [posDist_mass, ite_eq_left hy, negDist_mass_setC T H hE q hy hne, hprod, rC]
-  field_simp
 
 /-! ## Planting -/
 
@@ -586,59 +420,486 @@ private lemma sum_overlap_le {C : Finset ι} (hC : C ∈ T.slotCopies H) {p : �
         sum_le_sum fun J hJ => mul_le_mul_of_nonneg_right (hfib J hJ) (pow_nonneg hp _)
     _ = plantErr H (Fintype.card W) p := rfl
 
-/-- **Planting** ([notes, p. 3]): `μ(G_C) ≥ 1 − plantErr`, where `plantErr` sums the cost
-`v^{a_J} |W|^{v − a_J} p^{m − |J|}` of the overlap types `J`. -/
+end Laws
+
+/-! ## The laws with an extra family -/
+
+namespace Extra
+
+section Laws
+
+variable (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
+  (Fc : ExtraFamily T H) (q : Density)
+
+/-- **The negative law** `μ = π( · | no copy of H)`; with the extra family, `π` conditioned on no
+copy of `H` and no set of `Fc` present. -/
+noncomputable def negDist : FinDist (ι → Bool) := (subCB T H hE Fc q).dist
+
+/-- **The event `G_C`**: filling in the slots of `C` gives an input whose only copy is `C` (and,
+with the extra family, in which no set of `Fc` is present). As for `UniqueCopy`, this reading needs
+`C ∈ T.slotCopies H`; for a slot set `C` that is not a copy, `PlantOK T H C x` says that filling in
+`C` creates no copy. -/
+def PlantOK (C : Finset ι) (x : ι → Bool) : Prop :=
+  UniqueCopy T H C (setC C C x) ∧ Avoids Fc.sets (setC C C x)
+
+noncomputable instance (C : Finset ι) : DecidablePred (PlantOK T H Fc C) := fun _ => by
+  unfold PlantOK; infer_instance
+
+/-- The allowed inputs of `subCB` are those in which no copy is present, nor any set of `Fc`. -/
+theorem avoids_subCB_iff (x : ι → Bool) :
+    Avoids (subCB T H hE Fc q).forbidden x
+      ↔ (∀ C ∈ T.slotCopies H, ¬ Present C x) ∧ Avoids Fc.sets x := by
+  change Avoids (T.slotCopies H ∪ Fc.sets) x ↔ _
+  rw [avoids_union_iff]
+  refine and_congr_left' (forall₂_congr fun C _ => ?_)
+  simp only [Present, not_forall, Bool.not_eq_true, exists_prop]
+
+/-- **The support of `μ`**: the inputs whose graph has no copy of `H` and in which no set of `Fc`
+is present. -/
+theorem mass_pos_negDist_iff (x : ι → Bool) :
+    0 < (negDist T H hE Fc q).mass x ↔ copies H (T.graph x) = ∅ ∧ Avoids Fc.sets x := by
+  rw [negDist, CondBern.mass_pos_iff, avoids_subCB_iff, ← card_eq_zero, card_copies_graph,
+    card_eq_zero, filter_eq_empty_iff]
+  rfl
+
+/-- On the support of `μ` the graph has no copy of `H`. -/
+theorem answer_negDist (x : (negDist T H hE Fc q).Supp) : answer H (T.graph x.1) = false := by
+  rw [answer_eq_false_iff]
+  exact ((mass_pos_negDist_iff T H hE Fc q x.1).1 x.2).1
+
+/-! ### The planted laws -/
+
+variable {T H}
+
+/-- `C` is the only copy present and no set of `Fc` is present iff `C` is present and `G_C`
+holds. -/
+theorem uniqueCopy_iff {C : Finset ι} (hC : C ∈ T.slotCopies H) (y : ι → Bool) :
+    UniqueCopy T H C y ∧ Avoids Fc.sets y ↔ Present C y ∧ PlantOK T H Fc C y := by
+  constructor
+  · rintro ⟨h, hF⟩
+    have hP : Present C y := (h C hC).mpr rfl
+    refine ⟨hP, ?_⟩
+    unfold PlantOK
+    rw [setC_self_of_present hP]
+    exact ⟨h, hF⟩
+  · rintro ⟨hP, hOK⟩
+    unfold PlantOK at hOK
+    rwa [setC_self_of_present hP] at hOK
+
+/-- `G_C` ignores the slots of `C`. -/
+theorem plantOK_congr (C : Finset ι) {x y : ι → Bool} (h : ∀ i ∉ C, x i = y i) :
+    PlantOK T H Fc C x ↔ PlantOK T H Fc C y := by
+  have : setC C C x = setC C C y := by
+    funext i
+    by_cases hi : i ∈ C
+    · simp [setC, hi]
+    · simp [setC, hi, h i hi]
+  unfold PlantOK
+  rw [this]
+
+variable (T H)
+
+/-- The indicator of `C` is a planted input: `C` is its only copy and it avoids `Fc`. -/
+theorem probOf_uniqueCopy_pos (C : T.Copy H) :
+    0 < (prior T H hE q).probOf (fun y => UniqueCopy T H C.1 y ∧ Avoids Fc.sets y) :=
+  FinDist.probOf_pos_of_mem _ ⟨uniqueCopy_indicator C.2, Fc.avoids_indicator C.2⟩
+    (prior_mass_pos T H hE q _)
+
+/-- **The planted law** `ν_C`: the prior conditioned on `C` being the only copy present (and, with
+the extra family, on no set of `Fc` being present), that is, the slots outside `C` from the product
+law conditioned on `G_C`, then `C` filled in. -/
+noncomputable def posDist (C : T.Copy H) : FinDist (ι → Bool) :=
+  (prior T H hE q).condOn (fun y => UniqueCopy T H C.1 y ∧ Avoids Fc.sets y)
+    (probOf_uniqueCopy_pos T H hE Fc q C)
+
+/-- **The support of `ν_C`**: the inputs whose only copy is `C` and in which no set of `Fc` is
+present. -/
+theorem mass_pos_posDist_iff (C : T.Copy H) (y : ι → Bool) :
+    0 < (posDist T H hE Fc q C).mass y ↔ UniqueCopy T H C.1 y ∧ Avoids Fc.sets y := by
+  rw [posDist, FinDist.mass_pos_condOn_iff]
+  exact and_iff_left (prior_mass_pos T H hE q y)
+
+/-- **On the support of `ν_C` the graph has exactly one copy of `H`.** -/
+theorem card_copies_posDist (C : T.Copy H) (y : (posDist T H hE Fc q C).Supp) :
+    (copies H (T.graph y.1)).card = 1 := by
+  have hy := ((mass_pos_posDist_iff T H hE Fc q C y.1).1 y.2).1
+  rw [card_copies_graph, card_eq_one]
+  refine ⟨C.1, ?_⟩
+  ext S
+  simp only [mem_filter, mem_singleton]
+  constructor
+  · rintro ⟨hS, hP⟩
+    exact (hy S hS).1 hP
+  · rintro rfl
+    exact ⟨C.2, (hy C.1 C.2).2 rfl⟩
+
+theorem answer_posDist (C : T.Copy H) (y : (posDist T H hE Fc q C).Supp) :
+    answer H (T.graph y.1) = true := by
+  rw [answer_eq_true_iff_nonempty, ← card_pos, card_copies_posDist]
+  exact one_pos
+
+/-- **The labelled positive law** `ν`: a uniformly random copy `C` (kept as a hidden label),
+then `y ∼ ν_C`. The algorithm only sees `y`. -/
+noncomputable def posMix [Nonempty (T.Copy H)] : FinDist (T.Copy H × (ι → Bool)) :=
+  FinDist.mixture (FinDist.uniform (T.Copy H)) (posDist T H hE Fc q)
+
+theorem posDist_mass_pos_of_posMix [Nonempty (T.Copy H)] (cy : (posMix T H hE Fc q).Supp) :
+    0 < (posDist T H hE Fc q cy.1.1).mass cy.1.2 :=
+  ((FinDist.mass_pos_mixture_iff _ _ cy.1.1 cy.1.2).1 cy.2).2
+
+/-! ### Normalizing constants and masses -/
+
+/-- `Z = π(no copy)` (and, with the extra family, no set of `Fc` present). -/
+noncomputable def Z : ℝ := (subCB T H hE Fc q).normConst
+
+/-- `Z_C = π(G_C)`; since `G_C` ignores the slots of `C`, this is the exterior law's mass of
+`G_C`. -/
+noncomputable def ZC (C : T.Copy H) : ℝ := (prior T H hE q).probOf (PlantOK T H Fc C.1)
+
+/-- `r_C = Z / ((1 − p)^m Z_C)`. -/
+noncomputable def rC (C : T.Copy H) : ℝ :=
+  Z T H hE Fc q / ((1 - q.p) ^ H.edgeFinset.card * ZC T H hE Fc q C)
+
+theorem Z_pos : 0 < Z T H hE Fc q := (subCB T H hE Fc q).normConst_pos
+
+theorem ZC_pos (C : T.Copy H) : 0 < ZC T H hE Fc q C :=
+  FinDist.probOf_pos_of_mem _
+    ((uniqueCopy_iff Fc C.2 _).mp ⟨uniqueCopy_indicator C.2, Fc.avoids_indicator C.2⟩).2
+    (prior_mass_pos T H hE q _)
+
+theorem rC_pos (C : T.Copy H) : 0 < rC T H hE Fc q C :=
+  div_pos (Z_pos T H hE Fc q) (mul_pos (pow_pos (one_sub_p_pos q) _) (ZC_pos T H hE Fc q C))
+
+theorem probOf_uniqueCopy_eq (C : T.Copy H) :
+    (prior T H hE q).probOf (fun y => UniqueCopy T H C.1 y ∧ Avoids Fc.sets y)
+      = q.p ^ H.edgeFinset.card * ZC T H hE Fc q C := by
+  rw [FinDist.probOf_congr _ (uniqueCopy_iff Fc C.2), ZC, ← probOf_present T H hE q C]
+  exact probOf_prior_and T H hE q C.1 _ _ (fun _ _ h => present_congr C.1 h)
+    (fun _ _ h => plantOK_congr Fc C.1 h)
+
+/-- **The mass of `ν_C`**: the product weight of the slots outside `C`, normalized by `Z_C`. -/
+theorem posDist_mass (C : T.Copy H) (y : ι → Bool) :
+    (posDist T H hE Fc q C).mass y
+      = if UniqueCopy T H C.1 y ∧ Avoids Fc.sets y then
+          (∏ i ∈ C.1ᶜ, if y i then q.p else 1 - q.p) / ZC T H hE Fc q C
+        else 0 := by
+  rw [posDist, FinDist.condOn_mass]
+  by_cases h : UniqueCopy T H C.1 y ∧ Avoids Fc.sets y
+  · have hP : Present C.1 y := (h.1 C.1 C.2).mpr rfl
+    have hpm : q.p ^ H.edgeFinset.card ≠ 0 := (pow_pos q.pos _).ne'
+    rw [ite_eq_left h, ite_eq_left h, probOf_uniqueCopy_eq, prior_mass,
+      ← setC_self_of_present hP, bernMass_setC, setC_self_of_present hP,
+      Finset.prod_congr rfl (g := fun _ => q.p) fun i hi => by simp [hi],
+      Finset.prod_const, card_of_mem_slotCopies C.2, mul_div_mul_left _ _ hpm]
+  · rw [ite_eq_right h, ite_eq_right h]
+
+/-- `μ(G_C) = (1 − p^m) Z_C / Z`: on `G_C` an input is allowed iff `C` is not present. -/
+theorem probOf_plantOK_eq (C : T.Copy H) :
+    (negDist T H hE Fc q).probOf (PlantOK T H Fc C.1)
+      = (1 - q.p ^ H.edgeFinset.card) * ZC T H hE Fc q C / Z T H hE Fc q := by
+  have h1 : (negDist T H hE Fc q).probOf (PlantOK T H Fc C.1)
+      = (prior T H hE q).probOf
+          (fun x => Avoids (subCB T H hE Fc q).forbidden x ∧ PlantOK T H Fc C.1 x)
+        / Z T H hE Fc q := by
+    rw [negDist, CondBern.dist_eq_condOn, FinDist.probOf_condOn]
+    rfl
+  have h2 : (prior T H hE q).probOf
+        (fun x => Avoids (subCB T H hE Fc q).forbidden x ∧ PlantOK T H Fc C.1 x)
+      = (prior T H hE q).probOf (fun x => ¬ Present C.1 x ∧ PlantOK T H Fc C.1 x) := by
+    refine FinDist.probOf_congr _ fun x => ?_
+    rw [avoids_subCB_iff]
+    constructor
+    · exact fun h => ⟨h.1.1 C.1 C.2, h.2⟩
+    · rintro ⟨hC, hok⟩
+      refine ⟨⟨fun C' hC' hP => hC ?_, hok.2.mono fun k hk => setC_self_of_true C.1 hk⟩, hok⟩
+      have := ((hok.1 C' hC').mp fun i hi => setC_self_of_true C.1 (hP i hi))
+      exact this ▸ hP
+  rw [h1, h2, probOf_prior_and T H hE q C.1 _ _
+    (fun _ _ h => not_congr (present_congr C.1 h)) (fun _ _ h => plantOK_congr Fc C.1 h),
+    FinDist.probOf_not, probOf_present, ZC]
+
+/-- **The mass ratio** `r_C = (1 − p^m) / ((1 − p)^m μ(G_C))`. -/
+theorem rC_eq (C : T.Copy H) :
+    rC T H hE Fc q C = (1 - q.p ^ H.edgeFinset.card)
+      / ((1 - q.p) ^ H.edgeFinset.card * (negDist T H hE Fc q).probOf (PlantOK T H Fc C.1)) := by
+  have h1 : 1 - q.p ^ H.edgeFinset.card ≠ 0 :=
+    (sub_pos.mpr (pow_lt_one₀ q.pos.le (by linarith [q.le_half])
+      (card_pos.2 hE).ne')).ne'
+  have h2 := (Z_pos T H hE Fc q).ne'
+  have h3 := (ZC_pos T H hE Fc q C).ne'
+  have h4 := (one_sub_p_pos q).ne'
+  rw [probOf_plantOK_eq, rC]
+  field_simp
+
+/-- **Every proper subset `U ⊊ C` gives a negative input** `(z, U)` of a planted input. -/
+theorem mass_pos_negDist_setC {C : T.Copy H} {y : ι → Bool}
+    (hy : UniqueCopy T H C.1 y ∧ Avoids Fc.sets y) {U : Finset ι} (hU : U ⊂ C.1) :
+    0 < (negDist T H hE Fc q).mass (setC C.1 U y) := by
+  rw [negDist, CondBern.mass_pos_iff, avoids_subCB_iff]
+  have hPy : Present C.1 y := (hy.1 C.1 C.2).mpr rfl
+  refine ⟨fun C' hC' hP => ?_, hy.2.mono fun k hk => of_setC_of_present hPy U hk⟩
+  have hC'C : C' = C.1 :=
+    (hy.1 C' hC').mp fun i hi => of_setC_of_present hPy U (hP i hi)
+  subst hC'C
+  obtain ⟨i, hi, hiU⟩ := exists_of_ssubset hU
+  have := hP i hi
+  simp [setC, hi, hiU] at this
+
+/-- **The mass of a negative input `(z, U)`**, `U ⊊ C`: the product weight of the slots of `C`
+under `U` times that of the exterior, normalized by `Z`. -/
+theorem negDist_mass_setC {C : T.Copy H} {y : ι → Bool}
+    (hy : UniqueCopy T H C.1 y ∧ Avoids Fc.sets y) {U : Finset ι} (hU : U ⊂ C.1) :
+    (negDist T H hE Fc q).mass (setC C.1 U y)
+      = (∏ i ∈ C.1, if i ∈ U then q.p else 1 - q.p)
+        * (∏ i ∈ C.1ᶜ, if y i then q.p else 1 - q.p) / Z T H hE Fc q := by
+  have hav : Avoids (subCB T H hE Fc q).forbidden (setC C.1 U y) :=
+    ((subCB T H hE Fc q).mass_pos_iff _).mp (mass_pos_negDist_setC T H hE Fc q hy hU)
+  rw [negDist, CondBern.mass_of_avoids _ hav]
+  change bernMass q.p (setC C.1 U y) / Z T H hE Fc q = _
+  rw [bernMass_setC]
+
+/-- **Mass identity**: `ν_C(z, C) = r_C μ(z, ∅)` on the support of `ν_C`. -/
+theorem posDist_mass_eq {C : T.Copy H} {y : ι → Bool}
+    (hy : UniqueCopy T H C.1 y ∧ Avoids Fc.sets y) :
+    (posDist T H hE Fc q C).mass y
+      = rC T H hE Fc q C * (negDist T H hE Fc q).mass (setC C.1 ∅ y) := by
+  have hne : (∅ : Finset ι) ⊂ C.1 :=
+    (card_pos.1 (by rw [card_of_mem_slotCopies C.2]; exact hE.card_pos)).empty_ssubset
+  have hprod : (∏ i ∈ C.1, if i ∈ (∅ : Finset ι) then q.p else 1 - q.p)
+      = (1 - q.p) ^ H.edgeFinset.card := by
+    simp [card_of_mem_slotCopies C.2]
+  have h2 := (Z_pos T H hE Fc q).ne'
+  have h3 := (ZC_pos T H hE Fc q C).ne'
+  have h4 := (one_sub_p_pos q).ne'
+  rw [posDist_mass, ite_eq_left hy, negDist_mass_setC T H hE Fc q hy hne, hprod, rC]
+  field_simp
+
+/-! ### Planting -/
+
+variable {T H}
+
+/-- **The planting error of the extra family** at a slot set `C`:
+`∑_{S ∈ Fc, S ∩ C ≠ ∅} p^{|S ∖ C|}`, the sets of `Fc` that meet `C`, each weighted by the prior
+probability that its slots outside `C` are set. It is `0` for the empty family
+(`famErr_empty`). -/
+noncomputable def famErr (C : Finset ι) (p : ℝ) : ℝ :=
+  ∑ S ∈ Fc.sets.filter (fun S => (S ∩ C).Nonempty), p ^ (S \ C).card
+
+@[simp] theorem famErr_empty (C : Finset ι) (p : ℝ) :
+    famErr (∅ : ExtraFamily T H) C p = 0 := by
+  simp [famErr]
+
+theorem famErr_nonneg (C : Finset ι) {p : ℝ} (hp : 0 ≤ p) : 0 ≤ famErr Fc C p :=
+  sum_nonneg fun _ _ => pow_nonneg hp _
+
+variable (T H)
+
+/-- **Planting** ([notes, p. 3]), with the extra family:
+`μ(G_C) ≥ 1 − plantErr − famErr`, where `plantErr` sums the cost `v^{a_J} |W|^{v − a_J} p^{m − |J|}`
+of the overlap types `J` and `famErr` that of the sets of `Fc` meeting `C`. -/
 theorem one_sub_plantErr_le (C : T.Copy H) :
-    1 - plantErr H (Fintype.card W) q.p ≤ (negDist T H hE q).probOf (PlantOK T H C.1) := by
+    1 - plantErr H (Fintype.card W) q.p - famErr Fc C.1 q.p
+      ≤ (negDist T H hE Fc q).probOf (PlantOK T H Fc C.1) := by
   classical
   set N := (T.slotCopies H).filter fun C' => C' ≠ C.1 ∧ (C' ∩ C.1).Nonempty with hN
-  -- (a) on the support of `μ`, if `G_C` fails then some `C' ∈ N` has its slots outside `C` set
-  have ha : ∀ x, 0 < (negDist T H hE q).mass x → ¬ PlantOK T H C.1 x →
-      ∃ C' ∈ N, ∀ i ∈ C' \ C.1, x i = true := by
+  set N' := Fc.sets.filter fun S => (S ∩ C.1).Nonempty with hN'
+  -- (a) on the support of `μ`, if `G_C` fails then some `S ∈ N ∪ N'` has its slots outside `C`
+  -- set: filling in `C` creates a further copy, or a set of `Fc`
+  have ha : ∀ x, 0 < (negDist T H hE Fc q).mass x → ¬ PlantOK T H Fc C.1 x →
+      ∃ S ∈ N ∪ N', ∀ i ∈ S \ C.1, x i = true := by
     intro x hx hok
     rw [negDist, CondBern.mass_pos_iff, avoids_subCB_iff] at hx
-    unfold PlantOK UniqueCopy at hok
-    obtain ⟨C', hC', hne, hP⟩ : ∃ C' ∈ T.slotCopies H, C' ≠ C.1 ∧
-        Present C' (setC C.1 C.1 x) := by
-      by_contra! hcon
-      refine hok fun C' hC' => ⟨fun hp => ?_, fun h => h ▸ present_setC_self C.1 x⟩
-      by_contra hne
-      exact hcon C' hC' hne hp
-    have hmeet : (C' ∩ C.1).Nonempty := by
-      by_contra hemp
-      refine hx C' hC' fun i hi => ?_
-      have hiC : i ∉ C.1 := fun h => hemp ⟨i, mem_inter.mpr ⟨hi, h⟩⟩
-      simpa [setC, hiC] using hP i hi
-    refine ⟨C', mem_filter.2 ⟨hC', hne, hmeet⟩, fun i hi => ?_⟩
-    rw [mem_sdiff] at hi
-    simpa [setC, hi.2] using hP i hi.1
+    obtain ⟨hxC, hxF⟩ := hx
+    unfold PlantOK at hok
+    by_cases hU : UniqueCopy T H C.1 (setC C.1 C.1 x)
+    · -- filling in `C` completes a set of `Fc`
+      have hF : ¬ Avoids Fc.sets (setC C.1 C.1 x) := fun h => hok ⟨hU, h⟩
+      simp only [Avoids, not_forall, not_exists, not_and, Bool.not_eq_false] at hF
+      obtain ⟨S, hS, hall⟩ := hF
+      have hmeet : (S ∩ C.1).Nonempty := by
+        by_contra hemp
+        obtain ⟨k, hk, hxk⟩ := hxF S hS
+        have hkC : k ∉ C.1 := fun h => hemp ⟨k, mem_inter.mpr ⟨hk, h⟩⟩
+        have := hall k hk
+        simp [setC, hkC, hxk] at this
+      refine ⟨S, mem_union_right _ (mem_filter.2 ⟨hS, hmeet⟩), fun i hi => ?_⟩
+      rw [mem_sdiff] at hi
+      simpa [setC, hi.2] using hall i hi.1
+    · -- filling in `C` creates a further copy
+      obtain ⟨C', hC', hne, hP⟩ : ∃ C' ∈ T.slotCopies H, C' ≠ C.1 ∧
+          Present C' (setC C.1 C.1 x) := by
+        by_contra! hcon
+        refine hU fun C' hC' => ⟨fun hp => ?_, fun h => h ▸ present_setC_self C.1 x⟩
+        by_contra hne
+        exact hcon C' hC' hne hp
+      have hmeet : (C' ∩ C.1).Nonempty := by
+        by_contra hemp
+        refine hxC C' hC' fun i hi => ?_
+        have hiC : i ∉ C.1 := fun h => hemp ⟨i, mem_inter.mpr ⟨hi, h⟩⟩
+        simpa [setC, hiC] using hP i hi
+      refine ⟨C', mem_union_left _ (mem_filter.2 ⟨hC', hne, hmeet⟩), fun i hi => ?_⟩
+      rw [mem_sdiff] at hi
+      simpa [setC, hi.2] using hP i hi.1
   -- (b) the event is increasing, so domination applies
-  have hup : IsUpperSet {x : ι → Bool | ∃ C' ∈ N, ∀ i ∈ C' \ C.1, x i = true} := by
+  have hup : IsUpperSet {x : ι → Bool | ∃ S ∈ N ∪ N', ∀ i ∈ S \ C.1, x i = true} := by
     intro a b hab hamem
-    obtain ⟨C', hC', hE'⟩ := hamem
-    refine ⟨C', hC', fun i hi => ?_⟩
+    obtain ⟨S, hS, hE'⟩ := hamem
+    refine ⟨S, hS, fun i hi => ?_⟩
     have := hab i
     rw [hE' i hi] at this
     exact top_le_iff.mp this
   -- (c) the union bound
-  have hpow : ∀ C' : Finset ι, (prior T H hE q).probOf
-      (fun x => ∀ i ∈ C' \ C.1, x i = true) = q.p ^ (C' \ C.1).card := fun C' =>
+  have hpow : ∀ S : Finset ι, (prior T H hE q).probOf
+      (fun x => ∀ i ∈ S \ C.1, x i = true) = q.p ^ (S \ C.1).card := fun S =>
     sum_bernMass_eq_pow_card q.p _ _ fun _ => Iff.rfl
-  have hν : (prior T H hE q).probOf (fun x => ∃ C' ∈ N, ∀ i ∈ C' \ C.1, x i = true)
-      ≤ plantErr H (Fintype.card W) q.p :=
-    calc _ ≤ ∑ C' ∈ N, (prior T H hE q).probOf (fun x => ∀ i ∈ C' \ C.1, x i = true) :=
-          FinDist.probOf_le_sum (prior T H hE q) N
-            (fun C' x => ∀ i ∈ C' \ C.1, x i = true) fun _ hx => hx
-      _ = ∑ C' ∈ N, q.p ^ (C' \ C.1).card := sum_congr rfl fun C' _ => hpow C'
-      _ ≤ _ := sum_overlap_le T H C.2 q.pos.le
-  have hμ : (negDist T H hE q).probOf (fun x => ∃ C' ∈ N, ∀ i ∈ C' \ C.1, x i = true)
-      ≤ (prior T H hE q).probOf (fun x => ∃ C' ∈ N, ∀ i ∈ C' \ C.1, x i = true) :=
-    (subCB T H hE q).probOf_le_prior _ hup
-  have hnot := FinDist.probOf_le_of_imp (negDist T H hE q) ha
+  have hsplit : ∑ S ∈ N ∪ N', q.p ^ (S \ C.1).card
+      ≤ ∑ S ∈ N, q.p ^ (S \ C.1).card + ∑ S ∈ N', q.p ^ (S \ C.1).card := by
+    rw [← sum_union_inter]
+    exact le_add_of_nonneg_right (sum_nonneg fun _ _ => pow_nonneg q.pos.le _)
+  have hν : (prior T H hE q).probOf (fun x => ∃ S ∈ N ∪ N', ∀ i ∈ S \ C.1, x i = true)
+      ≤ plantErr H (Fintype.card W) q.p + famErr Fc C.1 q.p :=
+    calc _ ≤ ∑ S ∈ N ∪ N', (prior T H hE q).probOf (fun x => ∀ i ∈ S \ C.1, x i = true) :=
+          FinDist.probOf_le_sum (prior T H hE q) (N ∪ N')
+            (fun S x => ∀ i ∈ S \ C.1, x i = true) fun _ hx => hx
+      _ = ∑ S ∈ N ∪ N', q.p ^ (S \ C.1).card := sum_congr rfl fun S _ => hpow S
+      _ ≤ _ := hsplit.trans (add_le_add (sum_overlap_le T H C.2 q.pos.le) le_rfl)
+  have hμ : (negDist T H hE Fc q).probOf (fun x => ∃ S ∈ N ∪ N', ∀ i ∈ S \ C.1, x i = true)
+      ≤ (prior T H hE q).probOf (fun x => ∃ S ∈ N ∪ N', ∀ i ∈ S \ C.1, x i = true) :=
+    (subCB T H hE Fc q).probOf_le_prior _ hup
+  have hnot := FinDist.probOf_le_of_imp (negDist T H hE Fc q) ha
   rw [FinDist.probOf_not] at hnot
   linarith
 
+/-- **The mass ratio is at most 4** when `μ(G_C) ≥ 1/2` and `mp ≤ 1/2`. -/
+theorem rC_le_four (C : T.Copy H)
+    (hG : 1 / 2 ≤ (negDist T H hE Fc q).probOf (PlantOK T H Fc C.1))
+    (hp : (H.edgeFinset.card : ℝ) * q.p ≤ 1 / 2) : rC T H hE Fc q C ≤ 4 := by
+  have hp1 : (1 / 2 : ℝ) ≤ (1 - q.p) ^ H.edgeFinset.card := by
+    have h := one_add_mul_le_pow (show (-2 : ℝ) ≤ -q.p by linarith [q.le_half])
+      H.edgeFinset.card
+    rw [← sub_eq_add_neg] at h
+    linarith
+  have hpos : 0 < (1 - q.p) ^ H.edgeFinset.card
+      * (negDist T H hE Fc q).probOf (PlantOK T H Fc C.1) :=
+    mul_pos (by linarith) (by linarith)
+  have hprod : (1 / 2 : ℝ) * (1 / 2)
+      ≤ (1 - q.p) ^ H.edgeFinset.card * (negDist T H hE Fc q).probOf (PlantOK T H Fc C.1) :=
+    mul_le_mul hp1 hG (by norm_num) (by linarith)
+  have hpm : 0 ≤ q.p ^ H.edgeFinset.card := (pow_pos q.pos _).le
+  rw [rC_eq, div_le_iff₀ hpos]
+  linarith
+
 end Laws
+
+end Extra
+
+empty_family negDist PlantOK instDecidablePredForallBoolPlantOK answer_negDist plantOK_congr posDist
+  card_copies_posDist answer_posDist posMix posDist_mass_pos_of_posMix Z ZC rC Z_pos ZC_pos rC_pos
+  probOf_plantOK_eq rC_eq rC_le_four
+
+/-! ## The laws of S1: the empty family
+
+The declarations above at `Fc = ∅` are those of S1 under their S1 names. Those whose statement
+has a conjunct with `Fc` are derived here, with the S1 statements. -/
+
+section Empty
+
+variable (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
+  (q : Density)
+
+private lemma condOn_congr {Ω : Type} [Fintype Ω] [DecidableEq Ω] (ρ : FinDist Ω)
+    {s t : Ω → Prop} [DecidablePred s] [DecidablePred t] (h : ∀ ω, s ω ↔ t ω) (hs : 0 < ρ.probOf s)
+    (ht : 0 < ρ.probOf t) : ρ.condOn s hs = ρ.condOn t ht := by
+  have : s = t := funext fun ω => propext (h ω)
+  subst this
+  congr
+
+/-- The allowed inputs of `subCB` are those in which no copy is present. -/
+theorem avoids_subCB_iff (x : ι → Bool) :
+    Avoids (subCB T H hE q).forbidden x ↔ ∀ C ∈ T.slotCopies H, ¬ Present C x :=
+  (Extra.avoids_subCB_iff T H hE ∅ q x).trans (and_iff_left (avoids_empty_sets x))
+
+/-- **The support of `μ`**: the inputs whose graph has no copy of `H`. -/
+theorem mass_pos_negDist_iff (x : ι → Bool) :
+    0 < (negDist T H hE q).mass x ↔ copies H (T.graph x) = ∅ :=
+  (Extra.mass_pos_negDist_iff T H hE ∅ q x).trans (and_iff_left (avoids_empty_sets x))
+
+/-- **At the empty family `G_C` is the event of S1**: filling in the slots of `C` gives an input
+whose only copy is `C`. -/
+theorem plantOK_iff_uniqueCopy (C : Finset ι) (x : ι → Bool) :
+    PlantOK T H C x ↔ UniqueCopy T H C (setC C C x) :=
+  and_iff_left (avoids_empty_sets _)
+
+variable {T H}
+
+/-- `C` is the only copy present iff `C` is present and `G_C` holds. -/
+theorem uniqueCopy_iff {C : Finset ι} (hC : C ∈ T.slotCopies H) (y : ι → Bool) :
+    UniqueCopy T H C y ↔ Present C y ∧ PlantOK T H C y :=
+  (and_iff_left (avoids_empty_sets y)).symm.trans (Extra.uniqueCopy_iff ∅ hC y)
+
+variable (T H)
+
+/-- **At the empty family the planted law is that of S1**: the prior conditioned on `C` being the
+only copy present. -/
+theorem posDist_eq_condOn (C : T.Copy H) :
+    posDist T H hE q C
+      = (prior T H hE q).condOn (UniqueCopy T H C.1) (probOf_uniqueCopy_pos T H hE q C) :=
+  condOn_congr _ (fun y => and_iff_left (avoids_empty_sets y))
+    (Extra.probOf_uniqueCopy_pos T H hE ∅ q C) _
+
+/-- **The support of `ν_C`**: the inputs whose only copy is `C`. -/
+theorem mass_pos_posDist_iff (C : T.Copy H) (y : ι → Bool) :
+    0 < (posDist T H hE q C).mass y ↔ UniqueCopy T H C.1 y :=
+  (Extra.mass_pos_posDist_iff T H hE ∅ q C y).trans (and_iff_left (avoids_empty_sets y))
+
+theorem probOf_uniqueCopy_eq (C : T.Copy H) :
+    (prior T H hE q).probOf (UniqueCopy T H C.1) = q.p ^ H.edgeFinset.card * ZC T H hE q C :=
+  (FinDist.probOf_congr _ fun y => (and_iff_left (avoids_empty_sets y)).symm).trans
+    (Extra.probOf_uniqueCopy_eq T H hE ∅ q C)
+
+/-- **The mass of `ν_C`**: the product weight of the slots outside `C`, normalized by `Z_C`. -/
+theorem posDist_mass (C : T.Copy H) (y : ι → Bool) :
+    (posDist T H hE q C).mass y
+      = if UniqueCopy T H C.1 y then
+          (∏ i ∈ C.1ᶜ, if y i then q.p else 1 - q.p) / ZC T H hE q C
+        else 0 := by
+  have h := Extra.posDist_mass T H hE ∅ q C y
+  by_cases hy : UniqueCopy T H C.1 y
+  · rw [ite_eq_left ⟨hy, avoids_empty_sets y⟩] at h
+    rw [ite_eq_left hy]
+    exact h
+  · rw [ite_eq_right fun h' => hy h'.1] at h
+    rw [ite_eq_right hy]
+    exact h
+
+/-- **Every proper subset `U ⊊ C` gives a negative input** `(z, U)` of a planted input. -/
+theorem mass_pos_negDist_setC {C : T.Copy H} {y : ι → Bool} (hy : UniqueCopy T H C.1 y)
+    {U : Finset ι} (hU : U ⊂ C.1) : 0 < (negDist T H hE q).mass (setC C.1 U y) :=
+  Extra.mass_pos_negDist_setC T H hE ∅ q ⟨hy, avoids_empty_sets y⟩ hU
+
+/-- **The mass of a negative input `(z, U)`**, `U ⊊ C`: the product weight of the slots of `C`
+under `U` times that of the exterior, normalized by `Z`. -/
+theorem negDist_mass_setC {C : T.Copy H} {y : ι → Bool} (hy : UniqueCopy T H C.1 y)
+    {U : Finset ι} (hU : U ⊂ C.1) :
+    (negDist T H hE q).mass (setC C.1 U y)
+      = (∏ i ∈ C.1, if i ∈ U then q.p else 1 - q.p)
+        * (∏ i ∈ C.1ᶜ, if y i then q.p else 1 - q.p) / Z T H hE q :=
+  Extra.negDist_mass_setC T H hE ∅ q ⟨hy, avoids_empty_sets y⟩ hU
+
+/-- **Mass identity**: `ν_C(z, C) = r_C μ(z, ∅)` on the support of `ν_C`. -/
+theorem posDist_mass_eq {C : T.Copy H} {y : ι → Bool} (hy : UniqueCopy T H C.1 y) :
+    (posDist T H hE q C).mass y = rC T H hE q C * (negDist T H hE q).mass (setC C.1 ∅ y) :=
+  Extra.posDist_mass_eq T H hE ∅ q ⟨hy, avoids_empty_sets y⟩
+
+/-- **Planting** ([notes, p. 3]): `μ(G_C) ≥ 1 − plantErr`, where `plantErr` sums the cost
+`v^{a_J} |W|^{v − a_J} p^{m − |J|}` of the overlap types `J`. -/
+theorem one_sub_plantErr_le (C : T.Copy H) :
+    1 - plantErr H (Fintype.card W) q.p ≤ (negDist T H hE q).probOf (PlantOK T H C.1) := by
+  have h := Extra.one_sub_plantErr_le T H hE ∅ q C
+  rwa [Extra.famErr_empty, sub_zero] at h
+
+end Empty
+
 
 /-! ## The planting exponent -/
 
@@ -819,22 +1080,6 @@ theorem half_le_probOf_plantOK {θ : ℝ} (hθ : OverlapHyp H θ) (hn : 1 ≤ n)
   have := one_sub_plantErr_le T H hE q C
   linarith
 
-/-- **The mass ratio is at most 4** when `μ(G_C) ≥ 1/2` and `mp ≤ 1/2`. -/
-theorem rC_le_four (C : T.Copy H) (hG : 1 / 2 ≤ (negDist T H hE q).probOf (PlantOK T H C.1))
-    (hp : (H.edgeFinset.card : ℝ) * q.p ≤ 1 / 2) : rC T H hE q C ≤ 4 := by
-  have hp1 : (1 / 2 : ℝ) ≤ (1 - q.p) ^ H.edgeFinset.card := by
-    have h := one_add_mul_le_pow (show (-2 : ℝ) ≤ -q.p by linarith [q.le_half])
-      H.edgeFinset.card
-    rw [← sub_eq_add_neg] at h
-    linarith
-  have hpos : 0 < (1 - q.p) ^ H.edgeFinset.card * (negDist T H hE q).probOf (PlantOK T H C.1) :=
-    mul_pos (by linarith) (by linarith)
-  have hprod : (1 / 2 : ℝ) * (1 / 2)
-      ≤ (1 - q.p) ^ H.edgeFinset.card * (negDist T H hE q).probOf (PlantOK T H C.1) :=
-    mul_le_mul hp1 hG (by norm_num) (by linarith)
-  have hpm : 0 ≤ q.p ^ H.edgeFinset.card := (pow_pos q.pos _).le
-  rw [rC_eq, div_le_iff₀ hpos]
-  linarith
 
 /-- **`r_C ≤ 4` at the parameters**: under `OverlapHyp H θ`, `n ≥ 1`, `p ≤ c n^{−θ}`,
 `2^{m+v+1} v^v c ≤ 1` and `mp ≤ 1/2`. -/
@@ -871,6 +1116,7 @@ theorem subCB_square_C4 {n : ℕ} (hE : (SimpleGraph.cycleGraph 4).edgeFinset.No
     (q : Density) : subCB (square n) (SimpleGraph.cycleGraph 4) hE q = negCB n q := by
   unfold subCB negCB
   congr 1
+  rw [ExtraFamily.sets_empty, union_empty]
   exact slotCopies_square_C4 n
 
 

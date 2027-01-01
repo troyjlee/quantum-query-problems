@@ -42,6 +42,12 @@ The plan's verifier rejects unless `|S| = v`; the test `|S| ≤ v` used here agr
 has no isolated vertex (then `|V(C)| = v` for every copy), and keeps completeness for every `H`.
 The verifier needs a slot to read past the last inner slot (`[Nonempty ι]`); a host with a copy of
 a pattern with an edge has one (`nonempty_slot`).
+
+**The extra family** (milestone E1a of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`). Completeness
+and soundness hold for the laws with an extra forbidden family `Fc`
+(`Extra.Host.copyVerifier_complete`, `Extra.Host.copyVerifier_sound`): the verifier reads only
+copies, and the supports of the laws are smaller. The names above are the case `Fc = ∅`, made by
+`empty_family` (`Subgraph.ExtraFamily`), with the statements they had before.
 -/
 
 open QuantumQueryComplexity Finset
@@ -166,22 +172,33 @@ theorem copyVerifier_rejects {y : ι → Bool} (hy : copies H (T.graph y) = ∅)
   rw [answer_eq_true_iff_nonempty, hy] at h'
   exact not_nonempty_empty h'
 
-variable (hE : H.edgeFinset.Nonempty) (q : Density)
+end Host
+
+namespace Extra
+
+namespace Host
+
+variable (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj] [Nonempty ι]
+  (hE : H.edgeFinset.Nonempty) (Fc : ExtraFamily T H) (q : Density)
 
 /-- **Completeness**, in the form of the hypothesis `hcomplete` of `theorem_4_1` for the
 labelled positive law `ν = posMix`, read by `fun Cy => Cy.2`, with the success relation
 `VertsOut`. -/
 theorem copyVerifier_complete [Nonempty (T.Copy H)] :
-    ∀ y : (posMix T H hE q).Supp, ∀ o, T.VertsOut H (y : T.Copy H × (ι → Bool)).2 o →
+    ∀ y : (posMix T H hE Fc q).Supp, ∀ o, T.VertsOut H (y : T.Copy H × (ι → Bool)).2 o →
       (T.copyVerifier H).accepts (y : T.Copy H × (ι → Bool)).2 o = true :=
   fun _ _ hy => T.copyVerifier_accepts_of_vertsOut H hy
 
 /-- **Soundness**, in the form of the hypothesis `hsound` of `theorem_4_1` for the negative law
 `μ = negDist`, read by the identity. -/
 theorem copyVerifier_sound :
-    ∀ x : (negDist T H hE q).Supp, ∀ o, (T.copyVerifier H).accepts (x : ι → Bool) o = false :=
-  fun x o => T.copyVerifier_rejects H ((mass_pos_negDist_iff T H hE q x.1).1 x.2) o
+    ∀ x : (negDist T H hE Fc q).Supp, ∀ o, (T.copyVerifier H).accepts (x : ι → Bool) o = false :=
+  fun x o => T.copyVerifier_rejects H ((mass_pos_negDist_iff T H hE Fc q x.1).1 x.2).1 o
 
 end Host
+
+end Extra
+
+empty_family Host.copyVerifier_complete Host.copyVerifier_sound
 
 end QuantumQueryProblems.FourCycle.Subgraph
