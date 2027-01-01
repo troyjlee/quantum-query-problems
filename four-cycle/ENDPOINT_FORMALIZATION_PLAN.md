@@ -658,3 +658,48 @@ example `Quadratic.jNormSq_xOp_comm_varOp_comm_le` (`‖[Xⱼ, Aᵢ] g‖² ≤ 
 hundred-and-sixth and hundred-and-seventh modules. **Departures:** E6 is four loops, not one; the
 consumers are restated by translating their proofs, not by hand or by generalizing them over the
 indicator (which would change existing declarations).
+
+**Done E6b** (loop EP-E6B, 2 January 2027, branch `endpoint-e1`). One new module,
+`Subgraph/EndpointClosing.lean` (namespace `Subgraph`), and the driver `Test/EndpointClosing.lean`;
+no existing declaration changes. `betaParEndpoint T H q c d b` is S8's `betaPar` with one argument
+changed: the count `min(4K/p, v n)`, `K = momentConst H c`, of `forestHyp_of_pow` becomes E5's
+`min(2 · pivotCount H (partnerConst H c / q.p), v n)`; `wmax = v n`, the degree tail
+`2n e^{−c₀ np}`, the moment tail `n^{−tailExp d}`, the occupancy `v ⌈4np⌉` and `ν = nuD` are those
+of `betaPar`, and they are exactly the parameters of `forestPivotHyp_partnersGood_pow` at
+`A = tailExp d`. `α` is S8's `alphaPar`, unchanged (E5's producer has the same `wmax` and `Λ`, so
+the occupancy sum is `aD v n q`). `queryBoundD_closing_endpoint` has **the hypothesis list of
+section 4 as it stands**, in that order (`q` after `hH`), and its conclusion as stated there; the
+proof is S8's with the three replacements of section 4 (`Extra.compBound_upsilonD_pivot`,
+`forestPivotHyp_partnersGood_pow` at `A = tailExp d`, `rC_le_four_capFamily`), and
+`closing_conds`, `alphaD_le_closing`, `sum_betaD_le_closing` and `TailScale` with
+`X = (12v + 2) n` as they are (`0 ≤ d_I` from the `PivotBound` of the producer, `d_I ≤ v n` from
+the `min`). `n ≥ 2` is kept as listed, though `n ≥ 1` would do. Added beyond the plan, for E6d:
+`betaParEndpoint_nonneg` (`β ≥ 0` for `c ≥ 0`, no other hypothesis), `EndpointHyp.edgeFinset_nonempty`
+and `EndpointHyp.closing_endpoint` (the closing step with the shape hypotheses read off
+`EndpointHyp H d`: no isolated vertex, small edge sets acyclic, `1 ≤ d < m`, `d + 2 ≤ v`; `hE` is
+an argument, as in `deg_contract_theta`). For E6c: the list asks `0 ≤ c ≤ 1` with
+`c = κ^{d+2}`, `q.p ≤ c n^{−θ_P}` (so `q.p = κ^{d+2} n^{−θ_P}` gives it by `le_of_eq`),
+`m q.p ≤ 1/2` and `c ≤ 1` (both from E6c's consequences `m κ^{d+2} ≤ 1/2`, `κ^{d+2} ≤ 1/2`, with
+`n^{−θ_P} ≤ 1`), `b = resPow d` with `le_two_mul_resPow`, `c_M = copyConst v`, and the degree
+tail and scale in the forms `n * q.p` and `scaleD n q d` (by `n_mul_p_eq_d` and `scaleD_eq_d`, as
+in `deg_contract_theta`). The driver restates every statement in full; checks by `rfl` that
+`betaPar` and `betaParEndpoint` are one function of the count at two values, that `alphaPar` is
+the `α` of `Extra.compBound_upsilonD_pivot` at E5's `Λ` and `wmax`, and that E5's producer at
+`A = tailExp d` has the parameters of `betaParEndpoint`; derives the conclusions of
+`queryBoundD_closing` and `queryBoundD_closing_endpoint` as one template at the empty family and at
+`capFamily T H`; checks that the proof calls the three replacements and none of the three
+declarations they replace, nor `queryBoundD_closing`, `OverlapHyp` or `OverlapGap`; walks from
+`queryBoundD_closing_endpoint` through every declaration of the two packages whose statement
+reaches no count hypothesis (`InteractionBound`, `Extra.StarHyp`, `Extra.ForestHyp`) and finds no
+declaration reaching one (over a thousand visited; from `queryBoundD_closing` the same walk stops
+at exactly `Subgraph.ForestHyp`, `forestHyp_of_pow` and `compBound_upsilonD`); with the
+indicator `CondBern.Interact` and `interactOp` counted too, finds exactly two proofs on the way
+that read them, `Quadratic.jNormSq_diffComm_le` and E3's `qNormSq_wvec_diffComm_le_nonProd`,
+whose statements do not mention them; derives the closing step from a copy of the fields section
+4 lists for E6c's `DegParamsEndpoint` (with `EndpointHyp H d`, `M ≥ copyConst v · n^v` and
+`q.p = κ^{d+2} n^{−θ_P}`), so E6c's structure, if it has those fields, supplies the whole list; and
+instantiates the closing step for two squares sharing an edge (`θ_P = 2/3`, `d = 2`, `b = 1`, constants `2^{21} · 6^6` and `2^{13} · 49`), where S8's
+needs `OverlapHyp H (2/3)`, which fails. Two new protected statements (`betaParEndpoint`,
+`queryBoundD_closing_endpoint`) are pinned in `Test/Axioms.lean`, which audits
+`Subgraph/EndpointClosing` as its hundred-and-eighth module. **Departures:** none in the
+statements; the module is about 300 lines, not 600, since the old proof applies nearly verbatim.

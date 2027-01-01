@@ -100,6 +100,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.EndpointPlant
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointPivot
 import QuantumQueryProblems.FourCycle.Quadratic.PivotTranslate
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointCalculus
+import QuantumQueryProblems.FourCycle.Subgraph.EndpointClosing
 
 /-!
 # Four-cycle detection
@@ -533,6 +534,13 @@ block of `H` to `H` itself.
   `Extra.ForestPivotHyp`, and E3's leaves) and the 33 theorems of S3–S8 on the path to the
   comparison bound of `Υ` translated, ending with `Subgraph.Extra.compBound_upsilonD_pivot` for
   every extra family.
+  Milestone E6b, the closing step at the critical planting density: `Subgraph.EndpointClosing`
+  the coefficient `Subgraph.betaParEndpoint` (S8's `β` with E5's non-product count) and
+  `Subgraph.queryBoundD_closing_endpoint` (S8's closing step at `θ_P` for the laws at the cap
+  witnesses: `CompBound` for `Υ` and the closing condition, through
+  `Subgraph.Extra.compBound_upsilonD_pivot`, `Subgraph.forestPivotHyp_partnersGood_pow` and
+  `Subgraph.rC_le_four_capFamily`), with its form under `Subgraph.EndpointHyp`
+  (`Subgraph.EndpointHyp.closing_endpoint`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -558,6 +566,6 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointPivot.lean`,
 `FourCycle/Test/EndpointLegal.lean`, `FourCycle/Test/EndpointTails.lean`,
 `FourCycle/Test/EndpointPlant.lean`,
-`FourCycle/Test/EndpointMultiplicities.lean`, `FourCycle/Test/EndpointCalculus.lean` and
-`FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/EndpointMultiplicities.lean`, `FourCycle/Test/EndpointCalculus.lean`,
+`FourCycle/Test/EndpointClosing.lean` and `FourCycle/Test/Axioms.lean`.
 -/
