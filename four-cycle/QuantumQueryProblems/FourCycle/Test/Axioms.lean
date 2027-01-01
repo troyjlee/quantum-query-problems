@@ -9,11 +9,11 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the ninety-four proof modules of the `FourCycle` library
+Every declaration of the one hundred and twelve proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
-`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-thirty-one directly under `FourCycle/Subgraph/`, the thirteen under
-`FourCycle/Subgraph/Certificates/` and the eighteen under `FourCycle/Subgraph/Blocks/`)
+`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the thirteen under `FourCycle/Quadratic/`, the
+forty-four directly under `FourCycle/Subgraph/`, the thirteen under
+`FourCycle/Subgraph/Certificates/` and the twenty under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
 check, including `sorryAx`, `Lean.ofReduceBool` and `Lean.trustCompiler`. A module that
@@ -163,7 +163,62 @@ query complexity, the yes and no instances, the order of a block (at most `|V|`,
 two-connected pattern, a triangle on three vertices), the uniform bound in `LB` form for
 two-connected patterns and for minimum degree two, the direct form for every block, `cyclic_lower`
 at the minimum order of a block, the plan's `Target` for every finite pattern, the bound at the
-order of the pattern and the `1 + ε` corollary.
+order of the pattern and the `1 + ε` corollary; and, for the critical planting density
+(`ENDPOINT_FORMALIZATION_PLAN.md`), the statements of milestone E0: `0 < θ_P < 1`, the weak overlap
+condition at `θ_P`, `θ_P ≤ θ` under `OverlapHyp H θ`, `θ_P = (v − 2)/(m − 1)` for 2-balanced
+patterns, `w(J) ≥ w(H)` at `θ_P`, the failure of the strict overlap condition exactly at the
+proper critical sets with at least two edges, the positive critical gap,
+`EndpointHyp B (g(B) − 2)` for every block, and `θ_P = 2/3` with its critical sets for two squares
+sharing an edge;
+and of milestone E3: the non-product indicator
+against the interaction indicator, Lemma 4.3 and Lemma 4.6 with it, `InteractionBound.toPivot`,
+Lemma 4.6 and CGZ (4.29) under `PivotBound`, the star hypotheses from the old ones and from S2,
+the single-slot estimate for the law of copies, (7) in the form of CGZ (4.29) under `PivotBound`,
+and the forest hypotheses from the old ones and from S2 and S3;
+and of milestone E1a: the laws with an extra
+forbidden family `Fc` (the allowed inputs, the supports of `μ` and `ν_C`, the masses, the mass
+identity, the formula for `μ(G_C)` and planting with the extra error `famErr`), and the fibre
+calculation, the bound (5), the comparison bound at degree `d` and the finding bound carried to
+the extra family;
+and of milestone E1b: legality in terms of the copies, the cap witnesses (avoiding them is the
+count restriction; nonempty, inside no copy, at most `(L_* + 1) m` slots), the minimal illegal
+supports (legality is avoiding them; each is a copy or a cap witness, every copy is one, at most
+`(L_* + 1) m` slots), the combined identity, and the negative law at the cap witnesses;
+and of milestone E4: the moment bound for an arbitrary family of required sets, the copies of the
+graph of an edge set as the slot sets of its partial labellings, the maximality of the root sets,
+the prefix sums and the moments of the completion counts, the union bound over placements, the
+cap bound on the placements through a slot, the partner bound on the completion event, and the
+partner tails (for every extra family, at the moment order of decision E-D4, and at the cap
+witnesses);
+and of milestone E2: the overlap counts of a pattern against a slot set, the weak density of the
+critical patterns at `θ_P`, the cost of one overlap type (with and without a gap), the safety of
+filling a copy from a legal input, planting `μ(G'_C) ≥ 1 − crossErr` at the cap witnesses, the
+crossing error at the critical density, `μ(G'_C) ≥ 1/2`, `r_C ≤ 4`, and the bound on `famErr` for
+the cap family;
+and of milestone E5: the three-setting event at the cap witnesses, the occupied case (one witness
+holds every occupied non-product slot), the vacant case (through `T_i` and `T_a`) with its at most
+`L_* m` candidate slots and its count, the total count on the partner event, the
+`PivotBound` instance at the cap witnesses on the partner event (failure bounds
+`2^{m+v} m² / n^{A+3}` and `n^{−A}`), the failure probability of the good event with degrees and the
+instance on it (failure bounds `2^{m+v} m² / n^{A+3} + 2n e^{−c₀ np}` and `n^{−A}`), `DegreeBound`
+on that event, the single-slot estimate under the star pivot hypotheses with an extra family, and
+the star and forest pivot hypotheses at the cap witnesses on both events;
+and of milestone E6a: the symmetry of the non-product operator, and the bounds of S3–S8 on the
+path to the comparison bound of `Υ` translated to `PivotBound` by `pivot_translate` ([Ta, (15)]
+and (22), (11) at `k = 1`, the first bound of (13), (9), the partial-sum consequence of (10), (11)
+with its forms `S_k`, one smoothing step, (12), (14), (15), (15) at the coefficients, and
+`CompBound` for every extra family);
+and of milestone E6b: the coefficient `β` at the critical planting density and the closing step
+there (`CompBound` for `Υ` at the cap witnesses and the closing condition);
+and of sub-milestone E6c: the parameters at the critical density (the structure through its
+constructor, the consequences of the planting condition, the numerical hypotheses of the closing
+step at `θ_P`, E5's forest pivot hypotheses and E2's `r_C ≤ 4` at the parameters, and their
+existence for all large `n`);
+and of sub-milestone E6d: the statements at the critical density (the closing step and the
+promised bounds at the parameters on any host and on the square host, the interpolation theorem at
+`θ_P` with the promise, on all graphs and with a known bipartition, and the block rows: every
+block, 2-balanced blocks with ties, and `13/12` for two squares sharing an edge).
+`Quadratic.PivotTranslate` is metaprogramming; its declarations are audited like the others.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -207,6 +262,7 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Copies,
     QuantumQueryProblems.FourCycle.Subgraph.Transport,
     QuantumQueryProblems.FourCycle.Subgraph.Host,
+    QuantumQueryProblems.FourCycle.Subgraph.ExtraFamily,
     QuantumQueryProblems.FourCycle.Subgraph.Laws,
     QuantumQueryProblems.FourCycle.Subgraph.Local,
     QuantumQueryProblems.FourCycle.Subgraph.Tails,
@@ -262,7 +318,24 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Complete,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Affine,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Uniform,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic,
+    QuantumQueryProblems.FourCycle.Subgraph.Critical,
+    QuantumQueryProblems.FourCycle.Subgraph.GeneralTheta,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.GirthUniform,
+    QuantumQueryProblems.FourCycle.Subgraph.CycleFamily,
+    QuantumQueryProblems.FourCycle.Quadratic.NonProd,
+    QuantumQueryProblems.FourCycle.Quadratic.Pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Legal,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointTails,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointPlant,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointPivot,
+    QuantumQueryProblems.FourCycle.Quadratic.PivotTranslate,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointCalculus,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointClosing,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointParams,
+    QuantumQueryProblems.FourCycle.Subgraph.Endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Endpoint]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -1026,6 +1099,18 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.expo_girth_sub_two,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.expo_le_expo_girth,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.girth_block_lower,
+    QuantumQueryProblems.FourCycle.Quadratic.interact_of_nonProd,
+    QuantumQueryProblems.FourCycle.Quadratic.lemma_4_3_nonProd,
+    QuantumQueryProblems.FourCycle.Quadratic.lemma_4_6_nonProd,
+    QuantumQueryProblems.FourCycle.Quadratic.InteractionBound.toPivot,
+    QuantumQueryProblems.FourCycle.Quadratic.PivotBound.lemma_4_6,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_comm_condDiff_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.StarHyp.toPivot,
+    QuantumQueryProblems.FourCycle.Subgraph.starPivotHyp_of_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.copyAvg_move_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_comm_condDiff_le_of_degreeBound_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.ForestHyp.toPivot,
+    QuantumQueryProblems.FourCycle.Subgraph.forestPivotHyp_of_pow,
     QuantumQueryProblems.FourCycle.Subgraph.Host.complete_top,
     QuantumQueryProblems.FourCycle.Subgraph.Host.card_slotCopies_complete_bounds,
     QuantumQueryProblems.FourCycle.Subgraph.Host.nonempty_copy_complete,
@@ -1110,4 +1195,116 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.k33_detection_lower_plain,
     QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower,
     QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower_std,
-    QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower_plain]
+    QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaP_pos,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaP_lt_one,
+    QuantumQueryProblems.FourCycle.Subgraph.weakOverlap_thetaP,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaP_le_of_overlapHyp,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaP_eq_of_balanced,
+    QuantumQueryProblems.FourCycle.Subgraph.weight_edgeFinset_le,
+    QuantumQueryProblems.FourCycle.Subgraph.overlapHyp_thetaP_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.criticalGap_pos,
+    QuantumQueryProblems.FourCycle.Subgraph.weight_add_criticalGap_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.BlockIn.endpointHyp,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaP_squaresSharingEdge,
+    QuantumQueryProblems.FourCycle.Subgraph.critical_squaresSharingEdge_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.avoids_subCB_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.mass_pos_negDist_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.mass_pos_posDist_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.posDist_mass,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.probOf_plantOK_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.mass_pos_negDist_setC,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_mass_setC,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.posDist_mass_eq,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.one_sub_plantErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.wvecAt_condDiffs_setC,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.jNormSq_mixDiff_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.compBound_upsilonD,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.promised_finding_bound_of_forall,
+    QuantumQueryProblems.FourCycle.Subgraph.legal_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.avoids_capWitnesses_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.nonempty_of_mem_capWitnesses,
+    QuantumQueryProblems.FourCycle.Subgraph.not_subset_of_mem_capWitnesses,
+    QuantumQueryProblems.FourCycle.Subgraph.card_le_of_mem_capWitnesses,
+    QuantumQueryProblems.FourCycle.Subgraph.avoids_legalFamily_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.legalFamily_subset,
+    QuantumQueryProblems.FourCycle.Subgraph.slotCopies_subset_legalFamily,
+    QuantumQueryProblems.FourCycle.Subgraph.card_le_of_mem_legalFamily,
+    QuantumQueryProblems.FourCycle.Subgraph.avoids_slotCopies_union_capFamily_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.mass_pos_negDist_capFamily_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.moment_le_of_reqPrefixSum_le,
+    QuantumQueryProblems.FourCycle.Subgraph.eq_rootSet_of_critical,
+    QuantumQueryProblems.FourCycle.Subgraph.mem_slotCopies_edgeGraph_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.prefixSum_completions_le,
+    QuantumQueryProblems.FourCycle.Subgraph.prior_moment_compCount_le,
+    QuantumQueryProblems.FourCycle.Subgraph.card_placementsAt_le,
+    QuantumQueryProblems.FourCycle.Subgraph.card_critPartners_le_of_compGood,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_probOf_not_compGood_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_probOf_not_partnersGood_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_probOf_not_partnersGood_le_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.negDist_capFamily_probOf_not_partnersGood_le_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_slotCopies_meet_le,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_slotCopies_cross_le,
+    QuantumQueryProblems.FourCycle.Subgraph.weakDense_edgeGraph,
+    QuantumQueryProblems.FourCycle.Subgraph.overlapTerm_le,
+    QuantumQueryProblems.FourCycle.Subgraph.overlapTerm_le_gap,
+    QuantumQueryProblems.FourCycle.Subgraph.critCount_setC_le,
+    QuantumQueryProblems.FourCycle.Subgraph.plantOK_capFamily_of_noCross,
+    QuantumQueryProblems.FourCycle.Subgraph.one_sub_crossErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.crossErr_le,
+    QuantumQueryProblems.FourCycle.Subgraph.half_le_probOf_plantOK_capFamily,
+    QuantumQueryProblems.FourCycle.Subgraph.rC_le_four_capFamily,
+    QuantumQueryProblems.FourCycle.Subgraph.famErr_capFamily_le,
+    QuantumQueryProblems.FourCycle.Subgraph.famErr_capFamily_le_of,
+    QuantumQueryProblems.FourCycle.Subgraph.nonProd_capFamily_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.card_nonProd_occupied_le,
+    QuantumQueryProblems.FourCycle.Subgraph.nonProd_vacant_mem,
+    QuantumQueryProblems.FourCycle.Subgraph.card_capSlots_le,
+    QuantumQueryProblems.FourCycle.Subgraph.card_nonProd_vacant_le,
+    QuantumQueryProblems.FourCycle.Subgraph.card_nonProd_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_probOf_not_pivotGood_le,
+    QuantumQueryProblems.FourCycle.Subgraph.pivotBound_vertWeight_capFamily,
+    QuantumQueryProblems.FourCycle.Subgraph.pivotBound_vertWeight_capFamily_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.degreeBound_vertWeight_pivotGood,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.copyAvg_move_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.starPivotHyp_capFamily_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.forestPivotHyp_capFamily_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.pivotBound_vertWeight_partnersGood,
+    QuantumQueryProblems.FourCycle.Subgraph.pivotBound_vertWeight_partnersGood_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.starPivotHyp_partnersGood_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.forestPivotHyp_partnersGood_pow,
+    QuantumQueryProblems.FourCycle.Quadratic.nonProdOp_symm,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_varOp_comm_condDiff_le_pivot,
+    QuantumQueryProblems.FourCycle.Quadratic.sum_jNormSq_resolvent_condDiff_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.sum_re_jInner_condDiff_resolvent_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_comm_ordProd_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.jPow_partial_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.re_jInner_resolvent_pow_le_partial_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.sPow_succ_le_of_degreeBound_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_ordProd_resolvent_mul_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.ForestFamily.sum_jNormSq_copyAvg_pow_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.ForestFamily.sum_jNormSq_ordProd_smooth_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.ForestFamily.famLev_queryErrPow_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.famLev_queryErrPow_le_coef_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.compBound_upsilonD_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.betaParEndpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.queryBoundD_closing_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.mk,
+    QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.plant_consequences,
+    QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.closing_hyps,
+    QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.forestPivotHyp,
+    QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.rC_le_four,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointHyp.exists_degParams,
+    QuantumQueryProblems.FourCycle.Subgraph.deg_contract_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.promised_bound_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.promised_square_bound_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.interpolation_lower_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.interpolation_detection_lower_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.interpolation_bipartite_lower_endpoint,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.endpointHyp_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.endpoint_of_block,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.endpoint_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.balanced_block_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.two_squares_lower,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.two_squares_any_block_lower]

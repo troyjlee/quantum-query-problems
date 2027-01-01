@@ -60,6 +60,14 @@ each inside a copy with at most `v` vertices, so `|V({i} ∪ U)| ≤ v(k − 1) 
 over the at most `n²` slots gives `μ(some Y_i > 2K/p) ≤ n²/2^k`.
 
 `Subgraph.Hypotheses` turns these into the good event and `InteractionBound`.
+
+**The extra family** (milestone E1a of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`). The two tails
+under `μ` hold for the law with an extra forbidden family `Fc` of `Subgraph.Laws`
+(`Extra.negDist_probOf_degIn_gt`, `Extra.negDist_probOf_yCount_gt`): they use only domination by the
+prior, which every `CondBern` law has. The names above are the case `Fc = ∅`, made by `empty_family`
+(`Subgraph.ExtraFamily`), with the statements they had before. The interaction count
+(`card_interact_le_yCount`, `sum_weight_interact_le`) stays with the law of copies, whose
+interactions are those of the copies.
 -/
 
 open QuantumQueryComplexity Finset
@@ -223,9 +231,18 @@ theorem prior_probOf_degIn_ge (w : W) :
       congr 1
       ring
 
+end Degrees
+
+namespace Extra
+
+section Degrees
+
+variable (T : Host ι W n) (H : SimpleGraph V) [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
+  (Fc : ExtraFamily T H) (q : Density)
+
 /-- **The degree tail**: `μ(some vertex has degree above D) ≤ 2n exp(−c₀ np)`, `D = ⌈4np⌉`. -/
 theorem negDist_probOf_degIn_gt :
-    (negDist T H hE q).probOf (fun x => ∃ w, dThr n q < T.degIn x w)
+    (negDist T H hE Fc q).probOf (fun x => ∃ w, dThr n q < T.degIn x w)
       ≤ 2 * n * Real.exp (-(cTail * n * q.p)) := by
   have hs : ∀ x, (∃ w, dThr n q < T.degIn x w) →
       ∃ w ∈ (univ : Finset W), 4 * (n : ℝ) * q.p ≤ T.degIn x w := by
@@ -237,12 +254,12 @@ theorem negDist_probOf_degIn_gt :
     intro w a b hab ha
     simp only [Set.mem_ofPred_eq] at ha ⊢
     exact ha.trans (Nat.cast_le.mpr (T.degIn_mono hab w))
-  calc (negDist T H hE q).probOf (fun x => ∃ w, dThr n q < T.degIn x w)
-      ≤ ∑ w : W, (negDist T H hE q).probOf (fun x => 4 * (n : ℝ) * q.p ≤ T.degIn x w) :=
+  calc (negDist T H hE Fc q).probOf (fun x => ∃ w, dThr n q < T.degIn x w)
+      ≤ ∑ w : W, (negDist T H hE Fc q).probOf (fun x => 4 * (n : ℝ) * q.p ≤ T.degIn x w) :=
         FinDist.probOf_le_sum _ univ (fun w x => 4 * (n : ℝ) * q.p ≤ T.degIn x w) hs
     _ ≤ ∑ _w : W, Real.exp (-(cTail * n * q.p)) := by
       refine sum_le_sum fun w _ => ?_
-      exact ((subCB T H hE q).probOf_le_prior _ (hup w)).trans
+      exact ((subCB T H hE Fc q).probOf_le_prior _ (hup w)).trans
         (prior_probOf_degIn_ge T H hE q w)
     _ = (Fintype.card W : ℝ) * Real.exp (-(cTail * n * q.p)) := by
       rw [sum_const, card_univ, nsmul_eq_mul]
@@ -251,6 +268,10 @@ theorem negDist_probOf_degIn_gt :
       exact_mod_cast T.card_vert_le
 
 end Degrees
+
+end Extra
+
+empty_family negDist_probOf_degIn_gt
 
 /-! ## The interaction count -/
 
@@ -312,7 +333,9 @@ theorem card_interact_le_yCount (i : ι) (x : ι → Bool) :
         rw [mem_filter, mem_erase] at hj
         obtain ⟨⟨hji, -⟩, hI⟩ := hj
         have hI' : ∃ C ∈ T.slotCopies H, i ∈ C ∧ j ∈ C ∧
-            ∀ k ∈ C, k ≠ i → k ≠ j → x k = true := hI
+            ∀ k ∈ C, k ≠ i → k ≠ j → x k = true := by
+          rw [CondBern.Interact, subCB_forbidden] at hI
+          exact hI
         obtain ⟨C, hC, hiC, hjC, hrest⟩ := hI'
         refine mem_image.2 ⟨(C, j), mem_filter.2 ⟨mem_pairs.2 ⟨hC, hiC, hjC, hji⟩, ?_⟩, rfl⟩
         intro k hk
@@ -901,27 +924,36 @@ theorem prior_probOf_yCount_gt {θ γ : ℝ} (hθ : OverlapHyp H θ) (hγ : Over
         rw [mul_pow]
         field_simp
 
+end Moment
+
+namespace Extra
+
+section Moment
+
+variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
+  (Fc : ExtraFamily T H) (q : Density)
+
 /-- **The interaction tail**: `μ(some Y_i > 2K/p) ≤ n²/2^k`, by domination (`Y_i` increases
 with the input) and a union bound over the at most `n²` slots. -/
 theorem negDist_probOf_yCount_gt {θ γ : ℝ} (hθ : OverlapHyp H θ) (hγ : OverlapGap H θ γ)
     (hn : 1 ≤ n) {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-θ)) (k : ℕ)
     (hk : ((Fintype.card V * k : ℕ) : ℝ) ^ Fintype.card V ≤ (n : ℝ) ^ γ) :
-    (negDist T H hE q).probOf (fun x => ∃ i, 2 * (momentConst H c / q.p) < yCount T H i x)
+    (negDist T H hE Fc q).probOf (fun x => ∃ i, 2 * (momentConst H c / q.p) < yCount T H i x)
       ≤ n ^ 2 / 2 ^ k := by
   have hup : ∀ i : ι, IsUpperSet
       {x : ι → Bool | 2 * (momentConst H c / q.p) < yCount T H i x} := by
     intro i a b hab ha
     simp only [Set.mem_ofPred_eq] at ha ⊢
     exact ha.trans_le (Nat.cast_le.mpr (yCount_mono i hab))
-  calc (negDist T H hE q).probOf (fun x => ∃ i, 2 * (momentConst H c / q.p) < yCount T H i x)
-      ≤ ∑ i : ι, (negDist T H hE q).probOf
+  calc (negDist T H hE Fc q).probOf (fun x => ∃ i, 2 * (momentConst H c / q.p) < yCount T H i x)
+      ≤ ∑ i : ι, (negDist T H hE Fc q).probOf
           (fun x => 2 * (momentConst H c / q.p) < yCount T H i x) :=
         FinDist.probOf_le_sum _ univ
           (fun i x => 2 * (momentConst H c / q.p) < yCount T H i x)
           fun x ⟨i, hi⟩ => ⟨i, mem_univ _, hi⟩
     _ ≤ ∑ _i : ι, ((2 : ℝ) ^ k)⁻¹ := by
         refine sum_le_sum fun i _ => ?_
-        exact ((subCB T H hE q).probOf_le_prior _ (hup i)).trans
+        exact ((subCB T H hE Fc q).probOf_le_prior _ (hup i)).trans
           (prior_probOf_yCount_gt hE q hθ hγ hn hc0 hc1 hp k hk i)
     _ = (Fintype.card ι : ℝ) * (2 ^ k)⁻¹ := by
         rw [sum_const, card_univ, nsmul_eq_mul]
@@ -931,5 +963,9 @@ theorem negDist_probOf_yCount_gt {θ γ : ℝ} (hθ : OverlapHyp H θ) (hγ : Ov
         exact_mod_cast T.card_slot_le
 
 end Moment
+
+end Extra
+
+empty_family negDist_probOf_yCount_gt
 
 end QuantumQueryProblems.FourCycle.Subgraph

@@ -15,6 +15,7 @@ import QuantumQueryProblems.FourCycle.Test.SubgraphEndpoints
 import QuantumQueryProblems.FourCycle.Test.SubgraphPowers
 import QuantumQueryProblems.FourCycle.Test.SubgraphForests
 import QuantumQueryProblems.FourCycle.Test.SubgraphQueryBoundD
+import QuantumQueryProblems.FourCycle.Test.EndpointLaws
 import QuantumQueryProblems.FourCycle.Test.CertificateSearch
 import QuantumQueryProblems.FourCycle.Test.CertificateGirth
 import QuantumQueryProblems.FourCycle.Test.CertificatePattern
@@ -25,6 +26,16 @@ import QuantumQueryProblems.FourCycle.Test.BlockTransfer
 import QuantumQueryProblems.FourCycle.Test.BlockUniform
 import QuantumQueryProblems.FourCycle.Test.BlockCyclic
 import QuantumQueryProblems.FourCycle.Test.BlockGirth
+import QuantumQueryProblems.FourCycle.Test.EndpointCritical
+import QuantumQueryProblems.FourCycle.Test.EndpointPivot
+import QuantumQueryProblems.FourCycle.Test.EndpointLegal
+import QuantumQueryProblems.FourCycle.Test.EndpointTails
+import QuantumQueryProblems.FourCycle.Test.EndpointPlant
+import QuantumQueryProblems.FourCycle.Test.EndpointMultiplicities
+import QuantumQueryProblems.FourCycle.Test.EndpointCalculus
+import QuantumQueryProblems.FourCycle.Test.EndpointClosing
+import QuantumQueryProblems.FourCycle.Test.EndpointParams
+import QuantumQueryProblems.FourCycle.Test.Endpoint
 
 /-!
 # Regression checks

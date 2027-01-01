@@ -44,6 +44,13 @@ both hold for large `n` at `p = c n^{−θ}` with `θ < 1`. A positive gap is ne
 also admits `γ = 0` (`OverlapGap K23 (3/5) 0` holds), and then the moment threshold fails for
 every `n ≥ 2` and every `A`, as `vk ≥ 3`. The thresholds are discharged when the parameters are
 fixed (S4, S5, S8).
+
+**The extra family** (milestone E1a of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`). The failure
+bound of the good event holds for the law with an extra forbidden family `Fc`
+(`Extra.negDist_probOf_not_good_le`). The names above are the case `Fc = ∅`, made by `empty_family`
+(`Subgraph.ExtraFamily`), with the statements they had before. `InteractionBound`
+(`interactionBound_vertWeight`, `interactionBound_vertWeight_pow`) stays with the law of copies,
+whose interactions it counts.
 -/
 
 open QuantumQueryComplexity Finset
@@ -162,16 +169,23 @@ private lemma probOf_or_le {Ω : Type} [Fintype Ω] [DecidableEq Ω] (ρ : FinDi
   by_cases hA : A x <;> by_cases hB : B x <;> simp [hA, hB]
   linarith
 
-variable (hE : H.edgeFinset.Nonempty) (q : Density)
+end Good
+
+namespace Extra
+
+section Good
+
+variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
+  (Fc : ExtraFamily T H) (q : Density)
 
 /-- **The failure probability of the good event** at `y = 2K/p`:
 `μ(¬G) ≤ n²/2^k + 2n e^{−c₀ np}`, from the interaction tail and the degree tail. -/
 theorem negDist_probOf_not_good_le {θ γ : ℝ} (hθ : OverlapHyp H θ) (hγ : OverlapGap H θ γ)
     (hn : 1 ≤ n) {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-θ)) (k : ℕ)
     (hk : ((Fintype.card V * k : ℕ) : ℝ) ^ Fintype.card V ≤ (n : ℝ) ^ γ) :
-    (negDist T H hE q).probOf (fun x => ¬ Good T H (2 * (momentConst H c / q.p)) q x)
+    (negDist T H hE Fc q).probOf (fun x => ¬ Good T H (2 * (momentConst H c / q.p)) q x)
       ≤ n ^ 2 / 2 ^ k + 2 * n * Real.exp (-(cTail * n * q.p)) := by
-  have himp : ∀ x, 0 < (negDist T H hE q).mass x →
+  have himp : ∀ x, 0 < (negDist T H hE Fc q).mass x →
       ¬ Good T H (2 * (momentConst H c / q.p)) q x →
         (∃ i, 2 * (momentConst H c / q.p) < yCount T H i x) ∨ ∃ w, dThr n q < T.degIn x w := by
     intro x _ hx
@@ -182,16 +196,27 @@ theorem negDist_probOf_not_good_le {θ γ : ℝ} (hθ : OverlapHyp H θ) (hγ : 
     · left
       obtain ⟨i, hi⟩ := not_forall.1 h1
       exact ⟨i, not_le.1 hi⟩
-  calc (negDist T H hE q).probOf (fun x => ¬ Good T H (2 * (momentConst H c / q.p)) q x)
-      ≤ (negDist T H hE q).probOf (fun x =>
+  calc (negDist T H hE Fc q).probOf (fun x => ¬ Good T H (2 * (momentConst H c / q.p)) q x)
+      ≤ (negDist T H hE Fc q).probOf (fun x =>
           (∃ i, 2 * (momentConst H c / q.p) < yCount T H i x) ∨ ∃ w, dThr n q < T.degIn x w) :=
         FinDist.probOf_le_of_imp _ himp
-    _ ≤ (negDist T H hE q).probOf (fun x => ∃ i, 2 * (momentConst H c / q.p) < yCount T H i x)
-          + (negDist T H hE q).probOf (fun x => ∃ w, dThr n q < T.degIn x w) :=
+    _ ≤ (negDist T H hE Fc q).probOf (fun x => ∃ i, 2 * (momentConst H c / q.p) < yCount T H i x)
+          + (negDist T H hE Fc q).probOf (fun x => ∃ w, dThr n q < T.degIn x w) :=
         probOf_or_le _ _ _
     _ ≤ n ^ 2 / 2 ^ k + 2 * n * Real.exp (-(cTail * n * q.p)) :=
-        add_le_add (negDist_probOf_yCount_gt hE q hθ hγ hn hc0 hc1 hp k hk)
-          (negDist_probOf_degIn_gt T H hE q)
+        add_le_add (negDist_probOf_yCount_gt hE Fc q hθ hγ hn hc0 hc1 hp k hk)
+          (negDist_probOf_degIn_gt T H hE Fc q)
+
+end Good
+
+end Extra
+
+empty_family negDist_probOf_not_good_le
+
+section Good
+
+variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
+  (q : Density)
 
 /-- **The interaction hypotheses for the star sums** ([notes, p. 3], the hypotheses of
 `Quadratic.SecondOrder`). Under `OverlapHyp H θ`, `OverlapGap H θ γ`, `n ≥ 1`, `0 ≤ c ≤ 1`,

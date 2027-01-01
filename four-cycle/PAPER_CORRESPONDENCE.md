@@ -26,7 +26,7 @@ restated in full in [`Test/Endpoints.lean`](QuantumQueryProblems/FourCycle/Test/
 and [`Test/Axioms.lean`](QuantumQueryProblems/FourCycle/Test/Axioms.lean) audits the axioms of
 every declaration.
 
-The last two sections go beyond the four-cycle. [Subgraph detection: the working
+The last three sections go beyond the four-cycle. [Subgraph detection: the working
 notes](#subgraph-detection-the-working-notes) maps the `Subgraph` part of the target (the plan
 [`SUBGRAPH_FORMALIZATION_PLAN.md`](SUBGRAPH_FORMALIZATION_PLAN.md)) to the working notes
 `subgraph-interpolation.tex` and `high-girth-certificates.tex`: lower bounds for `K₂,₃`, `K₃,₃`,
@@ -35,6 +35,12 @@ high-girth patterns. [Block transfer: the working notes](#block-transfer-the-wor
 the `Subgraph.Blocks` part (the plan [`BLOCK_TRANSFER_PLAN.md`](BLOCK_TRANSFER_PLAN.md)) to
 `block-transfer.tex` and `cyclic-patterns.tex`: the transfer of lower bounds from a two-connected
 block to the whole pattern, and a superlinear lower bound for every pattern that is not a forest.
+[The critical planting density: the working
+note](#the-critical-planting-density-the-working-note) maps the endpoint plan
+[`ENDPOINT_FORMALIZATION_PLAN.md`](ENDPOINT_FORMALIZATION_PLAN.md) to pages 6–9 of
+`cyclic-patterns.tex`: the general interpolation theorem at the critical planting density `θ_P`,
+for every connected pattern of minimum degree at least two with no balance condition, its block
+form, and `13/12` for two squares sharing an edge.
 The notes are not in this repository; each section gives their dates and SHA-256.
 
 ## The model
@@ -606,7 +612,7 @@ blocks `K₂,₃`, `K₃,₃` and the Heawood graph are `NoCut` by `Blocks.noCut
 | --- | --- | --- |
 | p. 1, the main claim: for connected `H` with a cycle, `Q(H; n) = Ω_H(n^{1+1/(6(v−1))})`, `v` the order of the 2-core; a superlinear bound for every graph with a cycle | `Blocks.cyclic_lower`, `Blocks.target`, `Blocks.cyclic_lower_card`, `Blocks.cyclic_superlinear_lower` (above), for every finite `H` | Change 5 |
 | p. 1, the key observation: at least `r + 1` new edges for `r` missing vertices | `Blocks.card_add_le_of_connected`; `Blocks.room_uniform`, `Blocks.slack_uniform` | As in the note |
-| p. 1, the stronger target with `θ_P` | — (`Blocks.girth_block_lower` is a different statement: the exponent of a strictly 2-balanced block) | Not formalized |
+| p. 1, the stronger target with `θ_P`, for a connected `H` of minimum degree two and girth `g` | `Subgraph.interpolation_detection_lower_endpoint` at `d = g − 2` (`Subgraph.endpointHyp_iff_girth`, `Subgraph.expoTheta_girth_sub_two`; next section). Beyond the note, the block form `Blocks.endpoint_block_lower`, with `θ_P(B)` and `g(B)` of a block `B`, for every finite `H` | As in the note |
 | p. 2, planting at `θ = (v − 2)/(v − 1)`, `p = c n^{−θ}`; (1) | `Blocks.uniformTheta`, `Blocks.overlapHyp_uniform`, `Blocks.overlapGap_uniform` (gap `1/(v − 1)`), `Blocks.cB` (`1/(10(m² + 1)2^{m+v+1}v^v)`), `Blocks.uniform_half_le_probOf_plantOK`, `Blocks.uniform_rC_le_four`; the complete host `Subgraph.Host.complete` (`Subgraph.Host.card_slotCopies_complete_bounds`, `Subgraph.Host.xorComputes_complete`) | As in the note, for every connected pattern of minimum degree at least two |
 | p. 2, the simultaneous good event: degrees `O(D)`, `Y_i = O(1/p)` | `Blocks.uniform_interactionBound` (S2's `InteractionBound` at `c_B`) | Change 4 |
 | p. 3, (2), the two slots and the commutator (3) | the move estimate `Blocks.jNormSq_condDiff_vertRes_le` (`CondBern.lemma_4_6` with the interaction bound of the stars, then `F_U² ⪯ F_U ⪯ F_w`) | Change 4 |
@@ -614,7 +620,7 @@ blocks `K₂,₃`, `K₃,₃` and the Heawood graph are `NoCut` by `Blocks.noCut
 | p. 5, the local map `Φ_C = P_C F_C`, (6) | `Blocks.affMap`, `Blocks.affUpsilon`, `Blocks.sum_jNormSq_phaseComm_affMap_le`, `Blocks.affine_compBound` (`κ = 2¹⁹(m + 1)²`, `Λ = (2v)^v n^v`), `Blocks.uniform_bracket_le` | As in the note, with explicit coefficients |
 | p. 5, comparison of computations | `Blocks.affine_promised_bound`; `Blocks.uniform_complete_lower` (on the complete host `Subgraph.Host.complete N` with at most one copy, at `p = (c_B/2)N^{−θ}` = `Blocks.uniformP`, `D = Np`, `R = D^{2/3}`: if `2v ≤ N`, S2's moment threshold at `A = 8` holds, `9 log N + log 4 ≤ D` and `D ≥ 1`, then `Blocks.uniformConst H · N^{1+1/(6(v−1))} ≤ 192(v + 2)t + v²` for every promised `t`-query XOR decider); `Blocks.eventually_uniform_thresholds` (the thresholds hold for all large `N`); then the existential forms on all graphs, `Blocks.min_degree_two_lower` (connected, minimum degree at least two), `Blocks.two_connected_lower`, `Blocks.two_connected_lower_cost` (`NoCut`, `v ≥ 3`); in `LB` form `Blocks.min_degree_two_uniform_lower`, `Blocks.two_connected_uniform_lower` | Change 4 (the finder route) |
 | p. 5, removing leaves and handling components | the block transfer: `Blocks.block_uniform_lower` (`BlockIn B H → LB H (uniformExp \|I\|)`), then `Blocks.cyclic_lower` at a block of minimum order | Change 5 |
-| pp. 6–9: the modified negative law, the cap, higher differences, (7)–(13), the predictions | — | Not formalized |
+| pp. 6–9: the modified negative law, the cap, higher differences, (7)–(13), the predictions | the next section | — |
 
 The tests of `Test/BlockCyclic.lean` determine the minimum order `b` on the rows of the block plan's
 section 6: `C₄` (`b = 4`, `19/18`), two squares sharing an edge (`b = 6`, `31/30`), two squares
@@ -623,6 +629,113 @@ triangles with an isolated vertex (`b = 3`, `13/12`), and the Heawood graph and 
 vertex (`b = 4`). For two squares sharing a vertex the note's 2-core has seven vertices; the
 minimum-order block gives `19/18` where the 2-core gives `37/36`.
 
+## The critical planting density: the working note
+
+This section maps the endpoint plan
+[`ENDPOINT_FORMALIZATION_PLAN.md`](ENDPOINT_FORMALIZATION_PLAN.md) to the working note
+`cyclic-patterns.tex`, in the version of the previous section (same SHA-256):
+the page "At the critical planting density" (p. 6, bookmarked `critical`), the exponent (7) on the
+next page, "Higher degrees and partial stars" (p. 7, bookmarked `powers`), and the table "What the
+formula predicts" (p. 9). The plan's milestones E0–E5 and E6a–E6d are all done, and each **Done**
+note there records what landed. The statements extend the general interpolation theorem at every
+planting exponent `θ` that satisfies the overlap condition (`Subgraph.interpolation_lower_theta`,
+`Subgraph.interpolation_detection_lower_theta`, `Subgraph.interpolation_bipartite_lower_theta`,
+under `Subgraph.InterpHypTheta H d θ`, with exponent
+`Subgraph.expoTheta θ d = 1 + (1 − θ)d/(2(d + 2))`) to the critical planting density `θ_P`. There
+the weak overlap condition always holds (`Subgraph.weakOverlap_thetaP`), and the strict condition
+`OverlapHyp H θ_P` holds exactly when no proper critical edge set has at least two edges
+(`Subgraph.overlapHyp_thetaP_iff`): it holds for `K₂,₃` and fails for two squares sharing an edge.
+The drivers are `Test/EndpointCritical.lean` (E0),
+`Test/EndpointLaws.lean` (E1a), `Test/EndpointLegal.lean` (E1b), `Test/EndpointPlant.lean` (E2),
+`Test/EndpointPivot.lean` (E3), `Test/EndpointTails.lean` (E4), `Test/EndpointMultiplicities.lean`
+(E5), `Test/EndpointCalculus.lean` (E6a), `Test/EndpointClosing.lean` (E6b),
+`Test/EndpointParams.lean` (E6c) and [`Test/Endpoint.lean`](QuantumQueryProblems/FourCycle/Test/Endpoint.lean)
+(E6d), which restates the six statements below in full; `Test/Axioms.lean` audits every
+declaration. `Blocks.x` is `QuantumQueryProblems.FourCycle.Subgraph.Blocks.x`, as in the
+previous section.
+
+**The statements** (section 1 of the plan). The hypotheses are `Subgraph.EndpointHyp H d`: `H`
+connected, of minimum degree at least two, `1 ≤ d`, and every set of at most `d + 1` edges a forest,
+which is `d + 2 ≤ g(H)` (`Subgraph.endpointHyp_iff_girth`). There is no balance or overlap
+condition. `Subgraph.thetaP H` is the note's parameter in edge-set form,
+`θ_P = max (v − v(J))/(m − |J|)` over the nonempty proper edge sets `J`. The exponent is
+`Subgraph.expoTheta (Subgraph.thetaP H) d = 1 + (1 − θ_P)d/(2(d + 2))`, which is (7) at
+`θ = θ_P`. The constants `c > 0` and `N₀` are existential (decision E-D5).
+
+| Note | Lean | Class |
+| --- | --- | --- |
+| p. 6: `θ_P ≤ (v − 2)/(v − 1) < 1` | `Subgraph.thetaP`, `Subgraph.thetaP_pos`, `Subgraph.thetaP_lt_one`, `Subgraph.thetaP_le_uniformTheta`; the weak overlap condition at `θ_P` (`Subgraph.weakOverlap_thetaP`), `θ_P` the least exponent with it (`Subgraph.thetaP_le_iff`), and `θ_P ≤ θ` under `OverlapHyp H θ` (`Subgraph.thetaP_le_of_overlapHyp`) | As in the note (`θ_P = 0` by convention when `m ≤ 1`) |
+| p. 7: (7) at `θ = θ_P` | `Subgraph.interpolation_lower_endpoint` (graphs on `Fin N` with at most one copy, read through `Lower.adjRead`: `c N^{r} ≤ t` for `N ≥ N₀`, `r = expoTheta (thetaP H) d`) | As in the note, under the promise of at most one copy (which `subgraph-interpolation.tex`, p. 1, allows), with existential constants; proved on the complete host |
+| the same on all graphs, the note's `Q(H; n)` | `Subgraph.interpolation_detection_lower_endpoint` | As in the note |
+| the same with a known bipartition | `Subgraph.interpolation_bipartite_lower_endpoint` (`BipLowerBound H N (c N^r)` for `H` with a proper 2-colouring, proved on the square host) | Beyond the note, which does not state this form |
+| p. 1 and p. 7: for a connected `H` of minimum degree two and girth `g`, at the maximal degree `d = g − 2`, the exponent `1 + (1 − θ_P)(g − 2)/(2g)` | the theorem at `d = g − 2` (`Subgraph.endpointHyp_iff_girth`, `Subgraph.expoTheta_girth_sub_two`); beyond the note, for every block `B` of a finite pattern `H`, `Blocks.endpoint_block_lower` (`LB H (1 + (1 − θ_P(B))(g(B) − 2)/(2g(B)))`, with `θ_P` and the girth of `B`, from `Blocks.BlockIn.endpointHyp` and the block transfer `Blocks.lower_of_block`) | As in the note; the block form extends it to every finite `H` through its blocks |
+| p. 9: "at 2-balance, even without strictness, the maximum is attained at a single edge and `θ_P = (v − 2)/(m − 1)`" | `Subgraph.thetaP_eq_of_balanced`; `Blocks.balanced_block_lower` (a block that is 2-balanced with ties allowed gives `1 + (1 − (b − 2)/(m_B − 1))(g − 2)/(2g)`, the exponent of `Blocks.girth_block_lower` without its strictness) | As in the note |
+| p. 9, the table, two squares sharing an edge: `v, m = 6, 7`, `θ_P = 2/3`, quadratic exponent `13/12` | `Subgraph.squaresSharingEdge`, `Subgraph.thetaP_squaresSharingEdge`, `Subgraph.critical_squaresSharingEdge_iff` (among the edge sets with at least two edges, exactly the two squares and the pattern are critical); `Blocks.two_squares_lower` (`LB squaresSharingEdge (13/12)`) and `Blocks.two_squares_any_block_lower` (every pattern with it as a block) | As in the note. The overlap condition fails at `θ_P` (`Subgraph.not_overlapHyp_thetaP_squaresSharingEdge`), and the driver checks that every admissible `θ` of the theorem at `θ` gives less than `13/12` (the uniform density gives `21/20`). The affine exponent `19/18` is the theorem at `d = 1`, not instantiated |
+| p. 9, the table, two squares sharing a vertex: `θ_P = 3/4`, quadratic exponent `17/16` | — (the theorem applies at `d = 2`; the blocks are squares, so `Blocks.square_any_block_lower` gives the larger `13/12`) | Not instantiated |
+
+**Changes of proof.** The statements are formalized as in the note. The proof departs from the note
+in five places, beyond the changes of the subgraph section that it inherits.
+
+1. *The laws* (E1a, E1b; decisions E-D2, E-D3). The note conditions the product law on legality
+   and lets `G_C` ask that filling `C` give a unique copy and respect every cap. The formalization
+   builds both from the laws of the subgraph section with an extra forbidden family
+   (`Subgraph.ExtraFamily`, in `Subgraph/ExtraFamily.lean`; the empty family gives back the laws
+   of S1 under their names): the cap witnesses `Subgraph.capFamily`, the unions of `L_* + 1`
+   critical copies through one slot, `L_* = Subgraph.Lstar H = 2^m`. The negative law forbids the
+   copies and the cap witnesses, which
+   is conditioning on legality (`Subgraph.mass_pos_negDist_capFamily_iff`; avoiding both is
+   avoiding the minimal illegal supports, `Subgraph.avoids_slotCopies_union_capFamily_iff`,
+   `Subgraph.legalFamily`), and the planted event is the note's `G_C`
+   (`Subgraph.plantOK_capFamily_iff`). The support of the planted law of `C` is exactly the inputs
+   whose only copy is `C` and which respect every cap (`Subgraph.mass_pos_posDist_capFamily_iff`).
+   A critical edge set is encoded as the graph on its support (`Subgraph.edgeGraph`), so its
+   copies are counted as those of `H` are.
+2. *Explicit tails* (E4, decision E-D4). The note's "outside a set of probability `n^{−ω(1)}`" is
+   the failure bound `2^{m+v} m²/n^{A+3}` at the moment order `(A + v + 3)⌈log₂ n⌉`
+   (`Subgraph.momentOrder (A + v) n`); the union bound over the placements costs `(2n)^v`. The
+   positive gap `Subgraph.criticalGap` over the finitely many noncritical edge sets makes the
+   note's strict inequalities uniform. The partner event (`Subgraph.PartnersGood`) asks
+   `|T_a(y)| ≤ κ` for every `y ≤ x` and every slot `a` with `y + a` legal (the note counts `T_a(x)`
+   at the slots `a` with `x + a` legal); it asks it at every `y ≤ x` since the vacant case reads
+   `T_i` and `T_a` at `z = x ∖ {i}`.
+3. *The interaction count* (E3, E5, E6a). The note bounds the three-setting event `Λᵢⱼ` and observes
+   that counting pairs in a common forbidden set loses its property. The formalization uses the
+   library's non-product indicator, copied here (`Quadratic.NonProd`, decision E-D1), in the
+   hypothesis `Quadratic.PivotBound`, in place of S2's `Quadratic.InteractionBound`. The count of
+   `CondBern.Interact` that `InteractionBound` bounds can be too large at `θ_P`: for two squares
+   sharing an edge, already at one fixed slot, `p` times the count exceeds every fixed `D` with
+   probability bounded below (the docstring of `Quadratic/Pivot.lean` gives the argument). The
+   single-slot estimate keeps the library's form, CGZ (4.29), now under `PivotBound` (change 5 of
+   the subgraph section). The calculus of S3–S8 is restated under `PivotBound` by translating its
+   proofs (the tool of `Quadratic/PivotTranslate.lean`; `Subgraph/EndpointCalculus.lean`, 33
+   theorems, each checked by the kernel), up to `Subgraph.Extra.compBound_upsilonD_pivot`.
+4. *The final step and the affine case.* The final step is the finder route of the subgraph
+   section (its change 1), at degree `d`, with S8's closing bounds
+   (`Subgraph.queryBoundD_closing_endpoint`). The note obtains the affine exponent
+   `1 + (1 − θ_P)/6` on p. 6 from its pp. 2–5. The formalization has it as the case `d = 1` of
+   the theorem (`EndpointHyp H 1` asks only connectivity and minimum degree two, since two edges
+   never form a cycle), by the degree-`d` route and not by the affine map of
+   `Subgraph/Blocks/Affine.lean`.
+5. *Parameters* (E6c). `Subgraph.DegParamsEndpoint H d κ n` at the density
+   `p = κ^{d+2} n^{−θ_P}` collects the conditions of E2, E4 and E5. The parameters of the theorem
+   at `θ` (`Subgraph.DegParamsTheta`) carry a positive overlap gap; they imply the strict overlap
+   condition, so they cannot be used at `θ_P` when a proper critical edge set with at least two
+   edges exists (as for two squares sharing an edge).
+
+### `cyclic-patterns.tex`, pages 6–9
+
+| Note | Lean | Class |
+| --- | --- | --- |
+| p. 6: `w(J) = v(J) − θ e(J)`, `w(J) ≥ w(H)`, the critical sets (`H` included), `p = c n^{−θ}` | `Subgraph.weight`, `Subgraph.weight_edgeFinset_le`, `Subgraph.Critical`, `Subgraph.critical_edgeFinset`, `Subgraph.critSets`; `Subgraph.overlapHyp_thetaP_iff` (the strict overlap condition fails at `θ_P` exactly at the proper critical sets with at least two edges); `Subgraph.criticalGap`, `Subgraph.criticalGap_pos`, `Subgraph.weight_add_criticalGap_le` | As in the note, with the gap of change 2 |
+| p. 6, the modified negative law: legal graphs (no `H`, every edge in at most `L = 2^m` present critical copies, counted together by their image edge sets); the prior conditioned on legality | `Subgraph.Lstar`, `Subgraph.critCopies`, `Subgraph.critCount`, `Subgraph.Legal`, `Subgraph.legal_iff`; `Subgraph.capFamily`, `Subgraph.legalFamily`, `Subgraph.avoids_legalFamily_iff`, `Subgraph.mass_pos_negDist_capFamily_iff` | Change 1 |
+| p. 6: `G_C`; filling `C` is safe when no critical copy crosses it; a crossing type costs `O(c)`; `μ(G_C) ≥ 1/2`, and (1) for the modified law | `Subgraph.plantOK_capFamily_iff`; `Subgraph.crossCopies`, `Subgraph.critCount_setC_le`, `Subgraph.plantOK_capFamily_of_noCross`; `Subgraph.overlapTerm_le`, `Subgraph.weakDense_edgeGraph`, `Subgraph.crossErr_le`; `Subgraph.one_sub_crossErr_le`, `Subgraph.half_le_probOf_plantOK_capFamily` (for `2^{2m+v+1} v^v c ≤ 1`), `Subgraph.rC_le_four_capFamily` | As in the note, with explicit constants |
+| p. 6, partial copies through one edge: `T_a(x)` for the slots `a` with `x + a` legal; the root set (a maximal critical `R` containing `a` and avoiding `j`, or `{a}`); the placements through `a`, bounded by the cap; the completions and the moment proof with `P` for `H` and `R ∪ S` for `J`; the union bound before the selection; domination | `Subgraph.critPartners`, `Subgraph.rootSet`, `Subgraph.eq_rootSet_of_critical`, `Subgraph.card_placementsAt_le`, `Subgraph.completions`, `Subgraph.compType`, `Subgraph.prefixSum_completions_le`, `Subgraph.moment_le_of_reqPrefixSum_le`, `Subgraph.prior_moment_compCount_le`, `Subgraph.Extra.negDist_probOf_not_compGood_le`, `Subgraph.card_critPartners_le_of_compGood`; `Subgraph.PartnersGood`, `Subgraph.Extra.negDist_probOf_not_partnersGood_le_pow`, `Subgraph.negDist_capFamily_probOf_not_partnersGood_le_pow` | Change 2 |
+| p. 6, the cap can create interactions: a witness of at most `(L + 1)m` edges (the occupied case); the vacant case at `z = x ∖ {i}`, through `T_i` and `T_a` with at most `Lm` choices of `a`; the total `O_H(1/p)` | `Subgraph.exists_witness_of_not_legal`, `Subgraph.card_le_of_mem_legalFamily`, `Subgraph.card_nonProd_occupied_le`; `Subgraph.nonProd_capFamily_iff`, `Subgraph.nonProd_vacant_mem`, `Subgraph.card_capSlots_le`, `Subgraph.card_nonProd_vacant_le`; `Subgraph.card_nonProd_le`, `Subgraph.pivotBound_vertWeight_partnersGood_pow`, `Subgraph.forestPivotHyp_partnersGood_pow` | Change 3 |
+| p. 6: "Equations (2)–(6) now apply, giving exponent `1 + (1 − θ_P)/6`" | the theorem at `d = 1` | Change 4 |
+| p. 6: the bound uses the three-setting event `Λᵢⱼ`; the cap is internal to the distributions, and the algorithm answers the original question | `Quadratic.NonProd`, `Quadratic.nonProdOp`, `Quadratic.interact_of_nonProd`, `Quadratic.lemma_4_3_nonProd`, `Quadratic.lemma_4_6_nonProd`, `Quadratic.PivotBound`, `Quadratic.InteractionBound.toPivot`; the statements keep the promise (at most one copy of `H`) and the oracle of the statements at `θ` | Change 3; the statements as in the note |
+| p. 7: (7) for either law, and at the critical density and maximal degree | the statements above | As in the note |
+| pp. 7–9, the proof of (7): (8)–(10) (inverse powers, `J_k`, `S_k`), (11) and (12) (the rooted forests), (13) (smoothing), the local map and the family counts | the proofs of `subgraph-interpolation.tex`, pp. 5–8, where the same steps are (9)–(16) (the rows of that section), restated under `PivotBound` by E6a (up to `Subgraph.Extra.compBound_upsilonD_pivot`) and closed at `θ_P` by `Subgraph.queryBoundD_closing_endpoint` (E6b) at the parameters `Subgraph.DegParamsEndpoint` (E6c) | Changes 4 and 5 of the subgraph section, and change 3 above |
+
 This correspondence was prepared with AI assistance and checked against [4C], [Ta] and the
-Lean statements; that review was AI-assisted, not independent. The two sections on the working
+Lean statements; that review was AI-assisted, not independent. The three sections on the working
 notes were prepared and checked the same way, against the notes and the Lean statements.

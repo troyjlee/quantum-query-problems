@@ -71,6 +71,12 @@ occupancy bound `Λ` for all `U`; `forestHyp_of_pow` supplies both from S2 and S
   root (a fixed second parent with a shared child, as the role `(u, x, v, x)`, is allowed by
   `RoleOK` and excluded by S4's `roleSet`); the driver `Test/SubgraphForests.lean` compares (12)
   at `r = 2` with S4's (26′).
+
+**The extra family** (milestone E1a of `four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`). `ForestHyp` and
+the two estimates of (12) are stated in the namespace `Extra` for the law with an extra forbidden
+family `Fc`. The names above are the case `Fc = ∅`, made by `empty_family` (`Subgraph.ExtraFamily`),
+with the statements they had before. `forestHyp_of_pow`, from S2 and S3, stays with the law of
+copies; the forest families, the level sums and the constants of (12) do not depend on the law.
 -/
 
 namespace QuantumQueryProblems.FourCycle.Subgraph
@@ -303,20 +309,93 @@ end Families
 
 /-! ## Hypotheses -/
 
+namespace Extra
+
 section Hyp
 
 variable (T : Host ι W n) {H : SimpleGraph V} [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
-  (q : Density)
+  (Fc : ExtraFamily T H) (q : Density)
 
 /-- **The forest hypotheses**: S4's star hypotheses and, for the same weights `vertWeight U`
 (`|U| ≤ v`), S3's degree event with one occupancy bound `Λ`. -/
 structure ForestHyp (wmax : ℝ) (G G' : (ι → Bool) → Prop) [DecidablePred G] [DecidablePred G']
     (b b' d Λ : ℝ) : Prop where
   /-- The interaction bounds (S2, S4). -/
-  star : StarHyp T hE q wmax G b d
+  star : StarHyp T hE Fc q wmax G b d
   /-- The degree events (S3). -/
   degree : ∀ U : Finset W, U.card ≤ Fintype.card V →
-    DegreeBound (subCB T H hE q) (T.vertWeight U) wmax G' b' Λ
+    DegreeBound (subCB T H hE Fc q) (T.vertWeight U) wmax G' b' Λ
+
+variable {T hE Fc q}
+
+theorem ForestHyp.interaction {wmax : ℝ} {G G' : (ι → Bool) → Prop} [DecidablePred G]
+    [DecidablePred G'] {b b' d Λ : ℝ} (hF : ForestHyp T hE Fc q wmax G G' b b' d Λ) {U : Finset W}
+    (hU : U.card ≤ Fintype.card V) :
+    InteractionBound (subCB T H hE Fc q) (T.vertWeight U) wmax G b d :=
+  hF.star U hU
+
+end Hyp
+
+end Extra
+
+empty_family ForestHyp ForestHyp.star ForestHyp.degree ForestHyp.interaction
+
+/-! The constructor and the eliminators of `ForestHyp` before E1a, as the case `Fc = ∅` of those
+of `Extra.ForestHyp`: `ForestHyp.mk` unfolds to `Extra.ForestHyp.mk`, so it is a pattern
+(`match_pattern`), and `ForestHyp.rec`, `ForestHyp.recOn` and `ForestHyp.casesOn` elaborate as
+eliminators (`elab_as_elim`). -/
+
+section HypElim
+
+universe u
+
+variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty}
+  {q : Density} {wmax : ℝ} {G G' : (ι → Bool) → Prop} [DecidablePred G] [DecidablePred G']
+  {b b' d Λ : ℝ}
+
+/-- The constructor of `ForestHyp`. -/
+@[match_pattern] abbrev ForestHyp.mk (star : StarHyp T hE q wmax G b d)
+    (degree : ∀ U : Finset W, U.card ≤ Fintype.card V →
+      DegreeBound (subCB T H hE q) (T.vertWeight U) wmax G' b' Λ) :
+    ForestHyp T hE q wmax G G' b b' d Λ :=
+  Extra.ForestHyp.mk star degree
+
+/-- The recursor of `ForestHyp`. -/
+@[elab_as_elim] noncomputable def ForestHyp.rec
+    {motive : ForestHyp T hE q wmax G G' b b' d Λ → Sort u}
+    (mk : (star : StarHyp T hE q wmax G b d) →
+      (degree : ∀ U : Finset W, U.card ≤ Fintype.card V →
+        DegreeBound (subCB T H hE q) (T.vertWeight U) wmax G' b' Λ) →
+      motive (ForestHyp.mk star degree))
+    (t : ForestHyp T hE q wmax G G' b b' d Λ) : motive t :=
+  Extra.ForestHyp.rec (motive := motive) mk t
+
+/-- `ForestHyp.rec` with the hypothesis first. -/
+@[elab_as_elim] noncomputable def ForestHyp.recOn
+    {motive : ForestHyp T hE q wmax G G' b b' d Λ → Sort u}
+    (t : ForestHyp T hE q wmax G G' b b' d Λ)
+    (mk : (star : StarHyp T hE q wmax G b d) →
+      (degree : ∀ U : Finset W, U.card ≤ Fintype.card V →
+        DegreeBound (subCB T H hE q) (T.vertWeight U) wmax G' b' Λ) →
+      motive (ForestHyp.mk star degree)) : motive t :=
+  Extra.ForestHyp.recOn (motive := motive) t mk
+
+/-- Case analysis on `ForestHyp`. -/
+@[elab_as_elim] noncomputable def ForestHyp.casesOn
+    {motive : ForestHyp T hE q wmax G G' b b' d Λ → Sort u}
+    (t : ForestHyp T hE q wmax G G' b b' d Λ)
+    (mk : (star : StarHyp T hE q wmax G b d) →
+      (degree : ∀ U : Finset W, U.card ≤ Fintype.card V →
+        DegreeBound (subCB T H hE q) (T.vertWeight U) wmax G' b' Λ) →
+      motive (ForestHyp.mk star degree)) : motive t :=
+  Extra.ForestHyp.casesOn (motive := motive) t mk
+
+end HypElim
+
+section Hyp
+
+variable (T : Host ι W n) {H : SimpleGraph V} [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
+  (q : Density)
 
 /-- **The forest hypotheses from S2 and S3**: `starHyp_of_pow` and `degreeBound_vertWeight`, with
 `Λ = v ⌈4np⌉`. -/
@@ -336,12 +415,6 @@ theorem forestHyp_of_pow {θ γ : ℝ} (hθ : OverlapHyp H θ) (hγ : OverlapGap
 
 variable {T hE q}
 
-theorem ForestHyp.interaction {wmax : ℝ} {G G' : (ι → Bool) → Prop} [DecidablePred G]
-    [DecidablePred G'] {b b' d Λ : ℝ} (hF : ForestHyp T hE q wmax G G' b b' d Λ) {U : Finset W}
-    (hU : U.card ≤ Fintype.card V) :
-    InteractionBound (subCB T H hE q) (T.vertWeight U) wmax G b d :=
-  hF.star U hU
-
 /-- A single vertex satisfies the hypotheses (`v ≥ 2`). -/
 theorem card_singleton_le (hE : H.edgeFinset.Nonempty) (w : W) :
     ({w} : Finset W).card ≤ Fintype.card V := by
@@ -349,30 +422,49 @@ theorem card_singleton_le (hE : H.edgeFinset.Nonempty) (w : W) :
 
 end Hyp
 
-/-! ## (12): the first estimate -/
-
-section TwelveA
-
-variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty}
-  {q : Density} {wmax : ℝ} {G' : (ι → Bool) → Prop} [DecidablePred G'] {b' Λ : ℝ}
-
-/-- **(6) on one star**: `∑_{i ∈ B_w} ‖Dᵢ g‖² ≤ a ‖g‖² + 2Wb' ‖g‖∞²` with `a = 2Λ + 2pW`
-(`energy_le_of_degreeBound` for `vertWeight {w}`, which is `1` on the star of `w`). -/
-theorem sum_star_jNormSq_condDiff_le (w : W)
-    (hD : DegreeBound (subCB T H hE q) (T.vertWeight {w}) wmax G' b' Λ)
-    (g : JVec (negDist T H hE q).Supp A) :
-    ∑ i ∈ T.star w, jNormSq ((negDist T H hE q).condDiff i * g)
-      ≤ (2 * Λ + 2 * q.p * wmax) * jNormSq g
-        + 2 * wmax * b' * (negDist T H hE q).infNormSq g := by
-  have h : energy (negDist T H hE q) (T.vertWeight {w}) g ≤ _ := energy_le_of_degreeBound hD g
-  refine le_of_eq_of_le ?_ h
-  unfold energy
-  simp_rw [vertWeight_singleton, ite_mul, one_mul, zero_mul]
-  rw [sum_ite_mem, univ_inter]
+/-! ## The constants of (12) -/
 
 /-- **The tail of the first estimate of (12)**: `2Wb' · k 8^k (n + a)^k`. -/
 noncomputable def levTail (wmax b' : ℝ) (n : ℕ) (a : ℝ) (k : ℕ) : ℝ :=
   2 * wmax * b' * (k * 8 ^ k * ((n : ℝ) + a) ^ k)
+
+/-- **The kernel of the tails of (9) and (11) up to `r`**:
+`nineTail r + 2^r (r+1) ν^r (32 p² W³ b + 2Wb')`. -/
+noncomputable def forestKernel (p wmax b' Λ b ν : ℝ) (r : ℕ) : ℝ :=
+  nineTail p wmax b' Λ b ν r + 2 ^ r * (r + 1) * ν ^ r * (32 * p ^ 2 * wmax ^ 3 * b + 2 * wmax * b')
+
+/-- **The constant of the second estimate of (12)**: `2^{r(r+1)(r+2)}`. -/
+noncomputable def forestConst (r : ℕ) : ℝ := 2 ^ (r * (r + 1) * (r + 2))
+
+/-- **The tail of the second estimate of (12)**: `(r+1) forestConst r 2^{r+1} R^r (4n)^r ·
+forestKernel`. -/
+noncomputable def forestTail (p wmax b' Λ b ν R : ℝ) (n r : ℕ) : ℝ :=
+  (r + 1) * forestConst r * 2 ^ (r + 1) * R ^ r * (4 * (n : ℝ)) ^ r
+    * forestKernel p wmax b' Λ b ν r
+
+/-! ## (12): the first estimate -/
+
+namespace Extra
+
+section TwelveA
+
+variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty}
+  {Fc : ExtraFamily T H} {q : Density} {wmax : ℝ} {G' : (ι → Bool) → Prop}
+  [DecidablePred G'] {b' Λ : ℝ}
+
+/-- **(6) on one star**: `∑_{i ∈ B_w} ‖Dᵢ g‖² ≤ a ‖g‖² + 2Wb' ‖g‖∞²` with `a = 2Λ + 2pW`
+(`energy_le_of_degreeBound` for `vertWeight {w}`, which is `1` on the star of `w`). -/
+theorem sum_star_jNormSq_condDiff_le (w : W)
+    (hD : DegreeBound (subCB T H hE Fc q) (T.vertWeight {w}) wmax G' b' Λ)
+    (g : JVec (negDist T H hE Fc q).Supp A) :
+    ∑ i ∈ T.star w, jNormSq ((negDist T H hE Fc q).condDiff i * g)
+      ≤ (2 * Λ + 2 * q.p * wmax) * jNormSq g
+        + 2 * wmax * b' * (negDist T H hE Fc q).infNormSq g := by
+  have h : energy (negDist T H hE Fc q) (T.vertWeight {w}) g ≤ _ := energy_le_of_degreeBound hD g
+  refine le_of_eq_of_le ?_ h
+  unfold energy
+  simp_rw [vertWeight_singleton, ite_mul, one_mul, zero_mul]
+  rw [sum_ite_mem, univ_inter]
 
 /-- `n · C(k, t+1) n^{k−(t+1)} = C(k, t+1) n^{k−t}`. -/
 private lemma mul_choose_pow (x : ℝ) (k t : ℕ) :
@@ -385,22 +477,22 @@ private lemma mul_choose_pow (x : ℝ) (k t : ℕ) :
 `∑_{L ∈ adm k} ∑_{J ⊑ L, |J| = t} ‖D_J f‖² ≤ C(k, t) n^{k−t} aᵗ ‖f‖² + levTail W b' n a k ‖f‖∞²`,
 `a = 2Λ + 2pW`, given the degree event on every single star. -/
 theorem sum_admLists_levSum_le
-    (hD : ∀ w : W, DegreeBound (subCB T H hE q) (T.vertWeight {w}) wmax G' b' Λ)
-    (hn : 1 ≤ (n : ℝ)) (par : List ι → W) (f : JVec (negDist T H hE q).Supp A) (k t : ℕ) :
+    (hD : ∀ w : W, DegreeBound (subCB T H hE Fc q) (T.vertWeight {w}) wmax G' b' Λ)
+    (hn : 1 ≤ (n : ℝ)) (par : List ι → W) (f : JVec (negDist T H hE Fc q).Supp A) (k t : ℕ) :
     ∑ L ∈ admLists T par k,
-        levSum (fun J => jNormSq (ordProd (negDist T H hE q).condDiff J * f)) L t
+        levSum (fun J => jNormSq (ordProd (negDist T H hE Fc q).condDiff J * f)) L t
       ≤ k.choose t * (n : ℝ) ^ (k - t) * (2 * Λ + 2 * q.p * wmax) ^ t * jNormSq f
-        + levTail wmax b' n (2 * Λ + 2 * q.p * wmax) k * (negDist T H hE q).infNormSq f := by
+        + levTail wmax b' n (2 * Λ + 2 * q.p * wmax) k * (negDist T H hE Fc q).infNormSq f := by
   obtain ⟨w₀⟩ : Nonempty W := ⟨par []⟩
   have hD0 := hD w₀
   have hΛ := hD0.occ_nonneg; have hW := hD0.wmax_nonneg; have hb' := hD0.b_nonneg
   have hp := q.pos
   have ha0 : 0 ≤ 2 * Λ + 2 * q.p * wmax := by positivity
-  have hX := (negDist T H hE q).infNormSq_nonneg f
+  have hX := (negDist T H hE Fc q).infNormSq_nonneg f
   have hN := jNormSq_nonneg f
   have hc : 0 ≤ 2 * wmax * b' := by positivity
   have hna : 1 ≤ (n : ℝ) + (2 * Λ + 2 * q.p * wmax) := by linarith
-  have hφ : ∀ J, 0 ≤ jNormSq (ordProd (negDist T H hE q).condDiff J * f) :=
+  have hφ : ∀ J, 0 ≤ jNormSq (ordProd (negDist T H hE Fc q).condDiff J * f) :=
     fun J => jNormSq_nonneg _
   induction k generalizing t with
   | zero =>
@@ -410,46 +502,48 @@ theorem sum_admLists_levSum_le
     · rw [Nat.choose_eq_zero_of_lt (by omega)]; simp [levTail]
   | succ k ih =>
     set a := 2 * Λ + 2 * q.p * wmax with ha
-    set φ : List ι → ℝ := fun J => jNormSq (ordProd (negDist T H hE q).condDiff J * f)
+    set φ : List ι → ℝ := fun J => jNormSq (ordProd (negDist T H hE Fc q).condDiff J * f)
     rw [sum_admLists_succ]
     -- the tail sum over one list
     have hTinf : ∀ L ∈ admLists T par k, ∀ s,
-        levSum (fun J => (negDist T H hE q).infNormSq (ordProd (negDist T H hE q).condDiff J *
-            f)) L s ≤ 8 ^ k * (negDist T H hE q).infNormSq f := by
+        levSum (fun J => (negDist T H hE Fc q).infNormSq (ordProd (negDist T H hE Fc q).condDiff J *
+            f)) L s ≤ 8 ^ k * (negDist T H hE Fc q).infNormSq f := by
       intro L hL s
       rw [← length_of_mem_admLists hL]
-      have := levSum_le_of_le (L := L) (by positivity : (0 : ℝ) ≤ 4 ^ L.length * (negDist T H hE
-          q).infNormSq f)
-        (fun J hJ => (infNormSq_ordProd_condDiff_mul_le (negDist T H hE q) J f).trans
+      have := levSum_le_of_le (L := L) (by positivity : (0 : ℝ) ≤ 4 ^ L.length *
+          (negDist T H hE Fc q).infNormSq f)
+        (fun J hJ => (infNormSq_ordProd_condDiff_mul_le (negDist T H hE Fc q) J f).trans
           (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num)
             (List.mem_sublists.1 hJ).length_le) hX)) s
-      calc _ ≤ 2 ^ L.length * (4 ^ L.length * (negDist T H hE q).infNormSq f) := this
-        _ = 8 ^ L.length * (negDist T H hE q).infNormSq f := by
+      calc _ ≤ 2 ^ L.length * (4 ^ L.length * (negDist T H hE Fc q).infNormSq f) := this
+        _ = 8 ^ L.length * (negDist T H hE Fc q).infNormSq f := by
             rw [← mul_assoc, ← mul_pow]; norm_num
     have hcard := card_admLists_le_real (T := T) par k
-    have hE1 : levTail wmax b' n a k * (negDist T H hE q).infNormSq f * ((n : ℝ) + a)
-          + 2 * wmax * b' * ((n : ℝ) ^ k * (8 ^ k * (negDist T H hE q).infNormSq f))
-        ≤ levTail wmax b' n a (k + 1) * (negDist T H hE q).infNormSq f := by
+    have hE1 : levTail wmax b' n a k * (negDist T H hE Fc q).infNormSq f * ((n : ℝ) + a)
+          + 2 * wmax * b' * ((n : ℝ) ^ k * (8 ^ k * (negDist T H hE Fc q).infNormSq f))
+        ≤ levTail wmax b' n a (k + 1) * (negDist T H hE Fc q).infNormSq f := by
       unfold levTail
       have hnk : (n : ℝ) ^ k ≤ ((n : ℝ) + a) ^ (k + 1) :=
         (pow_le_pow_left₀ (Nat.cast_nonneg _) (by linarith) k).trans
           (pow_le_pow_right₀ hna (Nat.le_succ k))
       have h8 : (0 : ℝ) ≤ 8 ^ k := by positivity
       have e : 2 * wmax * b' * (((k + 1 : ℕ) : ℝ) * 8 ^ (k + 1) * ((n : ℝ) + a) ^ (k + 1))
-            * (negDist T H hE q).infNormSq f
-          = 2 * wmax * b' * ((k : ℝ) * 8 ^ k * ((n : ℝ) + a) ^ k) * (negDist T H hE q).infNormSq f
+            * (negDist T H hE Fc q).infNormSq f
+          = 2 * wmax * b' * ((k : ℝ) * 8 ^ k * ((n : ℝ) + a) ^ k) *
+              (negDist T H hE Fc q).infNormSq f
               * ((n : ℝ) + a) * 8
-            + 2 * wmax * b' * (8 ^ k * (negDist T H hE q).infNormSq f) * (8 * ((n : ℝ) + a) ^ (k +
+            + 2 * wmax * b' * (8 ^ k * (negDist T H hE Fc q).infNormSq f) *
+                (8 * ((n : ℝ) + a) ^ (k +
                 1)) := by
         push_cast; ring
       rw [e]
-      have k1 : 0 ≤ 2 * wmax * b' * ((k : ℝ) * 8 ^ k * ((n : ℝ) + a) ^ k) * (negDist T H hE
-          q).infNormSq f
+      have k1 : 0 ≤ 2 * wmax * b' * ((k : ℝ) * 8 ^ k * ((n : ℝ) + a) ^ k) *
+          (negDist T H hE Fc q).infNormSq f
           * ((n : ℝ) + a) := by positivity
       have k2 := mul_le_mul_of_nonneg_left (hnk.trans (by
         have : (0 : ℝ) ≤ ((n : ℝ) + a) ^ (k + 1) := by positivity
         linarith : ((n : ℝ) + a) ^ (k + 1) ≤ 8 * ((n : ℝ) + a) ^ (k + 1)))
-        (by positivity : (0 : ℝ) ≤ 2 * wmax * b' * (8 ^ k * (negDist T H hE q).infNormSq f))
+        (by positivity : (0 : ℝ) ≤ 2 * wmax * b' * (8 ^ k * (negDist T H hE Fc q).infNormSq f))
       nlinarith
     rcases t with _ | t
     · -- level zero: `levSum φ (i :: L) 0 = levSum φ L 0`
@@ -464,19 +558,19 @@ theorem sum_admLists_levSum_le
       have h2 := ih 0
       simp only [Nat.choose_zero_right, Nat.cast_one, one_mul, pow_zero, mul_one,
         Nat.sub_zero] at h2 ⊢
-      have hTk : 0 ≤ levTail wmax b' n a k * (negDist T H hE
-          q).infNormSq f := by unfold levTail; positivity
-      have h3 : levTail wmax b' n a k * (negDist T H hE q).infNormSq f * (n : ℝ)
-          ≤ levTail wmax b' n a k * (negDist T H hE q).infNormSq f * ((n : ℝ) + a) :=
+      have hTk : 0 ≤ levTail wmax b' n a k *
+          (negDist T H hE Fc q).infNormSq f := by unfold levTail; positivity
+      have h3 : levTail wmax b' n a k * (negDist T H hE Fc q).infNormSq f * (n : ℝ)
+          ≤ levTail wmax b' n a k * (negDist T H hE Fc q).infNormSq f * ((n : ℝ) + a) :=
         mul_le_mul_of_nonneg_left (by linarith) hTk
-      have h4 : 0 ≤ 2 * wmax * b' * ((n : ℝ) ^ k * (8 ^ k * (negDist T H hE q).infNormSq
+      have h4 : 0 ≤ 2 * wmax * b' * ((n : ℝ) ^ k * (8 ^ k * (negDist T H hE Fc q).infNormSq
           f)) := by positivity
       calc _ ≤ (n : ℝ) * ∑ L ∈ admLists T par k, levSum φ L 0 := h1
-        _ ≤ (n : ℝ) * ((n : ℝ) ^ k * jNormSq f + levTail wmax b' n a k * (negDist T H hE
-            q).infNormSq f) :=
+        _ ≤ (n : ℝ) * ((n : ℝ) ^ k * jNormSq f + levTail wmax b' n a k *
+            (negDist T H hE Fc q).infNormSq f) :=
             mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg _)
-        _ ≤ (n : ℝ) ^ (k + 1) * jNormSq f + levTail wmax b' n a (k + 1) * (negDist T H hE
-            q).infNormSq f := by
+        _ ≤ (n : ℝ) ^ (k + 1) * jNormSq f + levTail wmax b' n a (k + 1) *
+            (negDist T H hE Fc q).infNormSq f := by
             rw [pow_succ]; nlinarith
     · -- level `t + 1`: keep or drop the newest slot
       simp_rw [levSum_succ_cons, sum_add_distrib]
@@ -489,17 +583,18 @@ theorem sum_admLists_levSum_le
           (levSum_nonneg hφ L (t + 1))
       have h2 : ∑ L ∈ admLists T par k, ∑ i ∈ T.star (par L), levSum (fun J => φ (i :: J)) L t
           ≤ a * ∑ L ∈ admLists T par k, levSum φ L t
-            + 2 * wmax * b' * ((n : ℝ) ^ k * (8 ^ k * (negDist T H hE q).infNormSq f)) := by
+            + 2 * wmax * b' * ((n : ℝ) ^ k * (8 ^ k * (negDist T H hE Fc q).infNormSq f)) := by
         have hL : ∀ L ∈ admLists T par k,
             ∑ i ∈ T.star (par L), levSum (fun J => φ (i :: J)) L t
-              ≤ a * levSum φ L t + 2 * wmax * b' * (8 ^ k * (negDist T H hE q).infNormSq f) := by
+              ≤ a * levSum φ L t + 2 * wmax * b' * (8 ^ k * (negDist T H hE Fc q).infNormSq f) := by
           intro L hL
           rw [← levSum_finset_sum]
           refine (levSum_mono (ψ := fun J => a * φ J
-            + 2 * wmax * b' * (negDist T H hE q).infNormSq (ordProd (negDist T H hE q).condDiff J
+            + 2 * wmax * b' * (negDist T H hE Fc q).infNormSq
+                (ordProd (negDist T H hE Fc q).condDiff J
                 * f)) fun J _ _ => ?_).trans ?_
-          · have := sum_star_jNormSq_condDiff_le (par L) (hD (par L)) (ordProd (negDist T H hE
-              q).condDiff J * f)
+          · have := sum_star_jNormSq_condDiff_le (par L) (hD (par L))
+              (ordProd (negDist T H hE Fc q).condDiff J * f)
             simp only [φ, ordProd_cons, Matrix.mul_assoc]
             exact this
           · rw [levSum_add, levSum_const_mul, levSum_const_mul]
@@ -508,10 +603,10 @@ theorem sum_admLists_levSum_le
             linarith
         refine (sum_le_sum hL).trans ?_
         rw [sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul]
-        have : ((admLists T par k).card : ℝ) * (2 * wmax * b' * (8 ^ k * (negDist T H hE
-            q).infNormSq f))
-            ≤ 2 * wmax * b' * ((n : ℝ) ^ k * (8 ^ k * (negDist T H hE q).infNormSq f)) := by
-          have h0 : 0 ≤ 2 * wmax * b' * (8 ^ k * (negDist T H hE q).infNormSq f) := by positivity
+        have : ((admLists T par k).card : ℝ) *
+            (2 * wmax * b' * (8 ^ k * (negDist T H hE Fc q).infNormSq f))
+            ≤ 2 * wmax * b' * ((n : ℝ) ^ k * (8 ^ k * (negDist T H hE Fc q).infNormSq f)) := by
+          have h0 : 0 ≤ 2 * wmax * b' * (8 ^ k * (negDist T H hE Fc q).infNormSq f) := by positivity
           nlinarith
         linarith
       have ih1 := ih (t + 1)
@@ -528,8 +623,8 @@ theorem sum_admLists_levSum_le
         push_cast
         rw [pow_succ]
         linear_combination (a ^ t * a * jNormSq f) * this
-      have hTk : 0 ≤ levTail wmax b' n a k * (negDist T H hE
-          q).infNormSq f := by unfold levTail; positivity
+      have hTk : 0 ≤ levTail wmax b' n a k *
+          (negDist T H hE Fc q).infNormSq f := by unfold levTail; positivity
       nlinarith
 
 /-- **(12), first estimate, on a forest family**: for `1 ≤ n` and every level `s`,
@@ -537,13 +632,13 @@ theorem sum_admLists_levSum_le
 Divided by `n^r`, the coefficient of `‖f‖²` is `C(r, s) (a/n)ˢ`, which is `O(pˢ)` when
 `a = O(np)`; the `‖f‖∞²` term is separate. -/
 theorem ForestFamily.sum_levSum_le {r : ℕ} (F : ForestFamily T H r)
-    (hD : ∀ w : W, DegreeBound (subCB T H hE q) (T.vertWeight {w}) wmax G' b' Λ)
-    (hn : 1 ≤ (n : ℝ)) (f : JVec (negDist T H hE q).Supp A) (s : ℕ) :
-    ∑ m ∈ F.mem, levSum (fun J => jNormSq (ordProd (negDist T H hE q).condDiff J * f)) m.2 s
+    (hD : ∀ w : W, DegreeBound (subCB T H hE Fc q) (T.vertWeight {w}) wmax G' b' Λ)
+    (hn : 1 ≤ (n : ℝ)) (f : JVec (negDist T H hE Fc q).Supp A) (s : ℕ) :
+    ∑ m ∈ F.mem, levSum (fun J => jNormSq (ordProd (negDist T H hE Fc q).condDiff J * f)) m.2 s
       ≤ r.choose s * (n : ℝ) ^ (r - s) * (2 * Λ + 2 * q.p * wmax) ^ s * jNormSq f
-        + levTail wmax b' n (2 * Λ + 2 * q.p * wmax) r * (negDist T H hE q).infNormSq f :=
+        + levTail wmax b' n (2 * Λ + 2 * q.p * wmax) r * (negDist T H hE Fc q).infNormSq f :=
   (F.sum_le_sum_adm (fun L => levSum (fun J =>
-      jNormSq (ordProd (negDist T H hE q).condDiff J * f)) L s)
+      jNormSq (ordProd (negDist T H hE Fc q).condDiff J * f)) L s)
       fun L _ => levSum_nonneg (fun _ => jNormSq_nonneg _) L s).trans
     (sum_admLists_levSum_le hD hn F.par f r s)
 
@@ -554,34 +649,21 @@ end TwelveA
 section TwelveB
 
 variable {T : Host ι W n} {H : SimpleGraph V} [DecidableRel H.Adj] {hE : H.edgeFinset.Nonempty}
-  {q : Density} {wmax : ℝ} {G G' : (ι → Bool) → Prop} [DecidablePred G] [DecidablePred G']
+  {Fc : ExtraFamily T H} {q : Density} {wmax : ℝ} {G G' : (ι → Bool) → Prop} [DecidablePred G]
+  [DecidablePred G']
   {b b' d Λ R ν : ℝ}
 
-/-- **The kernel of the tails of (9) and (11) up to `r`**:
-`nineTail r + 2^r (r+1) ν^r (32 p² W³ b + 2Wb')`. -/
-noncomputable def forestKernel (p wmax b' Λ b ν : ℝ) (r : ℕ) : ℝ :=
-  nineTail p wmax b' Λ b ν r + 2 ^ r * (r + 1) * ν ^ r * (32 * p ^ 2 * wmax ^ 3 * b + 2 * wmax * b')
-
-/-- **The constant of the second estimate of (12)**: `2^{r(r+1)(r+2)}`. -/
-noncomputable def forestConst (r : ℕ) : ℝ := 2 ^ (r * (r + 1) * (r + 2))
-
-/-- **The tail of the second estimate of (12)**: `(r+1) forestConst r 2^{r+1} R^r (4n)^r ·
-forestKernel`. -/
-noncomputable def forestTail (p wmax b' Λ b ν R : ℝ) (n r : ℕ) : ℝ :=
-  (r + 1) * forestConst r * 2 ^ (r + 1) * R ^ r * (4 * (n : ℝ)) ^ r
-    * forestKernel p wmax b' Λ b ν r
-
-theorem one_le_nu (hD : DegreeBound (subCB T H hE q) (T.vertWeight ∅) wmax G' b' Λ)
+theorem one_le_nu (hD : DegreeBound (subCB T H hE Fc q) (T.vertWeight ∅) wmax G' b' Λ)
     (hR : 1 ≤ R) (hν : 1 + (2 * Λ + 2 * q.p * wmax + 1) / R ≤ ν) : 1 ≤ ν := by
   have := hD.occ_nonneg; have := hD.wmax_nonneg; have := q.pos
   have : 0 ≤ (2 * Λ + 2 * q.p * wmax + 1) / R := by positivity
   linarith
 
 /-- `nineTail` is monotone in the power. -/
-theorem nineTail_mono (hD : DegreeBound (subCB T H hE q) (T.vertWeight ∅) wmax G' b' Λ)
+theorem nineTail_mono (hD : DegreeBound (subCB T H hE Fc q) (T.vertWeight ∅) wmax G' b' Λ)
     (hb : 0 ≤ b) (hν : 1 ≤ ν) {k r : ℕ} (hkr : k ≤ r) :
     nineTail q.p wmax b' Λ b ν k ≤ nineTail q.p wmax b' Λ b ν r := by
-  have hZ : 0 ≤ powZ q.p wmax b' Λ b := powZ_nonneg (μ := subCB T H hE q) hD hb
+  have hZ : 0 ≤ powZ q.p wmax b' Λ b := powZ_nonneg (μ := subCB T H hE Fc q) hD hb
   have hΘ := one_le_powTheta (wmax := wmax) hν
   unfold nineTail
   have h1 : (k : ℝ) ^ 3 ≤ (r : ℝ) ^ 3 := pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast
@@ -593,9 +675,9 @@ theorem nineTail_mono (hD : DegreeBound (subCB T H hE q) (T.vertWeight ∅) wmax
       ≤ (r : ℝ) ^ 3 * powZ q.p wmax b' Λ b * powTheta ν wmax ^ (2 * k) := by gcongr
     _ ≤ (r : ℝ) ^ 3 * powZ q.p wmax b' Λ b * powTheta ν wmax ^ (2 * r) := by gcongr
 
-theorem forestKernel_nonneg (hD : DegreeBound (subCB T H hE q) (T.vertWeight ∅) wmax G' b' Λ)
+theorem forestKernel_nonneg (hD : DegreeBound (subCB T H hE Fc q) (T.vertWeight ∅) wmax G' b' Λ)
     (hb : 0 ≤ b) (hν : 1 ≤ ν) (r : ℕ) : 0 ≤ forestKernel q.p wmax b' Λ b ν r := by
-  have hZ : 0 ≤ powZ q.p wmax b' Λ b := powZ_nonneg (μ := subCB T H hE q) hD hb
+  have hZ : 0 ≤ powZ q.p wmax b' Λ b := powZ_nonneg (μ := subCB T H hE Fc q) hD hb
   have hΘ := one_le_powTheta (wmax := wmax) hν
   have := hD.wmax_nonneg; have := hD.b_nonneg; have := q.pos
   unfold forestKernel nineTail
@@ -606,23 +688,24 @@ theorem forestKernel_nonneg (hD : DegreeBound (subCB T H hE q) (T.vertWeight ∅
 `Y(k) = ∑_{L ∈ adm k} ⟨D_L f, F_{par L}^k D_L f⟩` (`F_{par L}` the resolvent of the stars of the
 parents of `L`), for `k + 1 ≤ r ≤ v`,
 `Y(k+1) ≤ 2^{r(r+1)} R Y(k) + 2^{r+1} R · forestKernel · (4n)^k ‖f‖∞²`. -/
-theorem sum_admLists_re_jInner_succ_le (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hR : 1 ≤ R)
+theorem sum_admLists_re_jInner_succ_le (hF : ForestHyp T hE Fc q wmax G G' b b' d Λ) (hR : 1 ≤ R)
     (hν : 1 + (2 * Λ + 2 * q.p * wmax + 1) / R ≤ ν) {r : ℕ} (hr : r ≤ Fintype.card V)
-    (hsc : ν ^ (r - 2) ≤ R ^ 2) (par : List ι → W) (f : JVec (negDist T H hE q).Supp A) {k : ℕ}
+    (hsc : ν ^ (r - 2) ≤ R ^ 2) (par : List ι → W) (f : JVec (negDist T H hE Fc q).Supp A) {k : ℕ}
     (hk : k + 1 ≤ r) :
-    ∑ L ∈ admLists T par (k + 1), (jInner (ordProd (negDist T H hE q).condDiff L * f)
-        (vertAvg T hE q R (parSet par L) ^ (k + 1)
-          * (ordProd (negDist T H hE q).condDiff L * f))).re
+    ∑ L ∈ admLists T par (k + 1), (jInner (ordProd (negDist T H hE Fc q).condDiff L * f)
+        (vertAvg T hE Fc q R (parSet par L) ^ (k + 1)
+          * (ordProd (negDist T H hE Fc q).condDiff L * f))).re
       ≤ 2 ^ (r * (r + 1)) * R * ∑ L ∈ admLists T par k,
-          (jInner (ordProd (negDist T H hE q).condDiff L * f)
-            (vertAvg T hE q R (parSet par L) ^ k * (ordProd (negDist T H hE q).condDiff L * f))).re
+          (jInner (ordProd (negDist T H hE Fc q).condDiff L * f)
+            (vertAvg T hE Fc q R (parSet par L) ^ k *
+                (ordProd (negDist T H hE Fc q).condDiff L * f))).re
         + 2 ^ (r + 1) * R * forestKernel q.p wmax b' Λ b ν r * (4 * (n : ℝ)) ^ k
-          * (negDist T H hE q).infNormSq f := by
+          * (negDist T H hE Fc q).infNormSq f := by
   have hR0 : 0 < R := by linarith
   have hD0e := hF.degree ∅ (by simp)
   have hν1 : 1 ≤ ν := one_le_nu hD0e hR hν
   have hb := hF.star.b_nonneg
-  have hX := (negDist T H hE q).infNormSq_nonneg f
+  have hX := (negDist T H hE Fc q).infNormSq_nonneg f
   have hK0 := forestKernel_nonneg hD0e hb hν1 r
   have hsc1 : ν ^ (k - 1) ≤ R ^ 2 := (pow_le_pow_right₀ hν1 (by omega)).trans hsc
   have hsc2 : ν ^ (k - 2) ≤ R ^ 2 := (pow_le_pow_right₀ hν1 (by omega)).trans hsc
@@ -651,7 +734,7 @@ theorem sum_admLists_re_jInner_succ_le (hF : ForestHyp T hE q wmax G G' b b' d �
       ≤ 2 ^ (r + 1) * R * forestKernel q.p wmax b' Λ b ν r := by
     have h9 := nineTail_mono hD0e hb hν1 (by omega : k ≤ r)
     have h90 : 0 ≤ nineTail q.p wmax b' Λ b ν k := by
-      have := powZ_nonneg (μ := subCB T H hE q) hD0e hb
+      have := powZ_nonneg (μ := subCB T H hE Fc q) hD0e hb
       have := one_le_powTheta (wmax := wmax) hν1
       unfold nineTail; positivity
     have he : e11 ≤ 2 ^ r * (r + 1) * ν ^ r * (32 * q.p ^ 2 * wmax ^ 3 * b + 2 * wmax * b') := by
@@ -688,15 +771,16 @@ theorem sum_admLists_re_jInner_succ_le (hF : ForestHyp T hE q wmax G G' b b' d �
     nlinarith
   -- the bound for one list
   have hL : ∀ L ∈ admLists T par k,
-      ∑ i ∈ T.star (par L), (jInner (ordProd (negDist T H hE q).condDiff (i :: L) * f)
-          (vertAvg T hE q R (parSet par (i :: L)) ^ (k + 1)
-            * (ordProd (negDist T H hE q).condDiff (i :: L) * f))).re
-        ≤ 2 ^ (r * (r + 1)) * R * (jInner (ordProd (negDist T H hE q).condDiff L * f)
-            (vertAvg T hE q R (parSet par L) ^ k * (ordProd (negDist T H hE q).condDiff L * f))).re
+      ∑ i ∈ T.star (par L), (jInner (ordProd (negDist T H hE Fc q).condDiff (i :: L) * f)
+          (vertAvg T hE Fc q R (parSet par (i :: L)) ^ (k + 1)
+            * (ordProd (negDist T H hE Fc q).condDiff (i :: L) * f))).re
+        ≤ 2 ^ (r * (r + 1)) * R * (jInner (ordProd (negDist T H hE Fc q).condDiff L * f)
+            (vertAvg T hE Fc q R (parSet par L) ^ k *
+                (ordProd (negDist T H hE Fc q).condDiff L * f))).re
           + 2 ^ (r + 1) * R * forestKernel q.p wmax b' Λ b ν r
-            * (negDist T H hE q).infNormSq (ordProd (negDist T H hE q).condDiff L * f) := by
+            * (negDist T H hE Fc q).infNormSq (ordProd (negDist T H hE Fc q).condDiff L * f) := by
     intro L hL
-    set h := ordProd (negDist T H hE q).condDiff L * f
+    set h := ordProd (negDist T H hE Fc q).condDiff L * f
     set Up := insert (par L) (parSet par L) with hUp
     have hUpc : Up.card ≤ Fintype.card V :=
       (card_insert_le _ _).trans ((Nat.succ_le_succ ((card_parSet_le par L).trans
@@ -705,96 +789,98 @@ theorem sum_admLists_re_jInner_succ_le (hF : ForestHyp T hE q wmax G G' b b' d �
       ((card_parSet_le par L).trans (length_of_mem_admLists hL).le).trans (by omega)
     have hwU := T.vertWeight_nonneg Up
     -- enlarge to the whole star: `sPow`
-    have hS : ∑ i ∈ T.star (par L), (jInner (ordProd (negDist T H hE q).condDiff (i :: L) * f)
-          (vertAvg T hE q R (parSet par (i :: L)) ^ (k + 1)
-            * (ordProd (negDist T H hE q).condDiff (i :: L) * f))).re
-        ≤ sPow (negDist T H hE q) R (T.vertWeight Up) (k + 1) h := by
+    have hS : ∑ i ∈ T.star (par L), (jInner (ordProd (negDist T H hE Fc q).condDiff (i :: L) * f)
+          (vertAvg T hE Fc q R (parSet par (i :: L)) ^ (k + 1)
+            * (ordProd (negDist T H hE Fc q).condDiff (i :: L) * f))).re
+        ≤ sPow (negDist T H hE Fc q) R (T.vertWeight Up) (k + 1) h := by
       unfold sPow
-      have e : ∀ i, (jInner (ordProd (negDist T H hE q).condDiff (i :: L) * f)
-            (vertAvg T hE q R (parSet par (i :: L)) ^ (k + 1)
-              * (ordProd (negDist T H hE q).condDiff (i :: L) * f))).re
-          = (jInner ((negDist T H hE q).condDiff i * h)
-              (resolvent R ((negDist T H hE q).varOp (T.vertWeight Up)) ^ (k + 1) * ((negDist T H
-                  hE q).condDiff i * h))).re := by
+      have e : ∀ i, (jInner (ordProd (negDist T H hE Fc q).condDiff (i :: L) * f)
+            (vertAvg T hE Fc q R (parSet par (i :: L)) ^ (k + 1)
+              * (ordProd (negDist T H hE Fc q).condDiff (i :: L) * f))).re
+          = (jInner ((negDist T H hE Fc q).condDiff i * h)
+              (resolvent R ((negDist T H hE Fc q).varOp (T.vertWeight Up)) ^ (k + 1) * ((negDist T H
+                  hE Fc q).condDiff i * h))).re := by
         intro i
         rw [ordProd_cons, Matrix.mul_assoc, parSet_cons]
         rfl
       simp_rw [e]
-      have hnn : ∀ i, 0 ≤ (jInner ((negDist T H hE q).condDiff i * h)
-          (resolvent R ((negDist T H hE q).varOp (T.vertWeight Up)) ^ (k + 1) * ((negDist T H hE
-              q).condDiff i * h))).re :=
+      have hnn : ∀ i, 0 ≤ (jInner ((negDist T H hE Fc q).condDiff i * h)
+          (resolvent R ((negDist T H hE Fc q).varOp (T.vertWeight Up)) ^ (k + 1) *
+              ((negDist T H hE Fc q).condDiff i * h))).re :=
         fun i => re_jInner_resolvent_pow_nonneg hR0 hwU (k + 1) _
-      calc ∑ i ∈ T.star (par L), (jInner ((negDist T H hE q).condDiff i * h)
-            (resolvent R ((negDist T H hE q).varOp (T.vertWeight Up)) ^ (k + 1) * ((negDist T H hE
-                q).condDiff i * h))).re
-          ≤ ∑ i ∈ T.star (par L), T.vertWeight Up i * (jInner ((negDist T H hE q).condDiff i * h)
-            (resolvent R ((negDist T H hE q).varOp (T.vertWeight Up)) ^ (k + 1) * ((negDist T H hE
-                q).condDiff i * h))).re :=
+      calc ∑ i ∈ T.star (par L), (jInner ((negDist T H hE Fc q).condDiff i * h)
+            (resolvent R ((negDist T H hE Fc q).varOp (T.vertWeight Up)) ^ (k + 1) *
+                ((negDist T H hE Fc q).condDiff i * h))).re
+          ≤ ∑ i ∈ T.star (par L), T.vertWeight Up i * (jInner ((negDist T H hE Fc q).condDiff i * h)
+            (resolvent R ((negDist T H hE Fc q).varOp (T.vertWeight Up)) ^ (k + 1) *
+                ((negDist T H hE Fc q).condDiff i * h))).re :=
             sum_le_sum fun i hi => le_mul_of_one_le_left (hnn i)
               (T.one_le_vertWeight (mem_insert_self _ _) hi)
-        _ ≤ ∑ i, T.vertWeight Up i * (jInner ((negDist T H hE q).condDiff i * h)
-            (resolvent R ((negDist T H hE q).varOp (T.vertWeight Up)) ^ (k + 1) * ((negDist T H hE
-                q).condDiff i * h))).re :=
+        _ ≤ ∑ i, T.vertWeight Up i * (jInner ((negDist T H hE Fc q).condDiff i * h)
+            (resolvent R ((negDist T H hE Fc q).varOp (T.vertWeight Up)) ^ (k + 1) *
+                ((negDist T H hE Fc q).condDiff i * h))).re :=
             sum_le_sum_of_subset_of_nonneg (subset_univ _) fun i _ _ =>
               mul_nonneg (hwU i) (hnn i)
     -- (11) on the new parents
-    have h11 : sPow (negDist T H hE q) R (T.vertWeight Up) (k + 1) h
-        ≤ c11 * R * (jInner h (resolvent R ((negDist T H hE q).varOp (T.vertWeight Up)) ^ k * h)).re
-          + e11 * (negDist T H hE q).infNormSq h :=
+    have h11 : sPow (negDist T H hE Fc q) R (T.vertWeight Up) (k + 1) h
+        ≤ c11 * R * (jInner h (resolvent R ((negDist T H hE Fc q).varOp
+            (T.vertWeight Up)) ^ k * h)).re
+          + e11 * (negDist T H hE Fc q).infNormSq h :=
       sPow_succ_le_of_degreeBound (hF.degree Up hUpc) (hF.star Up hUpc) hR hν k hsc1 h
     -- (9) back to the old parents
-    have h9 : (jInner h (resolvent R ((negDist T H hE q).varOp (T.vertWeight Up)) ^ k * h)).re
-        ≤ 2 ^ (k * (k + 2)) * (jInner h (vertAvg T hE q R (parSet par L) ^ k * h)).re
-          + nineTail q.p wmax b' Λ b ν k * (negDist T H hE q).infNormSq h :=
+    have h9 : (jInner h (resolvent R ((negDist T H hE Fc q).varOp (T.vertWeight Up)) ^ k * h)).re
+        ≤ 2 ^ (k * (k + 2)) * (jInner h (vertAvg T hE Fc q R (parSet par L) ^ k * h)).re
+          + nineTail q.p wmax b' Λ b ν k * (negDist T H hE Fc q).infNormSq h :=
       re_jInner_resolvent_pow_le_partial (hF.degree Up hUpc) (hF.star Up hUpc)
         (T.vertWeight_nonneg _) (T.vertWeight_mono (subset_insert _ _)) hR hν k hsc2 h
-    have hXh := (negDist T H hE q).infNormSq_nonneg h
-    have hY0 : 0 ≤ (jInner h (vertAvg T hE q R (parSet par L) ^ k * h)).re :=
+    have hXh := (negDist T H hE Fc q).infNormSq_nonneg h
+    have hY0 : 0 ≤ (jInner h (vertAvg T hE Fc q R (parSet par L) ^ k * h)).re :=
       re_jInner_resolvent_pow_nonneg hR0 (T.vertWeight_nonneg _) k h
     have k1 := mul_le_mul_of_nonneg_left h9 (mul_nonneg hc11a hR0.le)
-    have k2 : c11 * R * (2 ^ (k * (k + 2)) * (jInner h (vertAvg T hE q R (parSet par L) ^ k *
+    have k2 : c11 * R * (2 ^ (k * (k + 2)) * (jInner h (vertAvg T hE Fc q R (parSet par L) ^ k *
         h)).re)
-        ≤ 2 ^ (r * (r + 1)) * R * (jInner h (vertAvg T hE q R (parSet par L) ^ k * h)).re := by
+        ≤ 2 ^ (r * (r + 1)) * R * (jInner h (vertAvg T hE Fc q R (parSet par L) ^ k * h)).re := by
       have := mul_le_mul_of_nonneg_right hcoef (mul_nonneg hR0.le hY0)
       linarith [this]
     have k3 := mul_le_mul_of_nonneg_right htail hXh
     nlinarith
   refine (sum_le_sum hL).trans ?_
   rw [sum_add_distrib, ← mul_sum, ← mul_sum]
-  have hsum : ∑ L ∈ admLists T par k, (negDist T H hE q).infNormSq (ordProd (negDist T H hE
-      q).condDiff L * f)
-      ≤ (4 * (n : ℝ)) ^ k * (negDist T H hE q).infNormSq f := by
-    calc ∑ L ∈ admLists T par k, (negDist T H hE q).infNormSq (ordProd (negDist T H hE q).condDiff
-        L * f)
-        ≤ ∑ _L ∈ admLists T par k, 4 ^ k * (negDist T H hE
-            q).infNormSq f := sum_le_sum fun L hL => by
-          have := infNormSq_ordProd_condDiff_mul_le (negDist T H hE q) L f
+  have hsum : ∑ L ∈ admLists T par k, (negDist T H hE Fc q).infNormSq
+      (ordProd (negDist T H hE Fc q).condDiff L * f)
+      ≤ (4 * (n : ℝ)) ^ k * (negDist T H hE Fc q).infNormSq f := by
+    calc ∑ L ∈ admLists T par k, (negDist T H hE Fc q).infNormSq
+          (ordProd (negDist T H hE Fc q).condDiff L * f)
+        ≤ ∑ _L ∈ admLists T par k, 4 ^ k *
+            (negDist T H hE Fc q).infNormSq f := sum_le_sum fun L hL => by
+          have := infNormSq_ordProd_condDiff_mul_le (negDist T H hE Fc q) L f
           rwa [length_of_mem_admLists hL] at this
-      _ = (admLists T par k).card * (4 ^ k * (negDist T H hE q).infNormSq f) := by rw [sum_const,
+      _ = (admLists T par k).card * (4 ^ k * (negDist T H hE Fc q).infNormSq f) := by rw [sum_const,
           nsmul_eq_mul]
-      _ ≤ (n : ℝ) ^ k * (4 ^ k * (negDist T H hE q).infNormSq f) :=
+      _ ≤ (n : ℝ) ^ k * (4 ^ k * (negDist T H hE Fc q).infNormSq f) :=
           mul_le_mul_of_nonneg_right (card_admLists_le_real par k) (by positivity)
-      _ = (4 * (n : ℝ)) ^ k * (negDist T H hE q).infNormSq f := by rw [mul_pow]; ring
+      _ = (4 * (n : ℝ)) ^ k * (negDist T H hE Fc q).infNormSq f := by rw [mul_pow]; ring
   have := mul_le_mul_of_nonneg_left hsum (by positivity :
     (0 : ℝ) ≤ 2 ^ (r + 1) * R * forestKernel q.p wmax b' Λ b ν r)
   linarith
 
 /-- **The recursion solved**: for `k ≤ r ≤ v` and `1 ≤ n`,
 `Y(k) ≤ 2^{k r(r+1)} R^k ‖f‖² + k 2^{k r(r+1)} R^k (4n)^k 2^{r+1} forestKernel ‖f‖∞²`. -/
-theorem sum_admLists_re_jInner_le (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hR : 1 ≤ R)
+theorem sum_admLists_re_jInner_le (hF : ForestHyp T hE Fc q wmax G G' b b' d Λ) (hR : 1 ≤ R)
     (hν : 1 + (2 * Λ + 2 * q.p * wmax + 1) / R ≤ ν) (hn : 1 ≤ (n : ℝ)) {r : ℕ}
     (hr : r ≤ Fintype.card V) (hsc : ν ^ (r - 2) ≤ R ^ 2) (par : List ι → W)
-    (f : JVec (negDist T H hE q).Supp A) {k : ℕ} (hk : k ≤ r) :
-    ∑ L ∈ admLists T par k, (jInner (ordProd (negDist T H hE q).condDiff L * f)
-        (vertAvg T hE q R (parSet par L) ^ k * (ordProd (negDist T H hE q).condDiff L * f))).re
+    (f : JVec (negDist T H hE Fc q).Supp A) {k : ℕ} (hk : k ≤ r) :
+    ∑ L ∈ admLists T par k, (jInner (ordProd (negDist T H hE Fc q).condDiff L * f)
+        (vertAvg T hE Fc q R (parSet par L) ^ k *
+            (ordProd (negDist T H hE Fc q).condDiff L * f))).re
       ≤ (2 ^ (r * (r + 1))) ^ k * R ^ k * jNormSq f
         + k * (2 ^ (r * (r + 1))) ^ k * R ^ k * (4 * (n : ℝ)) ^ k * 2 ^ (r + 1)
-          * forestKernel q.p wmax b' Λ b ν r * (negDist T H hE q).infNormSq f := by
+          * forestKernel q.p wmax b' Λ b ν r * (negDist T H hE Fc q).infNormSq f := by
   have hR0 : 0 < R := by linarith
   have hD0e := hF.degree ∅ (by simp)
   have hν1 : 1 ≤ ν := one_le_nu hD0e hR hν
   have hK0 := forestKernel_nonneg hD0e hF.star.b_nonneg hν1 r
-  have hX := (negDist T H hE q).infNormSq_nonneg f
+  have hX := (negDist T H hE Fc q).infNormSq_nonneg f
   set K : ℝ := 2 ^ (r * (r + 1))
   have hK1 : 1 ≤ K := one_le_pow₀ (by norm_num)
   induction k with
@@ -804,10 +890,11 @@ theorem sum_admLists_re_jInner_le (hF : ForestHyp T hE q wmax G G' b b' d Λ) (h
   | succ k ih =>
     have hstep := sum_admLists_re_jInner_succ_le hF hR hν hr hsc par f hk
     have ih' := ih (by omega)
-    set Yk := ∑ L ∈ admLists T par k, (jInner (ordProd (negDist T H hE q).condDiff L * f)
-        (vertAvg T hE q R (parSet par L) ^ k * (ordProd (negDist T H hE q).condDiff L * f))).re
-    set Yk1 := ∑ L ∈ admLists T par (k + 1), (jInner (ordProd (negDist T H hE q).condDiff L * f)
-        (vertAvg T hE q R (parSet par L) ^ (k + 1) * (ordProd (negDist T H hE q).condDiff L *
+    set Yk := ∑ L ∈ admLists T par k, (jInner (ordProd (negDist T H hE Fc q).condDiff L * f)
+        (vertAvg T hE Fc q R (parSet par L) ^ k *
+            (ordProd (negDist T H hE Fc q).condDiff L * f))).re
+    set Yk1 := ∑ L ∈ admLists T par (k + 1), (jInner (ordProd (negDist T H hE Fc q).condDiff L * f)
+        (vertAvg T hE Fc q R (parSet par L) ^ (k + 1) * (ordProd (negDist T H hE Fc q).condDiff L *
             f))).re
     set T₀ := forestKernel q.p wmax b' Λ b ν r
     set N := jNormSq f
@@ -817,8 +904,9 @@ theorem sum_admLists_re_jInner_le (hF : ForestHyp T hE q wmax G G' b b' d Λ) (h
     have hRk : (1 : ℝ) ≤ R ^ k := one_le_pow₀ hR
     have h4k : (1 : ℝ) ≤ (4 * (n : ℝ)) ^ k := one_le_pow₀ h4n
     have h2r : (1 : ℝ) ≤ 2 ^ (r + 1) := one_le_pow₀ (by norm_num)
-    set P := K ^ k * R ^ k * (4 * (n : ℝ)) ^ k * 2 ^ (r + 1) * T₀ * (negDist T H hE q).infNormSq f
-    set Q := 2 ^ (r + 1) * R * T₀ * (4 * (n : ℝ)) ^ k * (negDist T H hE q).infNormSq f
+    set P := K ^ k * R ^ k * (4 * (n : ℝ)) ^ k * 2 ^ (r + 1) * T₀ *
+        (negDist T H hE Fc q).infNormSq f
+    set Q := 2 ^ (r + 1) * R * T₀ * (4 * (n : ℝ)) ^ k * (negDist T H hE Fc q).infNormSq f
     have hP : 0 ≤ P := by positivity
     have hQ : 0 ≤ Q := by positivity
     have hstep' : Yk1 ≤ K * R * Yk + Q := by
@@ -839,11 +927,11 @@ theorem sum_admLists_re_jInner_le (hF : ForestHyp T hE q wmax G G' b b' d Λ) (h
         nlinarith
       exact mul_le_mul_of_nonneg_left this (Nat.cast_nonneg k)
     have e1 : K * R * (K ^ k * R ^ k * N + k * K ^ k * R ^ k * (4 * (n : ℝ)) ^ k * 2 ^ (r + 1)
-          * T₀ * (negDist T H hE q).infNormSq f)
+          * T₀ * (negDist T H hE Fc q).infNormSq f)
         = K ^ (k + 1) * R ^ (k + 1) * N + (k : ℝ) * (K * R * P) := by
       simp only [P]; ring
     have e2 : ((k + 1 : ℕ) : ℝ) * K ^ (k + 1) * R ^ (k + 1) * (4 * (n : ℝ)) ^ (k + 1) * 2 ^ (r + 1)
-          * T₀ * (negDist T H hE q).infNormSq f
+          * T₀ * (negDist T H hE Fc q).infNormSq f
         = (k : ℝ) * (K * R * (4 * (n : ℝ)) * P) + K * R * (4 * (n : ℝ)) * P := by
       simp only [P]; push_cast; ring
     rw [e2]
@@ -855,64 +943,67 @@ theorem sum_admLists_re_jInner_le (hF : ForestHyp T hE q wmax G G' b b' d Λ) (h
 Divided by `n^r`, the coefficient of `‖f‖²` is `forestConst r · (R/n)^r`; the `‖f‖∞²` term is
 separate. -/
 theorem ForestFamily.sum_jNormSq_copyAvg_pow_le {r : ℕ} (F : ForestFamily T H r)
-    (hF : ForestHyp T hE q wmax G G' b b' d Λ) (hR : 1 ≤ R)
+    (hF : ForestHyp T hE Fc q wmax G G' b b' d Λ) (hR : 1 ≤ R)
     (hν : 1 + (2 * Λ + 2 * q.p * wmax + 1) / R ≤ ν) (hn : 1 ≤ (n : ℝ))
     (hr : r ≤ Fintype.card V) (hsc : ν ^ (r - 2) ≤ R ^ 2) {c : ℕ} (hc : r ≤ 2 * c)
-    (f : JVec (negDist T H hE q).Supp A) :
-    ∑ m ∈ F.mem, jNormSq (copyAvg T hE q R m.1 ^ c
-        * (ordProd (negDist T H hE q).condDiff m.2 * f))
+    (f : JVec (negDist T H hE Fc q).Supp A) :
+    ∑ m ∈ F.mem, jNormSq (copyAvg T hE Fc q R m.1 ^ c
+        * (ordProd (negDist T H hE Fc q).condDiff m.2 * f))
       ≤ forestConst r * R ^ r * jNormSq f
-        + forestTail q.p wmax b' Λ b ν R n r * (negDist T H hE q).infNormSq f := by
+        + forestTail q.p wmax b' Λ b ν R n r * (negDist T H hE Fc q).infNormSq f := by
   have hR0 : 0 < R := by linarith
   have hD0e := hF.degree ∅ (by simp)
   have hν1 : 1 ≤ ν := one_le_nu hD0e hR hν
   have hb := hF.star.b_nonneg
   have hK0 := forestKernel_nonneg hD0e hb hν1 r
-  have hX := (negDist T H hE q).infNormSq_nonneg f
+  have hX := (negDist T H hE Fc q).infNormSq_nonneg f
   have hN := jNormSq_nonneg f
-  set ψ : List ι → ℝ := fun L => (jInner (ordProd (negDist T H hE q).condDiff L * f)
-    (vertAvg T hE q R (parSet F.par L) ^ r * (ordProd (negDist T H hE q).condDiff L * f))).re
-  set χ : List ι → ℝ := fun L => (negDist T H hE q).infNormSq (ordProd (negDist T H hE q).condDiff
+  set ψ : List ι → ℝ := fun L => (jInner (ordProd (negDist T H hE Fc q).condDiff L * f)
+    (vertAvg T hE Fc q R (parSet F.par L) ^ r * (ordProd (negDist T H hE Fc q).condDiff L * f))).re
+  set χ : List ι → ℝ := fun L => (negDist T H hE Fc q).infNormSq
+      (ordProd (negDist T H hE Fc q).condDiff
       L * f)
   set t9 := nineTail q.p wmax b' Λ b ν r
   have ht9 : 0 ≤ t9 := by
-    have := powZ_nonneg (μ := subCB T H hE q) hD0e hb
+    have := powZ_nonneg (μ := subCB T H hE Fc q) hD0e hb
     have := one_le_powTheta (wmax := wmax) hν1
     unfold t9 nineTail; positivity
   -- one member
-  have hm : ∀ m ∈ F.mem, jNormSq (copyAvg T hE q R m.1 ^ c * (ordProd (negDist T H hE q).condDiff
+  have hm : ∀ m ∈ F.mem, jNormSq (copyAvg T hE Fc q R m.1 ^ c *
+      (ordProd (negDist T H hE Fc q).condDiff
       m.2 * f))
       ≤ 2 ^ (r * (r + 2)) * ψ m.2 + t9 * χ m.2 := by
     intro m hm
     have hVc := T.card_verts_le m.1.2
-    have h1 : jNormSq (copyAvg T hE q R m.1 ^ c * (ordProd (negDist T H hE q).condDiff m.2 * f))
-        ≤ (jInner (ordProd (negDist T H hE q).condDiff m.2 * f) (resolvent R ((negDist T H hE
-            q).varOp
-            (T.vertWeight (T.verts m.1.1))) ^ r * (ordProd (negDist T H hE
-                q).condDiff m.2 * f))).re :=
+    have h1 : jNormSq (copyAvg T hE Fc q R m.1 ^ c *
+        (ordProd (negDist T H hE Fc q).condDiff m.2 * f))
+        ≤ (jInner (ordProd (negDist T H hE Fc q).condDiff m.2 * f)
+            (resolvent R ((negDist T H hE Fc q).varOp
+            (T.vertWeight (T.verts m.1.1))) ^ r *
+                (ordProd (negDist T H hE Fc q).condDiff m.2 * f))).re :=
       jNormSq_resolvent_pow_le_re hR0 (T.vertWeight_nonneg _) hc _
     have h2 := re_jInner_resolvent_pow_le_partial (hF.degree _ hVc) (hF.star _ hVc)
       (T.vertWeight_nonneg _) (T.vertWeight_mono (F.parSet_subset hm)) hR hν r hsc
-      (ordProd (negDist T H hE q).condDiff m.2 * f)
+      (ordProd (negDist T H hE Fc q).condDiff m.2 * f)
     exact h1.trans h2
   have hψ : ∀ L, 0 ≤ ψ L := fun L => re_jInner_resolvent_pow_nonneg hR0 (T.vertWeight_nonneg _) r _
-  have hχ : ∀ L, 0 ≤ χ L := fun L => (negDist T H hE q).infNormSq_nonneg _
+  have hχ : ∀ L, 0 ≤ χ L := fun L => (negDist T H hE Fc q).infNormSq_nonneg _
   have hsum := (sum_le_sum hm).trans (F.sum_le_sum_adm (fun L => 2 ^ (r * (r + 2)) * ψ L
     + t9 * χ L) fun L _ => by have := hψ L; have := hχ L; positivity)
   rw [sum_add_distrib, ← mul_sum, ← mul_sum] at hsum
   have hY := sum_admLists_re_jInner_le hF hR hν hn hr hsc F.par f (le_refl r)
-  have hχs : ∑ L ∈ admLists T F.par r, χ L ≤ (4 * (n : ℝ)) ^ r * (negDist T H hE
-      q).infNormSq f := by
-    calc ∑ L ∈ admLists T F.par r, χ L ≤ ∑ _L ∈ admLists T F.par r, 4 ^ r * (negDist T H hE
-        q).infNormSq f :=
+  have hχs : ∑ L ∈ admLists T F.par r, χ L ≤ (4 * (n : ℝ)) ^ r *
+      (negDist T H hE Fc q).infNormSq f := by
+    calc ∑ L ∈ admLists T F.par r, χ L ≤ ∑ _L ∈ admLists T F.par r, 4 ^ r *
+          (negDist T H hE Fc q).infNormSq f :=
           sum_le_sum fun L hL => by
-            have := infNormSq_ordProd_condDiff_mul_le (negDist T H hE q) L f
+            have := infNormSq_ordProd_condDiff_mul_le (negDist T H hE Fc q) L f
             rwa [length_of_mem_admLists hL] at this
-      _ = (admLists T F.par r).card * (4 ^ r * (negDist T H hE q).infNormSq
+      _ = (admLists T F.par r).card * (4 ^ r * (negDist T H hE Fc q).infNormSq
           f) := by rw [sum_const, nsmul_eq_mul]
-      _ ≤ (n : ℝ) ^ r * (4 ^ r * (negDist T H hE q).infNormSq f) :=
+      _ ≤ (n : ℝ) ^ r * (4 ^ r * (negDist T H hE Fc q).infNormSq f) :=
           mul_le_mul_of_nonneg_right (card_admLists_le_real F.par r) (by positivity)
-      _ = (4 * (n : ℝ)) ^ r * (negDist T H hE q).infNormSq f := by rw [mul_pow]; ring
+      _ = (4 * (n : ℝ)) ^ r * (negDist T H hE Fc q).infNormSq f := by rw [mul_pow]; ring
   -- the constants
   set K : ℝ := 2 ^ (r * (r + 1))
   have hKc : 2 ^ (r * (r + 2)) * K ^ r ≤ forestConst r := by
@@ -935,39 +1026,45 @@ theorem ForestFamily.sum_jNormSq_copyAvg_pow_le {r : ℕ} (F : ForestFamily T H 
     have := mul_le_mul_of_nonneg_right hKc (by positivity : (0 : ℝ) ≤ R ^ r * jNormSq f)
     linarith [this]
   have hB : 2 ^ (r * (r + 2)) * ((r : ℝ) * K ^ r * R ^ r * (4 * (n : ℝ)) ^ r * 2 ^ (r + 1) * T₀
-        * (negDist T H hE q).infNormSq f)
+        * (negDist T H hE Fc q).infNormSq f)
       ≤ (r : ℝ) * (forestConst r * 2 ^ (r + 1) * R ^ r * (4 * (n : ℝ)) ^ r * T₀
-        * (negDist T H hE q).infNormSq f) := by
+        * (negDist T H hE Fc q).infNormSq f) := by
     have := mul_le_mul_of_nonneg_right hKc (by positivity : (0 : ℝ)
-      ≤ (r : ℝ) * R ^ r * (4 * (n : ℝ)) ^ r * 2 ^ (r + 1) * T₀ * (negDist T H hE q).infNormSq f)
+      ≤ (r : ℝ) * R ^ r * (4 * (n : ℝ)) ^ r * 2 ^ (r + 1) * T₀ * (negDist T H hE Fc q).infNormSq f)
     linarith [this]
-  have hC : t9 * ((4 * (n : ℝ)) ^ r * (negDist T H hE q).infNormSq f)
-      ≤ forestConst r * 2 ^ (r + 1) * R ^ r * (4 * (n : ℝ)) ^ r * T₀ * (negDist T H hE
-          q).infNormSq f := by
-    have h1 : t9 * ((4 * (n : ℝ)) ^ r * (negDist T H hE q).infNormSq f)
-        ≤ T₀ * ((4 * (n : ℝ)) ^ r * (negDist T H hE q).infNormSq f) :=
+  have hC : t9 * ((4 * (n : ℝ)) ^ r * (negDist T H hE Fc q).infNormSq f)
+      ≤ forestConst r * 2 ^ (r + 1) * R ^ r * (4 * (n : ℝ)) ^ r * T₀ *
+          (negDist T H hE Fc q).infNormSq f := by
+    have h1 : t9 * ((4 * (n : ℝ)) ^ r * (negDist T H hE Fc q).infNormSq f)
+        ≤ T₀ * ((4 * (n : ℝ)) ^ r * (negDist T H hE Fc q).infNormSq f) :=
       mul_le_mul_of_nonneg_right ht9K (by positivity)
     have h2 : (1 : ℝ) ≤ forestConst r * 2 ^ (r + 1) * R ^ r :=
       one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hfc1 h2r) hRr
-    have h3 : 0 ≤ T₀ * ((4 * (n : ℝ)) ^ r * (negDist T H hE q).infNormSq f) := by positivity
+    have h3 : 0 ≤ T₀ * ((4 * (n : ℝ)) ^ r * (negDist T H hE Fc q).infNormSq f) := by positivity
     nlinarith
-  have hfin : forestTail q.p wmax b' Λ b ν R n r * (negDist T H hE q).infNormSq f
-      = (r : ℝ) * (forestConst r * 2 ^ (r + 1) * R ^ r * (4 * (n : ℝ)) ^ r * T₀ * (negDist T H hE
-          q).infNormSq f)
-        + forestConst r * 2 ^ (r + 1) * R ^ r * (4 * (n : ℝ)) ^ r * T₀ * (negDist T H hE
-            q).infNormSq f := by
+  have hfin : forestTail q.p wmax b' Λ b ν R n r * (negDist T H hE Fc q).infNormSq f
+      = (r : ℝ) * (forestConst r * 2 ^ (r + 1) * R ^ r * (4 * (n : ℝ)) ^ r * T₀ *
+          (negDist T H hE Fc q).infNormSq f)
+        + forestConst r * 2 ^ (r + 1) * R ^ r * (4 * (n : ℝ)) ^ r * T₀ *
+            (negDist T H hE Fc q).infNormSq f := by
     unfold forestTail; ring
   have k1 := mul_le_mul_of_nonneg_left hY (by positivity : (0 : ℝ) ≤ 2 ^ (r * (r + 2)))
   have k2 := mul_le_mul_of_nonneg_left hχs ht9
   rw [hfin]
   have e : 2 ^ (r * (r + 2)) * (K ^ r * R ^ r * jNormSq f + (r : ℝ) * K ^ r * R ^ r
-        * (4 * (n : ℝ)) ^ r * 2 ^ (r + 1) * T₀ * (negDist T H hE q).infNormSq f)
+        * (4 * (n : ℝ)) ^ r * 2 ^ (r + 1) * T₀ * (negDist T H hE Fc q).infNormSq f)
       = 2 ^ (r * (r + 2)) * (K ^ r * R ^ r * jNormSq f)
         + 2 ^ (r * (r + 2)) * ((r : ℝ) * K ^ r * R ^ r * (4 * (n : ℝ)) ^ r * 2 ^ (r + 1) * T₀
-          * (negDist T H hE q).infNormSq f) := by ring
+          * (negDist T H hE Fc q).infNormSq f) := by ring
   linarith
 
 end TwelveB
+
+end Extra
+
+empty_family sum_star_jNormSq_condDiff_le sum_admLists_levSum_le ForestFamily.sum_levSum_le
+  one_le_nu nineTail_mono forestKernel_nonneg sum_admLists_re_jInner_succ_le
+  sum_admLists_re_jInner_le ForestFamily.sum_jNormSq_copyAvg_pow_le
 
 /-! ## The S4 families at `r = 2` -/
 

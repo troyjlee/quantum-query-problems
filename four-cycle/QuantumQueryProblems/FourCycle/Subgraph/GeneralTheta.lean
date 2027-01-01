@@ -9,11 +9,12 @@ set_option linter.unusedFintypeInType false
 /-!
 # Subgraph detection: the general theorem for every planting exponent
 
-The general interpolation theorem of the paper (Theorem 7 of `lee-ta-subgraph`) at every
-planting exponent `θ`, not only at `θ = thetaS H = (v − 2)/(m − 1)` as in `Subgraph.General`.
+The general interpolation theorem at every planting exponent `θ` (the exponent (7) of the working
+notes `cyclic-patterns.tex`, page `powers`, `1 + (1 − θ)d/(2(d + 2))`), not only at
+`θ = thetaS H = (v − 2)/(m − 1)` as in `Subgraph.General`.
 
 **The hypotheses** (`InterpHypTheta H d θ`): `H` connected, of minimum degree at least two,
-`0 < θ < 1`, the overlap condition (1) of the paper at `θ` (`OverlapHyp H θ`: for every nonempty
+`0 < θ < 1`, the overlap condition at `θ` (`OverlapHyp H θ`: for every nonempty
 proper edge set `J`, `v − v(J) ≤ θ(m − |J|)`, strictly when `|J| ≥ 2`), `1 ≤ d`, and every set of
 at most `d + 1` edges acyclic (that is, `d ≤ g − 2`). `InterpHyp.toTheta` shows that `InterpHyp
 H d` gives `InterpHypTheta H d (thetaS H)`.
@@ -438,8 +439,9 @@ theorem lower_of_promised {a b c S κ' r : ℝ} {n t : ℕ} (ha : 0 < a) (hb : 0
 
 section General
 
-/-- **The general interpolation theorem at planting exponent `θ`** (Theorem 7 of the paper, with
-the promise): under `InterpHypTheta H d θ` there are `c > 0` and `N₀` such that for `N ≥ N₀`,
+/-- **The general interpolation theorem at planting exponent `θ`** (the exponent (7) of the
+working notes at `θ`, with the promise): under `InterpHypTheta H d θ` there are `c > 0` and `N₀`
+such that for `N ≥ N₀`,
 every XOR decider on `Fin N` with error at most `1/3` on the graphs with at most one copy of `H`
 makes `t ≥ c N^{r}` queries, `r = expoTheta θ d = 1 + (1 − θ) d/(2(d + 2))`. -/
 theorem interpolation_lower_theta {V : Type} [Fintype V] [DecidableEq V] (H : SimpleGraph V)
@@ -507,7 +509,8 @@ theorem interpolation_detection_lower_theta {V : Type} [Fintype V] [DecidableEq 
   intro N hN W _ _ A t hA
   exact h hN A t fun G => hA G.1
 
-/-- **The bipartite form at planting exponent `θ`** (Theorem 7 of the paper, known bipartition):
+/-- **The bipartite form at planting exponent `θ`** (the exponent (7) of the working notes at
+`θ`, known bipartition):
 for `H` with a proper 2-colouring and `InterpHypTheta H d θ` there are `c > 0` and `N₀` such
 that for `N ≥ N₀`, every XOR decider for the graphs on the public parts `Fin (N / 2)` and
 `Fin (N − N / 2)` with at most one copy of `H` makes at least `c N^{r}` queries

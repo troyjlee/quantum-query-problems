@@ -31,6 +31,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.Patterns
 import QuantumQueryProblems.FourCycle.Subgraph.Copies
 import QuantumQueryProblems.FourCycle.Subgraph.Transport
 import QuantumQueryProblems.FourCycle.Subgraph.Host
+import QuantumQueryProblems.FourCycle.Subgraph.ExtraFamily
 import QuantumQueryProblems.FourCycle.Subgraph.Laws
 import QuantumQueryProblems.FourCycle.Subgraph.Local
 import QuantumQueryProblems.FourCycle.Subgraph.Tails
@@ -89,6 +90,20 @@ import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic
 import QuantumQueryProblems.FourCycle.Subgraph.General
 import QuantumQueryProblems.FourCycle.Subgraph.GeneralTheta
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.GirthUniform
+import QuantumQueryProblems.FourCycle.Subgraph.Critical
+import QuantumQueryProblems.FourCycle.Quadratic.NonProd
+import QuantumQueryProblems.FourCycle.Quadratic.Pivot
+import QuantumQueryProblems.FourCycle.Subgraph.Pivot
+import QuantumQueryProblems.FourCycle.Subgraph.Legal
+import QuantumQueryProblems.FourCycle.Subgraph.EndpointTails
+import QuantumQueryProblems.FourCycle.Subgraph.EndpointPlant
+import QuantumQueryProblems.FourCycle.Subgraph.EndpointPivot
+import QuantumQueryProblems.FourCycle.Quadratic.PivotTranslate
+import QuantumQueryProblems.FourCycle.Subgraph.EndpointCalculus
+import QuantumQueryProblems.FourCycle.Subgraph.EndpointClosing
+import QuantumQueryProblems.FourCycle.Subgraph.EndpointParams
+import QuantumQueryProblems.FourCycle.Subgraph.Endpoint
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Endpoint
 import QuantumQueryProblems.FourCycle.Subgraph.CycleFamily
 
 /-!
@@ -418,6 +433,70 @@ block of `H` to `H` itself.
   (`LB H (uniformExp |V|)`) and the corollary `Blocks.cyclic_superlinear_lower`
   (`¬ H.IsAcyclic → ∃ ε > 0, LB H (1 + ε)`), with no hypothesis beyond the graph.
 
+* **The critical planting density** (`four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`, milestones
+  E0–E5 and E6a–E6d): the general interpolation theorem at the planting parameter
+  `θ_P = Subgraph.thetaP H`, the largest `(v − v(J))/(m − |J|)` over the nonempty proper edge sets
+  `J`, for every pattern with `Subgraph.EndpointHyp H d` (connected, minimum degree at least two,
+  `1 ≤ d`, every set of at most `d + 1` edges a forest, that is `d + 2 ≤ g(H)`,
+  `Subgraph.endpointHyp_iff_girth`), with no balance or overlap condition. `Subgraph.Endpoint`
+  proves `c N^r ≤ t` for `N ≥ N₀`, `r = expoTheta (thetaP H) d = 1 + (1 − θ_P)d/(2(d + 2))`, with
+  existential `c > 0` and `N₀`: under the promise of at most one copy
+  (`Subgraph.interpolation_lower_endpoint`), on all graphs
+  (`Subgraph.interpolation_detection_lower_endpoint`) and, for a bipartite `H` (a proper
+  2-colouring `col : H.Coloring Bool`), with two public parts and at most one copy
+  (`Subgraph.interpolation_bipartite_lower_endpoint`, in `BipLowerBound` form).
+  `Subgraph.Blocks.Endpoint` has the block rows, for every finite `H`: a block `B` of `H` gives
+  `LB H (1 + (1 − θ_P(B))(g(B) − 2)/(2g(B)))` (`Subgraph.Blocks.endpoint_block_lower`, since
+  `EndpointHyp B (g(B) − 2)` holds for every block, `Subgraph.Blocks.BlockIn.endpointHyp`), a block
+  that is 2-balanced with ties allowed gives `1 + (1 − (b − 2)/(m_B − 1))(g − 2)/(2g)`
+  (`Subgraph.Blocks.balanced_block_lower`), and two squares sharing an edge
+  (`Subgraph.squaresSharingEdge`, `θ_P = 2/3`) give `13/12` (`Subgraph.Blocks.two_squares_lower`;
+  for every pattern with that block, `Subgraph.Blocks.two_squares_any_block_lower`). These contain
+  the earlier general theorems: `θ_P = (v − 2)/(m − 1)` for a 2-balanced pattern
+  (`Subgraph.thetaP_eq_of_balanced`), and `θ_P ≤ θ` whenever the overlap condition
+  `OverlapHyp H θ` holds (`Subgraph.thetaP_le_of_overlapHyp`), so the exponent at `θ_P` is at least
+  that of the theorem at every admissible `θ` (`Subgraph.GeneralTheta`:
+  `Subgraph.interpolation_lower_theta` and its two companions under
+  `Subgraph.InterpHypTheta H d θ`; `Subgraph.Blocks.girth_block_lower_uniform` at the uniform
+  density). For two squares sharing an edge no admissible `θ` reaches `13/12`, since two squares
+  are critical there and the overlap condition fails at `θ_P`
+  (`Subgraph.not_overlapHyp_thetaP_squaresSharingEdge`).
+  The proof is S8's, run at `θ_P`. `Subgraph.Critical` has the weight `w(J) = v(J) − θ|J|`, the weak
+  overlap condition at `θ_P` (`Subgraph.weakOverlap_thetaP`), the critical sets
+  (`Subgraph.Critical`: `w(P) = w(H)` at `θ_P`, `H` included), the failure of the strict condition
+  exactly at the proper critical sets with at least two edges (`Subgraph.overlapHyp_thetaP_iff`),
+  the positive gap `Subgraph.criticalGap` over the noncritical sets and the cap
+  `Subgraph.Lstar = 2^m`. The laws of S1 take an extra forbidden family (`Subgraph.ExtraFamily`),
+  and the pipeline of S1–S8 is restated in `Subgraph.Extra` for such a family `Fc`, with the names
+  of S1–S8 as the case `Fc = ∅`. At the cap witnesses `Subgraph.capFamily` (`L_* + 1` critical
+  copies through one slot; `Subgraph.Legal`) the negative law is the prior conditioned on legality
+  (`Subgraph.mass_pos_negDist_capFamily_iff`), and planting at `p ≤ c n^{−θ_P}` costs `O(c)` per
+  crossing type (`Subgraph.EndpointPlant`: `Subgraph.half_le_probOf_plantOK_capFamily`,
+  `Subgraph.rC_le_four_capFamily`). The partial copies through a slot are counted from root sets
+  (`Subgraph.rootSet`: a critical set of largest size containing one role and avoiding the other,
+  inclusion-maximal among them, or the single edge `{e}` when there is none) by moments against
+  the critical gap (`Subgraph.EndpointTails`): `|T_a(y)| ≤ K_T/p` for every `y ≤ x` and every slot
+  `a` with `y + a` legal, with failure probability `2^{m+v} m²/n^{A+3}`
+  (`Subgraph.negDist_capFamily_probOf_not_partnersGood_le_pow`). The count of `CondBern.Interact`
+  that S2's `InteractionBound` bounds can be too large at `θ_P` (`Quadratic.Pivot`), so the
+  interaction count is that of the library's non-product indicator `Nᵢⱼ` (`Quadratic.NonProd`;
+  the hypothesis `Quadratic.PivotBound`, `Quadratic.lemma_4_6_nonProd`, and CGZ (4.29) under it),
+  at most `(L_* + 1) m + (1 + L_* m) κ` on the partner event (`Subgraph.EndpointPivot`:
+  `Subgraph.card_nonProd_le`, `Subgraph.forestPivotHyp_partnersGood_pow`). The calculus of S3–S8
+  is restated under `PivotBound` by the command `pivot_translate` (`Quadratic.PivotTranslate`),
+  which translates a proof through a checked dictionary (`pivot_map`) and has the kernel check the
+  result: `Subgraph.EndpointCalculus` translates the 33 theorems on the path to
+  `Subgraph.Extra.compBound_upsilonD_pivot`. `Subgraph.EndpointClosing` is S8's closing step at
+  `θ_P` (`Subgraph.queryBoundD_closing_endpoint`, with `Subgraph.betaParEndpoint`), and
+  `Subgraph.EndpointParams` its parameters `Subgraph.DegParamsEndpoint H d κ n` at
+  `p = κ^{d+2} n^{−θ_P}`, which exist for all large `n` (`Subgraph.EndpointHyp.exists_degParams`).
+  The parameters of the theorem at `θ` (`DegParamsTheta`) imply the strict overlap condition, so
+  they cannot be used at `θ_P` when a proper critical set has at least two edges, as for two
+  squares sharing an edge. The statements follow through the promised bounds at the parameters
+  (`Subgraph.deg_contract_endpoint`, `Subgraph.promised_bound_endpoint`,
+  `Subgraph.promised_square_bound_endpoint`) and the final step of S8. The six statements are
+  restated in full in `FourCycle/Test/Endpoint.lean`.
+
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
 of distinct vertices `Plain.OffDiag N`. The bipartite lower bounds read the cross-edge bits
@@ -425,7 +504,8 @@ themselves (`x.1`), or, in the `_offDiag` forms, `Plain.offRead` of the graph th
 `Lower.liftBip` places on `Fin N`. All decide `Lower.fourCycleAnswer` (`FourCycle/Basic.lean`)
 of the graph they read. The subgraph and block bounds read graphs in the same ways (the promised
 bipartite forms, `Subgraph.BipLowerBound`, the cross-edge bits of two public parts; the general
-theorem and the block rows `Lower.adjRead` of a graph on `Fin N`) and decide `Subgraph.answer H`.
+theorems, at `θ = (v − 2)/(m − 1)`, at every admissible `θ` and at `θ_P`, and the block rows
+`Lower.adjRead` of a graph on `Fin N`) and decide `Subgraph.answer H`.
 The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
 `FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
@@ -437,6 +517,11 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/CertificatePattern.lean`, `FourCycle/Test/BlockEndpoints.lean`,
 `FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean`,
 `FourCycle/Test/BlockTransfer.lean`, `FourCycle/Test/BlockUniform.lean`,
-`FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean` and
-`FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean`,
+`FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointLaws.lean`,
+`FourCycle/Test/EndpointLegal.lean`, `FourCycle/Test/EndpointPlant.lean`,
+`FourCycle/Test/EndpointPivot.lean`, `FourCycle/Test/EndpointTails.lean`,
+`FourCycle/Test/EndpointMultiplicities.lean`, `FourCycle/Test/EndpointCalculus.lean`,
+`FourCycle/Test/EndpointClosing.lean`, `FourCycle/Test/EndpointParams.lean`,
+`FourCycle/Test/Endpoint.lean` and `FourCycle/Test/Axioms.lean`.
 -/
