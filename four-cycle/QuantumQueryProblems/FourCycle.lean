@@ -25,11 +25,77 @@ import QuantumQueryProblems.FourCycle.Quadratic.QueryError
 import QuantumQueryProblems.FourCycle.Quadratic.QueryBound
 import QuantumQueryProblems.FourCycle.Quadratic.Parameters
 import QuantumQueryProblems.FourCycle.Quadratic.Main
+import QuantumQueryProblems.FourCycle.Subgraph.Basic
+import QuantumQueryProblems.FourCycle.Subgraph.Balance
+import QuantumQueryProblems.FourCycle.Subgraph.Patterns
+import QuantumQueryProblems.FourCycle.Subgraph.Copies
+import QuantumQueryProblems.FourCycle.Subgraph.Transport
+import QuantumQueryProblems.FourCycle.Subgraph.Host
+import QuantumQueryProblems.FourCycle.Subgraph.Laws
+import QuantumQueryProblems.FourCycle.Subgraph.Local
+import QuantumQueryProblems.FourCycle.Subgraph.Tails
+import QuantumQueryProblems.FourCycle.Subgraph.Hypotheses
+import QuantumQueryProblems.FourCycle.Subgraph.TwoSlot
+import QuantumQueryProblems.FourCycle.Subgraph.Powers
+import QuantumQueryProblems.FourCycle.Subgraph.Mixed
+import QuantumQueryProblems.FourCycle.Subgraph.Forests
+import QuantumQueryProblems.FourCycle.Subgraph.SmoothingD
+import QuantumQueryProblems.FourCycle.Subgraph.Masks
+import QuantumQueryProblems.FourCycle.Subgraph.Verifier
+import QuantumQueryProblems.FourCycle.Subgraph.Finder
+import QuantumQueryProblems.FourCycle.Subgraph.Families
+import QuantumQueryProblems.FourCycle.Subgraph.Smoothing
+import QuantumQueryProblems.FourCycle.Subgraph.QueryError
+import QuantumQueryProblems.FourCycle.Subgraph.QueryBound
+import QuantumQueryProblems.FourCycle.Subgraph.Parameters
+import QuantumQueryProblems.FourCycle.Subgraph.Main
+import QuantumQueryProblems.FourCycle.Subgraph.ForestCover
+import QuantumQueryProblems.FourCycle.Subgraph.QueryBoundD
+import QuantumQueryProblems.FourCycle.Subgraph.ParametersD
+import QuantumQueryProblems.FourCycle.Subgraph.Cycles
+import QuantumQueryProblems.FourCycle.Subgraph.Heawood
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Database
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Conditioning
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Search
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Pattern
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Konig
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Readout
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Uniqueness
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.RandomHost
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Bicliques
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Girth
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Deletion
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.Densest
+import QuantumQueryProblems.FourCycle.Subgraph.Certificates.HighGirth
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Structure
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Attachment
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Labels
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.DisjointSum
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Oracle
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Square
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Existence
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Components
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Room
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Seeded
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.LabelledOracle
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.ComponentOracle
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.AnyBlock
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Transfer
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Applications
+import QuantumQueryProblems.FourCycle.Subgraph.Complete
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Affine
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Uniform
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic
+import QuantumQueryProblems.FourCycle.Subgraph.General
+import QuantumQueryProblems.FourCycle.Subgraph.GeneralTheta
+import QuantumQueryProblems.FourCycle.Subgraph.Blocks.GirthUniform
 
 /-!
 # Four-cycle detection
 
-Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
+Quantum query bounds for detecting a four-cycle in an `N`-vertex graph, and lower bounds for
+detecting a fixed pattern graph `H` (subgraph detection), with their transfer from a two-connected
+block of `H` to `H` itself.
 
 * **Lower bound `Ω(N^{19/18})`** (`QuantumQueryProblems.FourCycle.Lower`, endpoints in
   `QuantumQueryProblems.FourCycle.Lower.Main`): Theorem 1 of T. Lee, *A superlinear quantum query
@@ -111,11 +177,265 @@ Quantum query bounds for detecting a four-cycle in an `N`-vertex graph.
   `R = n^{1/4}`, the degree tail `n^{-20}`, `α₁₃ + n²β₁₃ ≤ quadConst·n^{-13/6}`, and
   `√σ ≤ (t + 4)√quadConst·n^{-13/12}` for `n ≥ 10¹⁹`); and the endpoints (`Quadratic.Main`).
 
-The bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
+* **Subgraph detection** (`QuantumQueryProblems.FourCycle.Subgraph`): milestones S0, S1, S2, S3,
+  S4, S5, S6, S7 and S8 of `four-cycle/SUBGRAPH_FORMALIZATION_PLAN.md` and G1, G2 and G3 of its
+  certificate track (section 7), the statements of the subgraph track and their checks, the laws
+  and the local map, the tails and the interaction hypotheses, the two-slot facts, the quadratic
+  query bound, the comparison of powers, the forests and smoothing for degree `d`, the masked
+  finder with its verifier, the lower bounds `N^{11/10}/10¹⁹ ≤ t` for `K₂,₃` and
+  `N^{9/8}/10²¹ ≤ t` for `K₃,₃` under the promise of at most one copy
+  (`Subgraph.k23_unique_bipartite_detection_lower`,
+  `Subgraph.k33_unique_bipartite_detection_lower`), `N^{16/15}/10⁵⁴ ≤ t` for `C₆` and
+  `N^{17/15}/10⁷⁴ ≤ t` for the Heawood graph, the general theorem `c N^{r(H,d)} ≤ t` for every `H`
+  with `InterpHyp H d` (`Subgraph.interpolation_lower`), the certificate search theorem, the bound
+  `c N^{γ − ξ}` for every high-girth pattern of G2, and a fixed bipartite pattern of girth at
+  least `g` with the bound `c N^{2 − ε}` (`Subgraph.Certificates.highGirth_bipLowerBound`). A
+  graph `G` is a yes input for a pattern `H` when it contains a copy of `H` (`Subgraph.answer`);
+  the copies are the distinct image edge sets of the labellings of `H` in `G`
+  (`Subgraph.copies`), and the promise allows at most one (`Subgraph.PromisedCopies`).
+  `Subgraph.Basic` holds these frozen definitions, with the hypotheses `InterpHyp` and the exponent
+  `expo` of the interpolation theorem, the labelling count and the invariance of copies under
+  injective vertex maps, both for patterns without isolated vertices (`Subgraph.card_labelings_eq`,
+  `Subgraph.copies_map`; an edgeless one-vertex pattern has no copy in the empty graph on no
+  vertices and one copy after it is mapped into one vertex), and the invariance of the copy count
+  and the answer under isomorphisms of the graph for every pattern (`Subgraph.card_copies_iso`,
+  `Subgraph.answer_iso`);
+  `Subgraph.Patterns` the patterns `K23`, `K33`, `C6` and `heawood`, their exponents `11/10`,
+  `9/8`, `16/15` and `17/15`, and `InterpHyp` for each, with strict 2-balance checked by kernel
+  evaluation over the vertex sets as bit masks (`Subgraph.Balance`); `Subgraph.Copies` the copies of
+  `C₄ = cycleGraph 4` as the four-cycles of this library, the copies of `K₂,₃`, the copies in the
+  complete and square bipartite hosts, and yes and no promised inputs; `Subgraph.Transport` the
+  transport between the input models (`Subgraph.BipLowerBound` and its derived forms) and Ta's
+  bound for `C₄` in this vocabulary (`Subgraph.c4_unique_bipartite_detection_lower`). Milestone
+  S1: `Subgraph.Host` the abstract host (`Subgraph.Host`, with the square bipartite instance
+  `Subgraph.Host.square`) and the link between its slot copies and `copies`; `Subgraph.Laws` the
+  law of copies `Subgraph.subCB`, the laws `μ` and `ν_C` (`Subgraph.negDist`,
+  `Subgraph.posDist`), the mass identities, and planting at a planting exponent `θ`
+  (`Subgraph.OverlapHyp`, `Subgraph.half_le_probOf_plantOK`, `Subgraph.rC_le_four`);
+  `Subgraph.Local` the local map `P_C = ∑_{|S| ≤ d} ∂_S` (`Subgraph.localMap`), constant
+  preservation, the query commutator (16) of the notes (`Subgraph.phaseComm_localMap_mul_of_mem`)
+  and the bound (5) (`Subgraph.jNormSq_mixDiff_le`). Milestone S2: `Subgraph.Tails` the degree
+  tail on a general host (`Subgraph.negDist_probOf_degIn_gt`), the interaction count `Y_i`
+  (`Subgraph.yCount`) against the interactions, the overlap gap (`Subgraph.OverlapGap`), the
+  prefix sums and the moments (`Subgraph.prefixSum_le`, `Subgraph.prior_moment_le`) and the
+  interaction tail (`Subgraph.negDist_probOf_yCount_gt`); `Subgraph.Hypotheses` the star weights
+  (`Subgraph.Host.vertWeight`), the good event (`Subgraph.Good`) and `Quadratic.InteractionBound`
+  for the stars of at most `v` vertices (`Subgraph.interactionBound_vertWeight`, and with failure
+  probability `n^{−A}`, `Subgraph.interactionBound_vertWeight_pow`). Milestone S3:
+  `Subgraph.TwoSlot` (6) of the notes on a degree event (`Subgraph.DegreeBound`,
+  `Subgraph.energy_le_of_degreeBound`, `Subgraph.jNormSq_varOp_mul_le_of_degreeBound`), (7) in the
+  form of CGZ (4.29), the `X/Z` expansion of ordered products of differences and its reverse
+  (`Subgraph.wA_le_wAX`, `Subgraph.wAX_le_wA`), the second bound of (13)
+  (`Subgraph.sqrt_jNormSq_ordProd_recordComm_le`) and (11) at `k = 1` from `InteractionBound`
+  alone (`Subgraph.sum_re_jInner_condDiff_resolvent_le`), with their instances for the law of
+  copies. Milestone S4: `Subgraph.Families` the two kinds of admissible families of the abstract
+  host and their coverage of the copies through a queried slot and of those meeting an endpoint
+  of it (`Subgraph.cover_classA`, `Subgraph.cover_classB`); `Subgraph.Smoothing` and
+  `Subgraph.QueryError` Propositions 16′ and 17′ for the copy averages `F_C`
+  (`Subgraph.famMixSq_smoothed_le`, `Subgraph.famMixSq_queryErr_le`); `Subgraph.QueryBound` the
+  comparison bound `CompBound` for `Υ = (P_C F_C)_C` at `d = 2` (`Subgraph.compBound_upsilonS`)
+  and the closing condition `sup α + ∑ β ≤ K_H n^{−2} D^{−1/2}` at `R = D^{3/4}` with the tail
+  `n^{−8}` of S2 (`Subgraph.queryBound_closing`). The finder part of S5, for any pattern with an
+  edge in any host: `Subgraph.Masks` the vertex masks, the masked answer and the Walsh
+  coefficient `−2(−1)^{|S|}2^{−|S|}` at `1_S` for nonempty `S` (`Subgraph.walshCoeff_vertMask`);
+  `Subgraph.Verifier` the `v²`-query verifier of vertex-set outputs (`Subgraph.Host.copyVerifier`);
+  `Subgraph.Finder` the masked finder, which turns a promised `t`-query decider into a value-oracle
+  algorithm with `96(v + 2)t` queries that outputs the vertex set of the only copy with probability
+  at least `(9/4)·4^{−v}` (`Subgraph.Host.maskedFinder_prob`), the stacked comparison map with
+  constant preservation (`Subgraph.stackMap_localMap_mulVec_ket`), and the promised bound
+  `(3/2)·2^{−v} ≤ (192(v + 2)t + v²)√(sup α + ∑ β)` for every comparison map `Υ` that maps
+  `|μ⟩` to `|ν⟩` and satisfies the library's `CompBound` with nonnegative coefficients `α`, `β` on
+  the workspace of the verified finder (`Subgraph.promised_finding_bound`). The endpoints of S5:
+  `Subgraph.Parameters` the parameters at `d = 2` (planting exponent `θ = (v − 2)/(m − 1)`,
+  density `p = κ⁴n^{−θ}`, `R = D^{3/4}`, the moment and degree thresholds), the contract of the
+  plan's section 4 on the square host at them (`Subgraph.quad_contract`), the planted finding
+  bound (`Subgraph.finding_bound_quad`) and the promised square bound
+  `(3/2)·2^{−v} ≤ (192(v + 2)t + v²)√K_H/(κ n^{r(H,2)})` (`Subgraph.promised_square_bound_quad`);
+  `Subgraph.Main` the endpoints for `K₂,₃` (`N ≥ 10¹¹⁰`) and `K₃,₃` (`N ≥ 10⁵⁰`) as
+  `Subgraph.BipLowerBound` and in the four forms of the plan's section 2.3 (the promised bipartite
+  bound, all graphs on `Fin N` through `Lower.adjRead`, the value oracle with the constant doubled,
+  and the standard model through `Plain.offRead`: `Subgraph.k23_detection_lower`, `_std`, `_plain`,
+  and the same for `k33`), and the same three derived forms of the `C₄` bound
+  (`Subgraph.c4_detection_lower`, `_std`, `_plain`). Milestone S6: `Subgraph.Powers` (9), (10) and
+  (11) of the notes for every power `k` under the scale conditions `ν^{k−2} ≤ R²` for (9),
+  `ν^{k−1} ≤ R²` for (10) and `(1 + a/R)^{k−1} ≤ R²` for (11), with constants depending on `k` and
+  explicit tails, on a degree event with `InteractionBound`
+  (`Subgraph.re_jInner_resolvent_pow_le_partial`, `Subgraph.jPow_succ_le`, `Subgraph.le_jPow_succ`,
+  `Subgraph.sPow_succ_le`), without half powers or the spectral Jensen step, and (9) and (11) for
+  the law of copies. Milestone S7, with explicit constants and tails: `Subgraph.Mixed` the first
+  bound of (13) for `[B, D_L]`, with the full-list term `3s²8^s(1 + p)(pd)²‖D_L h‖²` that CGZ (4.29)
+  brings in place of the notes' (7) (gap g of the plan) beside the notes' proper sublists, absorbed
+  in (14) and (15) under `12r²8^r ≤ R²` (`Subgraph.jNormSq_varOp_comm_ordProd_le`),
+  `Subgraph.Forests` the rooted-forest families and both estimates of (12)
+  (`Subgraph.ForestFamily.sum_levSum_le`, `Subgraph.ForestFamily.sum_jNormSq_copyAvg_pow_le`), with
+  S4's admissible families as the case `r = 2` (`Subgraph.AdmFamily.toForest`), and
+  `Subgraph.SmoothingD` both bounds of (14) and (15) (`Subgraph.ForestFamily.famLev_smooth_le`,
+  `Subgraph.ForestFamily.sum_jNormSq_ordProd_smooth_le`,
+  `Subgraph.ForestFamily.famLev_queryErrPow_le`). Milestone S8: `Subgraph.ForestCover` the
+  rooted-forest families of the copies through a slot, by the role of the slot among the
+  levels (`Subgraph.sum_coverForest_le`); `Subgraph.QueryBoundD` the comparison bound
+  `CompBound` for `Υ = (P_C F_C^b)_C` at degree `d` (`Subgraph.compBound_upsilonD`) and the
+  closing condition `sup α + ∑ β ≤ K_H n^{−2} D^{−d/(d+2)}` at `R = D^{(d+1)/(d+2)}` with the
+  tail `n^{−(11d+8)}` (`Subgraph.queryBoundD_closing`); `Subgraph.ParametersD` the parameters
+  at degree `d` (`Subgraph.DegParams`) and the promised bound on any host with
+  `M ≥ n^v/(2^v v!)` copies and on the square host (`Subgraph.promised_bound_deg`,
+  `Subgraph.promised_square_bound_deg`); `Subgraph.Cycles` and `Subgraph.Heawood` the
+  endpoints at `d = 4`, `N^{16/15}/10⁵⁴ ≤ t` for `C₆` (`N ≥ 10²²⁷`) and `N^{17/15}/10⁷⁴ ≤ t`
+  for the Heawood graph (`N ≥ 10²⁰⁹`), in the four forms of section 2.3: the promised bipartite
+  bound (`Subgraph.c6_unique_bipartite_detection_lower`), all graphs on `Fin N`
+  (`Subgraph.c6_detection_lower`), the value oracle with the constant doubled,
+  `N^{16/15}/(2·10⁵⁴) ≤ t` (`_std`), and the standard model (`_plain`), and the same for
+  `heawood`, with `N^{17/15}/(2·10⁷⁴) ≤ t` for the value oracle; and `Subgraph.General` the
+  general theorem, proved on the complete host, `c N^{r(H,d)} ≤ t` for every `H` with
+  `InterpHyp H d` on the graphs on `Fin N` with at most one copy (`Subgraph.interpolation_lower`)
+  and on all graphs (`Subgraph.interpolation_detection_lower`). G1 (section 7 of the plan):
+  `Subgraph.Certificates.Database` the database basis of Bernoulli bits and the moments of the
+  database size, `Subgraph.Certificates.Conditioning` the conditioning map and the averaging
+  identity, and `Subgraph.Certificates.Search` the certificate search theorem of Gilani and Zhou
+  (arXiv 2609.40263v2, Theorem 3.1 and Corollary 3.2: `Subgraph.Certificates.certificate_search`,
+  `Subgraph.Certificates.certificate_search_queries`) and the plan's form of it in both oracle
+  models (`Subgraph.Certificates.certificate_search_lower`, `_lower_std`). G2:
+  `Subgraph.Certificates.Pattern` the hypotheses on a high-girth pattern (`GirthHyp`: bipartite,
+  strictly balanced, `1 ≤ h`, degrees at most `Δ`, `(h − 1)Δ < m`, `0 < B ≤ v` and the extension
+  condition (1)) and the exponent `γ = girthExpo` of (2), `Subgraph.Certificates.Konig` König's
+  theorem for finite bipartite relations, `Subgraph.Certificates.Readout` the post-processed
+  verifier read, `Subgraph.Certificates.Uniqueness` the thinning that keeps exactly one
+  certificate with probability at least `1/4 − W` and the masked edge finder from a promised
+  decider,
+  `Subgraph.Certificates.RandomHost` the random host at density `n^{−α}` and a good host
+  (`Subgraph.Certificates.eventually_exists_goodHost`), `Subgraph.Certificates.Bicliques` the
+  bicliques `K_{r,s}`, and `Subgraph.Certificates.Girth` the bound `c N^{γ − ξ}` for every
+  `ξ > 0` (`Subgraph.Certificates.girth_bipLowerBound`, on the square instance
+  `girth_square_lower`) and its biclique cases (`biclique_bipLowerBound`,
+  `biclique_self_bipLowerBound`, `biclique_K100_7_bipLowerBound`, exponent `65821/42800 − ξ`). G3:
+  `Subgraph.Certificates.Deletion` a bipartite graph of girth at least `g` with at least `L` edges
+  per vertex, by deleting the short cycles of a random bipartite graph
+  (`Subgraph.Certificates.exists_bipGraph_girth`), `Subgraph.Certificates.Densest` a densest set
+  `U` of a graph `B`, maximizing `λ = e(U)/(|U| − (2h − 1))`, as a pattern when `λ ≥ 16h²`
+  (maximization alone is not enough): `GirthHyp` at `B = 2h − 1` for a bipartite `B` and `h ≥ 1`
+  (`Subgraph.Certificates.girthHyp_onFin`), strictly 2-balanced for `h ≥ 2`
+  (`Subgraph.Certificates.strictTwoBal_onFin`), connected, and the exponent bound
+  `γ ≥ (2h − 1)/(h + 1) − 4h/λ` (`Subgraph.Certificates.girthExpo_onFin_ge`), and
+  `Subgraph.Certificates.HighGirth` a fixed bipartite, connected, strictly 2-balanced pattern of
+  girth at least `g` with the bound `c N^{2 − ε}`, a public bipartition and at most one copy
+  (`Subgraph.Certificates.exists_highGirth_pattern`,
+  `Subgraph.Certificates.highGirth_bipLowerBound`).
+
+* **Block transfer** (`QuantumQueryProblems.FourCycle.Subgraph.Blocks`): milestones B0, B1, B2 (with
+  A1 folded in), B3, B4a, B4b, B5 and A2 of `four-cycle/BLOCK_TRANSFER_PLAN.md`, the reductions from
+  a two-connected block `B` of a pattern `H` to `H` itself, the transfer of lower bounds, a lower
+  bound for every two-connected pattern, and through it one for every pattern that is not a forest.
+  The graph modules of B0 and B2 import only Mathlib.
+  `Blocks.Structure` holds the separation form `Blocks.NoCut` of two-connectivity, layouts of a copy
+  (`Blocks.Layout`), block copies (`Blocks.IsBlock`, `Blocks.MostEdges`), the metric argument
+  `Blocks.no_escape`, `Blocks.layout_of_block` and the farthest copy `Blocks.exposed_layout`;
+  `Blocks.Attachment` the gadget `Blocks.Layout.attach` and the deterministic transfer
+  `Blocks.maximum_block_transfer` (`H ⊑ L.attach b G ↔ B ⊑ G` for every input `G`); `Blocks.Labels`
+  the labelled gadget `Blocks.Layout.selectBranch` and `Blocks.arbitrary_block_transfer` (every
+  labelling sound, at least a `1/|I|^{|I|}` fraction complete); `Blocks.DisjointSum` the
+  cancellation `Blocks.disjoint_cancel` (`C ⊕g K ⊑ G ⊕g K ↔ C ⊑ G` for finite `K`). Milestone B1:
+  `Blocks.Oracle` turns the deterministic transfer into a query reduction at the same query count
+  (`Blocks.maximum_block_detector`, `Blocks.exact_cost`: for a connected `H` on `|V|` vertices, a
+  nontrivial `NoCut` block `B ⊑ H` of maximum edge count (`Blocks.MostEdges B H`) and `n |V| ≤ N`,
+  `Cost H N t → Cost B n t`, where `Blocks.Cost H N t` says that `t` XOR queries compute `answer H`
+  on all graphs on `Fin N` with error at most `1/3`) through a known mask and local graph
+  constructions, with the graph finding corollary `Blocks.maximum_block_finding`; `Blocks.Square`
+  gives the first end-to-end endpoint, `Blocks.square_block_lower`: for a connected `H` on `h`
+  vertices with a four-cycle in which no induced `NoCut` subgraph has more edges than a square, and
+  `N ≥ 10²⁰ h`, every `t`-query XOR algorithm computing `answer H` on all graphs on `Fin N` with
+  error at most `1/3` has `⌊N/h⌋^{13/12}/10¹² ≤ t`. Milestone B2, with A1 folded in:
+  `Blocks.Existence` relates `NoCut` to connectivity after deleting any vertex
+  (`Blocks.noCut_iff_connected`) and to minimum degree at least two, `IsBlock` to inclusion
+  maximality (`Blocks.isBlock_iff_maximal`), and gives a maximum-edge block and, separately, a
+  minimum-order block of every finite graph that is not a forest (`Blocks.exists_blockIn_mostEdges`,
+  `Blocks.exists_min_blockIn`); `Blocks.Components` the component of a block, `H ≃ C ⊔ K` and the
+  block restricted to it (`Blocks.BlockIn.exists_component`); `Blocks.Room`, which also uses S1 and
+  S2, the uniform planting density `θ = (v − 2)/(v − 1)` for every connected pattern of minimum
+  degree at least two (`Blocks.overlapHyp_uniform`, with the gap `1/(v − 1)`), the constant
+  `Blocks.cB`, and planting and `InteractionBound` at `c_B` (`Blocks.uniform_interactionBound`).
+  Milestone B3, for any block: `Blocks.Seeded` compiles bounded-error deciders for seed predicates
+  `g ω` on a finite input type, where every seed predicate is false on each negative input of `f`
+  and at least a `1/M` fraction of them is true on each positive input, into one decider for `f`
+  with `688 s k t` XOR queries, `k = 4M`, `s = ⌊log₂(6k)⌋ + 1` (`Blocks.seeded_cost`), by
+  amplification, a uniform mixture and `k` fresh trials; `Blocks.LabelledOracle` applies it to the
+  labelled gadget (`Blocks.labelled_cost`, and the connected case of the plan's `FiniteTransfer`,
+  `Blocks.connected_finite_transfer`: for a connected `H` and a block copy `e : B.Copy H` of a
+  `NoCut` `B` on `|I| ≥ 3` vertices, `Cost H N t → Cost B n (overhead |I| · t)` for `n |V| ≤ N`,
+  `overhead b = 688 · rounds b · 4 b^b`). Milestone B4a: `Blocks.ComponentOracle` reduces a pattern
+  `H ≃ C ⊔ K` with `K` finite to `C` at the same query count, by appending the fixed `K` to an input
+  on `N'` vertices, where `N = N' + |V(K)|` (`Blocks.component_detector`, `Blocks.component_cost`:
+  `Cost H N t → Cost C N' t`), and hence a pattern to the component of any of its blocks
+  (`Blocks.BlockIn.exists_component_cost`). Milestone B4b: `Blocks.AnyBlock` composes the two, with
+  the host of the component padded by isolated vertices before the rest of the pattern is appended:
+  for every finite `H` on `|V|` vertices, connected or not, every block `B` of `H`
+  (`Blocks.BlockIn B H`), `1 ≤ n` and `n |V| ≤ N`, `Cost H N t → Cost B n (overhead |I| · t)`
+  (`Blocks.any_block_cost`, the plan's `Blocks.FiniteTransfer` as `Blocks.finiteTransfer`), and
+  `Cost H N t → Cost B n t` for a block of maximum edge count (`Blocks.maximum_any_block_cost`).
+  Milestone B5: `Blocks.Transfer` defines `Blocks.LB H r` (some `c > 0` and `N₀` with `c N^r ≤ t`
+  for every budget `t` on `N ≥ N₀` vertices) and transfers it from a block for every `r ≥ 0`
+  (`Blocks.lower_of_block`: `BlockIn B H → LB B r → LB H r`, with
+  `c_H = c/(overhead |I| · (2|V|)^r)` and `N₀ = 2|V| max(1, n₀)` in `Blocks.block_lower`;
+  `Blocks.lower_of_maximum_block` without the overhead); `Blocks.Applications` the six rows of the
+  plan's table, Ta's `13/12` through any square block
+  (`Blocks.square_any_block_lower`: `LB H (13/12)` for every finite `H` with `BlockIn square H`;
+  `Blocks.square_any_block_lower_cost`:
+  `⌊N/|V|⌋^{13/12}/10¹² ≤ overhead 4 · t` for `N ≥ 10²⁰ |V|`; `Blocks.square_maximum_block_lower`:
+  `⌊N/|V|⌋^{13/12}/10¹² ≤ t` for a maximum-edge square, without connectivity), and S5's `11/10` and
+  `9/8` through any `K₂,₃` or `K₃,₃` block in the same forms (`Blocks.noCut_completeBipartite`;
+  `Blocks.k23_any_block_lower`: `LB H (11/10)` for every finite `H` with `BlockIn K23 H`;
+  `Blocks.k23_any_block_lower_cost`: `⌊N/|V|⌋^{11/10}/10¹⁹ ≤ overhead 5 · t` for
+  `N ≥ 10¹¹⁰ |V|`; `Blocks.k23_maximum_block_lower` without the overhead; `Blocks.k33_…` with
+  `⌊N/|V|⌋^{9/8}/10²¹`, `overhead 6` and `N ≥ 10⁵⁰ |V|`; the floor forms
+  `Blocks.block_floor_lower`, `Blocks.maximum_block_floor_lower`), S8's `16/15` and `17/15` through
+  any `C₆` or Heawood block in the same forms (`Blocks.noCut_heawood`; `Blocks.c6_any_block_lower`:
+  `LB H (16/15)` for every finite `H` with `BlockIn C6 H`; `Blocks.c6_any_block_lower_cost`:
+  `⌊N/|V|⌋^{16/15}/10⁵⁴ ≤ overhead 6 · t` for `N ≥ 10²²⁷ |V|`; `Blocks.c6_maximum_block_lower`
+  without the overhead; `Blocks.heawood_…` with `⌊N/|V|⌋^{17/15}/10⁷⁴`, `overhead 14` and
+  `N ≥ 10²⁰⁹ |V|`), and the general row from S8's general theorem
+  (`Blocks.interpolation_of_block`: `BlockIn B H → InterpHyp B d → LB H (expo B d)`, the exponent
+  computed in `B`; the plan's `Blocks.GirthTransfer` as `Blocks.girthTransfer`) with the girth
+  bridge (`Blocks.interpHyp_iff_girth`: `InterpHyp B d` holds iff `B` is connected, of minimum
+  degree at least two and strictly 2-balanced, `1 ≤ d` and `d + 2 ≤ B.girth`;
+  `Blocks.interpHyp_girth` at `d = B.girth − 2`; `Blocks.girth_block_lower`: a strictly
+  2-balanced block `B` gives `LB H (1 + (1 − θ_B)(g − 2)/(2g))` with `g = B.girth`).
+  Milestone A2:
+  `Subgraph.Complete` the complete host on `Fin n` (its copy count and the transport of a graph
+  detector to a promised host detector, `Host.xorComputes_complete`); `Blocks.Affine` the affine
+  comparison map `Φ_C = P_C F_C` (local map of degree one, resolvent of the stars of `V(C)`) on
+  every host, its per-copy bounds, and `CompBound` with the closing condition
+  (`Blocks.affine_compBound`, `Blocks.affine_promised_bound`); `Blocks.Uniform` the uniform
+  parameters on the complete host and the lower bound `c N^{1 + 1/(6(v − 1))} ≤ t` for every
+  connected pattern of minimum degree at least two (`Blocks.min_degree_two_lower`) and every
+  two-connected pattern on `v ≥ 3` vertices (`Blocks.two_connected_lower`,
+  `Blocks.two_connected_lower_cost`), the exponent of A1's `Blocks.expo_uniform`. The end of A2:
+  `Blocks.Cyclic` puts it in `LB` form with `Blocks.uniformExp b = 1 + 1/(6(b − 1))`
+  (`Blocks.two_connected_uniform_lower`, `Blocks.min_degree_two_uniform_lower`), transfers it
+  through any block by B5 (`Blocks.block_uniform_lower`: `BlockIn B H → LB H (uniformExp |I|)`), and
+  applies it at a block of minimum order: `Blocks.cyclic_lower` (every finite `H` that is not a
+  forest has a block on `Fin b` with no block of `H` on fewer vertices, and `LB H (uniformExp b)`),
+  the plan's `Blocks.Target H` for every finite `H` (`Blocks.target`), `Blocks.cyclic_lower_card`
+  (`LB H (uniformExp |V|)`) and the corollary `Blocks.cyclic_superlinear_lower`
+  (`¬ H.IsAcyclic → ∃ ε > 0, LB H (1 + ε)`), with no hypothesis beyond the graph.
+
+The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
 of distinct vertices `Plain.OffDiag N`. The bipartite lower bounds read the cross-edge bits
 themselves (`x.1`), or, in the `_offDiag` forms, `Plain.offRead` of the graph that
 `Lower.liftBip` places on `Fin N`. All decide `Lower.fourCycleAnswer` (`FourCycle/Basic.lean`)
-of the graph they read. The tests are `FourCycle/Test/Endpoints.lean`,
-`FourCycle/Test/QuadraticEndpoints.lean` and `FourCycle/Test/Axioms.lean`.
+of the graph they read. The subgraph and block bounds read graphs in the same ways (the promised
+bipartite forms, `Subgraph.BipLowerBound`, the cross-edge bits of two public parts; the general
+theorem and the block rows `Lower.adjRead` of a graph on `Fin N`) and decide `Subgraph.answer H`.
+The tests are `FourCycle/Test/Endpoints.lean`,
+`FourCycle/Test/QuadraticEndpoints.lean`, `FourCycle/Test/SubgraphStatements.lean`,
+`FourCycle/Test/SubgraphLaws.lean`, `FourCycle/Test/SubgraphTails.lean`,
+`FourCycle/Test/SubgraphTwoSlot.lean`, `FourCycle/Test/SubgraphQueryBound.lean`,
+`FourCycle/Test/SubgraphFinder.lean`, `FourCycle/Test/SubgraphEndpoints.lean`,
+`FourCycle/Test/SubgraphPowers.lean`, `FourCycle/Test/SubgraphForests.lean`,
+`FourCycle/Test/SubgraphQueryBoundD.lean`,
+`FourCycle/Test/CertificateSearch.lean`, `FourCycle/Test/CertificateGirth.lean`,
+`FourCycle/Test/CertificatePattern.lean`, `FourCycle/Test/BlockEndpoints.lean`,
+`FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean`,
+`FourCycle/Test/BlockTransfer.lean`, `FourCycle/Test/BlockUniform.lean`,
+`FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean` and
+`FourCycle/Test/Axioms.lean`.
 -/
