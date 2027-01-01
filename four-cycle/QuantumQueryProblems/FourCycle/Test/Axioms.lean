@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the ninety-four proof modules of the `FourCycle` library
+Every declaration of the ninety-five proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-thirty-one directly under `FourCycle/Subgraph/`, the thirteen under
+thirty-two directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the eighteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -163,7 +163,12 @@ query complexity, the yes and no instances, the order of a block (at most `|V|`,
 two-connected pattern, a triangle on three vertices), the uniform bound in `LB` form for
 two-connected patterns and for minimum degree two, the direct form for every block, `cyclic_lower`
 at the minimum order of a block, the plan's `Target` for every finite pattern, the bound at the
-order of the pattern and the `1 + ε` corollary.
+order of the pattern and the `1 + ε` corollary; and, for the critical planting density
+(`ENDPOINT_FORMALIZATION_PLAN.md`), the statements of milestone E0: `0 < θ_P < 1`, the weak overlap
+condition at `θ_P`, `θ_P ≤ θ` under `OverlapHyp H θ`, `θ_P = (v − 2)/(m − 1)` for 2-balanced
+patterns, `w(J) ≥ w(H)` at `θ_P`, the failure of the strict overlap condition exactly at the
+critical sets with at least two edges, the positive critical gap, `EndpointHyp B (g(B) − 2)` for
+every block, and `θ_P = 2/3` with its critical sets for two squares sharing an edge.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -262,7 +267,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Complete,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Affine,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Uniform,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic,
+    QuantumQueryProblems.FourCycle.Subgraph.Critical]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -1110,4 +1116,16 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.k33_detection_lower_plain,
     QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower,
     QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower_std,
-    QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower_plain]
+    QuantumQueryProblems.FourCycle.Subgraph.c4_detection_lower_plain,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaP_pos,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaP_lt_one,
+    QuantumQueryProblems.FourCycle.Subgraph.weakOverlap_thetaP,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaP_le_of_overlapHyp,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaP_eq_of_balanced,
+    QuantumQueryProblems.FourCycle.Subgraph.weight_edgeFinset_le,
+    QuantumQueryProblems.FourCycle.Subgraph.overlapHyp_thetaP_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.criticalGap_pos,
+    QuantumQueryProblems.FourCycle.Subgraph.weight_add_criticalGap_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.BlockIn.endpointHyp,
+    QuantumQueryProblems.FourCycle.Subgraph.thetaP_squaresSharingEdge,
+    QuantumQueryProblems.FourCycle.Subgraph.critical_squaresSharingEdge_iff]

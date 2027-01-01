@@ -171,3 +171,34 @@ in `Test/Axioms.lean`.
 
 Each milestone adds its **Done** note here when its loop is approved: what landed, where, the
 loop and commit, and any departure from this plan.
+
+**E0 Done** (loop EP-E0, 1 January 2027, branch `endpoint-e0`). One new module,
+`Subgraph/Critical.lean` (namespace `QuantumQueryProblems.FourCycle.Subgraph`, the block facts in
+`Subgraph.Blocks`), and the driver `Test/EndpointCritical.lean`. `thetaP` is the maximum of
+`overlapRatio` over `properEdgeSets` (the nonempty proper edge sets), `0` by convention when
+`m ≤ 1`. The first row of section 1: `thetaP_pos` and `thetaP_lt_one` (connected, minimum degree
+two; `θ_P < 1` through `θ_P ≤ (v − 2)/(v − 1)`, `thetaP_le_uniformTheta`, from
+`Blocks.overlapHyp_uniform`, which rests on `card_add_le_of_connected`), `weakOverlap_thetaP`
+(no hypothesis, in the form of the weak half of `OverlapHyp`), `thetaP_le_of_overlapHyp` (for
+`m ≥ 2`; with `m ≤ 1` every `θ` satisfies `OverlapHyp` vacuously) and `thetaP_eq_of_balanced`
+(2-balance with ties, `m ≥ 2`; also `thetaP_eq_thetaS_iff`, `thetaS_le_thetaP` and
+`InterpHyp.thetaP_eq`). `weight θ J = v(J) − θ|J|`; `Critical H P` asks `P ⊆ E(H)`, `P` nonempty
+and `w(P) = w(E(H))` at `θ_P`, which is `v − θ_P m` when `H` has no isolated vertex
+(`weight_edgeFinset_eq`). `weight_edgeFinset_le` is `w(J) ≥ w(H)` for every nonempty `J ⊆ E(H)`;
+`overlapHyp_thetaP_iff` says the strict half of `OverlapHyp` fails at `θ_P` exactly at critical
+sets with at least two edges. `criticalGap` is the least `w(J) − w(H)` over the nonempty proper
+noncritical `J` (`1` if none), with `criticalGap_pos`, `weight_add_criticalGap_le` and the
+`OverlapGap` form `add_criticalGap_le`. `Lstar H = 2 ^ m`. `EndpointHyp` is the structure of
+section 1; `EndpointHyp.interpHypTheta_uniform` gives `InterpHypTheta` at the uniform density and
+with it the shape facts; `endpointHyp_iff_girth`, `Blocks.NoCut.endpointHyp_girth` and
+`Blocks.BlockIn.endpointHyp` give `EndpointHyp B (g(B) − 2)` for every block,
+`Blocks.exists_blockIn_endpointHyp` (through `exists_hasSize_iff`) such a block for every finite
+pattern that is not a forest, and `expoTheta_girth_sub_two` the exponent there. The two squares sharing an edge are
+`squaresSharingEdge` (the driver checks it is `BlockExistenceTest.twoSquares`):
+`thetaP_squaresSharingEdge` (`2/3`), `critical_squaresSharingEdge_iff`,
+`critical_singleton_squaresSharingEdge`, `not_overlapHyp_thetaP_squaresSharingEdge`,
+`girth_squaresSharingEdge`, `endpointHyp_squaresSharingEdge`, `Blocks.blockIn_squaresSharingEdge`
+and `expoTheta_thetaP_squaresSharingEdge` (`13/12`). Departure from the plan: kernel `decide` over
+edge sets of `Sym2 (Fin 6)` did not finish (over two minutes and a heartbeat timeout for the
+`2⁷` subsets), so the checks run over numbered edges, `Finset (Fin 7)`, with the bridge
+`exists_eq_image_listedEdge` and `support_image_listedEdge`; they take well under a second.

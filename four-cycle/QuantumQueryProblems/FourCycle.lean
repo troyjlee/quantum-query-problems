@@ -89,6 +89,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic
 import QuantumQueryProblems.FourCycle.Subgraph.General
 import QuantumQueryProblems.FourCycle.Subgraph.GeneralTheta
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.GirthUniform
+import QuantumQueryProblems.FourCycle.Subgraph.Critical
 
 /-!
 # Four-cycle detection
@@ -417,6 +418,24 @@ block of `H` to `H` itself.
   (`LB H (uniformExp |V|)`) and the corollary `Blocks.cyclic_superlinear_lower`
   (`¬ H.IsAcyclic → ∃ ε > 0, LB H (1 + ε)`), with no hypothesis beyond the graph.
 
+* **The critical planting density** (`four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`), milestone E0:
+  `Subgraph.Critical` the planting parameter `Subgraph.thetaP`, the largest
+  `(v − v(J))/(m − |J|)` over the nonempty proper edge sets `J`, with `0 < θ_P < 1` for a
+  connected pattern of minimum degree two (`Subgraph.thetaP_pos`, `Subgraph.thetaP_lt_one`), the
+  weak half of `OverlapHyp` at `θ_P` (`Subgraph.weakOverlap_thetaP`), `θ_P ≤ θ` under
+  `OverlapHyp H θ` (`Subgraph.thetaP_le_of_overlapHyp`) and `θ_P = (v − 2)/(m − 1)` for 2-balanced
+  patterns (`Subgraph.thetaP_eq_of_balanced`); the weight `w(J) = v(J) − θ|J|`, the critical sets
+  (`Subgraph.Critical`: `w(P) = w(H)` at `θ_P`), `w(J) ≥ w(H)` (`Subgraph.weight_edgeFinset_le`),
+  the failure of the strict half of `OverlapHyp` exactly at the critical sets with at least two
+  edges (`Subgraph.overlapHyp_thetaP_iff`), the positive critical gap
+  (`Subgraph.criticalGap_pos`, `Subgraph.weight_add_criticalGap_le`) and the cap
+  `Subgraph.Lstar = 2^m`; the hypotheses `Subgraph.EndpointHyp H d` of the interpolation theorem at
+  the critical density, with `EndpointHyp B (g(B) − 2)` for every block
+  (`Subgraph.Blocks.BlockIn.endpointHyp`); and two squares sharing an edge
+  (`Subgraph.squaresSharingEdge`), with `θ_P = 2/3`, exactly the two squares and the whole pattern
+  critical among the edge sets with at least two edges (checked by kernel evaluation), and the
+  exponent `13/12` at `d = g − 2 = 2`.
+
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
 of distinct vertices `Plain.OffDiag N`. The bipartite lower bounds read the cross-edge bits
@@ -436,6 +455,6 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/CertificatePattern.lean`, `FourCycle/Test/BlockEndpoints.lean`,
 `FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean`,
 `FourCycle/Test/BlockTransfer.lean`, `FourCycle/Test/BlockUniform.lean`,
-`FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean` and
-`FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean`,
+`FourCycle/Test/EndpointCritical.lean` and `FourCycle/Test/Axioms.lean`.
 -/
