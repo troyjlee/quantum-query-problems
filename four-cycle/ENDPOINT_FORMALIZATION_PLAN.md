@@ -347,7 +347,8 @@ The route is the notes' ("At the critical planting density", `cyclic-patterns.te
 counts** for any pattern `G` against any slot set `Y`: `sum_slotCopies_meet_le` and
 `sum_slotCopies_cross_le` bound `∑ p^{|S ∖ Y|}` over the copies meeting, or crossing, `Y` by the
 costs `overlapTerm G |V(Y)| |W| p J = |V(Y)|^{v(J)} |W|^{v(G)−v(J)} p^{e(G)−|J|}` of the nonempty
-(proper) types `J` (S1's private `sum_overlap_le`, generalized). **One type costs `O(c)`:**
+(proper) types `J` (S1's private `sum_overlap_le`, generalized). **A crossing type costs
+`O(c)`:**
 `WeakDense G θ` is `v(G) − v(J) ≤ θ(e(G) − |J|)` for nonempty `J`. Under it `overlapTerm_le`
 gives `M^{v} 2^{v} c^{e(G)−|J|}` at `|W| ≤ 2n`, `p ≤ c n^{−θ}`, and `overlapTerm_le_gap` gives the
 extra `n^{−γ}` from a gap. A critical `P` is weakly dense at `θ_P` (`weakDense_edgeGraph`, from
@@ -367,7 +368,9 @@ term:** `famErr_capFamily_le` is `famErr (capFamily T H) C p ≤ m K((L_*+2)m)^{
 plus `L_*` critical copies through one of its slots (`capWitnesses_meet_subset`), and the tuples
 are summed one copy at a time (`sum_tupleUnion_le`, `sum_critCopiesAt_le`). `famErr_capFamily_le_of`
 is the bound at the critical density. With `plantErr_le_thetaP` (`plantErr ≤ 2^m v^v 2^v c` at
-`θ_P`, where `OverlapHyp` fails) it makes E1a's `Extra.one_sub_plantErr_le` usable
+`θ_P`, also where `OverlapHyp H θ_P` fails, which with no isolated vertex happens exactly when a
+proper edge set of at least two edges is critical, `overlapHyp_thetaP_iff`) it makes E1a's
+`Extra.one_sub_plantErr_le` usable
 (`one_sub_le_probOf_plantOK_capFamily`). **Departures:** the planting bound E6 should read is
 `1 − crossErr`, not E1a's `1 − plantErr − famErr`: with no isolated vertex a further copy of `H`
 is itself a crossing critical copy, and the caps need no other term. Both forms are proved. The

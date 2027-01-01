@@ -274,7 +274,7 @@ end General
 
 /-! ## Two squares sharing an edge -/
 
-section TwoSquares
+namespace EndpointPlantTest
 
 /-- **The planting constant** `2^{2m+v+1} v^v = 2^{21} · 6^6` of two squares sharing an edge. -/
 theorem plantConst_squaresSharingEdge :
@@ -413,4 +413,4 @@ theorem crossErr_parityCopy_pos {n : ℕ} (hn : 4 ≤ n) {p : ℝ} (hp : 0 < p) 
   lt_of_lt_of_le (pow_pos hp _)
     (single_le_sum (fun _ _ => pow_nonneg hp.le _) (crossRect_mem_crossCopies hn))
 
-end TwoSquares
+end EndpointPlantTest

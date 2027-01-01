@@ -45,8 +45,10 @@ When the image of `J` is not critical, E0's critical gap gives `γ = criticalGap
 `O(c n^{−γ})`. The gap is not needed for the bound `O(c)`; `w(J) ≥ w(H)` suffices. `H` itself is
 weakly dense at `θ_P` when it has no isolated vertex (`weakDense_thetaP`: the weak half of
 `OverlapHyp`, which is all that `plantErr_le` reads), so `plantErr ≤ 2^m v^v 2^v c` at the critical
-density (`plantErr_le_thetaP`), where `plantErr_le` itself does not apply (`OverlapHyp H θ_P`
-fails as soon as a proper set of at least two edges is critical).
+density (`plantErr_le_thetaP`), also where `plantErr_le` itself does not apply: with no isolated
+vertex, `OverlapHyp H θ_P` fails exactly when a proper edge set of at least two edges is critical
+(`overlapHyp_thetaP_iff`; it holds, for instance, for `K_{3,3}`, and fails for two squares sharing
+an edge).
 
 **Crossing critical copies** (`crossCopies T H C`: the critical copies meeting `C` and not inside
 it; `crossErr T H C p = ∑ p^{|S ∖ C|}` over them). The crossing error is at most the sum of the
@@ -61,7 +63,10 @@ lie inside `C` (at most `2^{|C|} ≤ L_*`), and at a slot outside `C` they avoid
 present in `x`. For a legal `x`, a copy `C`, and `H` with an edge and no isolated vertex, `G'_C`
 then holds: a further copy after filling would meet `C` (the legal `x` has none), would not lie
 inside it, and is a critical copy (E1b's `slotCopies_subset_critCopies`), so it would cross `C`.
-So the failure of uniqueness needs no separate term: `plantErr` is absorbed into `crossErr`.
+So the failure of uniqueness needs no separate term. This is an inclusion of events, not a numerical
+domination: the event "some crossing critical copy has its slots outside `C` set" contains the
+failure of uniqueness, while the number `plantErr` need not be at most `crossErr` (for `K_{3,3}`
+planted in itself `crossErr = 0 < plantErr`).
 
 **Planting** (`one_sub_crossErr_le`, `half_le_probOf_plantOK_capFamily`, `rC_le_four_capFamily`).
 For `H` with an edge and no isolated vertex and every copy `C`, `μ(G'_C) ≥ 1 − crossErr`: on the
@@ -1006,8 +1011,9 @@ theorem weakDense_thetaP (h : ∀ u, ∃ w, H.Adj u w) : WeakDense H (thetaP H) 
 variable {H} in
 /-- **The planting error at the critical density**: `plantErr ≤ 2^m v^v 2^v c` for `p ≤ c n^{−θ_P}`,
 `0 ≤ c ≤ 1`, `|W| ≤ 2n` and `H` with an edge and no isolated vertex. This is `plantErr_le` with
-the weak half of `OverlapHyp` only, which is all it uses; `OverlapHyp H θ_P` itself fails as soon
-as a proper set of at least two edges is critical (`overlapHyp_thetaP_iff`). -/
+the weak half of `OverlapHyp` only, which is all it uses; `OverlapHyp H θ_P` itself can fail, and
+with no isolated vertex it fails exactly when a proper edge set of at least two edges is critical
+(`overlapHyp_thetaP_iff`). -/
 theorem plantErr_le_thetaP (hE : H.edgeFinset.Nonempty) (h : ∀ u, ∃ w, H.Adj u w) {N : ℕ}
     (hN : N ≤ 2 * n) (hn : 1 ≤ n) {c p : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp0 : 0 ≤ p)
     (hp : p ≤ c * (n : ℝ) ^ (-thetaP H)) :

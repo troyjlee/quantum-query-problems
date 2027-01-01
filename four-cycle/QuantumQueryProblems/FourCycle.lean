@@ -484,9 +484,10 @@ block of `H` to `H` itself.
   safety of filling a copy from a legal input when no critical copy crosses it
   (`Subgraph.critCount_setC_le`, `Subgraph.plantOK_capFamily_of_noCross`), the planting bound
   `μ(G'_C) ≥ 1 − crossErr` for the laws at the cap witnesses (`Subgraph.one_sub_crossErr_le`,
-  `Subgraph.crossErr_le`), `μ(G'_C) ≥ 1/2` and `r_C ≤ 4` at `p ≤ c n^{−θ_P}`
-  (`Subgraph.half_le_probOf_plantOK_capFamily`, `Subgraph.rC_le_four_capFamily`), and the bound
-  `O(c)` on E1a's term `Extra.famErr` at the cap family (`Subgraph.famErr_capFamily_le`,
+  `Subgraph.crossErr_le`), `μ(G'_C) ≥ 1/2` for `n ≥ 1`, `p ≤ c n^{−θ_P}` and
+  `2^{2m+v+1} v^v c ≤ 1` (`Subgraph.half_le_probOf_plantOK_capFamily`), `r_C ≤ 4` when also
+  `mp ≤ 1/2` (`Subgraph.rC_le_four_capFamily`), for `H` with an edge and no isolated vertex, and the
+  bound `O(c)` on E1a's term `Extra.famErr` at the cap family (`Subgraph.famErr_capFamily_le`,
   `Subgraph.famErr_capFamily_le_of`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
