@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the one hundred and three proof modules of the `FourCycle` library
+Every declaration of the one hundred and four proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the twelve under `FourCycle/Quadratic/`, the
-thirty-seven directly under `FourCycle/Subgraph/`, the thirteen under
+thirty-eight directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the nineteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -188,7 +188,14 @@ graph of an edge set as the slot sets of its partial labellings, the maximality 
 the prefix sums and the moments of the completion counts, the union bound over placements, the
 cap bound on the placements through a slot, the partner bound on the completion event, and the
 partner tails (for every extra family, at the moment order of decision E-D4, and at the cap
-witnesses).
+witnesses);
+and of milestone E5: the three-setting event at the cap witnesses, the occupied case (one witness
+holds every occupied non-product slot), the vacant case (through `T_i` and `T_a`) with its at most
+`L_* m` candidate slots and its count, the total count on the partner event, the failure
+probability of the good event, the `PivotBound` instance at the cap witnesses (with failure bounds
+`2^{m+v} m² / n^{A+3} + 2n e^{−c₀ np}` and `n^{−A}`), `DegreeBound` on the same event, the
+single-slot estimate under the star pivot hypotheses with an extra family, and the star and forest
+pivot hypotheses at the cap witnesses.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -296,7 +303,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Quadratic.Pivot,
     QuantumQueryProblems.FourCycle.Subgraph.Pivot,
     QuantumQueryProblems.FourCycle.Subgraph.Legal,
-    QuantumQueryProblems.FourCycle.Subgraph.EndpointTails]
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointTails,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointPivot]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -1203,4 +1211,17 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_probOf_not_compGood_le,
     QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_probOf_not_partnersGood_le,
     QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_probOf_not_partnersGood_le_pow,
-    QuantumQueryProblems.FourCycle.Subgraph.negDist_capFamily_probOf_not_partnersGood_le_pow]
+    QuantumQueryProblems.FourCycle.Subgraph.negDist_capFamily_probOf_not_partnersGood_le_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.nonProd_capFamily_iff,
+    QuantumQueryProblems.FourCycle.Subgraph.card_nonProd_occupied_le,
+    QuantumQueryProblems.FourCycle.Subgraph.nonProd_vacant_mem,
+    QuantumQueryProblems.FourCycle.Subgraph.card_capSlots_le,
+    QuantumQueryProblems.FourCycle.Subgraph.card_nonProd_vacant_le,
+    QuantumQueryProblems.FourCycle.Subgraph.card_nonProd_le,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.negDist_probOf_not_pivotGood_le,
+    QuantumQueryProblems.FourCycle.Subgraph.pivotBound_vertWeight_capFamily,
+    QuantumQueryProblems.FourCycle.Subgraph.pivotBound_vertWeight_capFamily_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.degreeBound_vertWeight_pivotGood,
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.copyAvg_move_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.starPivotHyp_capFamily_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.forestPivotHyp_capFamily_pow]

@@ -392,3 +392,59 @@ squares, which only the cap bounds), and with the roles exchanged it is the edge
 evaluates `K_c = 2^{13} c` and `K_T = 2^{34} · 3^6 · 49 · c`. Eleven new protected statements are
 pinned in `Test/Axioms.lean`, which audits `Subgraph/EndpointTails` as its hundred-and-third
 module.
+
+**Done E5** (loop EP-E5, 1 January 2027, branch `endpoint-e3`). One new module,
+`Subgraph/EndpointPivot.lean` (namespace `Subgraph`, the statements for any extra family in
+`Subgraph.Extra`), and the driver `Test/EndpointMultiplicities.lean`. No existing declaration
+changes. The law is `μ = Extra.subCB T H hE (capFamily T H) q`, whose allowed inputs are the legal
+ones, so `Nᵢⱼ(x)` says that, with `x` read outside `{i, j}`, the settings `10` and `01` are legal
+and `11` is not (`nonProd_capFamily_iff`).
+
+The **occupied case** (`card_nonProd_occupied_le`) uses E1b's witness lemma
+`exists_witness_of_not_legal` as the notes do: if an occupied `j` has `Nᵢⱼ(x)`, then `x + i` is
+illegal; a present minimal illegal support `S` of `x + i` contains every such `j` (otherwise `S` is
+present in the legal `x + i − j`), so there are at most `(L_* + 1) m` of them, for every `x`. The
+**vacant case** (`nonProd_vacant_mem`) follows the notes at `z = Function.update x i false`: a
+present copy of `H`, or a present critical copy through `i` and `j`, in `z + i + j` gives
+`j ∈ T_i(z)` (a copy of `H` is a critical copy because `H` has no isolated vertex; this is the
+hypothesis `hH : ∀ u, ∃ w, H.Adj u w`, from `EndpointHyp` by `EndpointHyp.exists_adj`); otherwise a
+cap at some `a` fails in `z + i + j` and holds in `z + i` and `z + j`, so one counted copy contains
+`i` and not `j` and is present in `z + i` (it puts `a` in `capSlots T H z i`, the slots of the
+present critical copies through `i` in `z + i`, at most `L_* m` of them by the cap at `i`,
+`card_capSlots_le`), and another contains `j` and not `i` (it puts `j ∈ T_a(z)`). E4's partner event
+is read at `y = z ≤ x`, at `a = i` (with `z + i` legal, the setting `10`) and at `a ∈ capSlots`,
+`a ≠ i` (then `a ∈ z` and `z + a = z` is legal), so the vacant `j` number at most `(1 + L_* m) κ`
+(`card_nonProd_vacant_le`) and all `j` at most `pivotCount H κ = (L_* + 1) m + (1 + L_* m) κ`
+(`card_nonProd_le`), at every legal `x` with `PartnersGood T H κ x`.
+
+The good event is `PivotGood T H κ q x`: E4's partner event and every degree at most
+`dThr n q = ⌈4np⌉`. At `κ = K_T/p` (`K_T = partnerConst H c`) it fails with probability at most
+`2^{m+v} m² / n^{A+3} + 2n e^{−c₀ np}` under `Extra.negDist T H hE Fc q` for every extra family
+(`Extra.negDist_probOf_not_pivotGood_le`: E4's tail at `momentOrder (A + v) n` and the degree tail,
+both by domination). **The instance** `pivotBound_vertWeight_capFamily`: for every `U` with
+`|U| ≤ v`, `PivotBound μ (vertWeight U) (v n) (PivotGood T H (K_T/p) q) b d` with that failure
+bound `b` and `d = min(2 · pivotCount H (K_T/p), v n)`; `p d ≤ pivotConst H c =
+2((L_* + 1) m c + (1 + L_* m) K_T)`, using `p ≤ c` (from `θ_P ≥ 0`, `thetaP_nonneg`).
+`pivotBound_vertWeight_capFamily_pow` has `b = n^{−A}`. `Extra.degreeBound_vertWeight_pivotGood`
+is `DegreeBound` on the same event (occupancy `|U| D`) for every extra family, the form of
+`degreeBound_vertWeight_good`. The star and forest hypotheses of E3 were stated for the law of
+copies only; `Extra.StarPivotHyp` and `Extra.ForestPivotHyp` state them for any extra family (E3's
+at `Fc = ∅`, `Extra.starPivotHyp_empty_iff`, `Extra.forestPivotHyp_empty_iff`), with
+`Extra.StarHyp.toPivot`, `Extra.ForestHyp.toPivot` and the single-slot estimate
+`Extra.copyAvg_move_pivot`. Their producers at the cap witnesses are `starPivotHyp_capFamily_pow`
+and `forestPivotHyp_capFamily_pow` (the forest degree event is S3's, `Extra.degreeBound_vertWeight`,
+with `Λ = v ⌈4np⌉`, as in `forestHyp_of_pow`).
+
+**What E6 must still supply** to use these producers: (1) `hE` (an edge) and `hH` (no isolated
+vertex), both from `EndpointHyp`; (2) `n ≥ 1`, `0 ≤ c ≤ 1` and `q.p ≤ c n^{−θ_P}`; (3)
+`pivotConst H c ≤ 2/5`, a smallness condition on `c` (`pivotConst H c = c · pivotConst H 1`,
+`pivotConst_eq_mul`; a valid `c` exists, `exists_pivotConst_le`; for two squares sharing an edge
+`pivotConst = (1806 + 1794 · 2^{34} · 3^6 · 49) c`), to be combined with the smallness condition
+of E2's planting bound (on track e1, not on this branch); (4) E4's moment threshold
+`(v · momentOrder (A + v) n)^v ≤ n^{criticalGap H}` (by `moment_threshold_order` at `A + v`); (5)
+`2^{m+v+1} m² ≤ n³`; (6) the degree threshold `(A + 1) log n + log 4 ≤ np` (by
+`degree_threshold_d`, with `θ_P < 1`; the driver derives it at `p = c n^{−θ_P}`). (4)–(6) hold for
+all large `n` at fixed `c` and `A`. Beyond the hypotheses, E6 must still restate for `PivotBound`
+at `Fc = capFamily T H` every consumer of `StarHyp`/`ForestHyp`/`InteractionBound` on the path to
+`queryBoundD_closing` (E3's Done note lists them); the count bound `d` is of order `1/p`, with
+`p d ≤ 2/5` the only property `PivotBound` records, as for `InteractionBound`.

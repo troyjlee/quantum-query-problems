@@ -96,6 +96,7 @@ import QuantumQueryProblems.FourCycle.Quadratic.Pivot
 import QuantumQueryProblems.FourCycle.Subgraph.Pivot
 import QuantumQueryProblems.FourCycle.Subgraph.Legal
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointTails
+import QuantumQueryProblems.FourCycle.Subgraph.EndpointPivot
 
 /-!
 # Four-cycle detection
@@ -490,6 +491,22 @@ block of `H` to `H` itself.
   `2^{m+v} m² / n^{A+3}` at the moment order `Subgraph.momentOrder (A + v) n`
   (`Subgraph.Extra.negDist_probOf_not_partnersGood_le_pow`, at the cap witnesses
   `Subgraph.negDist_capFamily_probOf_not_partnersGood_le_pow`).
+  Milestone E5, the interaction multiplicities: `Subgraph.EndpointPivot` the three-setting event
+  `Nᵢⱼ` at the cap witnesses in terms of legality (`Subgraph.nonProd_capFamily_iff`), the occupied
+  case (at most `(L_* + 1) m` occupied non-product slots, all in one witness,
+  `Subgraph.card_nonProd_occupied_le`), the vacant case through `T_i(z)` and `T_a(z)` at
+  `z = x ∖ {i}` with at most `L_* m` choices of `a` (`Subgraph.nonProd_vacant_mem`,
+  `Subgraph.card_capSlots_le`, `Subgraph.card_nonProd_vacant_le`), the count
+  `#{j ≠ i : Nᵢⱼ(x)} ≤ (L_* + 1) m + (1 + L_* m) κ` on the partner event
+  (`Subgraph.card_nonProd_le`), the good event `Subgraph.PivotGood` (partners and degrees) and its
+  failure probability (`Subgraph.Extra.negDist_probOf_not_pivotGood_le`), the `PivotBound` instance
+  for the star weights of the law conditioned on legality with `p d ≤ 2/5`
+  (`Subgraph.pivotBound_vertWeight_capFamily`, `Subgraph.pivotBound_vertWeight_capFamily_pow`),
+  `DegreeBound` on the same event (`Subgraph.Extra.degreeBound_vertWeight_pivotGood`), the star and
+  forest pivot hypotheses with an extra family (`Subgraph.Extra.StarPivotHyp`,
+  `Subgraph.Extra.ForestPivotHyp`, the single-slot estimate `Subgraph.Extra.copyAvg_move_pivot`)
+  and their producers at the cap witnesses (`Subgraph.starPivotHyp_capFamily_pow`,
+  `Subgraph.forestPivotHyp_capFamily_pow`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -513,6 +530,6 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/BlockTransfer.lean`, `FourCycle/Test/BlockUniform.lean`,
 `FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean`,
 `FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointPivot.lean`,
-`FourCycle/Test/EndpointLegal.lean`, `FourCycle/Test/EndpointTails.lean` and
-`FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/EndpointLegal.lean`, `FourCycle/Test/EndpointTails.lean`,
+`FourCycle/Test/EndpointMultiplicities.lean` and `FourCycle/Test/Axioms.lean`.
 -/
