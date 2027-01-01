@@ -89,6 +89,9 @@ import QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic
 import QuantumQueryProblems.FourCycle.Subgraph.General
 import QuantumQueryProblems.FourCycle.Subgraph.GeneralTheta
 import QuantumQueryProblems.FourCycle.Subgraph.Blocks.GirthUniform
+import QuantumQueryProblems.FourCycle.Quadratic.NonProd
+import QuantumQueryProblems.FourCycle.Quadratic.Pivot
+import QuantumQueryProblems.FourCycle.Subgraph.Pivot
 
 /-!
 # Four-cycle detection
@@ -417,6 +420,18 @@ block of `H` to `H` itself.
   (`LB H (uniformExp |V|)`) and the corollary `Blocks.cyclic_superlinear_lower`
   (`¬ H.IsAcyclic → ∃ ε > 0, LB H (1 + ε)`), with no hypothesis beyond the graph.
 
+* **The critical planting density** (`four-cycle/ENDPOINT_FORMALIZATION_PLAN.md`). Milestone E3,
+  the non-product interface: `Quadratic.NonProd` a public copy of the library's non-product
+  indicator `Nᵢⱼ` (`Quadratic.NonProd`, `Quadratic.nonProdOp`; `Nᵢⱼ` implies
+  `CondBern.Interact`, `Quadratic.interact_of_nonProd`) and CGZ Lemma 4.3 for it
+  (`Quadratic.lemma_4_3_nonProd`); `Quadratic.Pivot` Lemma 4.6 with the count of `Nᵢⱼ`
+  (`Quadratic.lemma_4_6_nonProd`), the hypothesis `Quadratic.PivotBound` (`InteractionBound` with
+  that count, `Quadratic.InteractionBound.toPivot`) and the gateways (13), [Ta, (16)] and
+  CGZ (4.29) under it; `Subgraph.Pivot` the star and forest hypotheses `Subgraph.StarPivotHyp`,
+  `Subgraph.ForestPivotHyp` and their producers (`Subgraph.starPivotHyp_of_pow`,
+  `Subgraph.forestPivotHyp_of_pow`), the single-slot estimate `Subgraph.copyAvg_move_pivot` and
+  (7) in the form of CGZ (4.29) under `PivotBound`.
+
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
 of distinct vertices `Plain.OffDiag N`. The bipartite lower bounds read the cross-edge bits
@@ -436,6 +451,6 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/CertificatePattern.lean`, `FourCycle/Test/BlockEndpoints.lean`,
 `FourCycle/Test/BlockExistence.lean`, `FourCycle/Test/BlockComponents.lean`,
 `FourCycle/Test/BlockTransfer.lean`, `FourCycle/Test/BlockUniform.lean`,
-`FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean` and
-`FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/BlockCyclic.lean`, `FourCycle/Test/BlockGirth.lean`,
+`FourCycle/Test/EndpointPivot.lean` and `FourCycle/Test/Axioms.lean`.
 -/

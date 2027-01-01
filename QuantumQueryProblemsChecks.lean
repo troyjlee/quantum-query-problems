@@ -25,6 +25,7 @@ import QuantumQueryProblems.FourCycle.Test.BlockTransfer
 import QuantumQueryProblems.FourCycle.Test.BlockUniform
 import QuantumQueryProblems.FourCycle.Test.BlockCyclic
 import QuantumQueryProblems.FourCycle.Test.BlockGirth
+import QuantumQueryProblems.FourCycle.Test.EndpointPivot
 
 /-!
 # Regression checks

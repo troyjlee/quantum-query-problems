@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the ninety-four proof modules of the `FourCycle` library
+Every declaration of the ninety-seven proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
-`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the ten under `FourCycle/Quadratic/`, the
-thirty-one directly under `FourCycle/Subgraph/`, the thirteen under
+`FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the twelve under `FourCycle/Quadratic/`, the
+thirty-two directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the eighteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -163,7 +163,12 @@ query complexity, the yes and no instances, the order of a block (at most `|V|`,
 two-connected pattern, a triangle on three vertices), the uniform bound in `LB` form for
 two-connected patterns and for minimum degree two, the direct form for every block, `cyclic_lower`
 at the minimum order of a block, the plan's `Target` for every finite pattern, the bound at the
-order of the pattern and the `1 + ε` corollary.
+order of the pattern and the `1 + ε` corollary; and, for the endpoint plan
+(`ENDPOINT_FORMALIZATION_PLAN.md`), the statements of milestone E3: the non-product indicator
+against the interaction indicator, Lemma 4.3 and Lemma 4.6 with it, `InteractionBound.toPivot`,
+Lemma 4.6 and CGZ (4.29) under `PivotBound`, the star hypotheses from the old ones and from S2,
+the single-slot estimate for the law of copies, (7) in the form of CGZ (4.29) under `PivotBound`,
+and the forest hypotheses from the old ones and from S2 and S3.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -262,7 +267,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Complete,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Affine,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.Uniform,
-    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic]
+    QuantumQueryProblems.FourCycle.Subgraph.Blocks.Cyclic,
+    QuantumQueryProblems.FourCycle.Quadratic.NonProd,
+    QuantumQueryProblems.FourCycle.Quadratic.Pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.Pivot]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -1026,6 +1034,18 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.expo_girth_sub_two,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.expo_le_expo_girth,
     QuantumQueryProblems.FourCycle.Subgraph.Blocks.girth_block_lower,
+    QuantumQueryProblems.FourCycle.Quadratic.interact_of_nonProd,
+    QuantumQueryProblems.FourCycle.Quadratic.lemma_4_3_nonProd,
+    QuantumQueryProblems.FourCycle.Quadratic.lemma_4_6_nonProd,
+    QuantumQueryProblems.FourCycle.Quadratic.InteractionBound.toPivot,
+    QuantumQueryProblems.FourCycle.Quadratic.PivotBound.lemma_4_6,
+    QuantumQueryProblems.FourCycle.Quadratic.jNormSq_varOp_comm_condDiff_le_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.StarHyp.toPivot,
+    QuantumQueryProblems.FourCycle.Subgraph.starPivotHyp_of_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.copyAvg_move_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.jNormSq_varOp_comm_condDiff_le_of_degreeBound_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.ForestHyp.toPivot,
+    QuantumQueryProblems.FourCycle.Subgraph.forestPivotHyp_of_pow,
     QuantumQueryProblems.FourCycle.Subgraph.Host.complete_top,
     QuantumQueryProblems.FourCycle.Subgraph.Host.card_slotCopies_complete_bounds,
     QuantumQueryProblems.FourCycle.Subgraph.Host.nonempty_copy_complete,
