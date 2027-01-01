@@ -19,13 +19,20 @@ every statement written out in full:
 * **the general statements**: the definitions (the candidate slots of a failing cap, the count
   and the constant, the good event, the star and forest pivot hypotheses with an extra family) and
   every headline theorem, from the three settings at the cap witnesses to the forest hypotheses at
-  the critical density;
+  the critical density, on E4's partner event and on the good event with degrees;
 * **the regression**: at the empty family the new star and forest hypotheses are those of E3
   (`Subgraph.Pivot`), and the bridges from `StarHyp` and `ForestHyp` agree with E3's;
+* **what `PivotBound` records about `d`**: the weighted count on the event, `0 ≤ d ≤ v n` and
+  `p d ≤ 2/5`;
 * **the hypotheses can be met**: a constant `c ∈ (0, 1]` with `pivotConst H c ≤ 2/5`, E4's moment
-  threshold by `moment_threshold_order` at `A + v`, the threshold `2^{m+v+1} m² ≤ n³` for
-  `n ≥ 2^{m+v+1} m²`, the degree threshold `(A + 1) log n + log 4 ≤ np` at `p = c n^{−θ_P}` by
-  `degree_threshold_d` (it needs `θ_P < 1`), and no isolated vertex under `EndpointHyp`;
+  threshold by `moment_threshold_order` at `A + v`, the thresholds `2^{m+v+1} m² ≤ n³` (for
+  `n ≥ 2^{m+v+1} m²`) and `2^{m+v} m² ≤ n³`, the degree threshold `(A + 1) log n + log 4 ≤ np`
+  (needed only on the good event with degrees) at `p = c n^{−θ_P}` with `c > 0` by
+  `degree_threshold_d` (it needs `θ_P < 1`, and a lower bound on `p`: `p ≤ c n^{−θ_P}` alone does
+  not give it), and no isolated vertex under `EndpointHyp` (`EndpointHyp.noIsolated`);
+* **the two good events differ**: for `K₃,₃` in the square host, a full row has positive mass under
+  the law conditioned on legality, lies in the partner event at every level, and fails the degree
+  cut of `PivotGood` (for `n ≥ 2`, `p ≤ 1/8`);
 * **two squares sharing an edge** (`squaresSharingEdge`, `m = 7`, `v = 6`, `L_* = 128`):
   `pivotCount = 903 + 897 κ`, `pivotConst = (1806 + 1794 · 2^{34} · 3^6 · 49) c`, and the
   hypothesis `hH` of the vacant case.
@@ -146,7 +153,51 @@ example (hE : H.edgeFinset.Nonempty) (Fc : ExtraFamily T H) (q : Density) (hn : 
         + 2 * n * Real.exp (-(cTail * n * q.p)) :=
   Extra.negDist_probOf_not_pivotGood_le hE Fc q hn hc0 hc1 hp A hk
 
-/-- **The `PivotBound` instance at the cap witnesses.** -/
+/-- **The `PivotBound` instance at the cap witnesses, on the partner event of E4.** -/
+example (hE : H.edgeFinset.Nonempty) (q : Density) (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n)
+    {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
+    (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
+    (hk : ((Fintype.card V * momentOrder (A + Fintype.card V) n : ℕ) : ℝ) ^ Fintype.card V
+      ≤ (n : ℝ) ^ criticalGap H) {U : Finset W} (hU : U.card ≤ Fintype.card V) :
+    PivotBound (Extra.subCB T H hE (capFamily T H) q) (T.vertWeight U) (Fintype.card V * n)
+      (PartnersGood T H (partnerConst H c / q.p))
+      (2 ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2 / (n : ℝ) ^ (A + 3))
+      (min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n)) :=
+  pivotBound_vertWeight_partnersGood T hE q hH hn hc0 hc1 hp hK A hk hU
+
+/-- **What `PivotBound` records about `d`**: the weighted count on the event, `0 ≤ d ≤ w_max` and
+`p d ≤ 2/5`; here `d = min(2 · pivotCount H (K_T/p), v n)`. -/
+example (hE : H.edgeFinset.Nonempty) (q : Density) (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n)
+    {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
+    (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
+    (hk : ((Fintype.card V * momentOrder (A + Fintype.card V) n : ℕ) : ℝ) ^ Fintype.card V
+      ≤ (n : ℝ) ^ criticalGap H) {U : Finset W} (hU : U.card ≤ Fintype.card V)
+    (i : ι) (x : (Extra.negDist T H hE (capFamily T H) q).Supp)
+    (hx : PartnersGood T H (partnerConst H c / q.p) x.1) :
+    (∑ j ∈ univ.erase i, T.vertWeight U j *
+        (if NonProd (Extra.subCB T H hE (capFamily T H) q) i j x.1 then 1 else 0)
+      ≤ min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n)) ∧
+    0 ≤ min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n) ∧
+    min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n)
+      ≤ Fintype.card V * n ∧
+    q.p * min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n) ≤ 2 / 5 :=
+  let h := pivotBound_vertWeight_partnersGood T hE q hH hn hc0 hc1 hp hK A hk hU
+  ⟨h.nonProd_le i x hx, h.d_nonneg, h.d_le, h.p_mul_d_le⟩
+
+/-- **The instance on the partner event with failure probability `n^{−A}`.** -/
+example (hE : H.edgeFinset.Nonempty) (q : Density) (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n)
+    {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
+    (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
+    (hk : ((Fintype.card V * momentOrder (A + Fintype.card V) n : ℕ) : ℝ) ^ Fintype.card V
+      ≤ (n : ℝ) ^ criticalGap H)
+    (hN : (2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2 ≤ (n : ℝ) ^ 3)
+    {U : Finset W} (hU : U.card ≤ Fintype.card V) :
+    PivotBound (Extra.subCB T H hE (capFamily T H) q) (T.vertWeight U) (Fintype.card V * n)
+      (PartnersGood T H (partnerConst H c / q.p)) ((n : ℝ) ^ A)⁻¹
+      (min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n)) :=
+  pivotBound_vertWeight_partnersGood_pow T hE q hH hn hc0 hc1 hp hK A hk hN hU
+
+/-- **The `PivotBound` instance at the cap witnesses, on the good event with degrees.** -/
 example (hE : H.edgeFinset.Nonempty) (q : Density) (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n)
     {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
     (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
@@ -199,7 +250,36 @@ example {A : Type} [Fintype A] [DecidableEq A] {hE : H.edgeFinset.Nonempty}
         + 64 * q.p ^ 2 * wmax ^ 2 * b / R ^ 2 * (Extra.negDist T H hE Fc q).infNormSq g :=
   Extra.copyAvg_move_pivot hS C i hR g
 
-/-- **The star hypotheses at the critical density.** -/
+/-- **The star hypotheses at the critical density, on the partner event.** -/
+example (hE : H.edgeFinset.Nonempty) (q : Density) (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n)
+    {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
+    (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
+    (hk : ((Fintype.card V * momentOrder (A + Fintype.card V) n : ℕ) : ℝ) ^ Fintype.card V
+      ≤ (n : ℝ) ^ criticalGap H)
+    (hN : (2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2
+      ≤ (n : ℝ) ^ 3) :
+    Extra.StarPivotHyp T hE (capFamily T H) q (Fintype.card V * n)
+      (PartnersGood T H (partnerConst H c / q.p)) ((n : ℝ) ^ A)⁻¹
+      (min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n)) :=
+  starPivotHyp_partnersGood_pow T hE q hH hn hc0 hc1 hp hK A hk hN
+
+/-- **The forest hypotheses at the critical density, on the partner event** (no degree
+threshold: the degree event is separate). -/
+example (hE : H.edgeFinset.Nonempty) (q : Density) (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n)
+    {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
+    (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
+    (hk : ((Fintype.card V * momentOrder (A + Fintype.card V) n : ℕ) : ℝ) ^ Fintype.card V
+      ≤ (n : ℝ) ^ criticalGap H)
+    (hN : (2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2
+      ≤ (n : ℝ) ^ 3) :
+    Extra.ForestPivotHyp T hE (capFamily T H) q (Fintype.card V * n)
+      (PartnersGood T H (partnerConst H c / q.p)) (fun x => ∀ w, T.degIn x w ≤ dThr n q)
+      ((n : ℝ) ^ A)⁻¹ (2 * n * Real.exp (-(cTail * n * q.p)))
+      (min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n))
+      (Fintype.card V * dThr n q) :=
+  forestPivotHyp_partnersGood_pow T hE q hH hn hc0 hc1 hp hK A hk hN
+
+/-- **The star hypotheses at the critical density, on the good event with degrees.** -/
 example (hE : H.edgeFinset.Nonempty) (q : Density) (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n)
     {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
     (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
@@ -213,7 +293,7 @@ example (hE : H.edgeFinset.Nonempty) (q : Density) (hH : ∀ u, ∃ w, H.Adj u w
       (min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n)) :=
   starPivotHyp_capFamily_pow T hE q hH hn hc0 hc1 hp hK A hk hN hD
 
-/-- **The forest hypotheses at the critical density.** -/
+/-- **The forest hypotheses at the critical density, on the good event with degrees.** -/
 example (hE : H.edgeFinset.Nonempty) (q : Density) (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n)
     {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
     (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
@@ -300,6 +380,17 @@ example (hn : (2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V + 1) * H.edgeFinse
       _ ≤ n * n * n := by gcongr
       _ = (n : ℝ) ^ 3 := by ring
 
+/-- **The threshold `2^{m+v} m² ≤ n³`** of the partner forms follows from that of the joint
+forms. -/
+example (hN : (2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V + 1) * H.edgeFinset.card ^ 2
+      ≤ (n : ℝ) ^ 3) :
+    (2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2 ≤ (n : ℝ) ^ 3 := by
+  have e : (2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V + 1) * H.edgeFinset.card ^ 2
+      = 2 * ((2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2) := by ring
+  have : (0 : ℝ) ≤ 2 ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2 := by
+    positivity
+  linarith
+
 /-- **The degree threshold** at `p = c n^{−θ_P}`: `(A + 1) log n + log 4 ≤ np` once
 `(A + 1)/ρ + 3 ≤ c n^ρ` with `ρ = (1 − θ_P)/2 > 0`, by `degree_threshold_d` at degree `e = 2`
 with `κ = √c`; `np = c n^{1−θ_P} = (√c n^ρ)²`. For fixed `c > 0` and `A` it holds for large `n`. -/
@@ -328,7 +419,7 @@ section TwoSquares
 
 /-- The hypothesis `hH` of the vacant case, from `EndpointHyp`. -/
 example : ∀ u, ∃ w, squaresSharingEdge.Adj u w :=
-  endpointHyp_squaresSharingEdge.exists_adj
+  endpointHyp_squaresSharingEdge.noIsolated
 
 /-- **The constants for two squares sharing an edge** (`m = 7`, `v = 6`, `L_* = 128`):
 `pivotCount = 903 + 897 κ` and `pivotConst = (1806 + 1794 · 2^{34} · 3^6 · 49) c`. -/
@@ -347,3 +438,112 @@ example (κ c : ℝ) :
     ring
 
 end TwoSquares
+
+/-! ## The two good events differ
+
+The instance on the partner event (`pivotBound_vertWeight_partnersGood`) is not a weakening of the
+one on the good event with degrees: the degree cut removes inputs of positive mass that the partner
+event keeps. The example, for `K₃,₃` in the square host, is the round-1 auditor's. -/
+
+namespace EndpointMultiplicitiesTest
+
+open QuantumQueryProblems.FourCycle (star card_star mem_star_inl)
+
+variable {n : ℕ}
+
+/-- A single full row `u` of the square host. -/
+def row (u : Fin n) (k : Fin n × Fin n) : Bool := decide (k.1 = u)
+
+/-- A copy of `K₃,₃` has `9` slots and at most `6` vertices, so at most `6` of its slots lie in one
+row (their column endpoints are distinct): even with two further slots it is not present. -/
+theorem missing_three (u : Fin n) {S : Finset (Fin n × Fin n)}
+    (hS : S ∈ (Host.square n).slotCopies K33) (i j : Fin n × Fin n) :
+    ¬ ∀ k ∈ S, k ≠ i → k ≠ j → row u k = true := by
+  intro hp
+  let R := S \ {i, j}
+  have hr : ∀ k ∈ R, k.1 = u := by
+    intro k hk
+    obtain ⟨hk, h⟩ := mem_sdiff.mp hk
+    simp only [mem_insert, mem_singleton, not_or] at h
+    exact of_decide_eq_true (hp k hk h.1 h.2)
+  have hin : R.card ≤ ((Host.square n).verts S).card := by
+    refine card_le_card_of_injOn (fun k => Sum.inr k.2) ?_ ?_
+    · intro k hk
+      exact (Host.square n).mem_verts.mpr ⟨k, (mem_sdiff.mp hk).1, Sym2.mem_mk_right _ _⟩
+    · intro k hk l hl e
+      exact Prod.ext ((hr k hk).trans (hr l hl).symm) (Sum.inr.inj e)
+  have hb : R.card ≤ 6 := by simpa using hin.trans (Host.card_verts_le hS)
+  have hi : (S ∩ {i, j}).card ≤ 2 :=
+    (card_le_card inter_subset_right).trans (by simpa using card_insert_le i {j})
+  have hs := card_sdiff_add_card_inter S {i, j}
+  rw [Host.card_of_mem_slotCopies hS, card_edgeFinset_K33] at hs
+  change R.card + _ = 9 at hs
+  omega
+
+/-- For `K₃,₃` (strictly balanced, so `OverlapHyp` holds at `θ_P`) the critical copies with at least
+two slots are the copies. -/
+theorem large_critical {S : Finset (Fin n × Fin n)}
+    (hS : S ∈ critCopies (Host.square n) K33) (h2 : 2 ≤ S.card) :
+    S ∈ (Host.square n).slotCopies K33 := by
+  have ho : OverlapHyp K33 (thetaP K33) := by
+    rw [interpHyp_K33.thetaP_eq]
+    exact interpHyp_K33.overlapHyp
+  obtain ⟨P, hP, hc⟩ := mem_critCopies.1 hS
+  have hle : S.card ≤ P.card := by
+    rw [Host.card_of_mem_slotCopies hc, card_edgeFinset_edgeGraph (not_isDiag_of_subset hP.1)]
+  rw [(overlapHyp_thetaP_iff interpHyp_K33.noIsolated).mp ho _ hP (h2.trans hle),
+    (Host.square n).slotCopies_edgeGraph_edgeFinset interpHyp_K33.noIsolated] at hc
+  exact hc
+
+/-- **The events differ**: for `n ≥ 2` and `p ≤ 1/8`, a full row has positive mass under the law
+conditioned on legality, lies in the partner event at every level `κ ≥ 0`, and is not in the good
+event with degrees (its row vertex has degree `n > ⌈4np⌉`). -/
+theorem separation (hn : 2 ≤ n) (u : Fin n) (q : Density) (hp : q.p ≤ 1 / 8)
+    (hE : K33.edgeFinset.Nonempty) {κ : ℝ} (hκ : 0 ≤ κ) :
+    0 < (Extra.negDist (Host.square n) K33 hE (capFamily (Host.square n) K33) q).mass (row u) ∧
+    PartnersGood (Host.square n) K33 κ (row u) ∧
+    ¬ PivotGood (Host.square n) K33 κ q (row u) := by
+  have hmiss : ∀ S ∈ (Host.square n).slotCopies K33, ¬ Present S (row u) :=
+    fun _ hS hP => missing_three u hS (u, u) (u, u) (fun k hk _ _ => hP k hk)
+  refine ⟨(mass_pos_negDist_capFamily_iff hE q).2 ⟨hmiss, ?_⟩, ?_, ?_⟩
+  · intro a
+    refine le_trans ?_ (one_le_Lstar (H := K33))
+    unfold critCount
+    apply card_le_one.mpr
+    have singleton : ∀ S ∈ (critCopiesAt (Host.square n) K33 a).filter (Present · (row u)),
+        S = {a} := by
+      intro S hS
+      obtain ⟨hc, hP⟩ := mem_filter.mp hS
+      obtain ⟨hk, ha⟩ := mem_critCopiesAt.mp hc
+      have hs : S.card < 2 := lt_of_not_ge fun h => hmiss _ (large_critical hk h) hP
+      exact (eq_of_subset_of_card_le (singleton_subset_iff.mpr ha)
+        (by rw [card_singleton]; omega)).symm
+    exact fun a ha b hb => (singleton a ha).trans (singleton b hb).symm
+  · intro y hy i _
+    have he : critPartners (Host.square n) K33 y i = ∅ := by
+      apply eq_empty_iff_forall_notMem.mpr
+      intro j hj
+      obtain ⟨hne, S, hS, hi, hj, hr⟩ := mem_critPartners.mp hj
+      have h2 : 2 ≤ S.card := by
+        have hs : ({j, i} : Finset _ ) ⊆ S := insert_subset hj (singleton_subset_iff.mpr hi)
+        simpa [hne] using card_le_card hs
+      apply missing_three u (large_critical hS h2) i j
+      intro k hk hki hkj
+      have h := hy k
+      rw [hr k hk hki hkj] at h
+      exact top_le_iff.mp h
+    simpa only [he, card_empty, Nat.cast_zero] using hκ
+  · intro h
+    have hg := h.2 (Sum.inl u)
+    have he : (Host.square n).degIn (row u) (Sum.inl u) = n := by
+      rw [Host.degIn, Host.square_star, filter_true_of_mem, card_star]
+      intro k hk
+      exact decide_eq_true (mem_star_inl.mp hk)
+    have hD : dThr n q ≤ n - 1 := by
+      apply Nat.ceil_le.mpr
+      rw [Nat.cast_sub (by omega), Nat.cast_one]
+      have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+      nlinarith [mul_le_mul_of_nonneg_left hp (Nat.cast_nonneg (α := ℝ) n)]
+    omega
+
+end EndpointMultiplicitiesTest

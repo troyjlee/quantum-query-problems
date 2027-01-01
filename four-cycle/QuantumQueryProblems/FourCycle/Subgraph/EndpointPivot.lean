@@ -73,23 +73,34 @@ present in `z` and `z + a = z` is legal. So on `PartnersGood T H κ x` the vacan
   `Extra.negDist T H hE Fc q`, for every extra family, with probability at most
   `2^{m+v} m² / n^{A+3} + 2n e^{−c₀ np}` (`Extra.negDist_probOf_not_pivotGood_le`: E4's partner
   tail at the moment order `momentOrder (A + v) n` and the degree tail, both by domination).
-* **The `PivotBound` instance** (`pivotBound_vertWeight_capFamily`). For every set `U` of at most
-  `v` host vertices, the star weights `vertWeight U` satisfy `PivotBound` for
-  `μ = Extra.subCB T H hE (capFamily T H) q` with total weight `v n`, the event `PivotGood` at
-  `κ = K_T/p`, the failure bound above and `d = min(2 · pivotCount H (K_T/p), v n)`; then
-  `p d ≤ 2((L_* + 1) m p + (1 + L_* m) K_T) ≤ pivotConst H c`, with
+* **The `PivotBound` instance on the partner event** (`pivotBound_vertWeight_partnersGood`, the
+  form the brief asks for). For every set `U` of at most `v` host vertices, the star weights
+  `vertWeight U` satisfy `PivotBound` for `μ = Extra.subCB T H hE (capFamily T H) q` with total
+  weight at most `v n` (an upper bound: the empty set has total weight `0`), the event
+  `PartnersGood T H (K_T/p)` of E4, E4's failure bound `2^{m+v} m² / n^{A+3}` and
+  `d = min(2 · pivotCount H (K_T/p), v n)`. So `PivotBound` records the weighted count
+  `∑_{j ≠ i} wⱼ Nᵢⱼ(x) ≤ d` on the event, `0 ≤ d ≤ v n`, and
+  `p d ≤ 2((L_* + 1) m p + (1 + L_* m) K_T) ≤ pivotConst H c ≤ 2/5`, with
   `pivotConst H c = 2((L_* + 1) m c + (1 + L_* m) K_T)`, linear in `c`, and `p ≤ c` because
   `θ_P ≥ 0` (`thetaP_nonneg`); `pivotConst H c = c · pivotConst H 1` (`pivotConst_eq_mul`), so
   a `c ∈ (0, 1]` with `pivotConst H c ≤ 2/5` exists (`exists_pivotConst_le`). The hypotheses: `H`
-  has an edge and no isolated vertex (`EndpointHyp.exists_adj`), `n ≥ 1`,
+  has an edge and no isolated vertex (from `EndpointHyp` by `EndpointHyp.noIsolated`), `n ≥ 1`,
   `0 ≤ c ≤ 1`, `p ≤ c n^{−θ_P}`, `pivotConst H c ≤ 2/5`, and E4's moment threshold
   `(v · momentOrder (A + v) n)^v ≤ n^γ`, `γ = criticalGap H`.
-  `pivotBound_vertWeight_capFamily_pow` has failure bound `n^{−A}` under the further thresholds
-  `2^{m+v+1} m² ≤ n³` and `(A + 1) log n + log 4 ≤ np`, all of which hold for large `n` at fixed
-  `c` and `A` (`θ_P < 1`).
+  `pivotBound_vertWeight_partnersGood_pow` has failure bound `n^{−A}` under the further threshold
+  `2^{m+v} m² ≤ n³`.
+* **On the good event with degrees** (`pivotBound_vertWeight_capFamily`, with the smaller event
+  `PivotGood` and the failure bound `2^{m+v} m² / n^{A+3} + 2n e^{−c₀ np}`), for consumers that
+  want the count and the degree event of (6) on one event; `pivotBound_vertWeight_capFamily_pow`
+  has failure bound `n^{−A}` under the thresholds `2^{m+v+1} m² ≤ n³` and
+  `(A + 1) log n + log 4 ≤ np`. The moment threshold and the `n³` thresholds hold for all large
+  `n` at fixed `A`; the degree threshold needs a lower bound on the density as well: it holds for
+  all large `n` at `p = c n^{−θ_P}` with fixed `c > 0` and `θ_P < 1` (the driver derives it there),
+  but not under `p ≤ c n^{−θ_P}` alone.
 * **`DegreeBound` on the same event** (`Extra.degreeBound_vertWeight_pivotGood`, the form of
   `degreeBound_vertWeight_good` of `Subgraph.TwoSlot`): for every extra family, the star weights
-  with the event `PivotGood`, its failure bound and the occupancy `|U| D`.
+  (total weight at most `v n`) with the event `PivotGood`, its failure bound and the occupancy
+  `|U| D`.
 
 ## The star and forest hypotheses at the cap witnesses
 
@@ -99,8 +110,10 @@ present in `z` and `z + a = z` is legal. So on `PartnersGood T H κ x` the vacan
 `ForestPivotHyp.pivot`, the bridges `Extra.StarHyp.toPivot` and `Extra.ForestHyp.toPivot`, and the
 single-slot estimate `Extra.copyAvg_move_pivot`, S4's `copyAvg_move` under `StarPivotHyp`); at
 `Fc = ∅` they are E3's (`Extra.starPivotHyp_empty_iff`, `Extra.forestPivotHyp_empty_iff`). The
-producers at `Fc = capFamily T H` are `starPivotHyp_capFamily_pow` and
-`forestPivotHyp_capFamily_pow` (with S3's degree event for the forest form, `Λ = v ⌈4np⌉`).
+producers at `Fc = capFamily T H` are `starPivotHyp_partnersGood_pow` and
+`forestPivotHyp_partnersGood_pow` on the partner event (the forest form with S3's separate degree
+event, `Λ = v ⌈4np⌉`, so without a degree threshold), and `starPivotHyp_capFamily_pow` and
+`forestPivotHyp_capFamily_pow` on `PivotGood`.
 -/
 
 open QuantumQueryComplexity Finset
@@ -144,11 +157,6 @@ theorem le_of_le_mul_rpow_thetaP (hn : 1 ≤ n) {c p : ℝ} (hc0 : 0 ≤ c)
   calc p ≤ c * (n : ℝ) ^ (-thetaP H) := hp
     _ ≤ c * 1 := mul_le_mul_of_nonneg_left h1 hc0
     _ = c := mul_one c
-
-/-- **A pattern of the endpoint theorem has no isolated vertex** (minimum degree two), the
-hypothesis `hH` of the vacant case below. -/
-theorem EndpointHyp.exists_adj {d : ℕ} (h : EndpointHyp H d) (u : V) : ∃ w, H.Adj u w :=
-  (H.degree_pos_iff_exists_adj u).1 (lt_of_lt_of_le (by norm_num) (h.two_le_degree u))
 
 end Small
 
@@ -580,7 +588,8 @@ theorem negDist_probOf_not_pivotGood_le (hn : 1 ≤ n) {c : ℝ} (hc0 : 0 ≤ c)
           (negDist_probOf_degIn_gt T H hE Fc q)
 
 /-- **`DegreeBound` on the good event** (the form of `degreeBound_vertWeight_good`): for any extra
-family, the star weights of a set `U` of at most `v` host vertices, with total `v n`, the event
+family, the star weights of a set `U` of at most `v` host vertices, with total weight at most `v n`,
+the event
 `PivotGood` at `κ = K_T/p`, its failure bound and the occupancy `|U| D`. -/
 theorem degreeBound_vertWeight_pivotGood (hn : 1 ≤ n) {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1)
     (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H)) (A : ℕ)
@@ -642,34 +651,47 @@ theorem partnerConst_nonneg {c : ℝ} (hc : 0 ≤ c) : 0 ≤ partnerConst H c :=
   unfold partnerConst completionConst
   positivity
 
-/-- **The `PivotBound` instance at the critical density** (the claim of the notes, "Thus the total
-is `O_H(1/p)`", in the form of the hypotheses of Lemma 4.6 with `Nᵢⱼ`): for the law conditioned on
-legality (`Fc = capFamily T H`), a pattern with an edge and no isolated vertex, `n ≥ 1`,
-`0 ≤ c ≤ 1`, `p ≤ c n^{−θ_P}`, `pivotConst H c ≤ 2/5` and the moment threshold of E4, for every
-set `U` of at most `v` host vertices the star weights `vertWeight U` satisfy `PivotBound` with
-`w_max = v n`, the event `PivotGood` at `κ = K_T/p`, the failure bound
-`2^{m+v} m² / n^{A+3} + 2n e^{−c₀ np}` and `d = min(2 · pivotCount H (K_T/p), v n)`. -/
-theorem pivotBound_vertWeight_capFamily (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n) {c : ℝ}
+/-- A smaller event with its own failure bound keeps a `PivotBound`. -/
+private lemma pivotBound_of_imp {μ : CondBern ι} {w : ι → ℝ} {wmax : ℝ}
+    {G G' : (ι → Bool) → Prop} [DecidablePred G] [DecidablePred G'] {b b' d : ℝ}
+    (h : PivotBound μ w wmax G b d) (hG : ∀ x, G' x → G x)
+    (hb : μ.dist.prob (Finset.univ.filter fun x : μ.dist.Supp => ¬ G' x.1) ≤ b') :
+    PivotBound μ w wmax G' b' d where
+  weight_nonneg := h.weight_nonneg
+  sum_weight_le := h.sum_weight_le
+  prob_le := hb
+  nonProd_le i x hx := h.nonProd_le i x (hG x.1 hx)
+  d_nonneg := h.d_nonneg
+  d_le := h.d_le
+  p_mul_d_le := h.p_mul_d_le
+
+/-- **The `PivotBound` instance at the critical density, on the partner event** (the claim of the
+notes, "Thus the total is `O_H(1/p)`", in the form of the hypotheses of Lemma 4.6 with `Nᵢⱼ`):
+for the law conditioned on legality (`Fc = capFamily T H`), a pattern with an edge and no isolated
+vertex, `n ≥ 1`, `0 ≤ c ≤ 1`, `p ≤ c n^{−θ_P}`, `pivotConst H c ≤ 2/5` and the moment threshold of
+E4, for every set `U` of at most `v` host vertices the star weights `vertWeight U` satisfy
+`PivotBound` with total weight at most `w_max = v n`, the event `PartnersGood T H (K_T/p)` of E4,
+its failure bound `2^{m+v} m² / n^{A+3}` and `d = min(2 · pivotCount H (K_T/p), v n)`. -/
+theorem pivotBound_vertWeight_partnersGood (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n) {c : ℝ}
     (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
     (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
     (hk : ((Fintype.card V * momentOrder (A + Fintype.card V) n : ℕ) : ℝ) ^ Fintype.card V
       ≤ (n : ℝ) ^ criticalGap H) {U : Finset W} (hU : U.card ≤ Fintype.card V) :
     PivotBound (Extra.subCB T H hE (capFamily T H) q) (T.vertWeight U) (Fintype.card V * n)
-      (PivotGood T H (partnerConst H c / q.p) q)
-      (2 ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2 / (n : ℝ) ^ (A + 3)
-        + 2 * n * Real.exp (-(cTail * n * q.p)))
+      (PartnersGood T H (partnerConst H c / q.p))
+      (2 ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2 / (n : ℝ) ^ (A + 3))
       (min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n)) where
   weight_nonneg := T.vertWeight_nonneg U
   sum_weight_le := (T.sum_vertWeight_le U).trans (by gcongr)
   prob_le := by
     rw [FinDist.prob_filter_eq_probOf _
-      (fun x => ¬ PivotGood T H (partnerConst H c / q.p) q x)]
-    exact Extra.negDist_probOf_not_pivotGood_le hE (capFamily T H) q hn hc0 hc1 hp A hk
+      (fun x => ¬ PartnersGood T H (partnerConst H c / q.p) x)]
+    exact negDist_capFamily_probOf_not_partnersGood_le_pow hE q hn hc0 hc1 hp A hk
   nonProd_le i x hx := by
     have hleg : Legal T H x.1 := (mass_pos_negDist_capFamily_iff hE q).1 x.2
     have hκ : 0 ≤ partnerConst H c / q.p := div_nonneg (partnerConst_nonneg hc0) q.pos.le
     refine le_min ?_ ?_
-    · exact sum_weight_nonProd_le hH hκ hleg hx.1 i (T.vertWeight_le_two U)
+    · exact sum_weight_nonProd_le hH hκ hleg hx i (T.vertWeight_le_two U)
     · calc ∑ j ∈ univ.erase i, T.vertWeight U j *
             (if NonProd (Extra.subCB T H hE (capFamily T H) q) i j x.1 then 1 else 0)
           ≤ ∑ j ∈ univ.erase i, T.vertWeight U j := sum_le_sum fun j _ => by
@@ -701,6 +723,56 @@ theorem pivotBound_vertWeight_capFamily (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 �
           unfold pivotConst
           gcongr
       _ ≤ 2 / 5 := hK
+
+/-- **The `PivotBound` instance on the good event with degrees**: as
+`pivotBound_vertWeight_partnersGood`, with the smaller event `PivotGood` at `κ = K_T/p` (the
+partner event and every degree at most `⌈4np⌉`, so that `DegreeBound` holds on the same event,
+`Extra.degreeBound_vertWeight_pivotGood`) and its failure bound
+`2^{m+v} m² / n^{A+3} + 2n e^{−c₀ np}`. -/
+theorem pivotBound_vertWeight_capFamily (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n) {c : ℝ}
+    (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
+    (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
+    (hk : ((Fintype.card V * momentOrder (A + Fintype.card V) n : ℕ) : ℝ) ^ Fintype.card V
+      ≤ (n : ℝ) ^ criticalGap H) {U : Finset W} (hU : U.card ≤ Fintype.card V) :
+    PivotBound (Extra.subCB T H hE (capFamily T H) q) (T.vertWeight U) (Fintype.card V * n)
+      (PivotGood T H (partnerConst H c / q.p) q)
+      (2 ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2 / (n : ℝ) ^ (A + 3)
+        + 2 * n * Real.exp (-(cTail * n * q.p)))
+      (min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n)) :=
+  pivotBound_of_imp (pivotBound_vertWeight_partnersGood T hE q hH hn hc0 hc1 hp hK A hk hU)
+    (fun _ hx => hx.1) (by
+      rw [FinDist.prob_filter_eq_probOf _
+        (fun x => ¬ PivotGood T H (partnerConst H c / q.p) q x)]
+      exact Extra.negDist_probOf_not_pivotGood_le hE (capFamily T H) q hn hc0 hc1 hp A hk)
+
+/-- **The partner failure budget `n^{−A}`**: `2^{m+v} m² / n^{A+3} ≤ n^{−A}` once
+`2^{m+v} m² ≤ n³`. -/
+theorem partnerFailure_le_pow (hn : 1 ≤ n) (A : ℕ)
+    (hN : (2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2 ≤ (n : ℝ) ^ 3) :
+    2 ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2 / (n : ℝ) ^ (A + 3)
+      ≤ ((n : ℝ) ^ A)⁻¹ := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  rw [div_le_iff₀ (by positivity)]
+  have e : ((n : ℝ) ^ A)⁻¹ * (n : ℝ) ^ (A + 3) = (n : ℝ) ^ 3 := by
+    rw [pow_add]
+    field_simp
+  rw [e]
+  exact hN
+
+/-- **The `PivotBound` instance on the partner event with failure probability `n^{−A}`**: under the
+hypotheses of `pivotBound_vertWeight_partnersGood` and the threshold `2^{m+v} m² ≤ n³`. -/
+theorem pivotBound_vertWeight_partnersGood_pow (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n) {c : ℝ}
+    (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
+    (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
+    (hk : ((Fintype.card V * momentOrder (A + Fintype.card V) n : ℕ) : ℝ) ^ Fintype.card V
+      ≤ (n : ℝ) ^ criticalGap H)
+    (hN : (2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2 ≤ (n : ℝ) ^ 3)
+    {U : Finset W} (hU : U.card ≤ Fintype.card V) :
+    PivotBound (Extra.subCB T H hE (capFamily T H) q) (T.vertWeight U) (Fintype.card V * n)
+      (PartnersGood T H (partnerConst H c / q.p)) ((n : ℝ) ^ A)⁻¹
+      (min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n)) :=
+  let h := pivotBound_vertWeight_partnersGood T hE q hH hn hc0 hc1 hp hK A hk hU
+  { h with prob_le := h.prob_le.trans (partnerFailure_le_pow hn A hN) }
 
 /-- **The failure budget `n^{−A}`**: `2^{m+v} m² / n^{A+3} + 2n e^{−c₀ np} ≤ n^{−A}` once
 `2^{m+v+1} m² ≤ n³` and `(A + 1) log n + log 4 ≤ np`. -/
@@ -842,8 +914,45 @@ section Producers
 variable (T : Host ι W n) {H : SimpleGraph V} [DecidableRel H.Adj] (hE : H.edgeFinset.Nonempty)
   (q : Density)
 
+/-- **The star hypotheses at the critical density, on the partner event**
+(`pivotBound_vertWeight_partnersGood_pow` for every `U`): for the law conditioned on legality,
+with total weight at most `w_max = v n`, the event `PartnersGood T H (K_T/p)`, failure bound
+`n^{−A}` and `d = min(2 · pivotCount H (K_T/p), v n)`. -/
+theorem starPivotHyp_partnersGood_pow (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n) {c : ℝ}
+    (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
+    (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
+    (hk : ((Fintype.card V * momentOrder (A + Fintype.card V) n : ℕ) : ℝ) ^ Fintype.card V
+      ≤ (n : ℝ) ^ criticalGap H)
+    (hN : (2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2
+      ≤ (n : ℝ) ^ 3) :
+    Extra.StarPivotHyp T hE (capFamily T H) q (Fintype.card V * n)
+      (PartnersGood T H (partnerConst H c / q.p)) ((n : ℝ) ^ A)⁻¹
+      (min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n)) :=
+  fun _ hU => pivotBound_vertWeight_partnersGood_pow T hE q hH hn hc0 hc1 hp hK A hk hN hU
+
+/-- **The forest hypotheses at the critical density, on the partner event**:
+`starPivotHyp_partnersGood_pow` and S3's degree event (`Extra.degreeBound_vertWeight`, by
+domination) with `Λ = v ⌈4np⌉`, the shape of `forestHyp_of_pow`. The degree event is separate, so
+no degree threshold is needed: its failure bound `2n e^{−c₀ np}` is carried as it is. -/
+theorem forestPivotHyp_partnersGood_pow (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n) {c : ℝ}
+    (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))
+    (hK : pivotConst H c ≤ 2 / 5) (A : ℕ)
+    (hk : ((Fintype.card V * momentOrder (A + Fintype.card V) n : ℕ) : ℝ) ^ Fintype.card V
+      ≤ (n : ℝ) ^ criticalGap H)
+    (hN : (2 : ℝ) ^ (H.edgeFinset.card + Fintype.card V) * H.edgeFinset.card ^ 2
+      ≤ (n : ℝ) ^ 3) :
+    Extra.ForestPivotHyp T hE (capFamily T H) q (Fintype.card V * n)
+      (PartnersGood T H (partnerConst H c / q.p)) (fun x => ∀ w, T.degIn x w ≤ dThr n q)
+      ((n : ℝ) ^ A)⁻¹ (2 * n * Real.exp (-(cTail * n * q.p)))
+      (min (2 * pivotCount H (partnerConst H c / q.p)) (Fintype.card V * n))
+      (Fintype.card V * dThr n q) where
+  star := starPivotHyp_partnersGood_pow T hE q hH hn hc0 hc1 hp hK A hk hN
+  degree U hU := (Extra.degreeBound_vertWeight T hE (capFamily T H) q hU).mono_occ
+    (mul_le_mul_of_nonneg_right (by exact_mod_cast hU) (Nat.cast_nonneg _))
+
 /-- **The star hypotheses at the critical density** (`pivotBound_vertWeight_capFamily_pow` for
-every `U`): for the law conditioned on legality, with `w_max = v n`, the event `PivotGood` at
+every `U`): for the law conditioned on legality, with total weight at most `w_max = v n`, the
+event `PivotGood` at
 `κ = K_T/p`, failure bound `n^{−A}` and `d = min(2 · pivotCount H (K_T/p), v n)`. -/
 theorem starPivotHyp_capFamily_pow (hH : ∀ u, ∃ w, H.Adj u w) (hn : 1 ≤ n) {c : ℝ}
     (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hp : q.p ≤ c * (n : ℝ) ^ (-thetaP H))

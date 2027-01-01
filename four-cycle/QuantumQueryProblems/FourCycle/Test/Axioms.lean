@@ -191,11 +191,12 @@ partner tails (for every extra family, at the moment order of decision E-D4, and
 witnesses);
 and of milestone E5: the three-setting event at the cap witnesses, the occupied case (one witness
 holds every occupied non-product slot), the vacant case (through `T_i` and `T_a`) with its at most
-`L_* m` candidate slots and its count, the total count on the partner event, the failure
-probability of the good event, the `PivotBound` instance at the cap witnesses (with failure bounds
-`2^{m+v} m² / n^{A+3} + 2n e^{−c₀ np}` and `n^{−A}`), `DegreeBound` on the same event, the
-single-slot estimate under the star pivot hypotheses with an extra family, and the star and forest
-pivot hypotheses at the cap witnesses.
+`L_* m` candidate slots and its count, the total count on the partner event, the
+`PivotBound` instance at the cap witnesses on the partner event (failure bounds
+`2^{m+v} m² / n^{A+3}` and `n^{−A}`), the failure probability of the good event with degrees and the
+instance on it (failure bounds `2^{m+v} m² / n^{A+3} + 2n e^{−c₀ np}` and `n^{−A}`), `DegreeBound`
+on that event, the single-slot estimate under the star pivot hypotheses with an extra family, and
+the star and forest pivot hypotheses at the cap witnesses on both events.
 -/
 
 open QuantumQueryComplexity.AxiomAudit
@@ -1224,4 +1225,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Extra.degreeBound_vertWeight_pivotGood,
     QuantumQueryProblems.FourCycle.Subgraph.Extra.copyAvg_move_pivot,
     QuantumQueryProblems.FourCycle.Subgraph.starPivotHyp_capFamily_pow,
-    QuantumQueryProblems.FourCycle.Subgraph.forestPivotHyp_capFamily_pow]
+    QuantumQueryProblems.FourCycle.Subgraph.forestPivotHyp_capFamily_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.pivotBound_vertWeight_partnersGood,
+    QuantumQueryProblems.FourCycle.Subgraph.pivotBound_vertWeight_partnersGood_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.starPivotHyp_partnersGood_pow,
+    QuantumQueryProblems.FourCycle.Subgraph.forestPivotHyp_partnersGood_pow]

@@ -498,15 +498,17 @@ block of `H` to `H` itself.
   `z = x ∖ {i}` with at most `L_* m` choices of `a` (`Subgraph.nonProd_vacant_mem`,
   `Subgraph.card_capSlots_le`, `Subgraph.card_nonProd_vacant_le`), the count
   `#{j ≠ i : Nᵢⱼ(x)} ≤ (L_* + 1) m + (1 + L_* m) κ` on the partner event
-  (`Subgraph.card_nonProd_le`), the good event `Subgraph.PivotGood` (partners and degrees) and its
-  failure probability (`Subgraph.Extra.negDist_probOf_not_pivotGood_le`), the `PivotBound` instance
-  for the star weights of the law conditioned on legality with `p d ≤ 2/5`
-  (`Subgraph.pivotBound_vertWeight_capFamily`, `Subgraph.pivotBound_vertWeight_capFamily_pow`),
-  `DegreeBound` on the same event (`Subgraph.Extra.degreeBound_vertWeight_pivotGood`), the star and
-  forest pivot hypotheses with an extra family (`Subgraph.Extra.StarPivotHyp`,
-  `Subgraph.Extra.ForestPivotHyp`, the single-slot estimate `Subgraph.Extra.copyAvg_move_pivot`)
-  and their producers at the cap witnesses (`Subgraph.starPivotHyp_capFamily_pow`,
-  `Subgraph.forestPivotHyp_capFamily_pow`).
+  (`Subgraph.card_nonProd_le`), the `PivotBound` instance for the star weights of the law
+  conditioned on legality with `p d ≤ 2/5` on E4's partner event
+  (`Subgraph.pivotBound_vertWeight_partnersGood`, `Subgraph.pivotBound_vertWeight_partnersGood_pow`)
+  and on the good event `Subgraph.PivotGood` (partners and degrees; its failure probability
+  `Subgraph.Extra.negDist_probOf_not_pivotGood_le`; `Subgraph.pivotBound_vertWeight_capFamily`,
+  `Subgraph.pivotBound_vertWeight_capFamily_pow`), `DegreeBound` on the latter
+  (`Subgraph.Extra.degreeBound_vertWeight_pivotGood`), the star and forest pivot hypotheses with an
+  extra family (`Subgraph.Extra.StarPivotHyp`, `Subgraph.Extra.ForestPivotHyp`, the single-slot
+  estimate `Subgraph.Extra.copyAvg_move_pivot`) and their producers at the cap witnesses
+  (`Subgraph.starPivotHyp_partnersGood_pow`, `Subgraph.forestPivotHyp_partnersGood_pow`,
+  `Subgraph.starPivotHyp_capFamily_pow`, `Subgraph.forestPivotHyp_capFamily_pow`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
