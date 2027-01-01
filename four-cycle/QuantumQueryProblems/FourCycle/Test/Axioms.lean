@@ -9,10 +9,10 @@ directly on every CI run:
 
     lake env lean --trust=0 four-cycle/QuantumQueryProblems/FourCycle/Test/Axioms.lean
 
-Every declaration of the one hundred and seven proof modules of the `FourCycle` library
+Every declaration of the one hundred and eight proof modules of the `FourCycle` library
 (`FourCycle/Basic.lean`, the fourteen modules under `FourCycle/Lower/`, the six under
 `FourCycle/Upper/`, `FourCycle/PlainEndpoints.lean`, the thirteen under `FourCycle/Quadratic/`, the
-forty directly under `FourCycle/Subgraph/`, the thirteen under
+forty-one directly under `FourCycle/Subgraph/`, the thirteen under
 `FourCycle/Subgraph/Certificates/` and the nineteen under `FourCycle/Subgraph/Blocks/`)
 may depend
 only on `propext`, `Classical.choice` and `Quot.sound`, transitively. Any other axiom fails the
@@ -205,7 +205,11 @@ the star and forest pivot hypotheses at the cap witnesses on both events;
 and of milestone E6a: the symmetry of the non-product operator, and the bounds of S3–S8 on the
 path to the comparison bound of `Υ` translated to `PivotBound` by `pivot_translate` ([Ta, (15)]
 and (22), (11) at `k = 1`, the first bound of (13), (9), (10) and (11) with their forms `S_k`, one
-smoothing step, (12), (14), (15), (15) at the coefficients, and `CompBound` for every extra family).
+smoothing step, (12), (14), (15), (15) at the coefficients, and `CompBound` for every extra family);
+and of sub-milestone E6c: the parameters at the critical density (the structure through its
+constructor, the consequences of the planting condition, the numerical hypotheses of the closing
+step at `θ_P`, E5's forest pivot hypotheses and E2's `r_C ≤ 4` at the parameters, and their
+existence for all large `n`).
 `Quadratic.PivotTranslate` is metaprogramming; its declarations are audited like the others.
 -/
 
@@ -318,7 +322,8 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.EndpointPlant,
     QuantumQueryProblems.FourCycle.Subgraph.EndpointPivot,
     QuantumQueryProblems.FourCycle.Quadratic.PivotTranslate,
-    QuantumQueryProblems.FourCycle.Subgraph.EndpointCalculus]
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointCalculus,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointParams]
   pins [
     QuantumQueryProblems.FourCycle.Plain.detection_lower_plain,
     QuantumQueryProblems.FourCycle.Plain.unique_bipartite_detection_lower_plain,
@@ -1270,4 +1275,10 @@ open QuantumQueryComplexity.AxiomAudit
     QuantumQueryProblems.FourCycle.Subgraph.Extra.ForestFamily.sum_jNormSq_ordProd_smooth_le_pivot,
     QuantumQueryProblems.FourCycle.Subgraph.Extra.ForestFamily.famLev_queryErrPow_le_pivot,
     QuantumQueryProblems.FourCycle.Subgraph.Extra.famLev_queryErrPow_le_coef_pivot,
-    QuantumQueryProblems.FourCycle.Subgraph.Extra.compBound_upsilonD_pivot]
+    QuantumQueryProblems.FourCycle.Subgraph.Extra.compBound_upsilonD_pivot,
+    QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.mk,
+    QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.plant_consequences,
+    QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.closing_hyps,
+    QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.forestPivotHyp,
+    QuantumQueryProblems.FourCycle.Subgraph.DegParamsEndpoint.rC_le_four,
+    QuantumQueryProblems.FourCycle.Subgraph.EndpointHyp.exists_degParams]

@@ -100,6 +100,7 @@ import QuantumQueryProblems.FourCycle.Subgraph.EndpointPlant
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointPivot
 import QuantumQueryProblems.FourCycle.Quadratic.PivotTranslate
 import QuantumQueryProblems.FourCycle.Subgraph.EndpointCalculus
+import QuantumQueryProblems.FourCycle.Subgraph.EndpointParams
 
 /-!
 # Four-cycle detection
@@ -533,6 +534,15 @@ block of `H` to `H` itself.
   `Extra.ForestPivotHyp`, and E3's leaves) and the 33 theorems of S3–S8 on the path to the
   comparison bound of `Υ` translated, ending with `Subgraph.Extra.compBound_upsilonD_pivot` for
   every extra family.
+  Sub-milestone E6c, the parameters at the critical density: `Subgraph.EndpointParams` the
+  structure `Subgraph.DegParamsEndpoint H d κ n` (density `p = κ^{d+2} n^{−θ_P}`; E2's planting
+  condition, E5's `pivotConst H (κ^{d+2}) ≤ 2/5`, E4's moment threshold against the critical gap at
+  the tail `n^{−A}`, `A = tailExp d`, E4's `2^{m+v} m² ≤ n³`, and the size, degree, scale and tail
+  conditions of `DegParamsTheta`, which cannot be used at `θ_P` since it implies the strict
+  overlap condition), its consequences (`κ^{d+2} ≤ 1/2`, `m κ^{d+2} ≤ 1/2`, the numerical
+  hypotheses of the closing step at `θ_P`, `Subgraph.DegParamsEndpoint.closing_hyps`, the copies of
+  the complete and square hosts, E5's forest pivot hypotheses and E2's `r_C ≤ 4` at the
+  parameters), and the parameters for all large `n` (`Subgraph.EndpointHyp.exists_degParams`).
 
 The four-cycle bounds on all graphs on `Fin N`, or on a promise on them, read the graph through
 `Lower.adjRead` on `Sym2 (Fin N)`, or, in the standard model, through `Plain.offRead` on the pairs
@@ -558,6 +568,6 @@ The tests are `FourCycle/Test/Endpoints.lean`,
 `FourCycle/Test/EndpointCritical.lean`, `FourCycle/Test/EndpointPivot.lean`,
 `FourCycle/Test/EndpointLegal.lean`, `FourCycle/Test/EndpointTails.lean`,
 `FourCycle/Test/EndpointPlant.lean`,
-`FourCycle/Test/EndpointMultiplicities.lean`, `FourCycle/Test/EndpointCalculus.lean` and
-`FourCycle/Test/Axioms.lean`.
+`FourCycle/Test/EndpointMultiplicities.lean`, `FourCycle/Test/EndpointCalculus.lean`,
+`FourCycle/Test/EndpointParams.lean` and `FourCycle/Test/Axioms.lean`.
 -/

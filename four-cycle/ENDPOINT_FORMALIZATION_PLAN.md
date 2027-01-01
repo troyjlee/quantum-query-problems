@@ -658,3 +658,42 @@ example `Quadratic.jNormSq_xOp_comm_varOp_comm_le` (`‖[Xⱼ, Aᵢ] g‖² ≤ 
 hundred-and-sixth and hundred-and-seventh modules. **Departures:** E6 is four loops, not one; the
 consumers are restated by translating their proofs, not by hand or by generalizing them over the
 indicator (which would change existing declarations).
+
+**Done E6c** (loop EP-E6C, 2 January 2027, branch `endpoint-e3`). One new module,
+`Subgraph/EndpointParams.lean` (namespace `Subgraph`), and the driver `Test/EndpointParams.lean`; no
+existing declaration changes. `DegParamsEndpoint H d κ n` has exactly the eleven fields of the plan
+(`verts`, `edges`, `pos`, `plant`, `pivot`, `size`, `moment`, `cube`, `degree`, `scale`, `tail`),
+each in the syntactic form of the consumer it feeds: `plant` is E2's
+`2^{2m+v+1} v^v κ^{d+2} ≤ 1`, `pivot` and `moment` are E5's and E4's at `c = κ^{d+2}` and
+`A = tailExp d` (moment order `momentOrder (tailExp d + v) n`, exponent `criticalGap H`), `cube` is
+E4's `(2 : ℝ)^{m+v} m² ≤ n³`, and `degree`, `scale`, `tail` are those of `DegParamsTheta` with
+`θ_P` for `θ`. It has no gap field and no moment constant: `DegParamsTheta` implies the strict
+overlap condition (E6a's F1), and the driver proves that two squares sharing an edge admit no
+`DegParamsTheta` at `θ_P` for any `κ`, `γ`, `n`, while `DegParamsEndpoint` holds for all large `n`.
+**Consequences:** `DegParamsEndpoint.plant_consequences` (`κ^{d+2} ≤ 1/2`, `m κ^{d+2} ≤ 1/2`,
+through `plant_consequences_endpoint`, S8's `plant_consequences` with E2's larger constant);
+`DegParamsEndpoint.exists_density` (`q.p = κ^{d+2} n^{−θ_P}`, using `thetaP_nonneg`);
+`DegParamsEndpoint.closing_hyps`, the numerical hypotheses of E6b's `queryBoundD_closing_endpoint`
+in the order of the list above, at `c = κ^{d+2}`, `b = resPow d`, `c_M = copyConst v`, for
+`q.p = κ^{d+2} n^{−θ_P}` (with `mp_le`, `degree_le` via `n_mul_p_eq_d`, `scale_le` via
+`scaleD_eq_d`, and `one_le_np`); `DegParamsEndpoint.copies_complete` and `copies_square` (the host
+hypotheses `Nonempty (T.Copy H)` and `c_M n^v ≤ #copies` from `size`). **Departure (additions):**
+to show the fields meet E5's and E2's inputs as they stand, `DegParamsEndpoint.forestPivotHyp` is
+`forestPivotHyp_partnersGood_pow` at `A = tailExp d`, and `DegParamsEndpoint.half_le_probOf_plantOK`
+and `DegParamsEndpoint.rC_le_four` are E2's bounds at the cap family, all at the parameters. **Existence:**
+`exists_kappa_endpoint` gives `κ = min(c₀, (2^{2m+v+1} v^v)⁻¹) ∈ (0, 1]` with `plant` and `pivot`
+(`c₀` from `exists_pivotConst_le`, `κ^{d+2} ≤ κ`, `pivotConst_eq_mul`);
+`EndpointHyp.eventually_degParams` gives every other field for all large `n` at every such `κ`
+(`moment` by `moment_threshold_order` at `tailExp d + v` with `criticalGap_pos`, `cube` for
+`n ≥ 2^{m+v} m²`, `degree` by `degree_threshold_d` with `ρ = (1 − θ_P)/(d + 2) > 0`, `scale`, `tail`
+as at `θ`); `EndpointHyp.exists_degParams` combines them, in the form of
+`InterpHypTheta.exists_degParams`. **Two squares sharing an edge** (driver, `d = 2`): the critical
+gap is `1/3` (`3(w(J) − w(H)) = 3v(J) − 2|J| − 4` is a positive integer off the critical sets, `1` at
+a path of two edges); the structure reads `2^{21} 6^6 κ^4 ≤ 1`,
+`(1806 + 1794 · 2^{34} · 3^6 · 49) κ^4 ≤ 2/5`, `n ≥ 12`, `(234⌈log₂ n⌉)^6 ≤ n^{1/3}`,
+`2^{13} · 49 ≤ n³`, `31 log n + log 4 ≤ (κ n^{1/12})^4`, `3429 ≤ κ n^{1/12}` and
+`tailConstD H 2 1 (1/46080) ≤ n` (`degParamsEndpoint_squaresSharingEdge_iff`); `κ = 2^{−16}` meets
+the first two (`pivotConst ≈ 0.06`), so the structure holds at it for all large `n`. The protected
+targets include `DegParamsEndpoint.mk`, whose type records every field. Seven new protected
+statements; six pins in `Test/Axioms.lean`, which audits `Subgraph/EndpointParams` as its
+hundred-and-eighth module.
